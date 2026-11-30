@@ -43,6 +43,10 @@ test('Swirl Paint stays self-contained and the symmetry picker is wired in', () 
   assert.match(paint, /g\.drawImage\(paper/);
   assert.match(paint, /g\.drawImage\(lines/);
   assert.doesNotMatch(paint.split('function composite')[1].split('}')[0], /guide/);
+  const panelCss = paint.match(/\.panel \{[^}]+\}/)[0];
+  const headerZ = +paint.match(/header \{[^}]*z-index:(\d+)/)[1];
+  const panelZ = +panelCss.match(/z-index:(\d+)/)[1];
+  assert.ok(panelZ > headerZ, 'panel z-index ' + panelZ + ' should beat header ' + headerZ);
 });
 
 test('symMode is an optional swirlPrefs key and defaults stay off', () => {
