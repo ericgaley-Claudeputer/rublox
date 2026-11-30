@@ -183,10 +183,12 @@
   #slideshow canvas.show { opacity:1; }
   #slideshow canvas.kb { animation:kb 4s ease-out forwards; }
   #ssCount { z-index:2; top:max(10px, env(safe-area-inset-top)); }
-  .ssBar, .ssFxBar { z-index:2; left:8px; right:8px; transform:none; max-width:calc(100% - 16px); margin:0 auto; justify-content:center; flex-wrap:wrap; opacity:1; }
-  .ssBar { bottom:max(10px, env(safe-area-inset-bottom)); }
-  .ssFxBar { bottom:72px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; gap:8px; padding:6px; pointer-events:auto; }
-  .ssFxBar .tool { flex-shrink:0; min-height:44px; }
+  .ssBar, .ssFxBar { z-index:2; left:8px; right:8px; transform:none; max-width:calc(100% - 16px); margin:0 auto; justify-content:center; opacity:1; display:flex; align-items:center; }
+  .ssBar { bottom:max(10px, env(safe-area-inset-bottom)); flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; gap:8px; padding:6px; }
+  .ssBar .tool { flex-shrink:0; }
+  .ssFxBar, .ssTray { display:flex; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; gap:8px; padding:8px; pointer-events:auto; align-items:center; }
+  .ssFxBar { bottom:76px; }
+  .ssFxBar .tool, .ssTray .tool { flex-shrink:0; min-height:44px; box-shadow:0 2px 0 #0003; }
   @media (hover:hover) {
     .ssBar, .ssFxBar { opacity:.85; }
     .ssBar:hover, .ssFxBar:hover { opacity:1; }
@@ -200,7 +202,42 @@
   body:has(#slideshow.open) #home,
   body:has(#filterPop.open) header,
   body:has(#settings.open) header,
-  body:has(#replay.open) header { pointer-events:none; }
+  body:has(#replay.open) header,
+  body:has(#stickerPop.open) header,
+  body:has(#framePop.open) header { pointer-events:none; }
+
+  /* ---------- slideshow music + transitions, stickers, frames ---------- */
+  #stickerPop, #framePop { display:none; position:fixed; inset:0; background:#0006; z-index:28; align-items:center; justify-content:center; padding:12px; padding-bottom:max(12px, env(safe-area-inset-bottom)); }
+  #stickerPop.open, #framePop.open { display:flex; }
+  #stickerPop .box, #framePop .box { background:#fff; color:#333; border-radius:22px; padding:14px 16px; width:min(560px, 100%); max-height:min(92dvh, 760px); overflow:auto; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 24px #0006; }
+  #stickerPop h3, #framePop h3 { margin:0; font-size:24px; }
+  #stickerPop .tip, #framePop .tip { margin:0; font-size:15px; opacity:.8; }
+  #stickerGrid, #frGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; }
+  #stickerGrid .tool, #frGrid .tool { width:100%; min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:13px; padding:6px; }
+  #stickerGrid canvas, #frGrid canvas { display:block; width:48px; height:48px; }
+  #stickerPop .row, #framePop .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  #stickerPop label, #framePop label { font-size:16px; }
+  #frPreview { display:block; width:100%; height:auto; max-height:28vh; object-fit:contain; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 2px #ddd; }
+  .ssBar { flex-wrap:wrap; }
+  .ssTray { display:none; position:absolute; left:8px; right:8px; bottom:70px; z-index:3; background:#000a; border-radius:16px; padding:8px; gap:8px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; justify-content:flex-start; max-width:calc(100% - 16px); margin:0 auto; }
+  .ssTray.open { display:flex; }
+  .ssTray .tool { flex-shrink:0; min-height:44px; }
+  #slideshow.tray-open .ssFxBar { visibility:hidden; pointer-events:none; }
+  #slideshow canvas.show.ss-fade { animation:ssFade .85s ease forwards; }
+  #slideshow canvas.show.ss-slide { animation:ssSlide .8s ease forwards; }
+  #slideshow canvas.show.ss-zoom { animation:ssZoom .7s cubic-bezier(.3,1.6,.5,1) forwards; }
+  #slideshow canvas.show.ss-spin { animation:ssSpin .9s ease forwards; }
+  #slideshow canvas.show.ss-wipe { animation:ssWipe .8s ease forwards; }
+  @keyframes ssFade { from { opacity:0; } to { opacity:1; } }
+  @keyframes ssSlide { from { opacity:0; transform:translateX(42%); } to { opacity:1; transform:none; } }
+  @keyframes ssZoom { from { opacity:0; transform:scale(.55); } to { opacity:1; transform:scale(1); } }
+  @keyframes ssSpin { from { opacity:0; transform:rotate(-200deg) scale(.35); } to { opacity:1; transform:none; } }
+  @keyframes ssWipe { from { opacity:1; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+  @media (max-height:430px) {
+    .ssTray { top:max(44px, env(safe-area-inset-top)); bottom:auto; }
+  }
+  body.dark #stickerPop .box, body.dark #framePop .box { background:#232a45; color:#eef; }
+  body.dark #frPreview { background:#1a2038; box-shadow:inset 0 0 0 2px #445; }
   body.dark .ssOrd { background:#2a3150; }
   body.dark #fxPreview { background:#1a2038; box-shadow:inset 0 0 0 2px #445; }
 </style>
@@ -219,6 +256,7 @@
   <button class="tool" data-tool="glitter">✨ <span data-t="glitter">Glitter</span></button>
   <button class="tool" data-tool="rainbow">🌈 <span data-t="rainbow">Rainbow</span></button>
   <button class="tool" data-tool="stamp" id="stampBtn"><span id="stampIcon">⭐</span> <span data-t="stamps">Stamps</span></button>
+  <button class="tool" id="stickerBtn">🏷️ <span data-t="stickers">Stickers</span></button>
   <button class="tool" data-tool="text">🔤 <span data-t="text">Text</span></button>
   <button class="tool" data-tool="eraser">🧽 <span data-t="eraser">Eraser</span></button>
   <button class="tool" id="moreBtn"><span id="moreIcon">🖌️</span> <span data-t="more">More</span></button>
@@ -230,6 +268,7 @@
   <button class="tool" id="mirrorBtn">🪞 <span id="mirrorTxt">Mirror: Off</span></button>
   <button class="tool" id="paperBtn">📄 <span data-t="paper">Paper</span></button>
   <button class="tool" id="filterBtn">🪄 <span data-t="filters">Filters</span></button>
+  <button class="tool" id="frameBtn">🖼️ <span data-t="frames">Frames</span></button>
   <button class="tool" id="stencilBtn">🐾 <span data-t="stencil">Stencil</span></button>
   <button class="tool" id="layerBtn">📚 <span id="layerTxt">Back</span></button>
   <label><span data-t="size">Size</span> <input type="range" id="size" min="4" max="180" value="24"></label>
@@ -282,6 +321,24 @@
   <p id="ssPickCount"></p>
   <div id="ssOrderList"></div>
   <button class="big" id="ssOrderDone">✅ <span data-t="done">Done</span></button>
+</div></div>
+
+<div id="stickerPop"><div class="box">
+  <h3>🏷️ <span data-t="stickers">Stickers</span></h3>
+  <p class="tip" data-t="stkTip">Pick a sticker, then tap your picture to place it. Drag to move, yellow corner to resize!</p>
+  <label>🔍 <span data-t="stkSize">Sticker size</span> <input type="range" id="stickerSize" min="16" max="180" value="64"></label>
+  <div id="stickerGrid"></div>
+  <div class="row"><button class="tool" id="stickerClose">✖️ <span data-t="close">Close</span></button></div>
+</div></div>
+<div id="framePop"><div class="box">
+  <h3>🖼️ <span data-t="frames">Frames</span></h3>
+  <p class="tip" data-t="frTip">Try a frame, then tap Apply. You can always undo!</p>
+  <canvas id="frPreview" width="360" height="200"></canvas>
+  <div class="fxGrid" id="frGrid"></div>
+  <div class="row">
+    <button class="tool" id="frApply">✅ <span data-t="fxApply">Apply</span></button>
+    <button class="tool" id="frCancel">✖️ <span data-t="close">Close</span></button>
+  </div>
 </div></div>
 <div id="toast"></div>
 <div id="stampPanel" class="panel"><b>⭐ <span data-t="stampTitle">Pick a stamp!</span></b><div class="stampRow" id="stampRow"></div></div>
@@ -340,7 +397,9 @@
   <canvas id="ssA"></canvas><canvas id="ssB"></canvas>
   <div id="ssCount"></div>
   <div class="ssFxBar" id="ssFxBar"></div>
-  <div class="ssBar"><button class="tool" id="ssPrev">⏮️</button><button class="tool" id="ssPlay">⏸️</button><button class="tool" id="ssNext">⏭️</button><button class="tool" id="ssClose">✖️ <span data-t="close">Close</span></button></div>
+  <div class="ssTray" id="ssMusicTray"></div>
+  <div class="ssTray" id="ssTransTray"></div>
+  <div class="ssBar"><button class="tool" id="ssPrev">⏮️</button><button class="tool" id="ssPlay">⏸️</button><button class="tool" id="ssNext">⏭️</button><button class="tool" id="ssMusicBtn">🎵 <span data-t="ssMusic">Music</span></button><button class="tool" id="ssMuteBtn">🔊</button><button class="tool" id="ssTransBtn">✨ <span data-t="ssTrans">Moves</span></button><button class="tool" id="ssClose">✖️ <span data-t="close">Close</span></button></div>
 </div>
 <div id="home">
   <h2>🎨 Swirl Paint</h2>
@@ -434,7 +493,31 @@ const MORE3 = {
         ssOrder:'Diashow-Bilder', ssOrderTip:'Hake die Bilder an, die in die Diashow sollen, und schiebe sie nach vorn oder hinten!', ssNewest:'Neueste zuerst', ssOldest:'Älteste zuerst', ssCustom:'Meine Reihenfolge', ssReset:'Zurücksetzen', ssEarlier:'Nach vorn', ssLater:'Nach hinten', ssInclude:'In der Diashow zeigen', ssSkip:'Aus der Diashow ausblenden', ssDrag:'Zum Sortieren ziehen', ssIn:'In der Diashow', ssOut:'Nicht in der Diashow', ssSelectAll:'Alle auswählen', ssClearAll:'Keine', ssPickCount:'%1 von %2 Bildern in der Diashow', ssNone:'Hake zuerst ein paar Bilder unter Diashow-Bilder an!' },
 };
 for (const k in MORE2) Object.assign(MORE[k], MORE2[k]);
+
+const MORE4 = {
+  en: { stickers:'Stickers', stkTip:'Pick a sticker, then tap your picture to place it. Drag to move, yellow corner to resize!', stkSize:'Sticker size',
+        stkStar:'Star', stkHeart:'Heart', stkRainbow:'Rainbow', stkUnicorn:'Unicorn', stkCrown:'Crown', stkCat:'Cat', stkPaw:'Paw', stkButterfly:'Butterfly', stkCupcake:'Cupcake', stkFlower:'Flower', stkSparkle:'Sparkle', stkSun:'Sun', stkMoon:'Moon',
+        frames:'Frames', frTip:'Try a frame, then tap Apply. You can always undo!', frNone:'None', frRainbow:'Rainbow Border', frPolka:'Polka Dots', frGold:'Gold Gallery', frPolaroid:'Polaroid', frStars:'Stars & Sparkles', frScallop:'Pastel Scallop', frNeon:'Neon Glow', frFloral:'Floral Vine',
+        ssMusic:'Music', ssTrans:'Moves', ssMusOff:'Off', ssMusBossa:'Chill Bossa', ssMusLullaby:'Dreamy Lullaby', ssMusArcade:'Happy Arcade', ssMusPiano:'Cozy Piano', ssMute:'Mute', ssUnmute:'Sound on',
+        ssTrFade:'Fade', ssTrSlide:'Slide', ssTrZoom:'Zoom Pop', ssTrSpin:'Swirl Spin', ssTrWipe:'Wipe', ssTrMix:'Random Mix' },
+  es: { stickers:'Stickers', stkTip:'Elige un sticker y toca tu dibujo para colocarlo. Arrástralo y usa la esquina amarilla para el tamaño.', stkSize:'Tamaño del sticker',
+        stkStar:'Estrella', stkHeart:'Corazón', stkRainbow:'Arcoíris', stkUnicorn:'Unicornio', stkCrown:'Corona', stkCat:'Gato', stkPaw:'Huella', stkButterfly:'Mariposa', stkCupcake:'Magdalena', stkFlower:'Flor', stkSparkle:'Brillo', stkSun:'Sol', stkMoon:'Luna',
+        frames:'Marcos', frTip:'Prueba un marco y pulsa Aplicar. ¡Siempre puedes deshacer!', frNone:'Ninguno', frRainbow:'Borde arcoíris', frPolka:'Lunares', frGold:'Galería dorada', frPolaroid:'Polaroid', frStars:'Estrellas', frScallop:'Ondas pastel', frNeon:'Brillo neón', frFloral:'Enredadera',
+        ssMusic:'Música', ssTrans:'Movimientos', ssMusOff:'Silencio', ssMusBossa:'Bossa suave', ssMusLullaby:'Nana soñadora', ssMusArcade:'Arcade feliz', ssMusPiano:'Piano cozy', ssMute:'Silencio', ssUnmute:'Con sonido',
+        ssTrFade:'Fundido', ssTrSlide:'Deslizar', ssTrZoom:'Zoom', ssTrSpin:'Giro swirl', ssTrWipe:'Barrido', ssTrMix:'Mezcla al azar' },
+  fr: { stickers:'Autocollants', stkTip:'Choisis un autocollant, puis touche ton dessin pour le poser. Glisse-le, et tire le coin jaune pour la taille !', stkSize:'Taille de l’autocollant',
+        stkStar:'Étoile', stkHeart:'Cœur', stkRainbow:'Arc-en-ciel', stkUnicorn:'Licorne', stkCrown:'Couronne', stkCat:'Chat', stkPaw:'Empreinte', stkButterfly:'Papillon', stkCupcake:'Cupcake', stkFlower:'Fleur', stkSparkle:'Éclat', stkSun:'Soleil', stkMoon:'Lune',
+        frames:'Cadres', frTip:'Essaie un cadre, puis appuie sur Appliquer. Tu peux toujours annuler !', frNone:'Aucun', frRainbow:'Bord arc-en-ciel', frPolka:'Pois', frGold:'Galerie dorée', frPolaroid:'Polaroid', frStars:'Étoiles', frScallop:'Festons pastel', frNeon:'Halo néon', frFloral:'Liane fleurie',
+        ssMusic:'Musique', ssTrans:'Mouvements', ssMusOff:'Off', ssMusBossa:'Bossa cool', ssMusLullaby:'Berceuse', ssMusArcade:'Arcade joyeux', ssMusPiano:'Piano doux', ssMute:'Muet', ssUnmute:'Son allumé',
+        ssTrFade:'Fondu', ssTrSlide:'Glissement', ssTrZoom:'Zoom', ssTrSpin:'Tourbillon', ssTrWipe:'Balayage', ssTrMix:'Mélange au hasard' },
+  de: { stickers:'Sticker', stkTip:'Wähle einen Sticker und tippe aufs Bild, um ihn zu setzen. Ziehen zum Verschieben, gelbe Ecke für die Größe!', stkSize:'Sticker-Größe',
+        stkStar:'Stern', stkHeart:'Herz', stkRainbow:'Regenbogen', stkUnicorn:'Einhorn', stkCrown:'Krone', stkCat:'Katze', stkPaw:'Pfote', stkButterfly:'Schmetterling', stkCupcake:'Cupcake', stkFlower:'Blume', stkSparkle:'Funkeln', stkSun:'Sonne', stkMoon:'Mond',
+        frames:'Rahmen', frTip:'Probier einen Rahmen und tippe auf Anwenden. Rückgängig geht immer!', frNone:'Keiner', frRainbow:'Regenbogen-Rand', frPolka:'Punkte', frGold:'Goldgalerie', frPolaroid:'Polaroid', frStars:'Sterne', frScallop:'Pastell-Bogen', frNeon:'Neon-Leuchten', frFloral:'Blütenranke',
+        ssMusic:'Musik', ssTrans:'Übergänge', ssMusOff:'Aus', ssMusBossa:'Chill-Bossa', ssMusLullaby:'Traum-Lied', ssMusArcade:'Happy Arcade', ssMusPiano:'Kuschelpiano', ssMute:'Stumm', ssUnmute:'Ton an',
+        ssTrFade:'Überblenden', ssTrSlide:'Schieben', ssTrZoom:'Zoom-Pop', ssTrSpin:'Wirbel', ssTrWipe:'Wischen', ssTrMix:'Zufallsmix' },
+};
 for (const k in MORE3) Object.assign(MORE[k], MORE3[k]);
+for (const k in MORE4) Object.assign(MORE[k], MORE4[k]);
 for (const k in MORE) { const m = MORE[k]; WORDS[k].tpl = WORDS[k].tpl.concat(m.tpl2); delete m.tpl2; Object.assign(WORDS[k], m); }
 const prefs = Object.assign({ lang:'en', bright:100, spiral:5, theme:'light', paper:'plain', sound:true }, JSON.parse(localStorage.getItem('swirlPrefs') || '{}'));
 let spiralSpeed = prefs.spiral;
@@ -581,7 +664,7 @@ const STAMPS = ['❤️','⭐','🌸','🐱','🐶','🦄','🦋','🌈','☀️
 let stamp = '⭐';
 STAMPS.forEach(e => {
   const b = document.createElement('button'); b.textContent = e; b.className = e === stamp ? 'active' : '';
-  b.onclick = () => { stamp = e; document.getElementById('stampIcon').textContent = e; if (floating) { floating.ch = e; drawGuide(); }
+  b.onclick = () => { stamp = e; stickerArt = null; document.getElementById('stampIcon').textContent = e; if (floating) { floating.ch = e; floating.art = null; drawGuide(); }
     document.querySelectorAll('#stampRow button').forEach(x => x.classList.toggle('active', x === b)); closePanels(); };
   document.getElementById('stampRow').appendChild(b);
 });
@@ -853,13 +936,18 @@ function strokeTo(p) {
 function blurBoth(p) { for (const k of sides()) { const q = T(k, p); blurAt(q.x, q.y); } afterDraw(); }
 
 // ---------- STAMPS ----------
-function placeStamp(p, k = 0, fs = Math.round(16 + size * 1.1), ch = stamp) {
+function placeStamp(p, k = 0, fs = Math.round(16 + size * 1.1), ch = stamp, art = null) {
   const m = mats()[k] || [1,0,0,1];
   ctx.save(); ctx.translate(p.x, p.y); ctx.transform(m[0], m[2], m[1], m[3], 0, 0);
-  ctx.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, 0, 0); ctx.restore();
+  if (art) drawSwirlSticker(ctx, art, fs);
+  else {
+    ctx.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, 0, 0);
+  }
+  ctx.restore();
   markCircle(p.x, p.y, fs * 0.55, 0);
 }
+let stickerArt = null;
 
 // ---------- TEXT: tap, type, and your words appear in your color ----------
 let textAt = null;
@@ -1393,6 +1481,282 @@ function swirlApplyFilter(im, id, w, h, rng) {
   return im;
 }
 // ----- END SWIRL_FX -----
+// ----- BEGIN SWIRL_SHOW -----
+// Slideshow music, transitions, stickers and frames (tested in tests/swirl_music_stickers.js).
+// New optional swirlPrefs keys: ssMusic, ssMuted, ssTrans. Older saves ignore them.
+const SWIRL_TRACKS = [
+  {id:'off', emoji:'🔇', key:'ssMusOff'},
+  {id:'bossa', emoji:'🌴', key:'ssMusBossa'},
+  {id:'lullaby', emoji:'🌙', key:'ssMusLullaby'},
+  {id:'arcade', emoji:'👾', key:'ssMusArcade'},
+  {id:'piano', emoji:'🎹', key:'ssMusPiano'}
+];
+const SWIRL_TRANS = [
+  {id:'fade', emoji:'🌫️', key:'ssTrFade'},
+  {id:'slide', emoji:'➡️', key:'ssTrSlide'},
+  {id:'zoom', emoji:'🔍', key:'ssTrZoom'},
+  {id:'spin', emoji:'🌀', key:'ssTrSpin'},
+  {id:'wipe', emoji:'🧹', key:'ssTrWipe'},
+  {id:'mix', emoji:'🎲', key:'ssTrMix'}
+];
+const SWIRL_STICKERS = [
+  {id:'star', emoji:'⭐', key:'stkStar'},
+  {id:'heart', emoji:'❤️', key:'stkHeart'},
+  {id:'rainbow', emoji:'🌈', key:'stkRainbow'},
+  {id:'unicorn', emoji:'🦄', key:'stkUnicorn'},
+  {id:'crown', emoji:'👑', key:'stkCrown'},
+  {id:'cat', emoji:'🐱', key:'stkCat'},
+  {id:'paw', emoji:'🐾', key:'stkPaw'},
+  {id:'butterfly', emoji:'🦋', key:'stkButterfly'},
+  {id:'cupcake', emoji:'🧁', key:'stkCupcake'},
+  {id:'flower', emoji:'🌸', key:'stkFlower'},
+  {id:'sparkle', emoji:'✨', key:'stkSparkle'},
+  {id:'sun', emoji:'☀️', key:'stkSun'},
+  {id:'moon', emoji:'🌙', key:'stkMoon'}
+];
+const SWIRL_FRAMES = [
+  {id:'none', emoji:'🚫', key:'frNone'},
+  {id:'rainbow', emoji:'🌈', key:'frRainbow'},
+  {id:'polka', emoji:'🟣', key:'frPolka'},
+  {id:'gold', emoji:'🖼️', key:'frGold'},
+  {id:'polaroid', emoji:'📷', key:'frPolaroid'},
+  {id:'stars', emoji:'⭐', key:'frStars'},
+  {id:'scallop', emoji:'🎀', key:'frScallop'},
+  {id:'neon', emoji:'💜', key:'frNeon'},
+  {id:'floral', emoji:'🌿', key:'frFloral'}
+];
+function swirlPickTransition(pref, rnd) {
+  const id = pref || 'fade';
+  if (id !== 'mix') return SWIRL_TRANS.some(t => t.id === id) ? id : 'fade';
+  const opts = ['fade', 'slide', 'zoom', 'spin', 'wipe'];
+  const r = rnd == null ? Math.random() : rnd;
+  return opts[Math.floor(r * opts.length) % opts.length];
+}
+function swirlMidiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function swirlMusicPattern(id) {
+  // Original one-bar-loop sketches. Times are in beats. Not copied from any song.
+  if (id === 'bossa') return { id, tempo: 108, gain: 0.045, loop: 16, parts: [
+    { wave: 'triangle', notes: [[0,48,1.4],[2,48,0.5],[4,45,1.4],[6,45,0.5],[8,50,1.4],[10,50,0.5],[12,47,1.4],[14,47,0.5]] },
+    { wave: 'sine', notes: [[0,72,0.7],[1,76,0.7],[2,79,0.7],[3,74,0.7],[4,76,0.7],[5,79,0.7],[6,81,0.35],[6.5,79,0.35],[7,76,0.7],[8,74,0.7],[9,77,0.7],[10,81,0.7],[11,74,0.7],[12,76,0.7],[13,79,0.7],[14,74,0.35],[14.5,72,0.35],[15,71,0.7]] }
+  ]};
+  if (id === 'lullaby') return { id, tempo: 70, gain: 0.04, loop: 16, parts: [
+    { wave: 'sine', notes: [[0,64,2],[2,67,2],[4,71,2],[6,69,2],[8,67,2],[10,64,2],[12,62,2],[14,60,2]] },
+    { wave: 'triangle', notes: [[0,48,4],[4,45,4],[8,47,4],[12,43,4]] }
+  ]};
+  if (id === 'arcade') return { id, tempo: 140, gain: 0.035, loop: 16, parts: [
+    { wave: 'square', notes: [[0,72,0.5],[0.5,76,0.5],[1,79,0.5],[1.5,84,0.5],[2,79,0.5],[3,76,0.5],[4,74,0.5],[4.5,77,0.5],[5,81,0.5],[5.5,86,0.5],[6,81,0.5],[7,77,0.5],[8,72,0.5],[9,76,0.5],[10,79,1],[12,84,0.5],[13,79,0.5],[14,76,0.5],[15,72,0.5]] },
+    { wave: 'triangle', notes: [[0,48,1],[2,52,1],[4,53,1],[6,55,1],[8,48,1],[10,52,1],[12,53,1],[14,47,1]] }
+  ]};
+  if (id === 'piano') return { id, tempo: 88, gain: 0.05, loop: 16, parts: [
+    { wave: 'triangle', notes: [[0,60,0.5],[0.5,64,0.5],[1,67,0.5],[1.5,72,0.5],[2,67,0.5],[2.5,64,0.5],[3,60,1],[4,55,0.5],[4.5,59,0.5],[5,62,0.5],[5.5,67,0.5],[6,62,0.5],[6.5,59,0.5],[7,55,1],[8,57,0.5],[8.5,60,0.5],[9,64,0.5],[9.5,69,0.5],[10,64,0.5],[10.5,60,0.5],[11,57,1],[12,53,0.5],[12.5,57,0.5],[13,60,0.5],[13.5,65,0.5],[14,60,0.5],[14.5,57,0.5],[15,53,1]] }
+  ]};
+  return { id: 'off', tempo: 120, gain: 0, loop: 4, parts: [] };
+}
+function swirlFrameInset(id, w, h) {
+  const m = Math.min(w, h);
+  if (id === 'gold') return Math.round(m * 0.07);
+  if (id === 'polaroid') return { l: Math.round(w * 0.07), r: Math.round(w * 0.07), t: Math.round(h * 0.07), b: Math.round(h * 0.16) };
+  return 0;
+}
+function drawSwirlSticker(ctx, id, size) {
+  const s = size / 2;
+  ctx.save();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const star = (x, y, r, n, c) => {
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / n, rad = i % 2 ? r * 0.45 : r;
+      ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+  };
+  if (id === 'star') { star(0, 0, s, 5, '#ffd60a'); ctx.strokeStyle = '#e09f00'; ctx.lineWidth = Math.max(1, s / 12); ctx.stroke(); }
+  else if (id === 'heart') {
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.7);
+    ctx.bezierCurveTo(-s * 1.2, s * 0.05, -s * 0.7, -s * 0.95, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 0.7, -s * 0.95, s * 1.2, s * 0.05, 0, s * 0.7);
+    ctx.fillStyle = '#ff4d6d'; ctx.fill();
+  }
+  else if (id === 'rainbow') {
+    const cols = ['#ff4d6d', '#ff9f1c', '#ffd60a', '#70e000', '#00b4d8', '#7b2ff7'];
+    cols.forEach((c, i) => {
+      const rad = s * 0.9 - i * s * 0.13;
+      if (rad < s * 0.12) return;
+      ctx.beginPath(); ctx.lineWidth = Math.max(2, s * 0.13); ctx.strokeStyle = c;
+      ctx.arc(0, s * 0.4, rad, Math.PI, 0); ctx.stroke();
+    });
+  }
+  else if (id === 'unicorn') {
+    ctx.fillStyle = '#ffe4f2'; ctx.beginPath(); ctx.ellipse(0, s * 0.1, s * 0.62, s * 0.7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd6ec'; ctx.beginPath(); ctx.ellipse(-s * 0.42, -s * 0.55, s * 0.18, s * 0.28, -0.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s * 0.42, -s * 0.55, s * 0.18, s * 0.28, 0.4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c9f0ff'; ctx.beginPath(); ctx.moveTo(0, -s * 0.85); ctx.lineTo(s * 0.16, -s * 0.15); ctx.lineTo(-s * 0.16, -s * 0.15); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#7b2ff7'; ctx.lineWidth = Math.max(1, s / 16); ctx.beginPath(); ctx.moveTo(0, -s * 0.8); ctx.lineTo(0, -s * 0.2); ctx.stroke();
+    ctx.fillStyle = '#ff8fab';
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(s * 0.55, -s * 0.1 + i * s * 0.18, s * 0.16, s * 0.12, 0.5, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-s * 0.18, s * 0.05, s * 0.08, 0, 7); ctx.arc(s * 0.18, s * 0.05, s * 0.08, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff7aa2'; ctx.beginPath(); ctx.ellipse(0, s * 0.38, s * 0.16, s * 0.08, 0, 0, 7); ctx.fill();
+  }
+  else if (id === 'crown') {
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath(); ctx.moveTo(-s, s * 0.45); ctx.lineTo(-s, -s * 0.1); ctx.lineTo(-s * 0.5, s * 0.15); ctx.lineTo(0, -s * 0.7); ctx.lineTo(s * 0.5, s * 0.15); ctx.lineTo(s, -s * 0.1); ctx.lineTo(s, s * 0.45); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#e09f00'; ctx.lineWidth = Math.max(1, s / 14); ctx.stroke();
+    ctx.fillStyle = '#ff4d6d'; [[-s * 0.55, s * 0.05], [0, -s * 0.35], [s * 0.55, s * 0.05]].forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], s * 0.12, 0, 7); ctx.fill(); });
+  }
+  else if (id === 'cat') {
+    ctx.fillStyle = '#f4a261';
+    ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.62, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-s * 0.7, -s * 0.05); ctx.lineTo(-s * 0.35, -s * 0.95); ctx.lineTo(-s * 0.1, -s * 0.2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * 0.7, -s * 0.05); ctx.lineTo(s * 0.35, -s * 0.95); ctx.lineTo(s * 0.1, -s * 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffb4c8'; ctx.beginPath(); ctx.moveTo(-s * 0.55, -s * 0.15); ctx.lineTo(-s * 0.35, -s * 0.65); ctx.lineTo(-s * 0.22, -s * 0.15); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * 0.55, -s * 0.15); ctx.lineTo(s * 0.35, -s * 0.65); ctx.lineTo(s * 0.22, -s * 0.15); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-s * 0.22, s * 0.05, s * 0.09, 0, 7); ctx.arc(s * 0.22, s * 0.05, s * 0.09, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, s * 0.18); ctx.lineTo(-s * 0.1, s * 0.32); ctx.lineTo(s * 0.1, s * 0.32); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = Math.max(1, s / 18);
+    ctx.beginPath(); ctx.moveTo(-s * 0.1, s * 0.28); ctx.lineTo(-s * 0.7, s * 0.2); ctx.moveTo(-s * 0.1, s * 0.32); ctx.lineTo(-s * 0.7, s * 0.35);
+    ctx.moveTo(s * 0.1, s * 0.28); ctx.lineTo(s * 0.7, s * 0.2); ctx.moveTo(s * 0.1, s * 0.32); ctx.lineTo(s * 0.7, s * 0.35); ctx.stroke();
+  }
+  else if (id === 'paw') {
+    ctx.fillStyle = '#8d5524';
+    [[-s * 0.45, -s * 0.35], [s * 0.45, -s * 0.35], [-s * 0.15, -s * 0.7], [s * 0.15, -s * 0.7]].forEach(p => { ctx.beginPath(); ctx.ellipse(p[0], p[1], s * 0.22, s * 0.28, 0, 0, 7); ctx.fill(); });
+    ctx.beginPath(); ctx.ellipse(0, s * 0.25, s * 0.5, s * 0.42, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c38e5a'; ctx.beginPath(); ctx.ellipse(0, s * 0.3, s * 0.28, s * 0.22, 0, 0, 7); ctx.fill();
+  }
+  else if (id === 'butterfly') {
+    ctx.fillStyle = '#7b2ff7';
+    ctx.beginPath(); ctx.ellipse(-s * 0.4, -s * 0.2, s * 0.45, s * 0.4, -0.4, 0, 7); ctx.ellipse(s * 0.4, -s * 0.2, s * 0.45, s * 0.4, 0.4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8fab';
+    ctx.beginPath(); ctx.ellipse(-s * 0.35, s * 0.35, s * 0.32, s * 0.28, 0.3, 0, 7); ctx.ellipse(s * 0.35, s * 0.35, s * 0.32, s * 0.28, -0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.1, s * 0.7, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = Math.max(1, s / 16);
+    ctx.beginPath(); ctx.moveTo(0, -s * 0.6); ctx.quadraticCurveTo(-s * 0.3, -s * 1.05, -s * 0.15, -s); ctx.moveTo(0, -s * 0.6); ctx.quadraticCurveTo(s * 0.3, -s * 1.05, s * 0.15, -s); ctx.stroke();
+  }
+  else if (id === 'cupcake') {
+    ctx.fillStyle = '#8d5524'; ctx.beginPath(); ctx.moveTo(-s * 0.55, s * 0.05); ctx.lineTo(-s * 0.4, s * 0.75); ctx.lineTo(s * 0.4, s * 0.75); ctx.lineTo(s * 0.55, s * 0.05); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff8'; ctx.lineWidth = Math.max(1, s / 16);
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * s * 0.18, s * 0.1); ctx.lineTo(i * s * 0.14, s * 0.7); ctx.stroke(); }
+    ctx.fillStyle = '#ffb4d9'; ctx.beginPath(); ctx.ellipse(0, -s * 0.05, s * 0.7, s * 0.45, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, -s * 0.55, s * 0.16, 0, 7); ctx.fill();
+    ctx.fillStyle = '#70e000'; ctx.fillRect(-s * 0.04, -s * 0.85, s * 0.08, s * 0.22);
+  }
+  else if (id === 'flower') {
+    ctx.fillStyle = '#ff8fab';
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.beginPath(); ctx.ellipse(Math.cos(a) * s * 0.45, Math.sin(a) * s * 0.45, s * 0.32, s * 0.22, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(0, 0, s * 0.28, 0, 7); ctx.fill();
+  }
+  else if (id === 'sparkle') {
+    star(0, 0, s * 0.9, 4, '#fff4a8');
+    star(-s * 0.55, -s * 0.4, s * 0.35, 4, '#7b2ff7');
+    star(s * 0.6, s * 0.15, s * 0.28, 4, '#00b4d8');
+    star(s * 0.15, s * 0.65, s * 0.22, 4, '#ff8fab');
+  }
+  else if (id === 'sun') {
+    ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = Math.max(2, s / 8);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * s * 0.55, Math.sin(a) * s * 0.55); ctx.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95); ctx.stroke(); }
+    ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(0, 0, s * 0.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-s * 0.16, -s * 0.05, s * 0.07, 0, 7); ctx.arc(s * 0.16, -s * 0.05, s * 0.07, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = Math.max(1, s / 16); ctx.beginPath(); ctx.arc(0, s * 0.08, s * 0.2, 0.2, Math.PI - 0.2); ctx.stroke();
+  }
+  else if (id === 'moon') {
+    ctx.fillStyle = '#ffe9a8';
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.75, 0, 7);
+    ctx.arc(s * 0.32, -s * 0.15, s * 0.55, 0, 7, true);
+    ctx.fill();
+    ctx.fillStyle = '#f7d48a'; ctx.beginPath(); ctx.arc(-s * 0.2, s * 0.2, s * 0.12, 0, 7); ctx.arc(-s * 0.05, -s * 0.35, s * 0.08, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawSwirlFrame(ctx, id, w, h) {
+  if (!id || id === 'none') return;
+  ctx.save();
+  const m = Math.min(w, h), t = Math.max(8, Math.round(m * 0.035));
+  if (id === 'rainbow') {
+    const cols = ['#ff4d6d', '#ff9f1c', '#ffd60a', '#70e000', '#00b4d8', '#7b2ff7'];
+    cols.forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = t; ctx.strokeRect(t / 2 + i * t, t / 2 + i * t, w - t - i * 2 * t, h - t - i * 2 * t); });
+  } else if (id === 'polka') {
+    const band = t * 3; ctx.fillStyle = '#fff0f8';
+    ctx.fillRect(0, 0, w, band); ctx.fillRect(0, h - band, w, band); ctx.fillRect(0, 0, band, h); ctx.fillRect(w - band, 0, band, h);
+    const dots = ['#ff4d6d', '#7b2ff7', '#00b4d8', '#ffd60a', '#70e000'];
+    const step = band * 0.9;
+    for (let x = band * 0.4; x < w; x += step) for (const y of [band * 0.5, h - band * 0.5]) {
+      ctx.beginPath(); ctx.fillStyle = dots[Math.round(x / step) % dots.length]; ctx.arc(x, y, band * 0.22, 0, 7); ctx.fill();
+    }
+    for (let y = band * 0.4; y < h; y += step) for (const x of [band * 0.5, w - band * 0.5]) {
+      ctx.beginPath(); ctx.fillStyle = dots[Math.round(y / step) % dots.length]; ctx.arc(x, y, band * 0.22, 0, 7); ctx.fill();
+    }
+  } else if (id === 'gold') {
+    const inn = swirlFrameInset('gold', w, h);
+    const band = (c) => { ctx.fillStyle = c; ctx.fillRect(0, 0, w, inn); ctx.fillRect(0, h - inn, w, inn); ctx.fillRect(0, 0, inn, h); ctx.fillRect(w - inn, 0, inn, h); };
+    band('#c9a227');
+    ctx.fillStyle = '#f4d35e';
+    const o = Math.round(inn * 0.25);
+    ctx.fillRect(o, o, w - o * 2, inn - o); ctx.fillRect(o, h - inn, w - o * 2, inn - o);
+    ctx.fillRect(o, o, inn - o, h - o * 2); ctx.fillRect(w - inn, o, inn - o, h - o * 2);
+    ctx.strokeStyle = '#8a6a12'; ctx.lineWidth = Math.max(2, inn * 0.15); ctx.strokeRect(inn * 0.15, inn * 0.15, w - inn * 0.3, h - inn * 0.3);
+    ctx.strokeStyle = '#fff6'; ctx.lineWidth = 2; ctx.strokeRect(inn, inn, w - inn * 2, h - inn * 2);
+  } else if (id === 'polaroid') {
+    const inn = swirlFrameInset('polaroid', w, h);
+    ctx.fillStyle = '#f7f4ef';
+    ctx.fillRect(0, 0, w, inn.t); ctx.fillRect(0, h - inn.b, w, inn.b); ctx.fillRect(0, 0, inn.l, h); ctx.fillRect(w - inn.r, 0, inn.r, h);
+    ctx.strokeStyle = '#d5cbb8'; ctx.lineWidth = 2; ctx.strokeRect(inn.l, inn.t, w - inn.l - inn.r, h - inn.t - inn.b);
+  } else if (id === 'stars') {
+    const cols = ['#ffd60a', '#fff', '#7b2ff7', '#00b4d8'];
+    const band = t * 2.2; ctx.fillStyle = '#1a1238cc';
+    ctx.fillRect(0, 0, w, band); ctx.fillRect(0, h - band, w, band); ctx.fillRect(0, 0, band, h); ctx.fillRect(w - band, 0, band, h);
+    const stamp = (x, y, r, i) => {
+      ctx.save(); ctx.translate(x, y);
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4, rad = k % 2 ? r * 0.4 : r; ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rad, Math.sin(a) * rad); }
+      ctx.closePath(); ctx.fillStyle = cols[i % cols.length]; ctx.fill(); ctx.restore();
+    };
+    let i = 0;
+    for (let x = band * 0.5; x < w; x += band * 0.9) { stamp(x, band * 0.5, band * 0.28, i++); stamp(x, h - band * 0.5, band * 0.28, i++); }
+    for (let y = band * 1.3; y < h - band; y += band * 0.9) { stamp(band * 0.5, y, band * 0.28, i++); stamp(w - band * 0.5, y, band * 0.28, i++); }
+  } else if (id === 'scallop') {
+    const band = t * 2.4, cols = ['#ffd6e8', '#d6f0ff', '#e7ffd6', '#fff0c6'];
+    const scallop = (along, n, get) => {
+      for (let i = 0; i < n; i++) {
+        const p = (i + 0.5) / n, c = get(p, i);
+        ctx.beginPath(); ctx.fillStyle = cols[i % cols.length]; ctx.arc(c.x, c.y, band * 0.55, 0, 7); ctx.fill();
+      }
+    };
+    const nX = Math.max(6, Math.round(w / (band * 1.1))), nY = Math.max(6, Math.round(h / (band * 1.1)));
+    scallop('x', nX, (p) => ({ x: p * w, y: band * 0.35 }));
+    scallop('x', nX, (p) => ({ x: p * w, y: h - band * 0.35 }));
+    scallop('y', nY, (p) => ({ x: band * 0.35, y: p * h }));
+    scallop('y', nY, (p) => ({ x: w - band * 0.35, y: p * h }));
+  } else if (id === 'neon') {
+    const cols = ['#ff2bd6', '#2bfff2', '#b84dff'];
+    cols.forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 18 - i * 4;
+      ctx.lineWidth = t * (1.4 - i * 0.3);
+      const p = t * 1.2 + i * t * 0.8;
+      ctx.strokeRect(p, p, w - p * 2, h - p * 2);
+    });
+    ctx.shadowBlur = 0;
+  } else if (id === 'floral') {
+    const vine = (pts) => {
+      ctx.strokeStyle = '#2f9e44'; ctx.lineWidth = Math.max(2, t * 0.45); ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    };
+    const flower = (x, y, r, c) => {
+      ctx.fillStyle = c;
+      for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.4, r * 0.25, a, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(x, y, r * 0.25, 0, 7); ctx.fill();
+    };
+    const pad = t * 1.3;
+    vine([[pad, pad], [w / 2, pad * 0.7], [w - pad, pad]]);
+    vine([[pad, h - pad], [w / 2, h - pad * 0.7], [w - pad, h - pad]]);
+    vine([[pad, pad], [pad * 0.7, h / 2], [pad, h - pad]]);
+    vine([[w - pad, pad], [w - pad * 0.7, h / 2], [w - pad, h - pad]]);
+    const blooms = ['#ff4d6d', '#7b2ff7', '#ff8fab', '#00b4d8', '#ff9f1c'];
+    [[pad, pad], [w / 2, pad * 0.8], [w - pad, pad], [pad, h / 2], [w - pad, h / 2], [pad, h - pad], [w / 2, h - pad * 0.8], [w - pad, h - pad]].forEach((p, i) => flower(p[0], p[1], t * 1.1, blooms[i % blooms.length]));
+  }
+  ctx.restore();
+}
+// ----- END SWIRL_SHOW -----
+
 
 // ---------- FILTERS: live preview in the editor, then Apply (undoable!) ----------
 let fxSnap = null, fxPick = 'none';
@@ -1451,15 +1815,18 @@ function ssDraw(cv, src, filterId, cb) {
   };
   im.src = src;
 }
+function ssTransId() { return swirlPickTransition(prefs.ssTrans || 'fade'); }
 function ssShow(i) {
   const n = ss.list.length; if (!n) return; ss.at = (i + n) % n;
   const d = ss.list[ss.at], front = document.getElementById(ss.flip ? 'ssA' : 'ssB'), back = document.getElementById(ss.flip ? 'ssB' : 'ssA');
   ss.flip = !ss.flip;
-  front.classList.remove('kb', 'show'); void front.offsetWidth;
-  ssDraw(front, d.full || d.thumb, ssFilterId(), () => { front.classList.add('show', 'kb'); back.classList.remove('show'); });
+  const trans = ssTransId();
+  front.className = ''; void front.offsetWidth;
+  ssDraw(front, d.full || d.thumb, ssFilterId(), () => { front.classList.add('show', 'ss-' + trans); back.classList.remove('show'); });
   document.getElementById('ssCount').textContent = (ss.at + 1) + ' / ' + n;
   document.getElementById('ssCount').dataset.at = String(ss.at);
   document.getElementById('ssCount').dataset.id = d.id;
+  document.getElementById('ssCount').dataset.trans = trans;
   clearTimeout(ss.timer); if (ss.playing) ss.timer = setTimeout(() => ssShow(ss.at + 1), 4000);
 }
 function ssBuildFxBar() {
@@ -1476,14 +1843,203 @@ document.getElementById('ssBtn').onclick = async () => {
   if (!all.length) { toast(t('ssEmpty')); return; }
   if (!show.length) { toast(t('ssNone')); return; }
   ss.list = show; ss.playing = true; document.getElementById('ssPlay').textContent = '⏸️';
-  ssBuildFxBar();
+  ssBuildFxBar(); ssBuildMusicTray(); ssBuildTransTray(); ssMarkMusic();
+  ensureAudio(); startSlideshowMusic();
   document.getElementById('slideshow').classList.add('open'); ssShow(0);
 };
-function ssClose() { clearTimeout(ss.timer); document.getElementById('slideshow').classList.remove('open'); document.querySelectorAll('#slideshow canvas').forEach(i => i.classList.remove('show', 'kb')); }
+function ssClose() { clearTimeout(ss.timer); stopSlideshowMusic(); closeSsTrays(); document.getElementById('slideshow').classList.remove('open', 'tray-open'); document.querySelectorAll('#slideshow canvas').forEach(i => i.className = ''); }
 document.getElementById('ssClose').onclick = ssClose;
 document.getElementById('ssNext').onclick = () => ssShow(ss.at + 1);
 document.getElementById('ssPrev').onclick = () => ssShow(ss.at - 1);
 document.getElementById('ssPlay').onclick = () => { ss.playing = !ss.playing; document.getElementById('ssPlay').textContent = ss.playing ? '⏸️' : '▶️'; if (ss.playing) ssShow(ss.at); };
+
+function closeSsTrays() {
+  document.getElementById('ssMusicTray').classList.remove('open');
+  document.getElementById('ssTransTray').classList.remove('open');
+  document.getElementById('slideshow').classList.remove('tray-open');
+}
+function placeSsTrays() {
+  const bar = document.querySelector('#slideshow .ssBar'), trays = document.querySelectorAll('.ssTray');
+  if (innerHeight <= 430) {
+    trays.forEach(t => { t.style.top = Math.max(44, 0) + 'px'; t.style.bottom = 'auto'; });
+    return;
+  }
+  const gap = Math.max(8, Math.round(innerHeight - (bar ? bar.getBoundingClientRect().top : innerHeight - 60) + 8));
+  trays.forEach(t => { t.style.top = 'auto'; t.style.bottom = gap + 'px'; });
+}
+function openSsTray(id) {
+  const el = document.getElementById(id), was = el.classList.contains('open');
+  closeSsTrays();
+  if (was) return;
+  placeSsTrays();
+  el.classList.add('open');
+  document.getElementById('slideshow').classList.add('tray-open');
+}
+function ssBuildMusicTray() {
+  const box = document.getElementById('ssMusicTray'); box.innerHTML = '';
+  const cur = prefs.ssMusic || 'off';
+  for (const tr of SWIRL_TRACKS) {
+    const b = document.createElement('button'); b.className = 'tool' + (tr.id === cur ? ' active' : ''); b.dataset.track = tr.id;
+    b.innerHTML = tr.emoji + ' <span data-t="' + tr.key + '">' + t(tr.key) + '</span>';
+    b.onclick = () => { prefs.ssMusic = tr.id; prefs.ssMuted = tr.id === 'off' ? true : false; savePrefs(); ssMarkMusic(); startSlideshowMusic(); ssBuildMusicTray(); closeSsTrays(); };
+    box.appendChild(b);
+  }
+}
+function ssBuildTransTray() {
+  const box = document.getElementById('ssTransTray'); box.innerHTML = '';
+  const cur = prefs.ssTrans || 'fade';
+  for (const tr of SWIRL_TRANS) {
+    const b = document.createElement('button'); b.className = 'tool' + (tr.id === cur ? ' active' : ''); b.dataset.trans = tr.id;
+    b.innerHTML = tr.emoji + ' <span data-t="' + tr.key + '">' + t(tr.key) + '</span>';
+    b.onclick = () => { prefs.ssTrans = tr.id; savePrefs(); ssBuildTransTray(); closeSsTrays(); if (ss.list.length) ssShow(ss.at); };
+    box.appendChild(b);
+  }
+}
+function ssMarkMusic() {
+  const muted = !!prefs.ssMuted || (prefs.ssMusic || 'off') === 'off';
+  const btn = document.getElementById('ssMuteBtn');
+  btn.textContent = muted ? '🔇' : '🔊';
+  btn.title = muted ? t('ssUnmute') : t('ssMute');
+}
+document.getElementById('ssMusicBtn').onclick = () => { ensureAudio(); openSsTray('ssMusicTray'); };
+document.getElementById('ssTransBtn').onclick = () => openSsTray('ssTransTray');
+document.getElementById('ssMuteBtn').onclick = () => {
+  ensureAudio();
+  prefs.ssMuted = !prefs.ssMuted;
+  if (!prefs.ssMuted && (!prefs.ssMusic || prefs.ssMusic === 'off')) prefs.ssMusic = 'bossa';
+  savePrefs(); ssMarkMusic(); startSlideshowMusic(); ssBuildMusicTray();
+};
+
+let musicNodes = [], musicTimer = null, musicGen = 0;
+function ensureAudio() {
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) {}
+  return AC;
+}
+function stopSlideshowMusic() {
+  musicGen++;
+  clearTimeout(musicTimer); musicTimer = null;
+  musicNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+  musicNodes = [];
+}
+function startSlideshowMusic() {
+  stopSlideshowMusic();
+  const ac = ensureAudio(); if (!ac) return;
+  if (prefs.ssMuted || !prefs.ssMusic || prefs.ssMusic === 'off') return;
+  const pat = swirlMusicPattern(prefs.ssMusic);
+  if (!pat.parts.length) return;
+  const gen = musicGen, beat = 60 / pat.tempo;
+  const master = ac.createGain(); master.gain.value = pat.gain; master.connect(ac.destination);
+  const sched = (when) => {
+    if (gen !== musicGen) return;
+    const t0 = when;
+    pat.parts.forEach(part => {
+      part.notes.forEach(n => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = part.wave; o.frequency.value = swirlMidiHz(n[1]);
+        const at = t0 + n[0] * beat, dur = n[2] * beat;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(1, at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(g); g.connect(master);
+        o.start(at); o.stop(at + dur + 0.05);
+        musicNodes.push(o);
+      });
+    });
+    const loopDur = pat.loop * beat * 1000;
+    musicTimer = setTimeout(() => sched(ac.currentTime + 0.04), loopDur - 40);
+  };
+  sched(ac.currentTime + 0.05);
+}
+
+// ---------- STICKERS picker (original canvas art, uses the same floating placement) ----------
+function stickerThumb(id) {
+  const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+  const g = c.getContext('2d'); g.translate(48, 48); drawSwirlSticker(g, id, 72);
+  return c;
+}
+function buildStickerGrid() {
+  const box = document.getElementById('stickerGrid'); box.innerHTML = '';
+  for (const s of SWIRL_STICKERS) {
+    const b = document.createElement('button'); b.className = 'tool' + (stickerArt === s.id ? ' active' : ''); b.dataset.sticker = s.id;
+    b.appendChild(stickerThumb(s.id));
+    const lab = document.createElement('span'); lab.dataset.t = s.key; lab.textContent = t(s.key); b.appendChild(lab);
+    b.onclick = () => pickSticker(s.id);
+    box.appendChild(b);
+  }
+}
+function pickSticker(id) {
+  stickerArt = id; document.getElementById('stampIcon').textContent = (SWIRL_STICKERS.find(s => s.id === id) || {}).emoji || '⭐';
+  tool = 'stamp';
+  document.querySelectorAll('[data-tool]').forEach(x => x.classList.remove('active'));
+  document.getElementById('stampBtn').classList.add('active');
+  document.querySelectorAll('#stickerGrid .tool').forEach(b => b.classList.toggle('active', b.dataset.sticker === id));
+  if (floating) { floating.art = id; drawGuide(); }
+  document.getElementById('stickerPop').classList.remove('open');
+  document.getElementById('stickerSize').blur();
+  sfx('pop');
+}
+function openStickers() {
+  closePanels();
+  document.getElementById('stickerSize').value = Math.max(16, Math.min(180, size * 2));
+  buildStickerGrid();
+  document.getElementById('stickerPop').classList.add('open');
+}
+document.getElementById('stickerBtn').onclick = openStickers;
+document.getElementById('stickerClose').onclick = () => { document.getElementById('stickerPop').classList.remove('open'); document.getElementById('stickerSize').blur(); };
+document.getElementById('stickerSize').oninput = e => { size = Math.max(4, Math.round(+e.target.value / 2)); document.getElementById('size').value = size; if (floating) { floating.fs = Math.round(16 + size * 1.1); drawGuide(); } };
+
+// ---------- FRAMES: live preview, then Apply (undoable) ----------
+let frSnap = null, frPick = 'none';
+function frClose() { document.getElementById('framePop').classList.remove('open'); }
+function frPreview() {
+  const cv = document.getElementById('frPreview'); if (!frSnap) return;
+  cv.width = frSnap.width; cv.height = frSnap.height;
+  const g = cv.getContext('2d');
+  const inset = swirlFrameInset(frPick, cv.width, cv.height);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  if (inset && typeof inset === 'object') g.drawImage(frSnap, inset.l, inset.t, cv.width - inset.l - inset.r, cv.height - inset.t - inset.b);
+  else if (inset) g.drawImage(frSnap, inset, inset, cv.width - inset * 2, cv.height - inset * 2);
+  else g.drawImage(frSnap, 0, 0);
+  drawSwirlFrame(g, frPick, cv.width, cv.height);
+  document.querySelectorAll('#frGrid .tool').forEach(b => b.classList.toggle('active', b.dataset.frame === frPick));
+}
+function buildFrameGrid() {
+  const box = document.getElementById('frGrid'); box.innerHTML = '';
+  for (const f of SWIRL_FRAMES) {
+    const b = document.createElement('button'); b.className = 'tool' + (f.id === frPick ? ' active' : ''); b.dataset.frame = f.id;
+    b.innerHTML = f.emoji + ' <span data-t="' + f.key + '">' + t(f.key) + '</span>';
+    b.onclick = () => { frPick = f.id; frPreview(); };
+    box.appendChild(b);
+  }
+}
+document.getElementById('frameBtn').onclick = () => {
+  bakeSticker(); closePanels();
+  const src = document.createElement('canvas'), w = Math.min(480, canvas.width), h = Math.max(1, Math.round(w * canvas.height / canvas.width));
+  src.width = w; src.height = h; composite(src.getContext('2d'), w, h);
+  frSnap = src; frPick = 'none'; buildFrameGrid();
+  document.getElementById('framePop').classList.add('open'); frPreview();
+};
+document.getElementById('frCancel').onclick = frClose;
+document.getElementById('frApply').onclick = () => {
+  if (!frPick || frPick === 'none') { frClose(); return; }
+  saveUndo([0, 1]);
+  const W = canvas.width, H = canvas.height, inset = swirlFrameInset(frPick, W, H);
+  if (inset) {
+    for (const L of [0, 1]) {
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').drawImage(layers[L].cv, 0, 0);
+      const g = layers[L].g; g.clearRect(0, 0, W, H);
+      if (typeof inset === 'object') g.drawImage(tmp, inset.l, inset.t, W - inset.l - inset.r, H - inset.t - inset.b);
+      else g.drawImage(tmp, inset, inset, W - inset * 2, H - inset * 2);
+    }
+  }
+  setLayer(1); showLayer(1, true);
+  drawSwirlFrame(layers[1].g, frPick, W, H);
+  rec(); frClose(); toast(t('fxApply') + '! 🖼️'); sfx('tada');
+};
+
 function ssOrderClose() { document.getElementById('ssOrderPop').classList.remove('open'); }
 function markSsModes() {
   document.querySelectorAll('#ssModeRow .tool').forEach(b => b.classList.toggle('active', b.dataset.ssmode === (prefs.ssMode || 'newest')));
@@ -1568,8 +2124,13 @@ document.getElementById('ssModeRow').onclick = e => {
 };
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    if (document.getElementById('slideshow').classList.contains('open')) { ssClose(); return; }
+    if (document.getElementById('slideshow').classList.contains('open')) {
+      if (document.querySelector('#slideshow .ssTray.open')) { closeSsTrays(); return; }
+      ssClose(); return;
+    }
     if (document.getElementById('filterPop').classList.contains('open')) { fxClose(); return; }
+    if (document.getElementById('framePop').classList.contains('open')) { frClose(); return; }
+    if (document.getElementById('stickerPop').classList.contains('open')) { document.getElementById('stickerPop').classList.remove('open'); return; }
     if (document.getElementById('ssOrderPop').classList.contains('open')) { ssOrderClose(); return; }
   }
   if (!document.getElementById('slideshow').classList.contains('open')) return;
@@ -1671,7 +2232,7 @@ function stickerDown(p) {
     if (hit) { stickerDrag = { mode: hit, from: p, x: floating.x, y: floating.y }; return; }
     bakeSticker();
   }
-  floating = { x: p.x, y: p.y, fs: Math.round(16 + size * 1.1), ch: stamp };
+  floating = { x: p.x, y: p.y, fs: Math.round(16 + size * 1.1), ch: stamp, art: stickerArt };
   stickerDrag = { mode: 'move', from: p, x: p.x, y: p.y };
   sfx('pop'); drawGuide();
   if (!stickerHintShown) { stickerHintShown = true; toast(t('stickerHint')); }
@@ -1687,8 +2248,12 @@ function drawFloating() {
   for (const k of sides()) {
     const q = T(k, f), m = mats()[k];
     gctx.save(); gctx.translate(q.x, q.y); gctx.transform(m[0], m[2], m[1], m[3], 0, 0);
-    gctx.font = `${f.fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.fillText(f.ch, 0, 0); gctx.restore();
+    if (f.art) drawSwirlSticker(gctx, f.art, f.fs);
+    else {
+      gctx.font = `${f.fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.fillText(f.ch, 0, 0);
+    }
+    gctx.restore();
   }
   gctx.save(); gctx.setLineDash([7, 5]); gctx.strokeStyle = '#7b2ff7'; gctx.lineWidth = 2 / zoom; gctx.strokeRect(f.x - h, f.y - h, 2*h, 2*h); gctx.setLineDash([]);
   const knob = (x, y, fill, txt) => {
@@ -1702,11 +2267,11 @@ function bakeSticker() {
   if (!floating) return;
   const f = floating; floating = null; stickerDrag = null;
   saveUndo(); stencilStart();
-  for (const k of sides()) placeStamp(T(k, f), k, Math.round(f.fs), f.ch);
+  for (const k of sides()) placeStamp(T(k, f), k, Math.round(f.fs), f.ch, f.art);
   afterDraw(); stencilBase = stencilWet = null; drawGuide(); rec();
 }
 addEventListener('keydown', e => {
-  if (!floating || e.target.tagName === 'INPUT') return;
+  if (!floating || (e.target.tagName === 'INPUT' && e.target.offsetParent)) return;
   if (e.key === 'Enter') bakeSticker();
   if (e.key === 'Escape' || e.key === 'Delete' || e.key === 'Backspace') { floating = null; drawGuide(); }
 });

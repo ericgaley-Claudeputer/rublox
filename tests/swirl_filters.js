@@ -55,8 +55,9 @@ test('new slideshow keys are optional and old swirlPrefs still work', () => {
 test('filter and order words exist in English, Spanish, French and German', () => {
   const keys = ['filters', 'fxTip', 'fxApply', 'fxNone', 'fxRainbow', 'fxPastel', 'fxVintage', 'fxNeon', 'fxComic', 'fxSunset', 'fxOcean', 'fxBw', 'fxPixel', 'fxSparkle', 'fxInvert', 'ssOrder', 'ssOrderTip', 'ssNewest', 'ssOldest', 'ssCustom', 'ssReset', 'ssEarlier', 'ssLater', 'ssIn', 'ssOut', 'ssSelectAll', 'ssClearAll', 'ssPickCount', 'ssDrag', 'ssNone'];
   assert.match(paint, /const MORE3 = \{/);
+  const more3 = paint.split('const MORE3 = {')[1].split('const prefs')[0];
   for (const lang of ['en', 'es', 'fr', 'de']) {
-    const block = paint.split(lang + ': {')[paint.split(lang + ': {').length - 1].slice(0, 2500);
+    const block = more3.split(lang + ': {')[1].slice(0, 2500);
     for (const k of keys) assert.match(block, new RegExp(k + ":'"), lang + ' missing ' + k);
   }
 });
