@@ -13,6 +13,13 @@
       emoji: '🎵',
       tag: 'Make cozy bossa beats with cute dancing critters — tap the pads and jam!',
       href: 'bossa-beat-box/'
+    },
+    {
+      id: 'sticker-studio',
+      name: 'Sticker Studio',
+      emoji: '🎀',
+      tag: 'Dress up cute pals and build a sticker scene — save it and download a PNG!',
+      href: 'sticker-studio/'
     }
   ];
   function otherGameHref(g){
@@ -136,7 +143,60 @@
     ctx.fillRect(230, h * 0.66, 16, 28);
     ctx.beginPath(); ctx.arc(238, h * 0.64, 10, 0, 7); ctx.fill();
   }
+  function drawStickerStudioThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#9be7ff'); sky.addColorStop(0.55, '#ffe6f0'); sky.addColorStop(1, '#b8f2c0');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // sun
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath(); ctx.arc(w - 40, 32, 18, 0, 7); ctx.fill();
+    // rainbow
+    const cols = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff'];
+    cols.forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(w * 0.28, h * 0.72, 54 - i * 6, Math.PI, 0);
+      ctx.stroke();
+    });
+    // meadow
+    ctx.fillStyle = '#7dcf6b';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    // girl pal
+    ctx.fillStyle = '#ffb4d0';
+    ctx.beginPath(); ctx.arc(w * 0.62, h * 0.5, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8fab';
+    ctx.fillRect(w * 0.62 - 12, h * 0.58, 24, 28);
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath(); ctx.moveTo(w * 0.62 - 10, h * 0.38); ctx.lineTo(w * 0.62, h * 0.28); ctx.lineTo(w * 0.62 + 10, h * 0.38); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(w * 0.62 - 5, h * 0.48, 2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.62 + 5, h * 0.48, 2, 0, 7); ctx.fill();
+    // cat pal
+    ctx.fillStyle = '#ffc2a8';
+    ctx.beginPath(); ctx.arc(w * 0.78, h * 0.66, 12, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * 0.78 - 10, h * 0.58); ctx.lineTo(w * 0.78 - 4, h * 0.62); ctx.lineTo(w * 0.78 - 8, h * 0.68); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w * 0.78 + 10, h * 0.58); ctx.lineTo(w * 0.78 + 4, h * 0.62); ctx.lineTo(w * 0.78 + 8, h * 0.68); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(w * 0.78 - 4, h * 0.64, 1.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.78 + 4, h * 0.64, 1.6, 0, 7); ctx.fill();
+    // stickers
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); ctx.arc(w * 0.18, h * 0.28, 7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath();
+    const sx = w * 0.46, sy = 28;
+    ctx.moveTo(sx, sy - 8);
+    for (let i = 1; i < 5; i++){
+      const a = -Math.PI / 2 + i * Math.PI * 0.8;
+      ctx.lineTo(sx + Math.cos(a) * 8, sy + Math.sin(a) * 8);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(w * 0.34, 34, 10, 0, 7); ctx.arc(w * 0.34 + 10, 36, 8, 0, 7); ctx.fill();
+  }
   function drawOtherGameThumb(g, ctx, w, h){
+    if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
     if (g && g.id === 'rublox') return drawRubloxThumb(ctx, w, h);
     return drawSwirlPaintThumb(ctx, w, h);
@@ -264,11 +324,23 @@
     } catch (e){}
     return 0;
   }
+  function tessaStickerSceneCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'stickerStudioV1');
+      raw = tessaReadJson(raw);
+      if (!raw) return 0;
+      if (Array.isArray(raw.scenes)) return raw.scenes.length;
+      if (raw.bg && Array.isArray(raw.items)) return 1;
+      return 0;
+    } catch (e){}
+    return 0;
+  }
   function tessaCountsFromStore(store){
     const counts = {
       coins: tessaCoinCount(store),
       pets: tessaPetCount(store),
       bossa: tessaBossaLoopCount(store),
+      sticker: tessaStickerSceneCount(store),
       swirl: null
     };
     if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
@@ -316,6 +388,9 @@
     } else if (g && g.id === 'bossa-beat-box'){
       if (counts.bossa > 0) bits.push('<span class="tcbadge">🎶 ' + counts.bossa + ' loop' + (counts.bossa === 1 ? '' : 's') + ' saved</span>');
       else if (counts.bossa === 0) bits.push('<span class="tcbadge tcbadge-empty">🎶 Make a beat!</span>');
+    } else if (g && g.id === 'sticker-studio'){
+      if (counts.sticker > 0) bits.push('<span class="tcbadge">🎀 ' + counts.sticker + ' scene' + (counts.sticker === 1 ? '' : 's') + '</span>');
+      else if (counts.sticker === 0) bits.push('<span class="tcbadge tcbadge-empty">🎀 Make a scene!</span>');
     }
     return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
   }
@@ -692,8 +767,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaBadgeHtml, tessaCountsFromStore,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawStickerStudioThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaStickerSceneCount, tessaBadgeHtml, tessaCountsFromStore,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild

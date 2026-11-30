@@ -149,3 +149,38 @@ test('the Bossa Beat Box thumbnail drawer runs without a DOM', () => {
   OG.drawOtherGameThumb({id:'bossa-beat-box'}, ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+
+test('the list includes Sticker Studio hosted under sticker-studio/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'sticker-studio');
+  assert.ok(g);
+  assert.equal(g.name, 'Sticker Studio');
+  assert.equal(g.emoji, '🎀');
+  assert.match(g.tag, /dress|sticker|scene/i);
+  assert.equal(OG.otherGameHref(g), 'sticker-studio/');
+  const game = fs.readFileSync(path.join(ROOT, 'sticker-studio/index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(ROOT, 'sticker-studio/engine.js'), 'utf8');
+  assert.ok(game.includes(engine.replace(/\n$/, '')), 'engine.js is inlined in the game page');
+  assert.match(game, /<title>Sticker Studio<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /Sunny Meadow/);
+  assert.match(game, /stickerStudioV1/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+  assert.doesNotMatch(html.slice(html.indexOf('const GAMES = ['), html.indexOf('\n];', html.indexOf('const GAMES = ['))), /sticker-studio/);
+});
+
+test('the Sticker Studio thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, arc(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawStickerStudioThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'sticker-studio'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
