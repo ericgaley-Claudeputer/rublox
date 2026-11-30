@@ -87,3 +87,15 @@ test('the thumbnail drawer runs without a DOM', () => {
   OG.drawSwirlPaintThumb(ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+test('hero actions use a wrapping flex/grid and Swirl Paint keeps Back to Rublox clear of tools', () => {
+  assert.match(html, /class="hero-actions"/);
+  assert.match(html, /\.hero-actions\{display:flex;flex-wrap:wrap/);
+  assert.match(html, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  // Color of the day sits at the bottom so it cannot cover the header Back link or tools
+  assert.match(paint, /id="stage"[\s\S]*id="cotdPop"/);
+  assert.match(paint, /#cotdPop \{[^}]*position:absolute/);
+  assert.match(paint, /#cotdPop \{[^}]*top:12px/);
+  assert.doesNotMatch(paint, /#cotdPop \{[^}]*top:18px/);
+  assert.match(paint, /body:has\(#home:not\(\[style\*="display: none"\]\)\) header \{ visibility:hidden/);
+});
