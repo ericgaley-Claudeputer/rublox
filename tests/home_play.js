@@ -63,9 +63,9 @@ function makeEl(id){
   return el;
 }
 
-test('BUILD is 2026.11.30-7 and matches version.json', () => {
-  assert.ok(src.includes("const BUILD = '2026.11.30-7'"));
-  assert.strictEqual(version.build, '2026.11.30-7');
+test('BUILD is 2026.11.30-8 and matches version.json', () => {
+  assert.ok(src.includes("const BUILD = '2026.11.30-8'"));
+  assert.strictEqual(version.build, '2026.11.30-8');
 });
 
 
@@ -357,9 +357,10 @@ test('a fresh profile still asks for a name and draws the avatar after the games
   assert.ok(start >= 0);
   const boot = src.slice(start, src.indexOf('</script>', start));
   assert.ok(boot.includes('try { buildGames(); }'));
-  assert.ok(boot.includes('drawBig()') && boot.includes('drawChip()') && boot.includes('if (!player) askName()'));
-  assert.ok(boot.indexOf('buildGames()') < boot.indexOf('if (!player) askName()'));
-  assert.ok(boot.indexOf('drawBig()') < boot.indexOf('if (!player) askName()'));
+  assert.ok(boot.includes('drawBig()') && boot.includes('drawChip()') && boot.includes('askName()'));
+  assert.ok(boot.includes("if (!player && !(typeof tessaHomeIsOpen === 'function' && tessaHomeIsOpen())) askName()") || boot.includes('if (!player) askName()'));
+  assert.ok(boot.indexOf('buildGames()') < boot.indexOf('askName()'));
+  assert.ok(boot.indexOf('drawBig()') < boot.indexOf('askName()'));
 });
 
 

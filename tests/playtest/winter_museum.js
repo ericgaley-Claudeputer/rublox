@@ -27,7 +27,7 @@ async function boot(how){
   const page = await ctx.newPage();
   const errs = [];
   L.watch(page, errs);
-  await page.goto(url);
+  await page.goto(L.hubUrl(url));
   await page.waitForSelector('#grid .card');
   await page.fill('#nameIn', 'T');
   await page.click('#nameOk');

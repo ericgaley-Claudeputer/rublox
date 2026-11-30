@@ -192,7 +192,7 @@ async function seedAndHang(p){
   }
 
   // Reload without the fixture hash so persist is the real save path
-  await p.goto(base);
+  await p.goto(L.hubUrl(base));
   const nm = await p.$('#nameIn');
   if (nm && await nm.isVisible()){ await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
   await p.waitForTimeout(400);

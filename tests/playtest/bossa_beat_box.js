@@ -22,7 +22,7 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
   await ctx.addInitScript({ path: path.join(__dirname, 'fakepad.js') });
   const p = await ctx.newPage();
   const errs = []; L.watch(p, errs);
-  await p.goto(url);
+  await p.goto(L.hubUrl(url));
   await p.waitForSelector('#grid .card');
   const nm = await p.$('#nameIn');
   if (nm && await nm.isVisible()){ await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
@@ -67,7 +67,7 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
   }));
   console.log('game', JSON.stringify(info));
   if (info.title !== 'Bossa Beat Box') fail('title', info);
-  if (!info.back.length || info.back.some(b => b.href !== '../' || !/Back to Rublox/.test(b.text))) fail('back links', info);
+  if (!info.back.length || info.back.some(b => b.href !== '../' || !/Tessa's Home/.test(b.text))) fail('back links', info);
   if (info.pads !== 48) fail('pad count', info);
   if (!/width=device-width/.test(info.viewport || '') || !/viewport-fit=cover/.test(info.viewport || '')) fail('viewport', info);
   if (!info.tracks.includes('Chill Bossa Guitar')) fail('instruments', info);

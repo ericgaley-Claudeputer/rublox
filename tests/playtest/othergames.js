@@ -22,7 +22,7 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
   await ctx.addInitScript({ path: path.join(__dirname, 'fakepad.js') });
   const p = await ctx.newPage();
   const errs = []; L.watch(p, errs);
-  await p.goto(url);
+  await p.goto(L.hubUrl(url));
   await p.waitForSelector('#grid .card');
   const nm = await p.$('#nameIn');
   if (nm && await nm.isVisible()){ await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
@@ -84,7 +84,7 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
   }));
   console.log('paint', JSON.stringify(paint));
   if (paint.title !== 'Swirl Paint') fail('title', paint);
-  if (paint.back.length < 2 || paint.back.some(b => b.href !== '../' || !/Back to Rublox/.test(b.text))) fail('back links', paint);
+  if (paint.back.length < 2 || paint.back.some(b => b.href !== '../' || !/Tessa's Home/.test(b.text))) fail('back links', paint);
   if (!paint.tools || !paint.canvas) fail('tools', paint);
   if (!/width=device-width/.test(paint.viewport || '')) fail('viewport', paint);
   // close the home overlay and doodle so the canvas is visible

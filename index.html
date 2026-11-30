@@ -1529,7 +1529,75 @@ body:not(:has(#obby.show)) .toast{color:#111;background:#8ef0be;box-shadow:0 6px
 .qcard, .evitem, .evitem b, .evitem small, .lbrow, .evbox, .evbox h2, .evbox p{color:#111}
 </style>
 </head>
+
+<style id="tessaHomeCss">
+#tessaHome{position:fixed;inset:0;z-index:28;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;
+  background:radial-gradient(1200px 600px at 10% -10%,#fff3a0 0%,transparent 50%),radial-gradient(900px 500px at 110% 10%,#ffb3e0 0%,transparent 45%),radial-gradient(800px 500px at 50% 120%,#9be7ff 0%,transparent 50%),linear-gradient(160deg,#7ad7ff 0%,#c9a8ff 45%,#ffb4e0 100%);
+  color:#1d2340;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#tessaHome[hidden]{display:none!important}
+#tessaHome.show{display:block}
+.tessaInner{max-width:1100px;margin:0 auto}
+.tessaHero{text-align:center;margin:0 0 18px}
+.tessaHero h1{font-size:clamp(28px,7vw,56px);margin:4px 0 8px;letter-spacing:-.03em;text-shadow:3px 3px 0 #fff8,0 8px 24px #ff89c855}
+.tessaHi{font-weight:800;margin:0;opacity:.85}
+.tessaLead{margin:0 auto;max-width:36em;font-weight:700;opacity:.9}
+.tcgrid{display:grid;grid-template-columns:1fr;gap:16px}
+.tccard{display:flex;flex-direction:column;background:#fff;color:#1d2340;border:4px solid #1d2340;border-radius:24px;box-shadow:6px 6px 0 #1d2340;overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%;font:inherit}
+.tccard canvas{width:100%;height:auto;display:block;background:#def;aspect-ratio:320/200}
+.tcinfo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.tcinfo h3{margin:0;font-size:22px}
+.tcinfo small{display:block;font-weight:650;opacity:.8;line-height:1.3}
+.tcbadges{display:flex;flex-wrap:wrap;gap:6px}
+.tcbadge{display:inline-flex;align-items:center;gap:4px;background:#fff3a8;border:2px solid #1d2340;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;line-height:1.2}
+.tcbadge-empty{background:#eef6ff}
+.tccard .big{align-self:flex-start;pointer-events:none;margin:0}
+.tccard:focus,.tccard.gpf{outline:4px solid #3a86ff;outline-offset:3px}
+body.dark #tessaHome{color:#eef}
+body.dark #tessaHome .tccard{background:#1e2440;color:#eef;border-color:#eef;box-shadow:6px 6px 0 #080a14}
+body.dark .tcbadge{background:#5b4a12;border-color:#eef;color:#fff8d0}
+body.dark .tcbadge-empty{background:#2a3150;color:#eef}
+body.tessahome-on{overflow:hidden}
+body.tessahome-on header.top,body.tessahome-on main{display:none!important}
+.gamesHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gamesHead .tessaHomeChip{margin:0 0 0 auto;flex:none}
+@media (max-width:699px){.gamesHead{gap:8px}.gamesHead .tessaHomeChip{padding:6px 10px;font-size:13px}}
+.tessaHomeChip{flex:none;border:3px solid var(--ink,#1d2340);background:#fff3a8;border-radius:999px;font-weight:800;cursor:pointer;padding:6px 12px;font-size:15px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink,#1d2340);color:#1d2340}
+.tessaHomeChip:focus,.tessaHomeChip.gpf{outline:3px solid #3a86ff;outline-offset:2px}
+#ogTessaHome{border:0;background:none;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:700px){.tcgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:699px){
+  .tessaHero h1{font-size:clamp(26px,9vw,36px)}
+  .tccard{border-width:3px;border-radius:18px}
+  .tessaHomeChip{padding:6px 10px;font-size:14px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #tessaHome{padding:8px 12px}
+  .tessaHero{margin:0 0 8px}
+  .tessaHero h1{font-size:22px;margin:0 0 2px}
+  .tessaHi{font-size:13px}
+  .tessaLead{display:none}
+  .tcgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tcinfo{padding:8px;gap:4px}
+  .tcinfo h3{font-size:16px}
+  .tcinfo small{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tccard canvas{max-height:90px;object-fit:cover}
+  .tccard .big{padding:6px 10px;font-size:13px}
+}
+</style>
+
 <body>
+
+<div id="tessaHome" hidden>
+  <div class="tessaInner">
+    <header class="tessaHero">
+      <p class="tessaHi">✨ Welcome back ✨</p>
+      <h1>Tessa's Creations</h1>
+      <p class="tessaLead">Everything you made, all in one joyful home.</p>
+    </header>
+    <div id="tcGrid" class="tcgrid"></div>
+  </div>
+</div>
+
 <header class="top">
   <a class="logo" href="#home" aria-label="Rublox home">
     <span class="b" style="background:#ffb3ba">R</span>
@@ -2017,7 +2085,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   </section>
 
   <section id="games">
-    <h2>🎮 Games</h2>
+    <h2 class="gamesHead">🎮 Games <button type="button" class="tessaHomeChip" id="tessaHomeHero" data-gp title="Tessa's Home" aria-label="Tessa's Home">🏠 Tessa's Home</button></h2>
     <div class="mp" id="mp">
       <div class="mprow" id="mpIdle">
         <div class="mpt"><b>👨‍👩‍👧 Play together</b><small>Play with your family on your own phones and computers! Private rooms with a secret code. Chat stays in the room — only the people you invited can see it.</small></div>
@@ -2038,7 +2106,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
     <div class="grid" id="grid"></div>
     <div id="othergames" class="othergames">
       <h3>🎲 Other Games</h3>
-      <p class="oglead">More games Tessa made, just a tap away. Open one any time — they live next to Rublox.</p>
+      <p class="oglead">More games Tessa made, just a tap away. Open one any time — they live next to Rublox. Or visit <button type="button" id="ogTessaHome">🏠 Tessa's Home</button> to see everything she created.</p>
       <div class="grid" id="ogGrid"></div>
     </div>
   </section>
@@ -3290,7 +3358,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-7';
+const BUILD = '2026.11.30-8';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -14349,8 +14417,55 @@ function drawNds(ctx){
     ctx.fillText('♪', w * 0.3, 34);
     ctx.fillText('♫', w * 0.52, 28);
   }
+  function drawRubloxThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#7ad7ff'); sky.addColorStop(0.55, '#b8e6ff'); sky.addColorStop(1, '#7dcf6b');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // sun
+    ctx.fillStyle = '#ffd60a';
+    ctx.beginPath(); ctx.arc(w - 46, 36, 22, 0, 7); ctx.fill();
+    // blocky hills
+    ctx.fillStyle = '#5fd068';
+    ctx.fillRect(0, h * 0.62, w, h * 0.38);
+    ctx.fillStyle = '#49b85a';
+    ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    // house
+    ctx.fillStyle = '#ffb3c7';
+    ctx.fillRect(42, h * 0.42, 78, 62);
+    ctx.fillStyle = '#ff4d5e';
+    ctx.beginPath();
+    ctx.moveTo(36, h * 0.42); ctx.lineTo(81, h * 0.28); ctx.lineTo(126, h * 0.42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8d5524';
+    ctx.fillRect(70, h * 0.58, 18, 28);
+    ctx.fillStyle = '#7cc6ff';
+    ctx.fillRect(52, h * 0.5, 16, 16);
+    // tree
+    ctx.fillStyle = '#8d5524';
+    ctx.fillRect(150, h * 0.52, 12, 36);
+    ctx.fillStyle = '#2ec27e';
+    ctx.beginPath(); ctx.arc(156, h * 0.5, 22, 0, 7); ctx.fill();
+    // museum columns
+    ctx.fillStyle = '#f2efe6';
+    ctx.fillRect(200, h * 0.4, 70, 70);
+    ctx.fillStyle = '#3a86ff';
+    ctx.fillRect(194, h * 0.36, 82, 12);
+    ctx.fillStyle = '#c9ced8';
+    ctx.fillRect(210, h * 0.46, 10, 50);
+    ctx.fillRect(250, h * 0.46, 10, 50);
+    // pal + player
+    ctx.fillStyle = '#ff9f1c';
+    ctx.beginPath(); ctx.arc(168, h * 0.74, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(164, h * 0.72, 2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(172, h * 0.72, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff6fb5';
+    ctx.fillRect(230, h * 0.66, 16, 28);
+    ctx.beginPath(); ctx.arc(238, h * 0.64, 10, 0, 7); ctx.fill();
+  }
   function drawOtherGameThumb(g, ctx, w, h){
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
+    if (g && g.id === 'rublox') return drawRubloxThumb(ctx, w, h);
     return drawSwirlPaintThumb(ctx, w, h);
   }
   function buildOtherGames(){
@@ -14385,8 +14500,302 @@ function drawNds(ctx){
       grid.appendChild(card);
     });
   }
+
+  /* ---------- Tessa's Creations (GB-16): unified home at /rublox/. New OTHER_GAMES entries show up here automatically. ---------- */
+  const TESSA_HOME_HASHES = { tessa: 1, creations: 1, tessahome: 1 };
+  function tessaCreations(){
+    return [{
+      id: 'rublox',
+      name: 'Rublox',
+      emoji: '🧱',
+      tag: 'A 3D blocky world with games, pets, a Dream House, Brightwhistle Museum, and multiplayer!',
+      href: '#rublox',
+      open: 'rublox'
+    }].concat(OTHER_GAMES || []);
+  }
+  function tessaParseParts(href){
+    let search = '', hash = '';
+    if (href != null && href !== ''){
+      try {
+        const u = new URL(String(href), 'https://example.com/rublox/');
+        search = u.search || '';
+        hash = u.hash || '';
+      } catch (e){
+        const s = String(href);
+        const qi = s.indexOf('?'), hi = s.indexOf('#');
+        if (qi >= 0) search = s.slice(qi, hi >= 0 ? hi : undefined);
+        if (hi >= 0) hash = s.slice(hi);
+      }
+    } else if (typeof location !== 'undefined'){
+      try { search = location.search || ''; hash = location.hash || ''; } catch (e){}
+    }
+    return { search: search || '', hash: hash || '' };
+  }
+  function tessaHomeShouldShow(href){
+    const parts = tessaParseParts(href);
+    try {
+      const q = new URLSearchParams(parts.search);
+      if (q.has('join')) return false;
+      if (String(q.get('app') || '').toLowerCase() === 'rublox') return false;
+    } catch (e){}
+    const h = String(parts.hash || '').replace(/^#/, '').split('&')[0];
+    const key = h.split('=')[0].toLowerCase();
+    if (!key || TESSA_HOME_HASHES[key]) return true;
+    return false;
+  }
+  function tessaReadJson(raw){
+    if (raw == null || raw === '') return null;
+    if (typeof raw === 'string'){
+      try { return JSON.parse(raw); } catch (e){ return null; }
+    }
+    return raw;
+  }
+  function tessaStorageGet(store, key){
+    if (store && Object.prototype.hasOwnProperty.call(store, key)) return store[key];
+    if (store) return undefined;
+    try {
+      if (typeof load === 'function') return load(key, undefined);
+    } catch (e){}
+    try {
+      if (typeof localStorage !== 'undefined') return localStorage.getItem(key);
+    } catch (e){}
+    return undefined;
+  }
+  function tessaCoinCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'rubloxCoins');
+      if (raw === undefined || raw === null || raw === '') return store ? 0 : 500;
+      if (typeof raw === 'string' && raw !== '' && raw[0] !== '{' && raw[0] !== '['){
+        const n = +raw;
+        return Number.isFinite(n) ? n : 0;
+      }
+      raw = tessaReadJson(raw);
+      const n = +(raw);
+      return Number.isFinite(n) ? n : 0;
+    } catch (e){ return 0; }
+  }
+  function tessaPetCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'rubloxPets');
+      raw = tessaReadJson(raw);
+      if (raw && Array.isArray(raw.pets)) return raw.pets.length;
+    } catch (e){}
+    return 0;
+  }
+  function tessaBossaLoopCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'bossaBeatBoxV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !Array.isArray(raw.grid)) return 0;
+      return 1;
+    } catch (e){}
+    return 0;
+  }
+  function tessaCountsFromStore(store){
+    const counts = {
+      coins: tessaCoinCount(store),
+      pets: tessaPetCount(store),
+      bossa: tessaBossaLoopCount(store),
+      swirl: null
+    };
+    if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
+    return counts;
+  }
+  function tessaCountSwirlDrawings(){
+    return new Promise(resolve => {
+      try {
+        if (typeof indexedDB === 'undefined') return resolve(0);
+        const req = indexedDB.open('swirlPaintLibrary');
+        req.onerror = () => resolve(0);
+        req.onsuccess = ev => {
+          const db = ev && ev.target && ev.target.result;
+          if (!db) return resolve(0);
+          try {
+            if (!db.objectStoreNames || !db.objectStoreNames.contains('drawings')){
+              try { db.close(); } catch (e){}
+              return resolve(0);
+            }
+            const tx = db.transaction('drawings', 'readonly');
+            const st = tx.objectStore('drawings');
+            const q = typeof st.count === 'function' ? st.count() : st.getAll();
+            q.onerror = () => { try { db.close(); } catch (e){} resolve(0); };
+            q.onsuccess = () => {
+              let n = 0;
+              if (typeof q.result === 'number') n = q.result;
+              else if (Array.isArray(q.result)) n = q.result.length;
+              try { db.close(); } catch (e){}
+              resolve(n);
+            };
+          } catch (e){ try { db.close(); } catch (e2){} resolve(0); }
+        };
+      } catch (e){ resolve(0); }
+    });
+  }
+  function tessaBadgeHtml(g, counts){
+    counts = counts || {};
+    const bits = [];
+    if (g && g.id === 'rublox'){
+      if (counts.coins != null) bits.push('<span class="tcbadge">🪙 ' + counts.coins + '</span>');
+      if (counts.pets) bits.push('<span class="tcbadge">🐾 ' + counts.pets + ' pal' + (counts.pets === 1 ? '' : 's') + '</span>');
+    } else if (g && g.id === 'swirl-paint'){
+      if (counts.swirl > 0) bits.push('<span class="tcbadge">🎨 ' + counts.swirl + ' painting' + (counts.swirl === 1 ? '' : 's') + '</span>');
+      else if (counts.swirl === 0) bits.push('<span class="tcbadge tcbadge-empty">🎨 Paint something!</span>');
+    } else if (g && g.id === 'bossa-beat-box'){
+      if (counts.bossa > 0) bits.push('<span class="tcbadge">🎶 ' + counts.bossa + ' loop' + (counts.bossa === 1 ? '' : 's') + ' saved</span>');
+      else if (counts.bossa === 0) bits.push('<span class="tcbadge tcbadge-empty">🎶 Make a beat!</span>');
+    }
+    return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
+  }
+  function tessaHomeSetHash(hash, mode){
+    if (typeof location === 'undefined') return;
+    try {
+      const path = (location.pathname || '') + (location.search || '') + (hash || '');
+      if (mode === 'push' && history && history.pushState) history.pushState({ tessa: 1 }, '', path);
+      else if (history && history.replaceState) history.replaceState({ tessa: 1 }, '', path);
+      else location.hash = String(hash || '').replace(/^#/, '');
+    } catch (e){}
+  }
+  function tessaHomeIsOpen(){
+    if (typeof document === 'undefined') return false;
+    const home = document.getElementById('tessaHome');
+    return !!(home && !home.hidden && home.classList.contains('show'));
+  }
+  function showTessaHome(opts){
+    opts = opts || {};
+    if (typeof document === 'undefined') return;
+    const home = document.getElementById('tessaHome');
+    if (!home) return;
+    home.hidden = false;
+    home.classList.add('show');
+    if (document.body && document.body.classList) document.body.classList.add('tessahome-on');
+    if (!opts.keepHash) tessaHomeSetHash('#tessa', opts.push ? 'push' : 'replace');
+    try {
+      const nm = document.getElementById('nameModal');
+      if (nm) nm.classList.remove('show');
+    } catch (e){}
+    try { home.scrollTop = 0; } catch (e){}
+    try { tessaRefreshBadges(); } catch (e){}
+    try {
+      const first = home.querySelector('.tccard');
+      if (first) first.focus();
+    } catch (e){}
+  }
+  function enterRublox(opts){
+    opts = opts || {};
+    if (typeof document !== 'undefined'){
+      const home = document.getElementById('tessaHome');
+      if (home){ home.hidden = true; home.classList.remove('show'); }
+      if (document.body && document.body.classList) document.body.classList.remove('tessahome-on');
+    }
+    if (!opts.keepHash) tessaHomeSetHash('#rublox', opts.push ? 'push' : 'replace');
+    try { if (typeof goPageTop === 'function') goPageTop(); } catch (e){}
+    try { if (typeof player !== 'undefined' && !player && typeof askName === 'function') askName(); } catch (e){}
+  }
+  function hideTessaHomeChrome(){
+    if (typeof document === 'undefined') return;
+    const home = document.getElementById('tessaHome');
+    if (home){ home.hidden = true; home.classList.remove('show'); }
+    if (document.body && document.body.classList) document.body.classList.remove('tessahome-on');
+  }
+  function syncTessaHomeFromLocation(){
+    if (tessaHomeShouldShow()) showTessaHome({ keepHash: true });
+    else hideTessaHomeChrome();
+  }
+  function tessaHomeBind(){
+    if (typeof document === 'undefined' || tessaHomeBind._on) return;
+    tessaHomeBind._on = true;
+    const goHome = ev => { if (ev && ev.preventDefault) ev.preventDefault(); showTessaHome({ push: true }); };
+    ['tessaHomeBtn', 'tessaHomeHero', 'ogTessaHome'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', goHome);
+    });
+    if (typeof window !== 'undefined'){
+      window.addEventListener('hashchange', () => { try { syncTessaHomeFromLocation(); } catch (e){} });
+      window.addEventListener('popstate', () => { try { syncTessaHomeFromLocation(); } catch (e){} });
+    }
+  }
+  function tessaRefreshBadges(extra){
+    if (typeof document === 'undefined') return;
+    const counts = Object.assign(tessaCountsFromStore(extra && extra.store), extra || {});
+    delete counts.store;
+    const grid = document.getElementById('tcGrid');
+    if (!grid) return;
+    tessaCreations().forEach(g => {
+      const card = grid.querySelector('.tccard[data-tc="' + g.id + '"]');
+      if (!card) return;
+      const info = card.querySelector('.tcinfo');
+      if (!info) return;
+      const html = tessaBadgeHtml(g, counts);
+      const badges = info.querySelector('.tcbadges');
+      if (badges){
+        if (html) badges.outerHTML = html;
+        else badges.remove();
+      } else if (html){
+        const play = info.querySelector('.big');
+        if (play) play.insertAdjacentHTML('beforebegin', html);
+        else info.insertAdjacentHTML('beforeend', html);
+      }
+    });
+  }
+  function buildTessaHome(store){
+    tessaHomeBind();
+    if (typeof document === 'undefined') return;
+    const grid = document.getElementById('tcGrid');
+    if (!grid) return;
+    const counts = tessaCountsFromStore(store);
+    grid.innerHTML = '';
+    tessaCreations().forEach((g, i) => {
+      const href = otherGameHref(g);
+      const card = document.createElement('div');
+      card.className = 'tccard';
+      card.dataset.tc = g.id;
+      card.setAttribute('data-gp', '');
+      card.tabIndex = 0;
+      card.setAttribute('role', 'link');
+      card.setAttribute('aria-label', 'Open ' + g.name);
+      card.style.animationDelay = (i * 0.08) + 's';
+      const name = String(g.name || '').replace(/[<>]/g, '');
+      const tag = String(g.tag || '').replace(/[<>]/g, '');
+      const emoji = String(g.emoji || '✨');
+      card.innerHTML = '<canvas width="320" height="200"></canvas>' +
+        '<div class="tcinfo"><div><h3>' + emoji + ' ' + name + '</h3><small>' + tag + '</small></div>' +
+        tessaBadgeHtml(g, counts) +
+        '<span class="big green">▶ Play</span></div>';
+      try {
+        const ctx = card.querySelector('canvas').getContext('2d');
+        if (g.id === 'rublox') drawRubloxThumb(ctx, 320, 200);
+        else drawOtherGameThumb(g, ctx, 320, 200);
+      } catch (err) {}
+      const open = ev => {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (g.open === 'rublox' || g.id === 'rublox'){ enterRublox({ push: true }); return; }
+        if (href) location.href = href;
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.code === 'KeyA'){ ev.preventDefault(); open(); }
+      });
+      grid.appendChild(card);
+    });
+    if (counts.swirl == null && typeof indexedDB !== 'undefined'){
+      tessaCountSwirlDrawings().then(n => { try { tessaRefreshBadges({ swirl: n, store: store }); } catch (e){} });
+    }
+  }
+  if (typeof window !== 'undefined'){
+    window.tessaCreations = tessaCreations;
+    window.tessaHomeShouldShow = tessaHomeShouldShow;
+    window.tessaHomeIsOpen = tessaHomeIsOpen;
+    window.showTessaHome = showTessaHome;
+    window.enterRublox = enterRublox;
+    window.syncTessaHomeFromLocation = syncTessaHomeFromLocation;
+    window.buildTessaHome = buildTessaHome;
+  }
   if (typeof module === 'object' && module.exports){
-    module.exports = { OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawOtherGameThumb, buildOtherGames };
+    module.exports = {
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaBadgeHtml, tessaCountsFromStore,
+      tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome
+    };
   }
 function buildGames(){
   const grid = $('#grid'); grid.innerHTML = '';
@@ -20369,6 +20778,7 @@ document.addEventListener('click', ev => { if (dhResetModalIsOpen() && dhIsUiEve
 setTheme(load('rubloxDark', false));
 try { buildGames(); } catch (err) {}
 try { buildOtherGames(); } catch (err) {}
+try { if (typeof buildTessaHome === 'function') buildTessaHome(); } catch (err) {}
 try { renderContinue(); } catch (err) {}
 requestAnimationFrame(animateLava);
 
@@ -20798,7 +21208,8 @@ try { buildAvatarEditor(); drawBig(); drawChip(); updateWelcome(); } catch (err)
 try { updateCoins(); renderShop(); renderStuff(); } catch (err) {}
 try { if (typeof frInit === 'function') frInit(); } catch (err) {}
 try { if (typeof chInit === 'function') chInit(); } catch (err) {}
-if (!player) askName();
+try { if (typeof syncTessaHomeFromLocation === 'function') syncTessaHomeFromLocation(); } catch (err) {}
+if (!player && !(typeof tessaHomeIsOpen === 'function' && tessaHomeIsOpen())) askName();
 </script>
 <script id="three-lib">/* three.js r150.1 (MIT) */
 /**
@@ -57105,6 +57516,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     const chw0 = document.getElementById('chWheel'); if (chw0 && chw0.classList.contains('show')) return {kind: 'panel', root: chw0};
     const muPick = document.getElementById('muArtPick'); if (muPick && muPick.classList.contains('show') && shown(muPick)) return {kind: 'panel', root: muPick};
     const dhPick = document.getElementById('dhArtPick'); if (dhPick && dhPick.classList.contains('show') && shown(dhPick)) return {kind: 'panel', root: dhPick};
+    const tessaHome = document.getElementById('tessaHome'); if (tessaHome && tessaHome.classList.contains('show') && !tessaHome.hidden && shown(tessaHome)) return {kind: 'panel', root: tessaHome};
     const g = G();
     if (g && g.running){
       const chp = document.getElementById('chPanel'); if (chp && chp.classList.contains('show')) return {kind: 'panel', root: chp};
@@ -57127,6 +57539,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (!list.length) return null;
     if (c.root.id === 'spPick'){ const lv = list.filter(e => e.classList.contains('splv')); return lv.find(e => e.classList.contains('cur')) || lv[0] || list[0]; }
     if (c.root.id === 'lvlModal'){ const open = list.filter(e => e.classList.contains('lvbtn')); const nd = open.filter(e => !e.classList.contains('done')); return nd[nd.length - 1] || open[open.length - 1] || list[0]; }
+    if (c.root && c.root.id === 'tessaHome'){ const cards = list.filter(e => e.classList.contains('tccard')); return cards[0] || list[0]; }
     if (c.kind === 'page'){ const main = list.filter(e => e.closest('main') && inView(e.getBoundingClientRect())); return main[0] || list.find(e => e.matches('nav button.active')) || list[0]; }
     if (c.root && c.root.id === 'resetModal'){ const no = list.find(e => e.id === 'resetCancel'); if (no) return no; }
     return list.find(e => e.matches('.big.green') && e.style.display !== 'none') || list[0];

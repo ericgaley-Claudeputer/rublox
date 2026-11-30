@@ -96,7 +96,7 @@ async function clearHud(p){
   const p = await ctx.newPage();
   const errs = []; L.watch(p, errs);
   const base = url.replace(/index\.html.*/, 'index.html');
-  await p.goto(base);
+  await p.goto(L.hubUrl(base));
   try { await p.waitForSelector('#nameIn, #grid .card, #obby, canvas', { timeout: 20000 }); } catch (e) {}
   const nm0 = await p.$('#nameIn');
   if (nm0 && await nm0.isVisible()){ await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
@@ -170,7 +170,7 @@ async function clearHud(p){
   }
 
   // Reload and confirm the gallery persists
-  await p.goto(base);
+  await p.goto(L.hubUrl(base));
   const nm = await p.$('#nameIn');
   if (nm && await nm.isVisible()){ await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
   await p.waitForTimeout(400);
