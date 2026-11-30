@@ -123,6 +123,13 @@ test('the list includes Bossa Beat Box hosted under bossa-beat-box/', () => {
   assert.match(game, /Bossa Breeze/);
   assert.match(game, /Starry Lullaby/);
   assert.match(game, /Arcade Hop/);
+  assert.match(game, /Kalimba/);
+  assert.match(game, /Warm Bass/);
+  assert.match(game, /Steel Drum/);
+  assert.match(game, /Bell Flute/);
+  assert.match(game, /Tropical Sunset/);
+  assert.match(game, /Cozy Cafe/);
+  assert.match(game, /Critter Party/);
   assert.match(game, /localStorage/);
   assert.match(game, /getGamepads/);
   assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
