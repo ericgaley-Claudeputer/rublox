@@ -122,6 +122,9 @@
   .ssBar:hover { opacity:1; }
   .mirrorRow { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
   .mirrorRow .tool.active { transform:none; }
+  #mirrorPanel { max-width:min(420px, calc(100vw - 24px)); }
+  #symRow .tool { min-height:44px; min-width:44px; }
+  #mirrorPanel .tip { font-size:14px; margin:10px 0 0; opacity:.8; }
   /* ---------- NEW: more brushes, layers, stencils, color of the day, challenge, confetti ---------- */
   #c2 { pointer-events:none; }
   .panel .tip { font-size:14px; margin:10px 0 0; opacity:.8; max-width:300px; }
@@ -342,13 +345,17 @@
 </div></div>
 <div id="toast"></div>
 <div id="stampPanel" class="panel"><b>⭐ <span data-t="stampTitle">Pick a stamp!</span></b><div class="stampRow" id="stampRow"></div></div>
-<div id="mirrorPanel" class="panel"><b>🪞 <span data-t="mirrorAsk">Cut your screen into…</span></b>
-  <div class="mirrorRow">
-    <button class="tool" data-mirror="0">🚫 <span data-t="off">Off</span></button>
-    <button class="tool" data-mirror="2">◐ <span data-t="halves">Halves</span></button>
-    <button class="tool" data-mirror="4">✚ <span data-t="quarters">Quarters</span></button>
-    <button class="tool" data-mirror="8">✳️ <span data-t="eighths">Eighths</span></button>
-  </div></div>
+<div id="mirrorPanel" class="panel"><b>🪞 <span data-t="mirrorAsk">How should your strokes mirror?</span></b>
+  <div class="mirrorRow" id="symRow">
+    <button class="tool" data-sym="off">🚫 <span data-t="off">Off</span></button>
+    <button class="tool" data-sym="lr">◐ <span data-t="symLR">Left-Right</span></button>
+    <button class="tool" data-sym="ud">⤒ <span data-t="symUD">Up-Down</span></button>
+    <button class="tool" data-sym="4">✚ <span data-t="sym4">4-Way</span></button>
+    <button class="tool" data-sym="6">🌸 <span data-t="sym6">Mandala 6</span></button>
+    <button class="tool" data-sym="8">✳️ <span data-t="sym8">Kaleido 8</span></button>
+  </div>
+  <p class="tip" data-t="symTip">Guide lines only show on screen — they won’t be in your saved picture.</p>
+</div>
 <div id="morePanel" class="panel"><b>🖌️ <span data-t="moreTitle">More brushes &amp; shapes</span></b>
   <div class="mirrorRow">
     <button class="tool" data-tool="neon">💡 <span data-t="neon">Neon</span></button>
@@ -517,7 +524,15 @@ const MORE4 = {
         ssTrFade:'Überblenden', ssTrSlide:'Schieben', ssTrZoom:'Zoom-Pop', ssTrSpin:'Wirbel', ssTrWipe:'Wischen', ssTrMix:'Zufallsmix' },
 };
 for (const k in MORE3) Object.assign(MORE[k], MORE3[k]);
+
+const MORE5 = {
+  en: { symLR:'Left-Right', symUD:'Up-Down', sym4:'4-Way', sym6:'Mandala 6', sym8:'Kaleido 8', mirrorAsk:'How should your strokes mirror?', symTip:'Guide lines only show on screen — they won’t be in your saved picture.' },
+  es: { symLR:'Izquierda-derecha', symUD:'Arriba-abajo', sym4:'4 lados', sym6:'Mandala 6', sym8:'Caleido 8', mirrorAsk:'¿Cómo se reflejan tus trazos?', symTip:'Las líneas guía solo se ven en pantalla, no en tu dibujo guardado.' },
+  fr: { symLR:'Gauche-droite', symUD:'Haut-bas', sym4:'4 côtés', sym6:'Mandala 6', sym8:'Kaléido 8', mirrorAsk:'Comment tes traits doivent-ils se refléter ?', symTip:'Les lignes guides s’affichent à l’écran seulement, pas dans ton dessin enregistré.' },
+  de: { symLR:'Links-Rechts', symUD:'Oben-Unten', sym4:'4-Wege', sym6:'Mandala 6', sym8:'Kaleido 8', mirrorAsk:'Wie sollen deine Striche gespiegelt werden?', symTip:'Die Hilfslinien siehst du nur am Bildschirm, nicht im gespeicherten Bild.' },
+};
 for (const k in MORE4) Object.assign(MORE[k], MORE4[k]);
+for (const k in MORE5) Object.assign(MORE[k], MORE5[k]);
 for (const k in MORE) { const m = MORE[k]; WORDS[k].tpl = WORDS[k].tpl.concat(m.tpl2); delete m.tpl2; Object.assign(WORDS[k], m); }
 const prefs = Object.assign({ lang:'en', bright:100, spiral:5, theme:'light', paper:'plain', sound:true }, JSON.parse(localStorage.getItem('swirlPrefs') || '{}'));
 let spiralSpeed = prefs.spiral;
@@ -547,7 +562,7 @@ const lines = document.getElementById('lines'), lctx = lines.getContext('2d', { 
 let template = null;
 const paper = document.getElementById('paper'), pctx = paper.getContext('2d', { willReadFrequently: true });
 const guide = document.getElementById('guide'), gctx = guide.getContext('2d');
-let paperKind = prefs.paper || 'plain', mirror = false, mirrorN = 0;
+let paperKind = prefs.paper || 'plain', mirror = false, mirrorN = 'off';
 // state for the new tools (declared early so drawGuide can always see them)
 let floating = null, stickerDrag = null, shapeKind = 'circle', shapeFilled = true, shapeFrom = null, shapeTo = null;
 let stencilKind = null, stencilMask = null, stencilOverlay = null, stencilBase = null, stencilWet = null;
@@ -576,16 +591,70 @@ function resize() {
   buildStencil(); drawLines(); renderPaper(pctx, W, H, paperKind); drawGuide();
 }
 // mirror mode: a faint dashed line down the middle (only on screen, never in your picture)
+
+// ----- BEGIN SWIRL_SYM -----
+// Symmetry transforms + overlay guides (tested in tests/swirl_symmetry.js).
+// prefs.symMode is optional; old saves default to off.
+const SWIRL_SYM_MODES = [
+  {id:'off', emoji:'🚫', key:'off'},
+  {id:'lr', emoji:'◐', key:'symLR'},
+  {id:'ud', emoji:'⤒', key:'symUD'},
+  {id:'4', emoji:'✚', key:'sym4'},
+  {id:'6', emoji:'🌸', key:'sym6'},
+  {id:'8', emoji:'✳️', key:'sym8'}
+];
+function swirlSymNormalize(mode) {
+  if (mode === 0 || mode === '0' || mode == null || mode === '' || mode === 'off') return 'off';
+  if (mode === 2 || mode === '2' || mode === 'halves' || mode === 'lr') return 'lr';
+  if (mode === 'ud') return 'ud';
+  if (mode === 4 || mode === '4' || mode === 'quarters') return '4';
+  if (mode === 6 || mode === '6') return '6';
+  if (mode === 8 || mode === '8' || mode === 'eighths') return '8';
+  return 'off';
+}
+function swirlSymMats(mode) {
+  mode = swirlSymNormalize(mode);
+  if (mode === 'lr') return [[1,0,0,1], [-1,0,0,1]];
+  if (mode === 'ud') return [[1,0,0,1], [1,0,0,-1]];
+  if (mode === '4') return [[1,0,0,1], [-1,0,0,1], [1,0,0,-1], [-1,0,0,-1]];
+  if (mode === '6') {
+    const out = [];
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a); out.push([c, -s, s, c]); }
+    return out;
+  }
+  if (mode === '8') return [[1,0,0,1], [-1,0,0,1], [1,0,0,-1], [-1,0,0,-1], [0,1,1,0], [0,-1,1,0], [0,1,-1,0], [0,-1,-1,0]];
+  return [[1,0,0,1]];
+}
+function swirlSymPoint(p, k, w, h, mode) {
+  const m = swirlSymMats(mode)[k], cx = w / 2, cy = h / 2, dx = p.x - cx, dy = p.y - cy;
+  return { x: cx + m[0] * dx + m[1] * dy, y: cy + m[2] * dx + m[3] * dy };
+}
+function swirlSymPoints(p, w, h, mode) { return swirlSymMats(mode).map((_, k) => swirlSymPoint(p, k, w, h, mode)); }
+function swirlSymGuides(mode, w, h) {
+  mode = swirlSymNormalize(mode);
+  const cx = w / 2, cy = h / 2, L = Math.max(w, h);
+  if (mode === 'off') return [];
+  if (mode === 'lr') return [{ x1: cx, y1: 0, x2: cx, y2: h }];
+  if (mode === 'ud') return [{ x1: 0, y1: cy, x2: w, y2: cy }];
+  if (mode === '4') return [{ x1: cx, y1: 0, x2: cx, y2: h }, { x1: 0, y1: cy, x2: w, y2: cy }];
+  const lines = [], n = mode === '6' ? 3 : 4, step = Math.PI / n;
+  for (let i = 0; i < n; i++) {
+    const a = i * step, c = Math.cos(a) * L, s = Math.sin(a) * L;
+    lines.push({ x1: cx - c, y1: cy - s, x2: cx + c, y2: cy + s });
+  }
+  return lines;
+}
+// ----- END SWIRL_SYM -----
 function drawGuide() {
   gctx.clearRect(0, 0, guide.width, guide.height);
   if (stencilOverlay && stencilOverlay.width === guide.width) gctx.drawImage(stencilOverlay, 0, 0);
   if (mirror) {
-    const W = guide.width, H = guide.height, cx = W / 2, cy = H / 2, L = Math.max(W, H);
-    gctx.save(); gctx.setLineDash([12, 10]); gctx.strokeStyle = 'rgba(123,47,247,0.55)'; gctx.lineWidth = 2; gctx.beginPath();
-    gctx.moveTo(cx, 0); gctx.lineTo(cx, H);
-    if (mirrorN >= 4) { gctx.moveTo(0, cy); gctx.lineTo(W, cy); }
-    if (mirrorN >= 8) { gctx.moveTo(cx - L, cy - L); gctx.lineTo(cx + L, cy + L); gctx.moveTo(cx - L, cy + L); gctx.lineTo(cx + L, cy - L); }
-    gctx.stroke(); gctx.restore();
+    const W = guide.width, H = guide.height, lines = swirlSymGuides(mirrorN, W, H);
+    gctx.save(); gctx.setLineDash([10, 8]); gctx.strokeStyle = 'rgba(123,47,247,0.55)'; gctx.lineWidth = 2; gctx.beginPath();
+    for (const ln of lines) { gctx.moveTo(ln.x1, ln.y1); gctx.lineTo(ln.x2, ln.y2); }
+    gctx.stroke();
+    if (mirrorN === '6' || mirrorN === '8') { gctx.setLineDash([]); gctx.fillStyle = 'rgba(123,47,247,0.7)'; gctx.beginPath(); gctx.arc(W / 2, H / 2, 3, 0, 7); gctx.fill(); }
+    gctx.restore();
   }
   if (shapeFrom && shapeTo) {   // shape preview while you drag
     const r = Math.hypot(shapeTo.x - shapeFrom.x, shapeTo.y - shapeFrom.y);
@@ -709,13 +778,15 @@ document.getElementById('blendBtn').onclick = e => {
 };
 // Mirror mode: everything you draw on one side also appears flipped on the other side
 document.getElementById('mirrorBtn').onclick = e => openPanel('mirrorPanel', e.currentTarget);
-function setMirror(n) {
-  mirrorN = n; mirror = n > 0;
+function setMirror(n, silent) {
+  const mode = swirlSymNormalize(n);
+  mirrorN = mode; mirror = mode !== 'off';
+  if (!silent) { prefs.symMode = mode; savePrefs(); }
   document.getElementById('mirrorBtn').classList.toggle('on', mirror);
-  document.querySelectorAll('[data-mirror]').forEach(b => b.classList.toggle('active', +b.dataset.mirror === n));
+  document.querySelectorAll('[data-sym]').forEach(b => b.classList.toggle('active', b.dataset.sym === mode));
   mirrorLabel(); drawGuide();
 }
-document.querySelectorAll('[data-mirror]').forEach(b => b.onclick = () => { setMirror(+b.dataset.mirror); closePanels(); });
+document.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => { setMirror(b.dataset.sym); closePanels(); });
 document.getElementById('paperBtn').onclick = e => openPanel('paperPanel', e.currentTarget);
 
 const MORE_TOOLS = { neon:'💡', spray:'💨', magic:'🪄', shape:'🔷' }, SHAPE_ICON = { circle:'⚪', heart:'❤️', star:'⭐', square:'🟦', triangle:'🔺' };
@@ -780,17 +851,8 @@ addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; pa
 // ---------- PAINT BRUSH: wet bristle brush that mixes with the paint already there ----------
 let S = [{}, {}];   // brush state for the normal stroke [0] and the mirrored stroke [1]
 // each copy is a little matrix [a, b, c, d] around the middle of the screen: x' = a*dx + b*dy, y' = c*dx + d*dy
-const MATS = {
-  0: [[1,0,0,1]],
-  2: [[1,0,0,1], [-1,0,0,1]],
-  4: [[1,0,0,1], [-1,0,0,1], [1,0,0,-1], [-1,0,0,-1]],
-  8: [[1,0,0,1], [-1,0,0,1], [1,0,0,-1], [-1,0,0,-1], [0,1,1,0], [0,-1,1,0], [0,1,-1,0], [0,-1,-1,0]],
-};
-const mats = () => MATS[mirrorN] || MATS[0];
-function T(k, p) {
-  const m = mats()[k], cx = canvas.width / 2, cy = canvas.height / 2, dx = p.x - cx, dy = p.y - cy;
-  return { x: cx + m[0]*dx + m[1]*dy, y: cy + m[2]*dx + m[3]*dy };
-}
+const mats = () => swirlSymMats(mirrorN);
+function T(k, p) { return swirlSymPoint(p, k, canvas.width, canvas.height, mirrorN); }
 const flipped = k => { const m = mats()[k]; return m[0]*m[3] - m[1]*m[2] < 0; };
 function sides() { return mats().map((_, k) => k); }
 let markerLayer = null, markerCtx = null, snapshot = null;
@@ -1267,7 +1329,10 @@ Object.keys(TEMPLATES).forEach(name => {
 });
 
 // ---------- SETTINGS: brightness, language, spiral speed (saved for next time) ----------
-function mirrorLabel() { document.getElementById('mirrorTxt').textContent = t('mirror') + ': ' + (mirror ? t({2:'halves',4:'quarters',8:'eighths'}[mirrorN]) : t('off')); }
+function mirrorLabel() {
+  const key = ({ off:'off', lr:'symLR', ud:'symUD', '4':'sym4', '6':'sym6', '8':'sym8' })[swirlSymNormalize(mirrorN)] || 'off';
+  document.getElementById('mirrorTxt').textContent = t('mirror') + ': ' + t(key);
+}
 function blendLabel() { document.getElementById('blendTxt').textContent = t('skyBlend') + ': ' + t(skyBlend ? 'on' : 'off'); }
 function savePrefs() { localStorage.setItem('swirlPrefs', JSON.stringify(prefs)); }
 function applyPrefs() {
@@ -1281,7 +1346,10 @@ function applyPrefs() {
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   const names = Object.keys(TEMPLATES);
   document.querySelectorAll('[data-tpl]').forEach(el => el.textContent = t('tpl')[names.indexOf(el.dataset.tpl)]);
-  blendLabel(); mirrorLabel(); showRecent(); layerLabel();
+  blendLabel();
+  if (typeof setMirror === 'function') setMirror(prefs.symMode || 'off', true);
+  else mirrorLabel();
+  showRecent(); layerLabel();
   document.getElementById('soundOn').classList.toggle('active', !!prefs.sound);
   document.getElementById('soundOff').classList.toggle('active', !prefs.sound);
   document.querySelectorAll('[data-animal]').forEach(el => el.title = t('a_' + el.dataset.animal));
