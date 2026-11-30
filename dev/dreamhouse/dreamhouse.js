@@ -27,7 +27,8 @@
     {id: 'plant',   e: '🪴', name: 'Plant',     cost: 4,  stack: 1,  carry: 1, furn: true},
     {id: 'rug',     e: '🧶', name: 'Rug',       cost: 5,  stack: 1,  carry: 1, furn: true},
     {id: 'tv',      e: '📺', name: 'TV',        cost: 14, stack: 1,  carry: 1, furn: true},
-    {id: 'shelf',   e: '📚', name: 'Bookshelf', cost: 10, stack: 1,  carry: 1, furn: true}
+    {id: 'shelf',   e: '📚', name: 'Bookshelf', cost: 10, stack: 1,  carry: 1, furn: true},
+    {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true}
   ];
   // Kept so older debug hooks / tests can still see a parts list (construction kinds, not prefab walls)
   const DH_PARTS = [
@@ -36,7 +37,7 @@
     {id: 'rafter', e: '🪜', name: 'Rafter'}, {id: 'shingle', e: '🏠', name: 'Shingle'}, {id: 'doorframe', e: '🚪', name: 'Door frame'},
     {id: 'winframe', e: '🪟', name: 'Window frame'}, {id: 'door', e: '🚪', name: 'Door'}, {id: 'pane', e: '🪟', name: 'Glass pane'},
     {id: 'paint', e: '🎨', name: 'Paint'}, {id: 'sofa', e: '🛋️', name: 'Sofa'}, {id: 'bed', e: '🛏️', name: 'Bed'},
-    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}
+    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}, {id: 'swirlart', e: '🖼️', name: 'Framed Painting'}
   ];
   const DH_JOBS = ['mark', 'dig', 'mix', 'pour', 'brick', 'stud', 'rafter', 'shingle', 'frame', 'glass', 'paint', 'furn'];
   const DH_GOALS = [
@@ -90,6 +91,8 @@
   function dhCanEdit(){ return !!(dh && !dhIsVisitor()); }
   function dhIsFurn(id){ const m = typeof dhMatOf === 'function' ? dhMatOf(id) : null; return !!(m && m.furn); }
   function dhFurnIds(){ return (typeof DH_MATS !== 'undefined' ? DH_MATS : []).filter(m => m && m.furn).map(m => m.id); }
+  function dhIsWallFurn(id){ const m = typeof dhMatOf === 'function' ? dhMatOf(id) : null; return !!(m && m.furn && m.wall); }
+  function dhFloorFurnIds(){ return dhFurnIds().filter(id => !dhIsWallFurn(id)); }
   function dhHeldFurn(){ return (dh && dh.carry && dhIsFurn(dh.carry.id)) ? dh.carry.id : null; }
   function dhStockFurn(){ if (!dh) return null; return dhFurnIds().find(id => (dh.stock[id]|0) > 0) || null; }
   function dhFurnBox(id){
@@ -101,7 +104,8 @@
       plant: {w: 0.50, h: 0.72, d: 0.50},
       rug: {w: 1.70, h: 0.04, d: 1.15},
       tv: {w: 1.12, h: 1.42, d: 0.36},
-      shelf: {w: 0.90, h: 1.80, d: 0.36}
+      shelf: {w: 0.90, h: 1.80, d: 0.36},
+      swirlart: {w: 1.04, h: 0.82, d: 0.08}
     };
     return boxes[id] || {w: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92, h: 0.4, d: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92};
   }
@@ -622,7 +626,24 @@
     if (typeof banner === 'function') banner('🏡 Dream House was reset — time to build a new one!');
     return true;
   }
-  if (typeof window !== 'undefined') window.dhResetProgress = dhResetProgress;
+  if (typeof window !== 'undefined'){
+    window.dhResetProgress = dhResetProgress;
+    window.dhHangArt = dhHangArt;
+    window.dhOpenArtPicker = dhOpenArtPicker;
+    window.dhCloseArtPicker = dhCloseArtPicker;
+    window.dhPickArt = dhPickArt;
+    window.dhArtWorld = dhArtWorld;
+    window.dhCanHangArtHere = dhCanHangArtHere;
+    window.dhAimArtRec = dhAimArtRec;
+    window.dhIsWallFurn = dhIsWallFurn;
+    window.dhSerialize = dhSerialize;
+    window.dhPut = dhPut;
+    window.dhSave = dhSave;
+    window.dhSkipIntro = dhSkipIntro;
+    window.dhSkipCut = dhSkipCut;
+    window.dhFootWorld = dhFootWorld;
+    try { Object.defineProperty(window, 'dh', { get(){ return dh; }, configurable: true }); } catch (e){ window.dh = dh; }
+  }
   function dhSave(extra){
     if (!dh) return;
     if (dhIsVisitor() || dh.visiting || dh._skipSave) return;
@@ -874,6 +895,20 @@
       solid(.90, 1.80, .32, 0, 0.90, 0, M.wood);
       ['#ff6fb5','#3a86ff','#ffd23f','#2ec27e','#ff9f1c'].forEach((c, i) => add(box(.12, .24, .22, dhMat(c)), -0.28 + (i % 3) * .26, (i < 3 ? 1.35 : 0.70), .04));
     }
+    else if (id === 'swirlart'){
+      const artW = 0.96, artH = 0.72, frame = 0.05, depth = 0.05;
+      const wood = M.wood || dhMat('#6b4226');
+      const gold = dhMat('#d4a700');
+      add(box(artW + frame * 2 + 0.02, artH + frame * 2 + 0.02, 0.02, gold), 0, 0, -0.01);
+      add(box(artW + frame * 2, frame, depth, wood), 0, (artH + frame) / 2, 0);
+      add(box(artW + frame * 2, frame, depth, wood), 0, -(artH + frame) / 2, 0);
+      add(box(frame, artH, depth, wood), -(artW + frame) / 2, 0, 0);
+      add(box(frame, artH, depth, wood), (artW + frame) / 2, 0, 0);
+      const src = (typeof dhArtTextureSrc === 'function') ? dhArtTextureSrc(rec) : '#ffe08a';
+      const canvasMat = (typeof dhArtMaterial === 'function') ? dhArtMaterial(src, rec) : dhMat('#ffe08a');
+      const pic = add(box(artW, artH, 0.015, canvasMat), 0, 0, depth / 2 + 0.008);
+      g.userData.artPanel = pic;
+    }
     g.userData.solids = solidsLocal; g.userData.rec = rec.slice(); g.userData.plot = plot;
     return g;
   }
@@ -910,6 +945,9 @@
       const w = dhPaintWorld(plot, face);
       w.ry = (face === 1 || face === 3) ? Math.PI / 2 : 0;
       return w;
+    }
+    if (id === 'swirlart'){
+      return (typeof dhArtWorld === 'function') ? dhArtWorld(plot, rec[4]|0, rec[1]|0) : {x:0,y:1.6,z:0,ry:0};
     }
     const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf'].indexOf(id) >= 0;
     const baseY = (id === 'slab' || id === 'wet' || id === 'trench') ? (DH_SLAB_H / 2) : id === 'mark' ? .02 : furn ? DH_SLAB_H : .35;
@@ -954,6 +992,222 @@
     if (face === 2) return {x: b.x0 + mid, y, z: b.z1 + out};
     if (face === 1) return {x: b.x1 + out, y, z: (b.z0 + b.z1) / 2};
     return {x: b.x0 - out, y, z: (b.z0 + b.z1) / 2};
+  }
+  function dhArtInset(){ return (typeof DH_BRICK_D === 'number' ? DH_BRICK_D : 0.30) + 0.06; }
+  function dhArtWorld(plot, face, slot){
+    const b = dhFootWorld(plot);
+    const wall = dhWallLength();
+    const mid = wall / 2;
+    const t = ((slot | 0) + 0.5) / 3;
+    const along = t * wall;
+    const lx = along - mid;
+    const y = (typeof DH_SLAB_H === 'number' ? DH_SLAB_H : 0.30) + 1.55;
+    const inn = dhArtInset();
+    const f = (face | 0) % 4;
+    if (f === 0) return {x: b.x0 + mid + lx, y, z: b.z0 + inn, ry: 0};
+    if (f === 2) return {x: b.x1 - mid - lx, y, z: b.z1 - inn, ry: Math.PI};
+    if (f === 1) return {x: b.x1 - inn, y, z: b.z0 + mid + lx, ry: -Math.PI / 2};
+    return {x: b.x0 + inn, y, z: b.z1 - mid - lx, ry: Math.PI / 2};
+  }
+  function dhArtSlotClear(plot, face, slot){
+    const holes = (typeof dhPaintOpenings === 'function') ? dhPaintOpenings(plot, face) : [];
+    const wall = dhWallLength();
+    const mid = wall / 2;
+    const along = ((slot | 0) + 0.5) / 3 * wall;
+    const lx = (typeof dhPaintHoleLocalX === 'function') ? dhPaintHoleLocalX(face, along) : (along - mid);
+    const artW = 1.04;
+    return !holes.some(h => Math.abs((h.x || 0) - lx) < (h.w || 0) / 2 + artW / 2 - 0.05);
+  }
+  function dhNextArtSlot(plot, face){
+    const have = (dh && dh.pieces && dh.pieces[plot]) || [];
+    for (let slot = 0; slot < 3; slot++){
+      if (!dhArtSlotClear(plot, face, slot)) continue;
+      if (have.some(a => a && a[0] === 'swirlart' && (a[4]|0) === (face|0) && (a[1]|0) === slot)) continue;
+      return slot;
+    }
+    return -1;
+  }
+  function dhArtRefOf(rec){ return (rec && rec[6] && typeof rec[6] === 'object') ? rec[6] : null; }
+  function dhArtTextureSrc(rec){
+    const ref = dhArtRefOf(rec);
+    if (!ref) return '#ffe08a';
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    if (api && ref.sid && api.isSampleId(ref.sid)) return api.sampleDataURL(ref.sid);
+    return ref.thumb || (api && api.PIXEL) || '#ffe08a';
+  }
+  function dhArtMaterial(src, rec){
+    const Mat = (typeof THREE !== 'undefined' && THREE.MeshBasicMaterial) ? THREE.MeshBasicMaterial : ((typeof dhMatCtor === 'function') ? dhMatCtor() : null);
+    if (!Mat) return (typeof dhMat === 'function') ? dhMat('#ffe08a') : null;
+    const mat = new Mat({ color: '#ffffff' });
+    const apply = data => {
+      if (!data || typeof data !== 'string' || data.indexOf('data:image') !== 0) return;
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            if (typeof THREE !== 'undefined' && THREE.CanvasTexture && typeof document !== 'undefined'){
+              const c = document.createElement('canvas'); c.width = img.width || 256; c.height = img.height || 192;
+              const g = c.getContext && c.getContext('2d'); if (g) g.drawImage(img, 0, 0, c.width, c.height);
+              const tex = new THREE.CanvasTexture(c);
+              tex.needsUpdate = true;
+              mat.map = tex; if (mat.color && mat.color.set) mat.color.set('#ffffff'); mat.needsUpdate = true;
+            }
+          } catch (e){}
+        };
+        img.src = data;
+      } catch (e){}
+    };
+    if (typeof src === 'string' && src.indexOf('data:image') === 0) apply(src);
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    const ref = rec && dhArtRefOf(rec);
+    if (api && ref && typeof api.resolveArtSrc === 'function'){
+      api.resolveArtSrc(ref).then(apply).catch(() => {});
+    }
+    return mat;
+  }
+  function dhAimArtRec(){
+    if (!dh || typeof cam === 'undefined' || !cam || typeof P === 'undefined' || !P) return null;
+    const plot = (typeof dhPlotAt === 'function') ? dhPlotAt(P.x, P.z) : dh.mine;
+    if (plot == null || plot < 0) return null;
+    const list = (dh.pieces[plot] || []).filter(a => a && a[0] === 'swirlart');
+    if (!list.length) return null;
+    const fx = (typeof Math !== 'undefined') ? -Math.sin(cam.yaw || 0) : 0;
+    const fz = -Math.cos(cam.yaw || 0);
+    let best = null, bestScore = 0.55;
+    list.forEach(rec => {
+      const w = dhArtWorld(plot, rec[4]|0, rec[1]|0);
+      const dx = w.x - P.x, dz = w.z - P.z, dy = w.y - ((typeof dhEyeHeight === 'function') ? dhEyeHeight() : 1.6);
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > 4.2) return;
+      const nd = dist || 1;
+      const dot = (dx / nd) * fx + (dz / nd) * fz;
+      if (dot > bestScore){ bestScore = dot; best = {plot, rec, dist, world: w}; }
+    });
+    return best;
+  }
+  function dhCanHangArtHere(){
+    if (!dh || dhIsVisitor && dhIsVisitor()) return null;
+    if (typeof dhNearOwnPlot === 'function' && !dhNearOwnPlot()) return null;
+    const plot = dh.mine;
+    const have = dh.pieces[plot] || [];
+    const wallsUp = have.some(a => a && (a[0] === 'brick' || a[0] === 'paint' || a[0] === 'slab')) && have.filter(a => a && a[0] === 'brick').length >= 8;
+    if (!wallsUp && !have.some(a => a && a[0] === 'paint')) return null;
+    const aim = (typeof dhAimCell === 'function') ? dhAimCell() : null;
+    const face = (aim && typeof dhWallFaceFromAim === 'function') ? dhWallFaceFromAim(aim) : 0;
+    if (face == null) return null;
+    const slot = dhNextArtSlot(plot, face);
+    if (slot < 0) return {plot, face, slot: -1, full: true};
+    return {plot, face, slot, full: false};
+  }
+  function dhHangArt(plot, face, slot, ref, quiet){
+    if (!dh) return null;
+    if (plot == null) plot = dh.mine;
+    face = face | 0;
+    if (slot == null || slot < 0) slot = dhNextArtSlot(plot, face);
+    if (slot < 0) return null;
+    const rec = ['swirlart', slot | 0, 0, 0, face, 0, ref && typeof ref === 'object' ? Object.assign({}, ref) : ref];
+    if (!dhPut(plot, rec, !!quiet)) return null;
+    if (!quiet){
+      if (typeof dhNet === 'function') dhNet('place', {rec, plot});
+      if (typeof banner === 'function') banner('🖼️ Hung ' + ((ref && ref.name) || 'your painting') + ' on the wall!');
+      if (typeof dhSave === 'function') dhSave();
+    }
+    return rec;
+  }
+  function dhSetHungArt(plot, rec, ref){
+    if (!dh || !rec) return false;
+    rec[6] = ref && typeof ref === 'object' ? Object.assign({}, ref) : ref;
+    const list = dh.pieces[plot] || [];
+    const i = list.indexOf(rec);
+    if (i < 0){
+      const hit = list.find(a => a[0] === 'swirlart' && (a[1]|0) === (rec[1]|0) && (a[4]|0) === (rec[4]|0));
+      if (hit) hit[6] = rec[6];
+    }
+    if (typeof dhRefreshPlot === 'function') dhRefreshPlot(plot);
+    else if (typeof dhApplyPlot === 'function') dhApplyPlot(plot, list.slice(), true);
+    else if (typeof dhPut === 'function'){
+      // rebuild mesh by remove+put
+      if (typeof dhRemoveAtKey === 'function') dhRemoveAtKey(plot, dhKeyOf(rec), true);
+      dhPut(plot, rec, true);
+    }
+    if (typeof dhSave === 'function') dhSave();
+    return true;
+  }
+  function dhCloseArtPicker(){
+    if (!dh) return;
+    dh.artOpen = false;
+    dh._artPick = null;
+    const el = typeof $ === 'function' ? $('#dhArtPick') : null;
+    if (el){ el.style.display = 'none'; el.classList.remove('show'); el.innerHTML = ''; }
+    if (typeof updateDhChrome === 'function') updateDhChrome();
+  }
+  function dhOpenArtPicker(opts){
+    if (!dh) return false;
+    if (typeof dhBlockVisitor === 'function' && dhBlockVisitor()) return false;
+    opts = opts || {};
+    dh._artPick = opts;
+    dh.artOpen = true;
+    if (typeof dhToggleShop === 'function') dhToggleShop(false);
+    if (typeof dhToggleYard === 'function') dhToggleYard(false);
+    if (typeof dhToggleUp === 'function') dhToggleUp(false);
+    const el = typeof $ === 'function' ? $('#dhArtPick') : null;
+    if (el){ el.style.display = ''; el.classList.add('show'); }
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    const render = (saved) => {
+      if (!dh || !dh.artOpen) return;
+      const box = typeof $ === 'function' ? $('#dhArtPick') : null;
+      if (!box) return;
+      const cards = [];
+      (saved || []).forEach((d, i) => {
+        const src = d.thumb || d.full || d.img || '';
+        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
+        cards.push('<button type="button" class="dhsitem dhartcard" data-dhart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
+          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
+          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
+      });
+      const samples = (api && api.SWIRL_SAMPLES) || [];
+      const sampleCards = samples.map(s => {
+        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
+        return '<button type="button" class="dhsitem dhartcard" data-dhsample="' + s.id + '" data-gp>'
+          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
+          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
+      }).join('');
+      const empty = !(saved && saved.length)
+        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
+          + '<p class="dhartactions"><a class="big" id="dhArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
+        : '';
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="dhArtX" type="button" data-gp>Close</button></div>'
+        + '<div class="dhsbody">' + empty
+        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
+        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
+        + '</div></div>';
+      const first = box.querySelector('[data-dhart],[data-dhsample],#dhArtOpenSwirl,#dhArtX');
+      if (first && first.focus) first.focus();
+    };
+    render([]);
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
+    else render([]);
+    if (typeof updateDhChrome === 'function') updateDhChrome();
+    return true;
+  }
+  function dhPickArt(ref){
+    if (!dh || !ref) return false;
+    const opts = dh._artPick || {};
+    if (opts.mode === 'change' && opts.rec){
+      const ok = dhSetHungArt(opts.plot != null ? opts.plot : dh.mine, opts.rec, ref);
+      dhCloseArtPicker();
+      if (ok && typeof banner === 'function') banner('🖼️ New painting in the frame!');
+      return ok;
+    }
+    const place = opts.place || dhCanHangArtHere();
+    if (!place || place.full || place.slot < 0){
+      if (typeof banner === 'function') banner('🖼️ Look at a clear stretch of wall, then hang your art');
+      return false;
+    }
+    const rec = dhHangArt(place.plot, place.face, place.slot, ref);
+    if (rec && dh.carry && dh.carry.id === 'swirlart' && typeof dhUseCarry === 'function') dhUseCarry(1);
+    dhCloseArtPicker();
+    return !!rec;
   }
   function dhFaceHasRealOpening(pieces, face, kind){
     const f = face % 4;
@@ -1826,7 +2080,7 @@
   }
 
   function buildDreamHouse(){
-    dh = {mine: 0, job: 'mark', rot: 0, color: 0, tool: 'place', aim: null, pieces: {}, meshes: {}, ghost: null, bank: 0, likes: 0, goals: {}, earned: 0, near: -1, liked: {}, saveT: 0, remote: dhIsGuest(), visiting: false, inviteOpen: false, hostName: '', carry: null, bag: null, stock: dhEmptyStock(), bins: [], mixers: {}, piles: {}, mats: dhMakeMats(), v1pieces: null, cureT: 0, upgrades: dhEmptyUpgrades(), introSeen: false, intro: null, trees: [], shopOpen: false, yardOpen: false, upOpen: false, foundYard: false, foundFurn: false, foundUp: false, cut: null, yardBeacon: null, furnBeacon: null, upBeacon: null};
+    dh = {mine: 0, job: 'mark', rot: 0, color: 0, tool: 'place', aim: null, pieces: {}, meshes: {}, ghost: null, bank: 0, likes: 0, goals: {}, earned: 0, near: -1, liked: {}, saveT: 0, remote: dhIsGuest(), visiting: false, inviteOpen: false, hostName: '', carry: null, bag: null, stock: dhEmptyStock(), bins: [], mixers: {}, piles: {}, mats: dhMakeMats(), v1pieces: null, cureT: 0, upgrades: dhEmptyUpgrades(), introSeen: false, intro: null, trees: [], shopOpen: false, yardOpen: false, upOpen: false, artOpen: false, foundYard: false, foundFurn: false, foundUp: false, cut: null, yardBeacon: null, furnBeacon: null, upBeacon: null};
     scene.background = new THREE.Color('#b8e8ff');
     if (scene.fog){ scene.fog.color = new THREE.Color('#d7f3ff'); scene.fog.near = 50; scene.fog.far = 160; }
     const grass = plat(0, 0, 0, 110, 84, '#8fd39a', .35);
@@ -2731,7 +2985,7 @@
         rec[4] = (spot && spot.face != null) ? spot.face : (dhWallFaceFromAim(aim) || 0); rec[1] = 0; rec[3] = 0;
       }
     }
-    if (dhIsFurn(id) && (dh.pieces[plot] || []).some(a => dhIsFurn(a[0]) && (a[1]|0) === (rec[1]|0) && (a[3]|0) === (rec[3]|0))){
+    if (dhIsFurn(id) && !dhIsWallFurn(id) && (dh.pieces[plot] || []).some(a => dhIsFurn(a[0]) && !dhIsWallFurn(a[0]) && (a[1]|0) === (rec[1]|0) && (a[3]|0) === (rec[3]|0))){
       banner('🛋️ That floor tile already has furniture — look at an empty spot');
       return false;
     }
@@ -2741,6 +2995,9 @@
     if (id === 'doorframe' || id === 'winframe'){ if (!dh.carry || dh.carry.id !== 'wood'){ banner('🪵 Carry planks to frame the opening'); return false; } dhUseCarry(1); }
     if (id === 'door'){ if (!dhHas(plot, 'doorframe', 0, 0) && !(dh.pieces[plot] || []).some(a => a[0] === 'doorframe')){ banner('🚪 Set the door frame in the opening first'); return false; } if (dh.carry && dh.carry.id === 'wood') dhUseCarry(1); }
     if (id === 'paint'){ if (!dh.carry || dh.carry.id !== 'paint'){ banner('🎨 Carry a paint can'); return false; } dhUseCarry(1); }
+    if (id === 'swirlart'){
+      return dhOpenArtPicker({mode:'place', place: dhCanHangArtHere()});
+    }
     if (['sofa','bed','table','lamp','plant','rug','tv','shelf'].indexOf(id) >= 0){ if (!dh.carry || dh.carry.id !== id){ banner('🛋️ Carry that piece from the shop or yard'); return false; } dhUseCarry(1); }
     if (!dhPut(plot, rec)) return false;
     dhNet('place', {rec, plot}); return true;
@@ -2860,6 +3117,7 @@
     if (dh.yardOpen){ dhToggleYard(false); return; }
     if (dh.shopOpen){ dhToggleShop(false); return; }
     if (dh.upOpen){ dhToggleUp(false); return; }
+    if (dh.artOpen){ dhCloseArtPicker(); return true; }
     const plot = dhPlotAt(P.x, P.z);
     if (plot >= 0 && plot !== dh.mine) return dhLike();
     const mx = dhNearMixer();
@@ -2882,6 +3140,16 @@
       if (want && (dh.stock[want]|0) > 0) return dhPickup(want, want === 'brick' ? 8 : 1);
       const first = ['brick','wood','shingle','cement','sand','glass','paint'].find(id => (dh.stock[id]|0) > 0);
       if (first) return dhPickup(first, first === 'brick' ? 8 : 1);
+    }
+    const aimedArt = (typeof dhAimArtRec === 'function') ? dhAimArtRec() : null;
+    const holdingFloor = !!(dhHeldFurn() && !dhIsWallFurn(dhHeldFurn()));
+    const floorStock = (typeof dhFloorFurnIds === 'function' ? dhFloorFurnIds() : []).some(id => (dh.stock[id]|0) > 0);
+    if (aimedArt && !holdingFloor){ dhOpenArtPicker({mode:'change', rec: aimedArt.rec, plot: aimedArt.plot}); return true; }
+    const wantHang = (dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloor && !floorStock);
+    if (wantHang){
+      const hang = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
+      if (hang && !hang.full){ dhOpenArtPicker({mode:'place', place: hang}); return true; }
+      if (hang && hang.full && dhHeldFurn() === 'swirlart' && typeof banner === 'function'){ banner('🖼️ That wall is full — look at another wall'); return false; }
     }
     const ok = dhPlace();
     if (!ok){ const why = dhWhyNot(); if (why) banner(why); }
@@ -2975,7 +3243,8 @@
     if (!dhPay(m.cost)){ banner('🪙 Need ' + m.cost + ' coins for ' + m.name); return false; }
     dh.stock[id] = (dh.stock[id] || 0) + 1;
     if (typeof dhEnsureHeld === 'function') dhEnsureHeld(id, 1);
-    banner(m.e + ' Bought a ' + m.name + ' — go into your house and press E to place it');
+    if (id === 'swirlart') banner('🖼️ Framed Painting is free — go inside, look at a wall, and press E to hang your Swirl Paint art');
+    else banner(m.e + ' Bought a ' + m.name + ' — go into your house and press E to place it');
     dhSave(); dhHud(); dhBar(); dhRenderShop();
     return true;
   }
@@ -2996,8 +3265,9 @@
     if (dh.yardOpen) dhToggleYard(false);
     if (dh.shopOpen) dhToggleShop(false);
     if (dh.upOpen) dhToggleUp(false);
+    if (dh.artOpen) dhCloseArtPicker();
   }
-  function dhAnyMenuOpen(){ return !!(dh && (dh.yardOpen || dh.shopOpen || dh.upOpen)); }
+  function dhAnyMenuOpen(){ return !!(dh && (dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen || dh.artOpen)); }
   function dhToggleYard(on){
     if (!dh) return;
     if (dh.intro) return;
@@ -3034,7 +3304,9 @@
     const el = $('#dhShop'); if (!el || !dh) return;
     const furn = DH_MATS.filter(m => m.furn).map(m => {
       const n = dh.stock[m.id] | 0;
-      return '<button class="dhsitem" data-dhbuy="' + m.id + '"><span class="dhe">' + m.e + '</span><b>' + m.name + '</b><small>' + m.cost + '🪙' + (n ? ' · have ' + n : '') + '</small></button>';
+      const price = (m.cost > 0) ? (m.cost + '🪙') : 'Free';
+      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : '';
+      return '<button class="dhsitem" data-dhbuy="' + m.id + '" data-gp><span class="dhe">' + m.e + '</span><b>' + m.name + '</b><small>' + price + extra + (n ? ' · have ' + n : '') + '</small></button>';
     }).join('');
     el.innerHTML = '<div class="dhsbox"><div class="dhshead"><h3>🛋️ Furniture Store</h3><button class="dhb" id="dhShopX">Close</button></div><div class="dhsbody"><p class="dhsbank">🪙 ' + Math.floor(dh.bank) + ' coins · earned from build milestones</p><div class="dhsgrid">' + furn + '</div></div></div>';
   }
@@ -3676,7 +3948,7 @@
     (dh.trees || []).forEach(t => t.mesh && scene.remove(t.mesh));
     if (typeof model !== 'undefined' && model && model.g) model.g.visible = true;
     if (typeof dhHideTestNote === 'function') dhHideTestNote();
-    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
+    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhArtPick', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
     const replay = $('#dhReplay'); if (replay) replay.style.display = 'none';
     const resetBtn = $('#dhResetBtn'); if (resetBtn) resetBtn.style.display = 'none';
     if (typeof document !== 'undefined' && document.getElementById){ const root = document.getElementById('obby'); if (root && root.classList) root.classList.remove('dhouse'); }
@@ -3685,7 +3957,7 @@
   }
   function dhActPrompt(){
     if (!dh) return '';
-    if (dh.intro || dh.shopOpen || dh.yardOpen || dh.upOpen) return '';
+    if (dh.intro || dh.shopOpen || dh.yardOpen || dh.upOpen || dh.artOpen || dh.artOpen) return '';
     const key = (typeof pad !== 'undefined' && pad && pad.on) ? 'Ⓧ' : (typeof touchUI !== 'undefined' && touchUI ? 'tap' : 'E');
     if (dhIsVisitor()) return '💛 ' + key + ': Like this house';
     const mxn = dhNearMixer(), pile = dhNearPile();
@@ -3705,6 +3977,11 @@
     }
     if (dhNearYard() && !dhNearMixer() && !dhNearPile()) return key + ': Open the Supply Yard';
     if (dhNearFurn() && !dhNearMixer() && !dhNearPile()) return key + ': Open the Furniture Store';
+    const holdingFloorP = !!(dhHeldFurn() && !dhIsWallFurn(dhHeldFurn()));
+    const floorStockP = (typeof dhFloorFurnIds === 'function' ? dhFloorFurnIds() : []).some(id => (dh.stock[id]|0) > 0);
+    if ((typeof dhAimArtRec === 'function') && dhAimArtRec() && onLot && !holdingFloorP) return '🖼️ ' + key + ': Change this painting';
+    const hangHere = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
+    if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Swirl Art';
     if (dhNearUp() && !dhNearMixer() && !dhNearPile()) return key + ': Talk to the builder';
     if (mxn && dh.carry && (dh.carry.id === 'cement' || dh.carry.id === 'sand')) return '🪨 Load the mixer';
     if (mxn && mxn.phase === 'mixing') return '🌀 Mixing…';
@@ -4378,7 +4655,7 @@
     dhShowTip(text);
   }
   function dhHintStage(){
-    if (!dh || dh.intro || dh.celebrate || dh.yardOpen || dh.shopOpen || dh.upOpen) return;
+    if (!dh || dh.intro || dh.celebrate || dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen) return;
     if ((typeof paused !== 'undefined' && paused) || (typeof menuOpen !== 'undefined' && menuOpen)) return;
     const id = dhStageId();
     dh.tipsSeen = dh.tipsSeen || {};
@@ -4617,7 +4894,7 @@
   window.dhRefreshBeacons = dhRefreshBeacons;
   function dhUpdateGhost(){
     if (!dh) return;
-    const menus = dh.yardOpen || dh.shopOpen || dh.upOpen || dh.intro;
+    const menus = dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen || dh.intro;
     const stage = dhStageId();
     const hz = dhGfxLow() ? 10 : 20;
     const retarget = dhNeedRetarget(hz) || dh._ghostDirty || !dh.outlines;
@@ -4842,7 +5119,7 @@
     return !dhInvCount(want);
   }
   function dhGuideTarget(){
-    if (!dh || dh.intro || dh.yardOpen || dh.shopOpen || dh.upOpen) return null;
+    if (!dh || dh.intro || dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen) return null;
     const px = P.x || 0, pz = P.z || 0;
     const mx = dh.mixers && dh.mixers[dh.mine];
     const mixerGuide = () => mx && Math.hypot(px - mx.x, pz - mx.z) > 2.2 ? {x: mx.x, z: mx.z, text: 'Go to the Cement Mixer'} : null;
@@ -4903,7 +5180,7 @@
     const n = $('#dhN'); if (n) dhSetText(n, '🪙 ' + Math.floor(dh.bank));
     const goal = $('#dhGoal');
     if (goal){
-      const hide = !!(dh.intro || dh.yardOpen || dh.shopOpen || dh.upOpen);
+      const hide = !!(dh.intro || dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen);
       goal.style.display = hide ? 'none' : '';
       if (!hide){ goal.classList.add('show'); dhSetText(goal, dhGoalText() + dhNearestSpotHint()); }
     }
@@ -4945,7 +5222,7 @@
     if (typeof paused !== 'undefined' && paused) return true;
     if (typeof menuOpen !== 'undefined' && menuOpen) return true;
     if (typeof dhResetModalIsOpen === 'function' && dhResetModalIsOpen()) return true;
-    if (dh && (dh.shopOpen || dh.yardOpen || dh.upOpen)) return true;
+    if (dh && (dh.shopOpen || dh.yardOpen || dh.upOpen || dh.artOpen || dh.artOpen)) return true;
     return false;
   }
   function dhStatusBits(){
@@ -5029,7 +5306,7 @@
     const inDh = (typeof mode === 'undefined' || mode === 'dreamhouse') && !!dh;
     const playing = inDh && !intro;
     const pausedNow = !!(typeof paused !== 'undefined' && paused) || !!(typeof menuOpen !== 'undefined' && menuOpen);
-    const menus = !!(dh && (dh.shopOpen || dh.yardOpen || dh.upOpen));
+    const menus = !!(dh && (dh.shopOpen || dh.yardOpen || dh.upOpen || dh.artOpen));
     const modal = typeof dhResetModalIsOpen === 'function' && dhResetModalIsOpen();
     const hideBar = !playing || pausedNow || menus || modal;
     const hideStatus = !playing || pausedNow;
@@ -5170,6 +5447,27 @@
       const buy = ev.target.closest('[data-dhbuy]');
       if (buy) dhShopBuyFurn(buy.dataset.dhbuy);
     });
+    const artPick = $('#dhArtPick');
+    if (artPick && !artPick._dhArtBound){
+      artPick._dhArtBound = true;
+      artPick.addEventListener('click', ev => {
+        if (!dh) return;
+        const x = ev.target.closest('#dhArtX');
+        if (x || ev.target === artPick){ dhCloseArtPicker(); return; }
+        const sample = ev.target.closest('[data-dhsample]');
+        if (sample){
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const ref = api ? api.artRefFromSample(sample.dataset.dhsample) : {sid: sample.dataset.dhsample, name: 'Sample', sample: true};
+          dhPickArt(ref); return;
+        }
+        const card = ev.target.closest('[data-dhart]');
+        if (card){
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const go = rec => { if (rec) dhPickArt((api && api.artRefFromDrawing(rec)) || {sid: card.dataset.dhart, thumb: rec && (rec.thumb || rec.full), name: 'My Swirl Art'}); };
+          if (api && api.getSwirlDrawing) api.getSwirlDrawing(card.dataset.dhart).then(go); else go({id: card.dataset.dhart});
+        }
+      });
+    }
     const upPanel = $('#dhUp');
     if (upPanel) upPanel.addEventListener('click', ev => {
       if (!dh) return;
@@ -5192,7 +5490,7 @@
   }
   function dhPointer(down){
     if (!dh || dh.intro || dh.celebrate) return false;
-    if (dh.yardOpen || dh.shopOpen || dh.upOpen) return false;
+    if (dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen || dh.artOpen) return false;
     if (down){
       dh.pourHold = true;
       dh.pourAcc = .2;
@@ -5218,6 +5516,11 @@
     if (jp.y || jp[3]){ dhToggleInvite(true); return true; }
     if (dh.yardOpen && (jp.b || jp[1])){ dhToggleYard(false); return true; }
     if (dh.shopOpen && (jp.b || jp[1])){ dhToggleShop(false); return true; }
+    if (dh.artOpen && (jp.b || jp[1])){ dhCloseArtPicker(); return true; }
+    if (dh.artOpen && (jp.a || jp[0] || jp.x || jp[2])){
+      const el = typeof document !== 'undefined' ? document.activeElement : null;
+      if (el && el.closest && el.closest('#dhArtPick') && el.click){ el.click(); return true; }
+    }
     if (dh.upOpen && (jp.b || jp[1])){ dhToggleUp(false); return true; }
     if (jp.x || jp[2] || jp.a || jp[0] || jp.rt || jp[7]){ dhAct(); if (typeof pad !== 'undefined' && pad) pad.jump = false; return true; }
     if (jp.b || jp[1]){ dhRotate(); return true; }
@@ -5233,11 +5536,11 @@
   }
   function dhNodeOpenMenu(n){
     if (!n) return null;
-    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit') : null;
+    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick') : null;
     if (!root) return null;
     if (root.id === 'dhResetModal' && typeof dhResetModalIsOpen === 'function' && !dhResetModalIsOpen()) return null;
     if (root.classList && root.classList.contains('opanel') && !root.classList.contains('show') && !root.open) return null;
-    if ((root.id === 'dhShop' || root.id === 'dhYard' || root.id === 'dhUp') && dh && !dh.shopOpen && !dh.yardOpen && !dh.upOpen) return null;
+    if ((root.id === 'dhShop' || root.id === 'dhYard' || root.id === 'dhUp' || root.id === 'dhArtPick') && dh && !dh.shopOpen && !dh.yardOpen && !dh.upOpen && !dh.artOpen) return null;
     if (root.tagName && String(root.tagName).toLowerCase() === 'dialog' && root.open === false && !(root.classList && root.classList.contains('show'))) return null;
     return root;
   }
@@ -5252,7 +5555,7 @@
       return !!dhNodeOpenMenu(t);
     }
     if (typeof t.closest === 'function'){
-      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal');
+      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick');
     }
     let n = t;
     while (n){
@@ -5349,6 +5652,7 @@
     if (dh.yardOpen && (k === 'Escape' || k === 'KeyQ' || k === 'KeyB')){ dhToggleYard(false); return true; }
     if (dh.shopOpen && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ dhToggleShop(false); return true; }
     if (dh.upOpen && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ dhToggleUp(false); return true; }
+    if (dh.artOpen && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ dhCloseArtPicker(); return true; }
     if (k === 'KeyB'){ dhToggleShop(); return true; }
     if (k === 'KeyE'){ dhAct(); return true; }
     if (k === 'KeyR'){ dhRotate(); return true; }
