@@ -51,6 +51,13 @@
   const MU_ARRIVE = {x:3.4, z:muZ(-8)};
   // Gift corner inside the hall, front-right, with its own counter and shopkeeper.
   const MU_SHOP = {x:14.2, z:muZ(-26.2), r:2.2, name:'Brightwhistle Gift Corner'};
+  // Tessa's Art Gallery: four wall frames on the right-hand wall, mid-hall (optional, not a sixth required exhibit).
+  const MU_GALLERY = [
+    {id:'gal-a', name:'Gallery frame 1', x:16.6, z:muZ(-32.0), r:1.85},
+    {id:'gal-b', name:'Gallery frame 2', x:16.6, z:muZ(-34.6), r:1.85},
+    {id:'gal-c', name:'Gallery frame 3', x:16.6, z:muZ(-37.2), r:1.85},
+    {id:'gal-d', name:'Gallery frame 4', x:16.6, z:muZ(-39.8), r:1.85}
+  ];
   const MU_GIFTS = [
     {id:'thunderhorn-plush', name:'Thunderhorn plush', emoji:'🦕', price:18, kind:'plush', x:11.6, z:muZ(-23.4), r:1.3,
       blurb:'A squashy Thunderhorn plush with three soft nose horns.'},
@@ -104,8 +111,48 @@
     d.coins = Math.max(0, o.coins | 0);
     const gids = MU_GIFTS.map(g => g.id);
     d.gifts = Array.isArray(o.gifts) ? o.gifts.filter((id, i, a) => gids.indexOf(id) >= 0 && a.indexOf(id) === i) : [];
+    d.gallery = muLoadGallery(o.gallery);
     d.ver = MU_VER;
     return d;
+  }
+  function muArtRef(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    const sid = raw.sid != null ? String(raw.sid).slice(0, 80) : '';
+    if (!sid) return null;
+    const name = (raw.name != null ? String(raw.name) : 'My Swirl Art').slice(0, 80) || 'My Swirl Art';
+    const ref = {sid, name};
+    if (typeof raw.thumb === 'string' && raw.thumb.indexOf('data:image') === 0 && raw.thumb.length < 200000) ref.thumb = raw.thumb;
+    if (raw.sample) ref.sample = true;
+    return ref;
+  }
+  function muLoadGallery(raw){
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    (MU_GALLERY || []).forEach(f => {
+      const r = muArtRef(raw[f.id]);
+      if (r) out[f.id] = r;
+    });
+    return out;
+  }
+  function muGalleryFrame(id){ return MU_GALLERY.find(f => f.id === id) || null; }
+  function muGalleryArt(state, id){ return (muLoad(state).gallery || {})[id] || null; }
+  function muHangArt(state, id, ref){
+    state = muLoad(state);
+    if (!muGalleryFrame(id)) return {ok:false, why:'unknown', state, coins:0};
+    const art = muArtRef(ref);
+    if (!art) return {ok:false, why:'art', state, coins:0};
+    const gallery = {};
+    Object.keys(state.gallery || {}).forEach(k => { gallery[k] = state.gallery[k]; });
+    gallery[id] = art;
+    state.gallery = gallery;
+    return {ok:true, why:'hung', state, frame: muGalleryFrame(id), art, coins:0};
+  }
+  function muGalleryOverlap(minDist){
+    minDist = minDist == null ? 1.8 : minDist;
+    for (let i = 0; i < MU_GALLERY.length; i++) for (let j = i + 1; j < MU_GALLERY.length; j++){
+      if (Math.hypot(MU_GALLERY[i].x - MU_GALLERY[j].x, MU_GALLERY[i].z - MU_GALLERY[j].z) < minDist) return true;
+    }
+    return false;
   }
   function muNewVisit(state){
     const st = muLoad(state);
@@ -227,6 +274,14 @@
         const t = MU_TOKENS[i];
         if (d(t) <= (t.r || 1.5) && !muHasToken(st, t.id)) return {kind:'token', id:t.id, name:t.name, act:'🦉 Pick up the owl token'};
       }
+      for (let i = 0; i < MU_GALLERY.length; i++){
+        const g = MU_GALLERY[i];
+        if (d(g) <= (g.r || 1.8)){
+          const hung = (st.gallery && st.gallery[g.id]) || null;
+          return {kind:'gallery', id:g.id, name: hung ? hung.name : g.name, hung: !!hung,
+            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Swirl Art'};
+        }
+      }
       for (let i = 0; i < MU_FINDS.length; i++){
         const f = MU_FINDS[i];
         if (d(f) <= (f.r || 2) && !muHas(st, f.id)) return {kind:'find', id:f.id, name:f.name, emoji:f.emoji, act:(f.emoji||'🔍') + ' Look'};
@@ -264,6 +319,7 @@
   const api = {
     MU_KEY, MU_VER, MU_REWARD, MU_TOKEN_COINS, MU_HUNT_BONUS, MU_RIDE_T, MU_DEST_DZ, MU_VIEW_FAR, MU_YARD_LANDMARKS, muZ, muDestClearOfSchool,
     MU_HALL, muInHall, MU_FINDS, MU_TOKENS, MU_BUS, MU_HOME_BUS, MU_GUIDE, MU_TEACHER, MU_ARRIVE, MU_SHOP, MU_GIFTS, muGiftLabel, muGiftsOverlap, MU_RIDE_PATH,
+    MU_GALLERY, muArtRef, muLoadGallery, muGalleryFrame, muGalleryArt, muHangArt, muGalleryOverlap,
     muFresh, muLoad, muNewVisit, muFind, muHas, muAll, muPick, muToken, muHasToken, muTakeToken, muNextHint,
     muGift, muHasGift, muBuyGift,
     muBoardBus, muRidePose, muTickRide, muBoardHome, muNear, muGoal

@@ -826,6 +826,13 @@ body.dhreset-open #dhCut, body.dhreset-open #dhSkip, body.dhreset-open .dhbubble
 #obby:has(#dhArtPick.show) #oTip,
 #obby:has(#dhArtPick.show) #dhGuide,
 #obby:has(#dhArtPick.show) #dhTip {display:none!important}
+#muArtPick{z-index:24}
+#obby:has(#muArtPick.show) #oTip,
+#obby:has(#muArtPick.show) #muBox,
+#obby:has(#muArtPick.show) #muHint,
+#obby:has(#muArtPick.show) #muAct {display:none!important}
+#muArtX{display:inline-block;margin:0;min-width:88px;flex:0 0 auto}
+@media (max-width:700px){ #muArtX{min-height:44px} }
 .dhartbox{width:min(94vw,640px);max-height:min(86vh,680px)}
 .dhartgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:0 0 12px}
 .dhartcard{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px}
@@ -2879,6 +2886,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   </div>
   <div class="dhshop" id="dhShop" style="display:none"></div>
   <div class="dhshop" id="dhArtPick" style="display:none"></div>
+  <div class="dhshop" id="muArtPick" style="display:none"></div>
   <div class="dhshop" id="dhYard" style="display:none"></div>
   <div class="dhshop" id="dhUp" style="display:none"></div>
   <div class="dhguide" id="dhGuide" style="display:none"><span class="dhgarrow">➤</span> <span id="dhGuideT">Go to the Supply Yard</span></div>
@@ -3282,7 +3290,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-6';
+const BUILD = '2026.11.30-7';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -13750,7 +13758,7 @@ const MODE_CONTROLS = {
   shelter: {kb: ['E or F: rescue / care / desk', 'H: send a happy pal home', 'U: bigger kennels'], pad: ['Ⓧ: rescue / care / desk', 'Ⓨ: send a happy pal home'], touch: ['Tap the big buttons to act'], walk: true},
   winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one', 'Star Show: E spin, Space hop, Q or F swan spiral'],
     pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops', 'Fort Field: big button places a block, 🧹 scoops', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
-  museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir'], walk: true},
+  museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
   garden: {kb: ['E or F: plant / water / harvest / shop'], pad: ['Ⓧ: plant / water / harvest / shop'], touch: ['Tap the big action button'], walk: true},
@@ -17279,6 +17287,13 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
   const MU_ARRIVE = {x:3.4, z:muZ(-8)};
   // Gift corner inside the hall, front-right, with its own counter and shopkeeper.
   const MU_SHOP = {x:14.2, z:muZ(-26.2), r:2.2, name:'Brightwhistle Gift Corner'};
+  // Tessa's Art Gallery: four wall frames on the right-hand wall, mid-hall (optional, not a sixth required exhibit).
+  const MU_GALLERY = [
+    {id:'gal-a', name:'Gallery frame 1', x:16.6, z:muZ(-32.0), r:1.85},
+    {id:'gal-b', name:'Gallery frame 2', x:16.6, z:muZ(-34.6), r:1.85},
+    {id:'gal-c', name:'Gallery frame 3', x:16.6, z:muZ(-37.2), r:1.85},
+    {id:'gal-d', name:'Gallery frame 4', x:16.6, z:muZ(-39.8), r:1.85}
+  ];
   const MU_GIFTS = [
     {id:'thunderhorn-plush', name:'Thunderhorn plush', emoji:'🦕', price:18, kind:'plush', x:11.6, z:muZ(-23.4), r:1.3,
       blurb:'A squashy Thunderhorn plush with three soft nose horns.'},
@@ -17332,8 +17347,48 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
     d.coins = Math.max(0, o.coins | 0);
     const gids = MU_GIFTS.map(g => g.id);
     d.gifts = Array.isArray(o.gifts) ? o.gifts.filter((id, i, a) => gids.indexOf(id) >= 0 && a.indexOf(id) === i) : [];
+    d.gallery = muLoadGallery(o.gallery);
     d.ver = MU_VER;
     return d;
+  }
+  function muArtRef(raw){
+    if (!raw || typeof raw !== 'object') return null;
+    const sid = raw.sid != null ? String(raw.sid).slice(0, 80) : '';
+    if (!sid) return null;
+    const name = (raw.name != null ? String(raw.name) : 'My Swirl Art').slice(0, 80) || 'My Swirl Art';
+    const ref = {sid, name};
+    if (typeof raw.thumb === 'string' && raw.thumb.indexOf('data:image') === 0 && raw.thumb.length < 200000) ref.thumb = raw.thumb;
+    if (raw.sample) ref.sample = true;
+    return ref;
+  }
+  function muLoadGallery(raw){
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    (MU_GALLERY || []).forEach(f => {
+      const r = muArtRef(raw[f.id]);
+      if (r) out[f.id] = r;
+    });
+    return out;
+  }
+  function muGalleryFrame(id){ return MU_GALLERY.find(f => f.id === id) || null; }
+  function muGalleryArt(state, id){ return (muLoad(state).gallery || {})[id] || null; }
+  function muHangArt(state, id, ref){
+    state = muLoad(state);
+    if (!muGalleryFrame(id)) return {ok:false, why:'unknown', state, coins:0};
+    const art = muArtRef(ref);
+    if (!art) return {ok:false, why:'art', state, coins:0};
+    const gallery = {};
+    Object.keys(state.gallery || {}).forEach(k => { gallery[k] = state.gallery[k]; });
+    gallery[id] = art;
+    state.gallery = gallery;
+    return {ok:true, why:'hung', state, frame: muGalleryFrame(id), art, coins:0};
+  }
+  function muGalleryOverlap(minDist){
+    minDist = minDist == null ? 1.8 : minDist;
+    for (let i = 0; i < MU_GALLERY.length; i++) for (let j = i + 1; j < MU_GALLERY.length; j++){
+      if (Math.hypot(MU_GALLERY[i].x - MU_GALLERY[j].x, MU_GALLERY[i].z - MU_GALLERY[j].z) < minDist) return true;
+    }
+    return false;
   }
   function muNewVisit(state){
     const st = muLoad(state);
@@ -17455,6 +17510,14 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
         const t = MU_TOKENS[i];
         if (d(t) <= (t.r || 1.5) && !muHasToken(st, t.id)) return {kind:'token', id:t.id, name:t.name, act:'🦉 Pick up the owl token'};
       }
+      for (let i = 0; i < MU_GALLERY.length; i++){
+        const g = MU_GALLERY[i];
+        if (d(g) <= (g.r || 1.8)){
+          const hung = (st.gallery && st.gallery[g.id]) || null;
+          return {kind:'gallery', id:g.id, name: hung ? hung.name : g.name, hung: !!hung,
+            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Swirl Art'};
+        }
+      }
       for (let i = 0; i < MU_FINDS.length; i++){
         const f = MU_FINDS[i];
         if (d(f) <= (f.r || 2) && !muHas(st, f.id)) return {kind:'find', id:f.id, name:f.name, emoji:f.emoji, act:(f.emoji||'🔍') + ' Look'};
@@ -17492,6 +17555,7 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
   const api = {
     MU_KEY, MU_VER, MU_REWARD, MU_TOKEN_COINS, MU_HUNT_BONUS, MU_RIDE_T, MU_DEST_DZ, MU_VIEW_FAR, MU_YARD_LANDMARKS, muZ, muDestClearOfSchool,
     MU_HALL, muInHall, MU_FINDS, MU_TOKENS, MU_BUS, MU_HOME_BUS, MU_GUIDE, MU_TEACHER, MU_ARRIVE, MU_SHOP, MU_GIFTS, muGiftLabel, muGiftsOverlap, MU_RIDE_PATH,
+    MU_GALLERY, muArtRef, muLoadGallery, muGalleryFrame, muGalleryArt, muHangArt, muGalleryOverlap,
     muFresh, muLoad, muNewVisit, muFind, muHas, muAll, muPick, muToken, muHasToken, muTakeToken, muNextHint,
     muGift, muHasGift, muBuyGift,
     muBoardBus, muRidePose, muTickRide, muBoardHome, muNear, muGoal
@@ -17708,7 +17772,7 @@ function dhIsUiEvent(e, kind){
   const isKey = kind === 'key' || !!(e && e.type && /^key/i.test(e.type || ''));
   if (isKey){
     if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return true;
-    const root = t.closest && t.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhArtPick, #chPanel, #chWheel, #chRoot');
+    const root = t.closest && t.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhArtPick, #muArtPick, #chPanel, #chWheel, #chRoot');
     if (!root) return false;
     if (root.id === 'dhResetModal' && typeof dhResetModalIsOpen === 'function' && !dhResetModalIsOpen()) return false;
     if (root.classList && root.classList.contains('opanel') && !root.classList.contains('show') && !root.open) return false;
@@ -40801,7 +40865,7 @@ const Obby = (() => {
   }
   function dhNodeOpenMenu(n){
     if (!n) return null;
-    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick, #dhArtPick') : null;
+    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick, #muArtPick') : null;
     if (!root) return null;
     if (root.id === 'dhResetModal' && typeof dhResetModalIsOpen === 'function' && !dhResetModalIsOpen()) return null;
     if (root.classList && root.classList.contains('opanel') && !root.classList.contains('show') && !root.open) return null;
@@ -40820,7 +40884,7 @@ const Obby = (() => {
       return !!dhNodeOpenMenu(t);
     }
     if (typeof t.closest === 'function'){
-      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick, #lhRoot, #lhSet, #lhDraw, #lhCut, #lhCalm, #chPanel, #chWheel, #chRoot');
+      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick, #muArtPick, #lhRoot, #lhSet, #lhDraw, #lhCut, #lhCalm, #chPanel, #chWheel, #chRoot');
     }
     let n = t;
     while (n){
@@ -41016,7 +41080,7 @@ const Obby = (() => {
   function setTouchUI(on){ setTouchUIBase(on); if (pad.on) padTip(); }
   function padTip(){
     const t = $('#oTip'), h = t.innerHTML, i = h.indexOf('<br>');
-    const line = mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
+    const line = mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token / hang Swirl Art · Ⓑ close art picker · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
       : mode === 'meadow' ? '🎮 Left stick move · hold RT to charge, let go to toss · Ⓧ act · ☰ menu'
       : mode === 'camp' ? '🎮 Left stick move · hold Ⓧ to pick up / add logs · RB shine your light · ☰ menu'
       : mode === 'rides' ? '🎮 Left stick move · Ⓧ place · LB/RB pick a ride · Ⓨ rotate · Ⓑ hop off · ☰ menu'
@@ -41882,6 +41946,7 @@ function dhLayoutHud(){
       if (mode === 'stable' && sb && sb.panel && e.code === 'Escape' && !e.repeat){ sbShowPick(false); return; }
       if (mode === 'photostudio' && psx && (psx.cam || psx.gal) && e.code === 'Escape' && !e.repeat && psKey(e)) return;
       if (mode === 'dreamhouse' && dh && (dh.shopOpen || dh.yardOpen || dh.upOpen) && (e.code === 'Escape' || e.code === 'KeyB') && !e.repeat){ dhKey(e); return; }
+      if (mode === 'museum' && typeof muCloseArtPicker === 'function' && typeof mu !== 'undefined' && mu && mu.artOpen && (e.code === 'Escape' || e.code === 'KeyB') && !e.repeat){ muCloseArtPicker(); return; }
       if (e.code === 'Escape' && typeof dhOnResetKey === 'function' && dhOnResetKey(e)) return;
       // QA t330u: Escape used to pause behind the gift-wrap modal instead of closing it.
       const wrapModal = document.getElementById('wnWrap');
@@ -55795,6 +55860,165 @@ function start(m = 'obby', d = null){
     }
   }
   function muMakeBus(){ return (typeof ftMakeBus === 'function') ? ftMakeBus() : (function(){ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.2,7.2), new THREE.MeshLambertMaterial({color:'#f0c44a'})); b.position.y=1.3; g.add(b); return g; })(); }
+
+  function muGalleryWall(){
+    mu.curZone = 'dest'; mu.shiftZ = 0;
+    mu.galleryMeshes = {};
+    const frames = (MuseumRules.MU_GALLERY || []);
+    if (frames.length){
+      const midZ = frames.reduce((s, f) => s + f.z, 0) / frames.length;
+      muLabIn("🎨 Tessa's Art Gallery", 16.8, 3.85, midZ);
+    }
+    frames.forEach(f => {
+      const wallX = 17.72;
+      const back = muMesh(new THREE.BoxGeometry(0.04, 1.12, 1.42), '#d8a040', wallX + 0.02, 2.25, f.z);
+      const frame = muMesh(new THREE.BoxGeometry(0.06, 1.22, 1.52), '#7a4a2a', wallX, 2.25, f.z);
+      const panel = muMesh(new THREE.BoxGeometry(0.03, 0.92, 1.18), '#efe4c8', wallX - 0.05, 2.25, f.z);
+      panel.userData.muArtPanel = true;
+      const plaque = muMesh(new THREE.BoxGeometry(0.04, 0.28, 0.9), '#5a3a1a', wallX - 0.04, 1.42, f.z);
+      const trim = muMesh(new THREE.BoxGeometry(0.045, 0.32, 0.96), '#d8a040', wallX - 0.02, 1.42, f.z);
+      void back; void frame; void trim;
+      mu.galleryMeshes[f.id] = {id:f.id, panel, plaque, plaqueTex:null};
+      muSetFrameArt(f.id, MuseumRules.muGalleryArt(mu && mu.sv, f.id), true);
+    });
+    mu.shiftZ = 0;
+  }
+  function muPlaqueTexture(name){
+    try {
+      if (typeof document === 'undefined' || !document.createElement) return null;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+      const g = c.getContext('2d');
+      if (!g) return null;
+      g.fillStyle = '#5a3a1a'; g.fillRect(0, 0, 512, 160);
+      g.strokeStyle = '#d8a040'; g.lineWidth = 10; g.strokeRect(8, 8, 496, 144);
+      g.fillStyle = '#f4ead8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const label = (name && String(name).trim()) ? String(name).trim() : 'Hang a painting';
+      g.font = 'bold 36px sans-serif';
+      g.fillText(label, 256, 80, 460);
+      if (typeof THREE === 'undefined' || typeof THREE.CanvasTexture !== 'function') return null;
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    } catch (e){ return null; }
+  }
+  function muApplyPlaque(id, name){
+    const rec = mu && mu.galleryMeshes && mu.galleryMeshes[id];
+    if (!rec || !rec.plaque) return;
+    const tex = muPlaqueTexture(name);
+    if (!tex) return;
+    try {
+      rec.plaque.material = new THREE.MeshLambertMaterial({map: tex, color:'#ffffff'});
+      rec.plaqueTex = tex;
+    } catch (e){}
+  }
+  function muApplyPanelSrc(id, src){
+    const rec = mu && mu.galleryMeshes && mu.galleryMeshes[id];
+    if (!rec || !rec.panel) return;
+    const paint = (img) => {
+      try {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+        const g = c.getContext('2d');
+        if (!g) return;
+        g.fillStyle = '#efe4c8'; g.fillRect(0, 0, 512, 384);
+        if (img){
+          const ir = img.width / (img.height || 1), cr = 512 / 384;
+          let dw = 512, dh = 384, dx = 0, dy = 0;
+          if (ir > cr){ dh = 384; dw = 384 * ir; dx = (512 - dw) / 2; }
+          else { dw = 512; dh = 512 / ir; dy = (384 - dh) / 2; }
+          g.drawImage(img, dx, dy, dw, dh);
+        } else {
+          g.fillStyle = '#7a4a2a'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
+          g.fillText('Your art belongs here', 256, 200);
+        }
+        if (typeof THREE === 'undefined' || typeof THREE.CanvasTexture !== 'function') return;
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        rec.panel.material = new THREE.MeshLambertMaterial({map: tex, color:'#ffffff'});
+        rec.panel.userData.artSrc = src || '';
+      } catch (e){}
+    };
+    if (!src){ paint(null); return; }
+    try {
+      const img = new Image();
+      img.onload = () => paint(img);
+      img.onerror = () => paint(null);
+      img.src = src;
+    } catch (e){ paint(null); }
+  }
+  function muSetFrameArt(id, ref, quiet){
+    if (!mu) return false;
+    const name = (ref && ref.name) || 'Hang a painting';
+    muApplyPlaque(id, ref ? name : 'Hang a painting');
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    if (api && api.resolveArtSrc && ref){
+      api.resolveArtSrc(ref).then(src => muApplyPanelSrc(id, src)).catch(() => muApplyPanelSrc(id, ref.thumb || null));
+    } else muApplyPanelSrc(id, (ref && (ref.thumb || null)) || null);
+    return true;
+  }
+  function muCloseArtPicker(){
+    if (mu) mu.artOpen = false;
+    const el = document.getElementById('muArtPick');
+    if (el){ el.style.display = 'none'; el.classList.remove('show'); el.innerHTML = ''; }
+    return true;
+  }
+  function muOpenArtPicker(frameId){
+    if (!mu || !frameId) return false;
+    mu.artOpen = true;
+    mu._artFrame = frameId;
+    const el = document.getElementById('muArtPick');
+    if (el){ el.style.display = ''; el.classList.add('show'); }
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    const render = (saved) => {
+      if (!mu || !mu.artOpen) return;
+      const box = document.getElementById('muArtPick');
+      if (!box) return;
+      const cards = [];
+      (saved || []).forEach(d => {
+        const src = d.thumb || d.full || d.img || '';
+        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
+        cards.push('<button type="button" class="dhsitem dhartcard" data-muart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
+          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
+          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
+      });
+      const samples = (api && api.SWIRL_SAMPLES) || [];
+      const sampleCards = samples.map(s => {
+        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
+        return '<button type="button" class="dhsitem dhartcard" data-musample="' + s.id + '" data-gp>'
+          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
+          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
+      }).join('');
+      const empty = !(saved && saved.length)
+        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
+          + '<p class="dhartactions"><a class="big" id="muArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
+        : '';
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div>'
+        + '<div class="dhsbody">' + empty
+        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
+        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
+        + '</div></div>';
+      const first = box.querySelector('[data-muart],[data-musample],#muArtOpenSwirl,#muArtX');
+      if (first && first.focus) first.focus();
+    };
+    render([]);
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
+    else render([]);
+    return true;
+  }
+  function muPickArt(ref){
+    if (!mu || !ref || !mu._artFrame) return false;
+    const r = muHangOn(mu._artFrame, ref, false);
+    muCloseArtPicker();
+    return !!r;
+  }
+  function muHangOn(id, ref, quiet){
+    if (!mu) return null;
+    const r = MuseumRules.muHangArt(mu.sv, id, ref);
+    if (!r.ok) return null;
+    mu.sv = r.state; muSave(mu.sv);
+    muSetFrameArt(id, r.art, quiet);
+    if (!quiet && typeof banner === 'function') banner('🖼️ ' + (r.art.name || 'Your painting') + ' is on exhibit in the gallery!');
+    return r;
+  }
   function buildMuseum(){
     const started = MuseumRules.muNewVisit(muState());
     mu = {trash:[], solids:[], zones:{}, sv: started.state, run: started.run, near:null, bus:null, homeBus:null, curZone:null, shiftZ:0, spin:[], planets:[], roof:[]};
@@ -55867,6 +56091,7 @@ function start(m = 'obby', d = null){
     mu.shiftZ = 0;
     muGiftShop();
     muTokens();
+    muGalleryWall();
     mu.curZone = 'dest'; mu.shiftZ = 0;
     const G = MuseumRules.MU_GUIDE;
     try {
@@ -55942,6 +56167,10 @@ function start(m = 'obby', d = null){
     const hit = MuseumRules.muNear(P.x, P.z, mu.sv, mu.run);
     if (!hit) return;
     if (hit.kind === 'talk'){ banner(hit.text); return; }
+    if (hit.kind === 'gallery'){
+      muOpenArtPicker(hit.id);
+      return;
+    }
     if (hit.kind === 'bus'){
       const r = MuseumRules.muBoardBus(mu.run);
       if (r.ok){ banner('🚌 All aboard! Sit tight — the meadow road leads to Brightwhistle Museum.'); muSeat(MuseumRules.muRidePose(mu.run)); }
@@ -56023,16 +56252,30 @@ function start(m = 'obby', d = null){
   }
   function muKey(e){
     if (!mu || e.repeat) return false;
+    if (mu.artOpen && (e.code === 'Escape' || e.code === 'KeyQ' || e.code === 'KeyB' || e.key === 'Escape')){ muCloseArtPicker(); return true; }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ muAct(); return true; }
     return false;
   }
   function muPad(jp){
     if (!mu || !jp) return false;
+    if (mu.artOpen){
+      if ((jp[1] || jp.b) && !mu._padB){ mu._padB = true; muCloseArtPicker(); return true; }
+      if (!jp[1] && !jp.b) mu._padB = false;
+      if ((jp[0] || jp.a || jp[2] || jp.x) && !mu._padA){
+        mu._padA = true;
+        const el = document.querySelector('#muArtPick .gpf, #muArtPick [data-muart]:focus, #muArtPick [data-musample]:focus, #muArtPick [data-gp]:focus');
+        if (el && el.click) el.click();
+        return true;
+      }
+      if (!jp[0] && !jp.a && !jp[2] && !jp.x) mu._padA = false;
+      return true;
+    }
     if (!mu._x && (jp[2] || jp[3])){ mu._x = true; muAct(); return true; }
     if (!jp[2] && !jp[3]) mu._x = false;
     return false;
   }
   function museumStop(){
+    if (typeof muCloseArtPicker === 'function') try { muCloseArtPicker(); } catch (e){}
     muRideVis(false);
     if (!mu) return;
     (mu.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
@@ -56043,7 +56286,7 @@ function start(m = 'obby', d = null){
     const act=document.getElementById('muAct'); if(act) act.classList.remove('show');
   }
   if (typeof window !== 'undefined') window.muDebug = {
-    probe(){ if (!mu) return null; return {phase: mu.run && mu.run.phase, found: ((mu.sv && mu.sv.found)||[]).slice(), tokens: ((mu.sv && mu.sv.tokens)||[]).slice(), huntDone: !!(mu.sv && mu.sv.huntDone), won: !!(mu.sv && mu.sv.won), gifts: ((mu.sv && mu.sv.gifts)||[]).slice(), P: P ? {x:P.x,y:P.y,z:P.z} : null, near: mu.near && mu.near.kind}; },
+    probe(){ if (!mu) return null; return {phase: mu.run && mu.run.phase, found: ((mu.sv && mu.sv.found)||[]).slice(), tokens: ((mu.sv && mu.sv.tokens)||[]).slice(), huntDone: !!(mu.sv && mu.sv.huntDone), won: !!(mu.sv && mu.sv.won), gifts: ((mu.sv && mu.sv.gifts)||[]).slice(), gallery: Object.assign({}, (mu.sv && mu.sv.gallery) || {}), P: P ? {x:P.x,y:P.y,z:P.z} : null, near: mu.near && mu.near.kind}; },
     hall(){ if (!mu) return; mu.run.phase='hall'; mu.run.rideT=MuseumRules.MU_RIDE_T; const a=MuseumRules.MU_ARRIVE; if(P){P.x=a.x;P.y=0.5;P.z=a.z;} if (typeof cam!=='undefined' && cam){ cam.yaw=0.15; cam.pitch=0.16; cam.dist=12; } muRideVis(false); muApplyZones('hall'); },
     outside(){ if (!mu) return; this.hall(); if(P){P.x=6;P.z=MuseumRules.muZ(-4);} if (typeof cam!=='undefined' && cam){ cam.yaw=-0.25; cam.pitch=0.12; cam.dist=16; } muApplyZones('hall'); },
     inside(){ if (!mu) return; mu.run.phase='hall'; muRideVis(false); if(P){P.x=0;P.y=0.5;P.z=MuseumRules.muZ(-25);P.vx=0;P.vz=0;} if (typeof cam!=='undefined' && cam){ cam.yaw=0; cam.pitch=0.2; cam.dist=7; } muApplyZones('hall'); },
@@ -56055,7 +56298,7 @@ function start(m = 'obby', d = null){
       if (!mu || !P) return;
       const M = MuseumRules;
       const map = {bus:M.MU_BUS, home:M.MU_HOME_BUS, teacher:M.MU_TEACHER, odessa:M.MU_GUIDE, arrive:M.MU_ARRIVE, shop:M.MU_SHOP};
-      const t = M.muFind(id) || M.muToken(id) || M.muGift(id) || map[id];
+      const t = M.muFind(id) || M.muToken(id) || M.muGift(id) || (M.muGalleryFrame && M.muGalleryFrame(id)) || map[id];
       if (!t) return;
       if (mu.run.phase === 'yard' && t !== M.MU_BUS && t !== M.MU_TEACHER){ mu.run.phase = 'hall'; muRideVis(false); }
       P.x=t.x; P.y=0.5; P.z=t.z; P.vx=0; P.vz=0; P.vy=0;
@@ -56063,11 +56306,70 @@ function start(m = 'obby', d = null){
     },
     act(){ muAct(); return this.probe(); },
     stand(x, z){ if (!mu || !P) return; P.x = x; P.z = z; P.y = 0.5; P.vx = 0; P.vz = 0; },
-    face(x, z, pitch, dist){ if (!mu || !P || typeof cam === 'undefined' || !cam) return; cam.yaw = Math.atan2(P.x - x, P.z - z); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; }
+    face(x, z, pitch, dist){ if (!mu || !P || typeof cam === 'undefined' || !cam) return; cam.yaw = Math.atan2(P.x - x, P.z - z); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; },
+    hang(id, ref, quiet){ return muHangOn(id, ref, quiet); },
+    openArt(id){ return muOpenArtPicker(id || mu._artFrame || ((MuseumRules.MU_GALLERY||[])[0]||{}).id); },
+    closeArt(){ return muCloseArtPicker(); },
+    hideAvatar(on){
+      const hide = on !== false;
+      try {
+        if (typeof model !== 'undefined' && model){
+          if (model.g) model.g.visible = !hide;
+          else if (model.visible != null) model.visible = !hide;
+        }
+      } catch (e){}
+    },
+    lookGallery(id){
+      if (!mu || !P) return false;
+      const f = (MuseumRules.muGalleryFrame && MuseumRules.muGalleryFrame(id)) || (MuseumRules.MU_GALLERY||[])[1] || (MuseumRules.MU_GALLERY||[])[0];
+      if (!f) return false;
+      // Stand at a photo spot in near-first-person so the avatar does not hide the frame.
+      P.x = f.x - 5.6; P.y = 0.5; P.z = f.z + 0.15; P.vx = 0; P.vz = 0; P.vy = 0;
+      if (typeof cam !== 'undefined' && cam){
+        cam.yaw = Math.atan2(P.x - 17.72, P.z - f.z);
+        cam.pitch = 0.02;
+        cam.dist = 0.18;
+      }
+      try { if (typeof setFP === 'function') setFP(true); else if (typeof fp !== 'undefined' && fp) fp.on = true; } catch (e){}
+      this.hideAvatar(true);
+      return true;
+    }
   };
   try {
     const act=document.getElementById('muAct'); if(act && !act.__mu){ act.__mu=true; act.onclick=ev=>{ev.preventDefault();ev.stopPropagation();muAct();}; }
+    const pick=document.getElementById('muArtPick');
+    if (pick && !pick.__muArt){
+      pick.__muArt = true;
+      pick.addEventListener('click', ev => {
+        const x = ev.target.closest && ev.target.closest('#muArtX');
+        if (x){ ev.preventDefault(); ev.stopPropagation(); muCloseArtPicker(); return; }
+        const sample = ev.target.closest && ev.target.closest('[data-musample]');
+        if (sample){
+          ev.preventDefault(); ev.stopPropagation();
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const ref = api && api.artRefFromSample ? api.artRefFromSample(sample.getAttribute('data-musample')) : {sid: sample.getAttribute('data-musample'), name:'Sample painting', sample:true};
+          muPickArt(ref);
+          return;
+        }
+        const card = ev.target.closest && ev.target.closest('[data-muart]');
+        if (card){
+          ev.preventDefault(); ev.stopPropagation();
+          const sid = card.getAttribute('data-muart');
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const go = rec => { muPickArt((api && rec && api.artRefFromDrawing(rec)) || {sid: sid, name:'My Swirl Art', thumb: rec && (rec.thumb || rec.full)}); };
+          if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go).catch(() => go(null));
+          else go(null);
+        }
+      });
+    }
   } catch(e){}
+  if (typeof window !== 'undefined'){
+    window.muHangArt = function(id, ref, quiet){ return muHangOn(id, ref, quiet); };
+    window.muOpenArtPicker = muOpenArtPicker;
+    window.muCloseArtPicker = muCloseArtPicker;
+    window.muPickArt = muPickArt;
+    try { Object.defineProperty(window, 'mu', { get(){ return mu; }, configurable: true }); } catch (e){ window.mu = mu; }
+  }
 
   function stop(){
 
@@ -56801,6 +57103,8 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (ms.length) return {kind: 'modal', root: ms[ms.length - 1]};
     const chp0 = document.getElementById('chPanel'); if (chp0 && chp0.classList.contains('show')) return {kind: 'panel', root: chp0};
     const chw0 = document.getElementById('chWheel'); if (chw0 && chw0.classList.contains('show')) return {kind: 'panel', root: chw0};
+    const muPick = document.getElementById('muArtPick'); if (muPick && muPick.classList.contains('show') && shown(muPick)) return {kind: 'panel', root: muPick};
+    const dhPick = document.getElementById('dhArtPick'); if (dhPick && dhPick.classList.contains('show') && shown(dhPick)) return {kind: 'panel', root: dhPick};
     const g = G();
     if (g && g.running){
       const chp = document.getElementById('chPanel'); if (chp && chp.classList.contains('show')) return {kind: 'panel', root: chp};
@@ -56870,7 +57174,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
   }
   function closeOf(c){
     const id = c.root.id;
-    const map = {avBooth: '#avBoothX', wnWrap: '#wnWrapX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
+    const map = {muArtPick: '#muArtX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
     if (id === 'rcPick'){ const b = document.querySelector('#rcBack'); if (b && !b.hidden) return b; }   // B in the ride list = back to the modes
     if (map[id]) return document.querySelector(map[id]);
     return null;

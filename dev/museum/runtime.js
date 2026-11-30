@@ -324,6 +324,165 @@
     }
   }
   function muMakeBus(){ return (typeof ftMakeBus === 'function') ? ftMakeBus() : (function(){ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.2,7.2), new THREE.MeshLambertMaterial({color:'#f0c44a'})); b.position.y=1.3; g.add(b); return g; })(); }
+
+  function muGalleryWall(){
+    mu.curZone = 'dest'; mu.shiftZ = 0;
+    mu.galleryMeshes = {};
+    const frames = (MuseumRules.MU_GALLERY || []);
+    if (frames.length){
+      const midZ = frames.reduce((s, f) => s + f.z, 0) / frames.length;
+      muLabIn("🎨 Tessa's Art Gallery", 16.8, 3.85, midZ);
+    }
+    frames.forEach(f => {
+      const wallX = 17.72;
+      const back = muMesh(new THREE.BoxGeometry(0.04, 1.12, 1.42), '#d8a040', wallX + 0.02, 2.25, f.z);
+      const frame = muMesh(new THREE.BoxGeometry(0.06, 1.22, 1.52), '#7a4a2a', wallX, 2.25, f.z);
+      const panel = muMesh(new THREE.BoxGeometry(0.03, 0.92, 1.18), '#efe4c8', wallX - 0.05, 2.25, f.z);
+      panel.userData.muArtPanel = true;
+      const plaque = muMesh(new THREE.BoxGeometry(0.04, 0.28, 0.9), '#5a3a1a', wallX - 0.04, 1.42, f.z);
+      const trim = muMesh(new THREE.BoxGeometry(0.045, 0.32, 0.96), '#d8a040', wallX - 0.02, 1.42, f.z);
+      void back; void frame; void trim;
+      mu.galleryMeshes[f.id] = {id:f.id, panel, plaque, plaqueTex:null};
+      muSetFrameArt(f.id, MuseumRules.muGalleryArt(mu && mu.sv, f.id), true);
+    });
+    mu.shiftZ = 0;
+  }
+  function muPlaqueTexture(name){
+    try {
+      if (typeof document === 'undefined' || !document.createElement) return null;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+      const g = c.getContext('2d');
+      if (!g) return null;
+      g.fillStyle = '#5a3a1a'; g.fillRect(0, 0, 512, 160);
+      g.strokeStyle = '#d8a040'; g.lineWidth = 10; g.strokeRect(8, 8, 496, 144);
+      g.fillStyle = '#f4ead8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const label = (name && String(name).trim()) ? String(name).trim() : 'Hang a painting';
+      g.font = 'bold 36px sans-serif';
+      g.fillText(label, 256, 80, 460);
+      if (typeof THREE === 'undefined' || typeof THREE.CanvasTexture !== 'function') return null;
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    } catch (e){ return null; }
+  }
+  function muApplyPlaque(id, name){
+    const rec = mu && mu.galleryMeshes && mu.galleryMeshes[id];
+    if (!rec || !rec.plaque) return;
+    const tex = muPlaqueTexture(name);
+    if (!tex) return;
+    try {
+      rec.plaque.material = new THREE.MeshLambertMaterial({map: tex, color:'#ffffff'});
+      rec.plaqueTex = tex;
+    } catch (e){}
+  }
+  function muApplyPanelSrc(id, src){
+    const rec = mu && mu.galleryMeshes && mu.galleryMeshes[id];
+    if (!rec || !rec.panel) return;
+    const paint = (img) => {
+      try {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+        const g = c.getContext('2d');
+        if (!g) return;
+        g.fillStyle = '#efe4c8'; g.fillRect(0, 0, 512, 384);
+        if (img){
+          const ir = img.width / (img.height || 1), cr = 512 / 384;
+          let dw = 512, dh = 384, dx = 0, dy = 0;
+          if (ir > cr){ dh = 384; dw = 384 * ir; dx = (512 - dw) / 2; }
+          else { dw = 512; dh = 512 / ir; dy = (384 - dh) / 2; }
+          g.drawImage(img, dx, dy, dw, dh);
+        } else {
+          g.fillStyle = '#7a4a2a'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
+          g.fillText('Your art belongs here', 256, 200);
+        }
+        if (typeof THREE === 'undefined' || typeof THREE.CanvasTexture !== 'function') return;
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        rec.panel.material = new THREE.MeshLambertMaterial({map: tex, color:'#ffffff'});
+        rec.panel.userData.artSrc = src || '';
+      } catch (e){}
+    };
+    if (!src){ paint(null); return; }
+    try {
+      const img = new Image();
+      img.onload = () => paint(img);
+      img.onerror = () => paint(null);
+      img.src = src;
+    } catch (e){ paint(null); }
+  }
+  function muSetFrameArt(id, ref, quiet){
+    if (!mu) return false;
+    const name = (ref && ref.name) || 'Hang a painting';
+    muApplyPlaque(id, ref ? name : 'Hang a painting');
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    if (api && api.resolveArtSrc && ref){
+      api.resolveArtSrc(ref).then(src => muApplyPanelSrc(id, src)).catch(() => muApplyPanelSrc(id, ref.thumb || null));
+    } else muApplyPanelSrc(id, (ref && (ref.thumb || null)) || null);
+    return true;
+  }
+  function muCloseArtPicker(){
+    if (mu) mu.artOpen = false;
+    const el = document.getElementById('muArtPick');
+    if (el){ el.style.display = 'none'; el.classList.remove('show'); el.innerHTML = ''; }
+    return true;
+  }
+  function muOpenArtPicker(frameId){
+    if (!mu || !frameId) return false;
+    mu.artOpen = true;
+    mu._artFrame = frameId;
+    const el = document.getElementById('muArtPick');
+    if (el){ el.style.display = ''; el.classList.add('show'); }
+    const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+    const render = (saved) => {
+      if (!mu || !mu.artOpen) return;
+      const box = document.getElementById('muArtPick');
+      if (!box) return;
+      const cards = [];
+      (saved || []).forEach(d => {
+        const src = d.thumb || d.full || d.img || '';
+        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
+        cards.push('<button type="button" class="dhsitem dhartcard" data-muart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
+          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
+          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
+      });
+      const samples = (api && api.SWIRL_SAMPLES) || [];
+      const sampleCards = samples.map(s => {
+        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
+        return '<button type="button" class="dhsitem dhartcard" data-musample="' + s.id + '" data-gp>'
+          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
+          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
+      }).join('');
+      const empty = !(saved && saved.length)
+        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
+          + '<p class="dhartactions"><a class="big" id="muArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
+        : '';
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div>'
+        + '<div class="dhsbody">' + empty
+        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
+        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
+        + '</div></div>';
+      const first = box.querySelector('[data-muart],[data-musample],#muArtOpenSwirl,#muArtX');
+      if (first && first.focus) first.focus();
+    };
+    render([]);
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
+    else render([]);
+    return true;
+  }
+  function muPickArt(ref){
+    if (!mu || !ref || !mu._artFrame) return false;
+    const r = muHangOn(mu._artFrame, ref, false);
+    muCloseArtPicker();
+    return !!r;
+  }
+  function muHangOn(id, ref, quiet){
+    if (!mu) return null;
+    const r = MuseumRules.muHangArt(mu.sv, id, ref);
+    if (!r.ok) return null;
+    mu.sv = r.state; muSave(mu.sv);
+    muSetFrameArt(id, r.art, quiet);
+    if (!quiet && typeof banner === 'function') banner('🖼️ ' + (r.art.name || 'Your painting') + ' is on exhibit in the gallery!');
+    return r;
+  }
   function buildMuseum(){
     const started = MuseumRules.muNewVisit(muState());
     mu = {trash:[], solids:[], zones:{}, sv: started.state, run: started.run, near:null, bus:null, homeBus:null, curZone:null, shiftZ:0, spin:[], planets:[], roof:[]};
@@ -396,6 +555,7 @@
     mu.shiftZ = 0;
     muGiftShop();
     muTokens();
+    muGalleryWall();
     mu.curZone = 'dest'; mu.shiftZ = 0;
     const G = MuseumRules.MU_GUIDE;
     try {
@@ -471,6 +631,10 @@
     const hit = MuseumRules.muNear(P.x, P.z, mu.sv, mu.run);
     if (!hit) return;
     if (hit.kind === 'talk'){ banner(hit.text); return; }
+    if (hit.kind === 'gallery'){
+      muOpenArtPicker(hit.id);
+      return;
+    }
     if (hit.kind === 'bus'){
       const r = MuseumRules.muBoardBus(mu.run);
       if (r.ok){ banner('🚌 All aboard! Sit tight — the meadow road leads to Brightwhistle Museum.'); muSeat(MuseumRules.muRidePose(mu.run)); }
@@ -552,16 +716,30 @@
   }
   function muKey(e){
     if (!mu || e.repeat) return false;
+    if (mu.artOpen && (e.code === 'Escape' || e.code === 'KeyQ' || e.code === 'KeyB' || e.key === 'Escape')){ muCloseArtPicker(); return true; }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ muAct(); return true; }
     return false;
   }
   function muPad(jp){
     if (!mu || !jp) return false;
+    if (mu.artOpen){
+      if ((jp[1] || jp.b) && !mu._padB){ mu._padB = true; muCloseArtPicker(); return true; }
+      if (!jp[1] && !jp.b) mu._padB = false;
+      if ((jp[0] || jp.a || jp[2] || jp.x) && !mu._padA){
+        mu._padA = true;
+        const el = document.querySelector('#muArtPick .gpf, #muArtPick [data-muart]:focus, #muArtPick [data-musample]:focus, #muArtPick [data-gp]:focus');
+        if (el && el.click) el.click();
+        return true;
+      }
+      if (!jp[0] && !jp.a && !jp[2] && !jp.x) mu._padA = false;
+      return true;
+    }
     if (!mu._x && (jp[2] || jp[3])){ mu._x = true; muAct(); return true; }
     if (!jp[2] && !jp[3]) mu._x = false;
     return false;
   }
   function museumStop(){
+    if (typeof muCloseArtPicker === 'function') try { muCloseArtPicker(); } catch (e){}
     muRideVis(false);
     if (!mu) return;
     (mu.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
@@ -572,7 +750,7 @@
     const act=document.getElementById('muAct'); if(act) act.classList.remove('show');
   }
   if (typeof window !== 'undefined') window.muDebug = {
-    probe(){ if (!mu) return null; return {phase: mu.run && mu.run.phase, found: ((mu.sv && mu.sv.found)||[]).slice(), tokens: ((mu.sv && mu.sv.tokens)||[]).slice(), huntDone: !!(mu.sv && mu.sv.huntDone), won: !!(mu.sv && mu.sv.won), gifts: ((mu.sv && mu.sv.gifts)||[]).slice(), P: P ? {x:P.x,y:P.y,z:P.z} : null, near: mu.near && mu.near.kind}; },
+    probe(){ if (!mu) return null; return {phase: mu.run && mu.run.phase, found: ((mu.sv && mu.sv.found)||[]).slice(), tokens: ((mu.sv && mu.sv.tokens)||[]).slice(), huntDone: !!(mu.sv && mu.sv.huntDone), won: !!(mu.sv && mu.sv.won), gifts: ((mu.sv && mu.sv.gifts)||[]).slice(), gallery: Object.assign({}, (mu.sv && mu.sv.gallery) || {}), P: P ? {x:P.x,y:P.y,z:P.z} : null, near: mu.near && mu.near.kind}; },
     hall(){ if (!mu) return; mu.run.phase='hall'; mu.run.rideT=MuseumRules.MU_RIDE_T; const a=MuseumRules.MU_ARRIVE; if(P){P.x=a.x;P.y=0.5;P.z=a.z;} if (typeof cam!=='undefined' && cam){ cam.yaw=0.15; cam.pitch=0.16; cam.dist=12; } muRideVis(false); muApplyZones('hall'); },
     outside(){ if (!mu) return; this.hall(); if(P){P.x=6;P.z=MuseumRules.muZ(-4);} if (typeof cam!=='undefined' && cam){ cam.yaw=-0.25; cam.pitch=0.12; cam.dist=16; } muApplyZones('hall'); },
     inside(){ if (!mu) return; mu.run.phase='hall'; muRideVis(false); if(P){P.x=0;P.y=0.5;P.z=MuseumRules.muZ(-25);P.vx=0;P.vz=0;} if (typeof cam!=='undefined' && cam){ cam.yaw=0; cam.pitch=0.2; cam.dist=7; } muApplyZones('hall'); },
@@ -584,7 +762,7 @@
       if (!mu || !P) return;
       const M = MuseumRules;
       const map = {bus:M.MU_BUS, home:M.MU_HOME_BUS, teacher:M.MU_TEACHER, odessa:M.MU_GUIDE, arrive:M.MU_ARRIVE, shop:M.MU_SHOP};
-      const t = M.muFind(id) || M.muToken(id) || M.muGift(id) || map[id];
+      const t = M.muFind(id) || M.muToken(id) || M.muGift(id) || (M.muGalleryFrame && M.muGalleryFrame(id)) || map[id];
       if (!t) return;
       if (mu.run.phase === 'yard' && t !== M.MU_BUS && t !== M.MU_TEACHER){ mu.run.phase = 'hall'; muRideVis(false); }
       P.x=t.x; P.y=0.5; P.z=t.z; P.vx=0; P.vz=0; P.vy=0;
@@ -592,8 +770,67 @@
     },
     act(){ muAct(); return this.probe(); },
     stand(x, z){ if (!mu || !P) return; P.x = x; P.z = z; P.y = 0.5; P.vx = 0; P.vz = 0; },
-    face(x, z, pitch, dist){ if (!mu || !P || typeof cam === 'undefined' || !cam) return; cam.yaw = Math.atan2(P.x - x, P.z - z); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; }
+    face(x, z, pitch, dist){ if (!mu || !P || typeof cam === 'undefined' || !cam) return; cam.yaw = Math.atan2(P.x - x, P.z - z); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; },
+    hang(id, ref, quiet){ return muHangOn(id, ref, quiet); },
+    openArt(id){ return muOpenArtPicker(id || mu._artFrame || ((MuseumRules.MU_GALLERY||[])[0]||{}).id); },
+    closeArt(){ return muCloseArtPicker(); },
+    hideAvatar(on){
+      const hide = on !== false;
+      try {
+        if (typeof model !== 'undefined' && model){
+          if (model.g) model.g.visible = !hide;
+          else if (model.visible != null) model.visible = !hide;
+        }
+      } catch (e){}
+    },
+    lookGallery(id){
+      if (!mu || !P) return false;
+      const f = (MuseumRules.muGalleryFrame && MuseumRules.muGalleryFrame(id)) || (MuseumRules.MU_GALLERY||[])[1] || (MuseumRules.MU_GALLERY||[])[0];
+      if (!f) return false;
+      // Stand at a photo spot in near-first-person so the avatar does not hide the frame.
+      P.x = f.x - 5.6; P.y = 0.5; P.z = f.z + 0.15; P.vx = 0; P.vz = 0; P.vy = 0;
+      if (typeof cam !== 'undefined' && cam){
+        cam.yaw = Math.atan2(P.x - 17.72, P.z - f.z);
+        cam.pitch = 0.02;
+        cam.dist = 0.18;
+      }
+      try { if (typeof setFP === 'function') setFP(true); else if (typeof fp !== 'undefined' && fp) fp.on = true; } catch (e){}
+      this.hideAvatar(true);
+      return true;
+    }
   };
   try {
     const act=document.getElementById('muAct'); if(act && !act.__mu){ act.__mu=true; act.onclick=ev=>{ev.preventDefault();ev.stopPropagation();muAct();}; }
+    const pick=document.getElementById('muArtPick');
+    if (pick && !pick.__muArt){
+      pick.__muArt = true;
+      pick.addEventListener('click', ev => {
+        const x = ev.target.closest && ev.target.closest('#muArtX');
+        if (x){ ev.preventDefault(); ev.stopPropagation(); muCloseArtPicker(); return; }
+        const sample = ev.target.closest && ev.target.closest('[data-musample]');
+        if (sample){
+          ev.preventDefault(); ev.stopPropagation();
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const ref = api && api.artRefFromSample ? api.artRefFromSample(sample.getAttribute('data-musample')) : {sid: sample.getAttribute('data-musample'), name:'Sample painting', sample:true};
+          muPickArt(ref);
+          return;
+        }
+        const card = ev.target.closest && ev.target.closest('[data-muart]');
+        if (card){
+          ev.preventDefault(); ev.stopPropagation();
+          const sid = card.getAttribute('data-muart');
+          const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+          const go = rec => { muPickArt((api && rec && api.artRefFromDrawing(rec)) || {sid: sid, name:'My Swirl Art', thumb: rec && (rec.thumb || rec.full)}); };
+          if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go).catch(() => go(null));
+          else go(null);
+        }
+      });
+    }
   } catch(e){}
+  if (typeof window !== 'undefined'){
+    window.muHangArt = function(id, ref, quiet){ return muHangOn(id, ref, quiet); };
+    window.muOpenArtPicker = muOpenArtPicker;
+    window.muCloseArtPicker = muCloseArtPicker;
+    window.muPickArt = muPickArt;
+    try { Object.defineProperty(window, 'mu', { get(){ return mu; }, configurable: true }); } catch (e){ window.mu = mu; }
+  }
