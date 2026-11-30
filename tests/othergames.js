@@ -99,3 +99,46 @@ test('hero actions use a wrapping flex/grid and Swirl Paint keeps Back to Rublox
   assert.doesNotMatch(paint, /#cotdPop \{[^}]*top:18px/);
   assert.match(paint, /body:has\(#home:not\(\[style\*="display: none"\]\)\) header \{ visibility:hidden/);
 });
+
+test('the list includes Bossa Beat Box hosted under bossa-beat-box/', () => {
+  const b = OG.OTHER_GAMES.find(g => g.id === 'bossa-beat-box');
+  assert.ok(b);
+  assert.equal(b.name, 'Bossa Beat Box');
+  assert.match(b.tag, /bossa|beat|critter/i);
+  assert.equal(OG.otherGameHref(b), 'bossa-beat-box/');
+  const game = fs.readFileSync(path.join(ROOT, 'bossa-beat-box/index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(ROOT, 'bossa-beat-box/engine.js'), 'utf8');
+  assert.ok(game.includes(engine.replace(/\n$/, '')), 'engine.js is inlined in the game page');
+  assert.match(game, /<title>Bossa Beat Box<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /width=device-width/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Back to Rublox/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /Chill Bossa Guitar/);
+  assert.match(game, /Cozy Piano/);
+  assert.match(game, /Marimba/);
+  assert.match(game, /Sparkle Synth/);
+  assert.match(game, /Soft Drums|Shaker/);
+  assert.match(game, /Bossa Breeze/);
+  assert.match(game, /Starry Lullaby/);
+  assert.match(game, /Arcade Hop/);
+  assert.match(game, /localStorage/);
+  assert.match(game, /getGamepads/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+  assert.doesNotMatch(game, /Obby\.|GAMES|setCoins|buildGames/);
+  assert.doesNotMatch(game, /disney|pokemon|barbie|mario|nintendo|fortnite/i);
+});
+
+test('the Bossa Beat Box thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawBossaBeatThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'bossa-beat-box'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});

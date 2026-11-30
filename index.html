@@ -14257,6 +14257,13 @@ function drawNds(ctx){
       emoji: '🌀',
       tag: 'A kids paint app with a Swirl Smudge tool — press and hold to swirl the colors!',
       href: 'swirl-paint/'
+    },
+    {
+      id: 'bossa-beat-box',
+      name: 'Bossa Beat Box',
+      emoji: '🎵',
+      tag: 'Make cozy bossa beats with cute dancing critters — tap the pads and jam!',
+      href: 'bossa-beat-box/'
     }
   ];
   function otherGameHref(g){
@@ -14296,6 +14303,48 @@ function drawNds(ctx){
     ctx.fillStyle = '#ff4d6d';
     ctx.beginPath(); ctx.moveTo(w - 74, 90); ctx.lineTo(w - 66, 90); ctx.lineTo(w - 70, 108); ctx.closePath(); ctx.fill();
   }
+
+  function drawBossaBeatThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#1b3a4b'); sky.addColorStop(0.55, '#3d2a5c'); sky.addColorStop(1, '#e07a5f');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // moon
+    ctx.fillStyle = '#ffe0a3';
+    ctx.beginPath(); ctx.arc(w - 44, 36, 18, 0, 7); ctx.fill();
+    // stage
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.78, w * 0.42, 16, 0, 0, 7); ctx.fill();
+    // dancing chick, bunny, bird
+    const pals = ['#ffd93d','#ffc2d1','#2ec4b6','#ff8fab','#8ac926','#c77dff'];
+    pals.forEach((c, i) => {
+      const x = 36 + i * ((w - 72) / 5), y = h * 0.62 - (i % 2) * 8;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#333';
+      ctx.beginPath(); ctx.arc(x - 4, y - 3, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 4, y - 3, 2, 0, 7); ctx.fill();
+    });
+    // mini beat grid
+    const cols = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];
+    const gx = 28, gy = h - 44, cw = w - 56, ch = 28;
+    cols.forEach((c, r) => {
+      for (let s = 0; s < 8; s++){
+        ctx.fillStyle = ((s + r) % 3 === 0) ? c : 'rgba(255,255,255,0.35)';
+        const pw = cw / 8 - 3, ph = ch / 4 - 2;
+        ctx.fillRect(gx + s * (cw / 8), gy + r * (ch / 4), pw, ph);
+      }
+    });
+    // floating notes
+    ctx.fillStyle = '#ffd60a';
+    ctx.font = '18px serif';
+    ctx.fillText('♪', w * 0.3, 34);
+    ctx.fillText('♫', w * 0.52, 28);
+  }
+  function drawOtherGameThumb(g, ctx, w, h){
+    if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
+    return drawSwirlPaintThumb(ctx, w, h);
+  }
   function buildOtherGames(){
     const grid = (typeof $ === 'function' ? $('#ogGrid') : document.getElementById('ogGrid'));
     if (!grid) return;
@@ -14316,7 +14365,7 @@ function drawNds(ctx){
       card.innerHTML = '<canvas width="320" height="200"></canvas>' +
         '<div class="cinfo"><div><h3>' + emoji + ' ' + name + '</h3><small>' + tag + '</small></div>' +
         '<a class="big green" href="' + href + '">▶ Play</a></div>';
-      try { drawSwirlPaintThumb(card.querySelector('canvas').getContext('2d'), 320, 200); } catch (err) {}
+      try { drawOtherGameThumb(g, card.querySelector('canvas').getContext('2d'), 320, 200); } catch (err) {}
       const open = ev => {
         if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
         if (href) location.href = href;
@@ -14329,7 +14378,7 @@ function drawNds(ctx){
     });
   }
   if (typeof module === 'object' && module.exports){
-    module.exports = { OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, buildOtherGames };
+    module.exports = { OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawOtherGameThumb, buildOtherGames };
   }
 function buildGames(){
   const grid = $('#grid'); grid.innerHTML = '';

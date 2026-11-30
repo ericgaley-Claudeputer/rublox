@@ -51,6 +51,7 @@ const overlapFn = (screen) => {
     if (el.closest && el.closest('#othergames')) return true;
     if (el.id === 'mpHost' || el.id === 'mpJoin') return true;
     if (el.classList && el.classList.contains('rubloxBack')) return true;
+    if (el.closest && (el.closest('#dock') || el.closest('#presets') || el.closest('#board')) && el.matches('button, a')) return true;
     if (el.id === 'cotdPop' || (el.closest && el.closest('#cotdPop'))) return true;
     if (el.closest && el.closest('#home') && el.matches('button, a')) return true;
     if (el.closest && el.closest('header') && !el.closest('header.top') && el.matches('button, a, .tool, .sw')) return true;
@@ -172,6 +173,13 @@ function fail(msg, extra) {
           if (f) f.click();
         });
         await p.waitForTimeout(500);
+      } },
+      { name: 'bossa-beat-box', setup: async () => {
+        const bossa = url.replace(/\/index\.html.*/, '/bossa-beat-box/');
+        await p.goto(bossa);
+        await p.waitForSelector('#playBtn, #board .pad', { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
       } }
     ];
 
