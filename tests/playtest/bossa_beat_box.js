@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Headless playtest for Bossa Beat Box (Other Games).
-//   node tests/playtest/bossa_beat_box.js [--mobile] [--pad] [--out=/workspace/rublox-shots/othergame-surprise]
+//   node tests/playtest/bossa_beat_box.js [--mobile] [--pad] [--out=/workspace/rublox-shots/bossa-more]
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k)); if (!a) return d; const i = a.indexOf('='); return i < 0 ? true : a.slice(i + 1); };
-const OUT = arg('out', '/workspace/rublox-shots/othergame-surprise');
+const OUT = arg('out', '/workspace/rublox-shots/bossa-more');
 const MOBILE = !!arg('mobile', false), PAD = !!arg('pad', false);
 fs.mkdirSync(OUT, { recursive: true });
 const tag = PAD ? 'pad' : MOBILE ? 'phone' : 'desk';
@@ -68,9 +68,38 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
   console.log('game', JSON.stringify(info));
   if (info.title !== 'Bossa Beat Box') fail('title', info);
   if (!info.back.length || info.back.some(b => b.href !== '../' || !/Tessa's Home/.test(b.text))) fail('back links', info);
-  if (info.pads !== 48) fail('pad count', info);
+  if (info.pads !== 80) fail('pad count', info);
   if (!/width=device-width/.test(info.viewport || '') || !/viewport-fit=cover/.test(info.viewport || '')) fail('viewport', info);
-  if (!info.tracks.includes('Chill Bossa Guitar')) fail('instruments', info);
+    if (!info.tracks.includes('Chill Bossa Guitar')) fail('instruments', info);
+  for (const name of ['Kalimba', 'Warm Bass', 'Steel Drum', 'Bell Flute']) {
+    if (!info.tracks.includes(name)) fail('missing instrument ' + name, info);
+  }
+  const presetIds = (info.presets || []).map(p => p.id);
+  for (const id of ['tropical-sunset', 'cozy-cafe', 'critter-party']) {
+    if (!presetIds.includes(id)) fail('missing preset ' + id, info);
+  }
+
+
+  // Legacy 6-row save must load, padding the 4 new instrument rows empty.
+  const legacy = await p.evaluate(() => {
+    const six = [
+      [1, 0, 0, 1, 1, 0, 0, 1],
+      [1, 0, 1, 1, 1, 0, 1, 1],
+      [1, 0, 1, 0, 1, 0, 0, 1],
+      [0, 0, 1, 0, 0, 1, 0, 0],
+      [0, 1, 0, 0, 0, 0, 1, 0],
+      [0, 0, 0, 1, 0, 0, 0, 1]
+    ];
+    localStorage.setItem('bossaBeatBoxV1', JSON.stringify({ v: 1, name: 'Legacy Jam', bpm: 96, grid: six }));
+    const ok = window.BBBApp.load();
+    const st = window.BBBApp.getState();
+    return { ok, rows: st.grid.length, bpm: st.bpm, head: st.grid.slice(0, 6), tail: st.grid.slice(6), nameOk: st.grid.length === 10 };
+  });
+  console.log('legacy', JSON.stringify({ rows: legacy.rows, bpm: legacy.bpm, tailEmpty: legacy.tail && legacy.tail.every(r => r.every(c => !c)) }));
+  if (legacy.rows !== 10) fail('legacy save did not pad to 10 rows', legacy);
+  if (legacy.bpm !== 96) fail('legacy tempo', legacy);
+  if (!legacy.tail.every(r => r.every(c => !c))) fail('legacy new rows should be empty', legacy);
+  if (JSON.stringify(legacy.head) !== JSON.stringify([[1,0,0,1,1,0,0,1],[1,0,1,1,1,0,1,1],[1,0,1,0,1,0,0,1],[0,0,1,0,0,1,0,0],[0,1,0,0,0,0,1,0],[0,0,0,1,0,0,0,1]])) fail('legacy first six rows', legacy);
 
   if (PAD) {
     await p.evaluate(() => { if (window.__pad) window.__pad.connect(); });
@@ -88,6 +117,20 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
     const mid = await p.evaluate(() => window.BBBApp.getState());
     console.log('pad cursor', JSON.stringify({ before: before.cursor, mid: mid.cursor, grid0: mid.grid[0] }));
     if (mid.cursor.step === before.cursor.step) fail('pad did not move cursor', mid);
+    // Walk down onto a new instrument row (Kalimba is track 6)
+    for (let i = 0; i < 6; i++) {
+      await p.evaluate(() => { window.__pad.set(13, 1); });
+      await p.waitForTimeout(80);
+      await p.evaluate(() => { window.__pad.set(13, 0); });
+      await p.waitForTimeout(120);
+    }
+    const low = await p.evaluate(() => window.BBBApp.getState());
+    console.log('pad new row', JSON.stringify(low.cursor));
+    if (low.cursor.track < 6) fail('pad did not reach new instrument rows', low);
+    await p.evaluate(() => { window.__pad.set(0, 1); });
+    await p.waitForTimeout(80);
+    await p.evaluate(() => { window.__pad.set(0, 0); });
+    await p.waitForTimeout(150);
     // Y play
     await p.evaluate(() => { window.__pad.set(3, 1); });
     await p.waitForTimeout(80);
@@ -120,6 +163,16 @@ function fail(msg, extra){ console.error('FAIL', msg, extra || ''); process.exit
     await p.waitForTimeout(200);
     const arcade = await p.evaluate(() => window.BBBApp.getState());
     if (arcade.bpm !== 128) fail('arcade tempo', arcade);
+    await p.evaluate(() => { const b = document.querySelector('[data-preset="tropical-sunset"]'); if (b) { b.scrollIntoView(); b.click(); } });
+    await p.waitForTimeout(200);
+    const trop = await p.evaluate(() => window.BBBApp.getState());
+    if (trop.bpm !== 100) fail('tropical tempo', trop);
+    const steelOn = trop.grid[8] && trop.grid[8].some(Boolean);
+    if (!steelOn) fail('tropical sunset should use steel drum', trop);
+    await p.evaluate(() => { const b = document.querySelector('[data-preset="critter-party"]'); if (b) { b.scrollIntoView(); b.click(); } });
+    await p.waitForTimeout(200);
+    const party = await p.evaluate(() => window.BBBApp.getState());
+    if (party.bpm !== 120) fail('critter party tempo', party);
     await p.click('#randBtn');
     await p.waitForTimeout(150);
     await p.click('#saveBtn');
