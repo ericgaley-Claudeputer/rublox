@@ -5,7 +5,7 @@ const root = require('path').resolve(__dirname, '../..'), gm = process.argv[2] |
 const L = require(root + '/tests/playtest/lib.js');
 (async () => { const { server, url } = await L.serve(); const b = await L.launch();
   const mk = async (n) => { const ctx = await b.newContext({ viewport: { width: 900, height: 600 } }); const p = await ctx.newPage(); const errs = []; L.watch(p, errs);
-    await p.goto(url); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', n); await p.click('#nameOk');
+    await p.goto(L.hubUrl(url)); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', n); await p.click('#nameOk');
     await p.locator(`#grid .card[data-game=${gm}] button`).click(); await p.waitForTimeout(3000); return { p, errs }; };
   const H = await mk('Host'), G = await mk('Guest');
   await H.p.evaluate(() => wxForce('night', 'rain')); await G.p.evaluate(() => wxForce('day', 'clear'));

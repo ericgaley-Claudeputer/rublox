@@ -9,7 +9,7 @@ const OUT = process.argv.find(a => a.startsWith('--out=')) ? process.argv.find(a
   for (const mobile of [false, true]){
     const ctx = await b.newContext(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 }, acceptDownloads: true });
     const p = await ctx.newPage(); const errs = []; L.watch(p, errs);
-    await p.goto(url); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', 'T'); await (mobile ? p.tap('#nameOk') : p.click('#nameOk'));
+    await p.goto(L.hubUrl(url)); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', 'T'); await (mobile ? p.tap('#nameOk') : p.click('#nameOk'));
     const opener = (await p.locator('#hubBoothBtn').count()) && await p.locator('#hubBoothBtn').isVisible() ? '#hubBoothBtn' : null;
     if (opener){ await p.locator(opener).scrollIntoViewIfNeeded(); mobile ? await p.tap(opener) : await p.click(opener); }
     else { await p.evaluate(() => window.pbOpen && window.pbOpen()); }

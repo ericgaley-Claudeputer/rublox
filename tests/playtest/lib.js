@@ -27,4 +27,14 @@ function watch(page, sink){
   page.on('pageerror', e => sink.push({ kind: 'pageerror', text: String(e && e.stack || e) }));
   page.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (IGNORE.some(r => r.test(t))) return; sink.push({ kind: 'console', text: t }); });
 }
-module.exports = { serve, launch, watch, devices, ROOT };
+function hubUrl(url){
+  if (!url) return url;
+  const parts = String(url).split('#');
+  const base = parts[0];
+  const hash = parts.slice(1).join('#');
+  if (hash) return url;
+  if (/[?&]join=/.test(base) || /[?&]app=rublox(?:&|$)/.test(base)) return url;
+  return base + '#rublox';
+}
+module.exports = { serve, launch, watch, devices, ROOT, hubUrl };
+

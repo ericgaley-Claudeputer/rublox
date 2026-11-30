@@ -23,7 +23,7 @@ function loadShow() {
 
 test('Swirl Paint stays self-contained and the new UI is wired in', () => {
   assert.match(paint, /<title>Swirl Paint<\/title>/);
-  assert.equal((paint.match(/Back to Rublox/g) || []).length, 2);
+  assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.doesNotMatch(paint, /src="[^"]+\.(png|jpg|js|css|mp3|wav|ogg)"/);
   for (const id of ['stickerBtn', 'stickerPop', 'stickerGrid', 'stickerSize', 'frameBtn', 'framePop', 'frPreview', 'frGrid', 'frApply', 'ssMusicBtn', 'ssMuteBtn', 'ssTransBtn', 'ssMusicTray', 'ssTransTray']) {

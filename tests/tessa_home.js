@@ -1,0 +1,121 @@
+// GB-16: Tessa's Creations unified home page.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const ogSrc = fs.readFileSync(path.join(ROOT, 'dev/othergames/othergames.js'), 'utf8');
+const OG = require(path.join(ROOT, 'dev/othergames/othergames.js'));
+const paint = fs.readFileSync(path.join(ROOT, 'swirl-paint/index.html'), 'utf8');
+const bossa = fs.readFileSync(path.join(ROOT, 'bossa-beat-box/index.html'), 'utf8');
+
+test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up automatically", () => {
+  const list = OG.tessaCreations();
+  assert.ok(Array.isArray(list) && list.length === OG.OTHER_GAMES.length + 1);
+  assert.equal(list[0].id, 'rublox');
+  assert.equal(list[0].name, 'Rublox');
+  assert.equal(list[0].open, 'rublox');
+  assert.match(list[0].tag, /Dream House|Museum|multiplayer/i);
+  assert.ok(!OG.OTHER_GAMES.some(g => g.id === 'rublox'), 'Rublox stays out of the in-hub Other Games list');
+  const ids = list.map(g => g.id);
+  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box'));
+  const extra = OG.OTHER_GAMES.concat([{id:'future-game', name:'Future Game', emoji:'🎲', tag:'A placeholder.', href:'future-game/'}]);
+  // the helper always reads OTHER_GAMES live, so adding an entry is enough
+  const before = OG.OTHER_GAMES.length;
+  OG.OTHER_GAMES.push({id:'future-game', name:'Future Game', emoji:'🎲', tag:'A placeholder.', href:'future-game/'});
+  try {
+    const next = OG.tessaCreations();
+    assert.equal(next.length, before + 2);
+    assert.equal(next[next.length - 1].id, 'future-game');
+    assert.equal(OG.otherGameHref(next[next.length - 1]), 'future-game/');
+  } finally {
+    OG.OTHER_GAMES.pop();
+  }
+});
+
+test('the landing is skipped for multiplayer join links and Rublox deep links', () => {
+  const show = OG.tessaHomeShouldShow;
+  assert.equal(show('https://example.com/rublox/'), true);
+  assert.equal(show('https://example.com/rublox/index.html'), true);
+  assert.equal(show('/index.html'), true);
+  assert.equal(show('?v=123'), true);
+  assert.equal(show('#tessa'), true);
+  assert.equal(show('#creations'), true);
+  assert.equal(show('#tessahome'), true);
+  assert.equal(show('#rublox'), false);
+  assert.equal(show('?app=rublox'), false);
+  assert.equal(show('?app=rublox#tessa'), false);
+  assert.equal(show('?join=KQZTA'), false);
+  assert.equal(show('?join='), false);
+  assert.equal(show('/index.html?join=ABCDE#tessa'), false);
+  assert.equal(show('#home'), false);
+  assert.equal(show('#games'), false);
+  assert.equal(show('#othergames'), false);
+  assert.equal(show('#dhtest=v6inside'), false);
+  assert.equal(show('?v=123#rublox'), false);
+});
+
+test('badge helpers read existing saves and fall back gracefully when empty', () => {
+  assert.equal(OG.tessaCoinCount({}), 0);
+  assert.equal(OG.tessaCoinCount({ rubloxCoins: 1234 }), 1234);
+  assert.equal(OG.tessaPetCount({}), 0);
+  assert.equal(OG.tessaPetCount({ rubloxPets: { v: 1, pets: [{ id: 'a' }, { id: 'b' }] } }), 2);
+  assert.equal(OG.tessaBossaLoopCount({}), 0);
+  assert.equal(OG.tessaBossaLoopCount({ bossaBeatBoxV1: 'nope' }), 0);
+  const grid = Array.from({ length: 6 }, () => Array(8).fill(0));
+  assert.equal(OG.tessaBossaLoopCount({ bossaBeatBoxV1: { v: 1, name: 'Jam', bpm: 108, grid } }), 1);
+  const rublox = OG.tessaBadgeHtml({ id: 'rublox' }, { coins: 1234, pets: 2 });
+  assert.match(rublox, /1234/);
+  assert.match(rublox, /2 pals/);
+  const swirlEmpty = OG.tessaBadgeHtml({ id: 'swirl-paint' }, { swirl: 0 });
+  assert.match(swirlEmpty, /Paint something/);
+  const swirlSome = OG.tessaBadgeHtml({ id: 'swirl-paint' }, { swirl: 3 });
+  assert.match(swirlSome, /3 paintings/);
+  const bossaEmpty = OG.tessaBadgeHtml({ id: 'bossa-beat-box' }, { bossa: 0 });
+  assert.match(bossaEmpty, /Make a beat/);
+  const bossaSome = OG.tessaBadgeHtml({ id: 'bossa-beat-box' }, { bossa: 1 });
+  assert.match(bossaSome, /1 loop/);
+});
+
+test('the Rublox thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, arc(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}
+  };
+  OG.drawRubloxThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({ id: 'rublox' }, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
+
+test("index.html wires Tessa's Creations at the root, with a way back from the Rublox hub", () => {
+  assert.match(html, /id="tessaHome"/);
+  assert.match(html, /id="tcGrid"/);
+  assert.match(html, /Tessa's Creations/);
+  assert.match(html, /id="tessaHomeHero"/);
+  assert.match(html, /id="ogTessaHome"/);
+  assert.match(html, /function tessaHomeShouldShow\(/);
+  assert.match(html, /function enterRublox\(/);
+  assert.match(html, /function showTessaHome\(/);
+  assert.match(html, /try \{ if \(typeof buildTessaHome === 'function'\) buildTessaHome\(\); \}/);
+  assert.match(html, /syncTessaHomeFromLocation/);
+  assert.match(html, /tessaHomeIsOpen\(\)\)\) askName/);
+  assert.match(html, /root: tessaHome/);
+  assert.match(html, /body\.tessahome-on header\.top,body\.tessahome-on main\{display:none!important\}/);
+  assert.doesNotMatch(html, /rubloxTessaHome|rubloxCreationsKey/);
+  const snippet = ogSrc.replace(/\n$/, '');
+  assert.ok(html.includes(snippet), 'dev/othergames/othergames.js appears verbatim in index.html');
+});
+
+test("Swirl Paint and Bossa Beat Box link back to Tessa's Home", () => {
+  assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
+  assert.match(paint, /href="\.\.\/"/);
+  assert.doesNotMatch(paint, /Back to Rublox/);
+  assert.equal((bossa.match(/Tessa's Home/g) || []).length, 1);
+  assert.match(bossa, /href="\.\.\/"/);
+  assert.doesNotMatch(bossa, /Back to Rublox/);
+});

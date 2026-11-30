@@ -75,7 +75,7 @@ async function playOne(browser, url, id){
   const tag = (MOBILE ? 'm-' : PAD ? 'p-' : 'd-') + id;
   const rep = { id, tag, errors: errs, notes: [] };
   try {
-    await page.goto(url); await hubReady(page);
+    await page.goto(L.hubUrl(url)); await hubReady(page);
     const card = page.locator(`#grid .card[data-game="${id}"]`);
     if (!await card.count()){ rep.notes.push('no hub card'); return rep; }
     await card.scrollIntoViewIfNeeded();
@@ -144,7 +144,7 @@ async function playOne(browser, url, id){
 (async () => {
   const { server, url } = await L.serve(); const browser = await L.launch();
   let modes = arg('modes', '');
-  const page = await browser.newPage(); await page.goto(url); await page.waitForSelector('#grid .card');
+  const page = await browser.newPage(); await page.goto(L.hubUrl(url)); await page.waitForSelector('#grid .card');
   const all = await page.evaluate(() => [...document.querySelectorAll('#grid .card')].map(c => c.dataset.game)); await page.close();
   modes = modes ? String(modes).split(',') : all;
   const results = [];

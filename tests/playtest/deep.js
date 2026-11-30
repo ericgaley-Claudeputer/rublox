@@ -38,7 +38,7 @@ const S = {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage(); const errs = []; L.watch(p, errs);
     const notes = [];
     try {
-      await p.goto(url); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', 'T'); await p.click('#nameOk');
+      await p.goto(L.hubUrl(url)); await p.waitForSelector('#grid .card'); await p.fill('#nameIn', 'T'); await p.click('#nameOk');
       await p.locator(`#grid .card[data-game=${mode}] button`).click(); await p.waitForTimeout(2500);
       for (const st of S[mode]){
         if (st.js) { try { await p.evaluate(st.js); } catch (e){ notes.push('js ' + st.js + ': ' + String(e.message).split('\n')[0]); } }

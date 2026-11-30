@@ -27,7 +27,7 @@ function almost(a, b, eps) {
 
 test('Swirl Paint stays self-contained and the symmetry picker is wired in', () => {
   assert.match(paint, /<title>Swirl Paint<\/title>/);
-  assert.equal((paint.match(/Back to Rublox/g) || []).length, 2);
+  assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.doesNotMatch(paint, /src="[^"]+\.(png|jpg|js|css|mp3|wav|ogg)"/);
   assert.match(paint, /id="mirrorPanel"/);

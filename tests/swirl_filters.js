@@ -21,9 +21,9 @@ function loadFx() {
   return ctx;
 }
 
-test('Swirl Paint stays self-contained with Back to Rublox and the new order + filter UI', () => {
+test("Swirl Paint stays self-contained with Tessa's Home and the new order + filter UI", () => {
   assert.match(paint, /<title>Swirl Paint<\/title>/);
-  assert.equal((paint.match(/Back to Rublox/g) || []).length, 2);
+  assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.doesNotMatch(paint, /src="[^"]+\.(png|jpg|js|css)"/);
   assert.doesNotMatch(paint, /Obby\.|GAMES|setCoins|buildGames/);

@@ -8,7 +8,7 @@ const OUT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('
   const ctx = await b.newContext({viewport:{width:1280, height:760}});
   const p = await ctx.newPage();
   const errs = []; L.watch(p, errs);
-  await p.goto(url);
+  await p.goto(L.hubUrl(url));
   await p.waitForSelector('#grid .card');
   await p.fill('#nameIn', 'T');
   await p.click('#nameOk');

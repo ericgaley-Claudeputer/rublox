@@ -60,7 +60,7 @@ test('Swirl Paint is hosted standalone under swirl-paint/ and links back to Rubl
   assert.match(paint, /width=device-width/);
   assert.match(paint, /touch-action:\s*none/);
   assert.match(paint, /pointerdown/);
-  assert.equal((paint.match(/Back to Rublox/g) || []).length, 2);
+  assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.match(paint, /🌀|spiral|Swirl Smudge|spiralSpeed|data-t="spiral"/);
   assert.match(paint, /id="undo"/);
@@ -88,7 +88,7 @@ test('the thumbnail drawer runs without a DOM', () => {
   assert.ok(calls.length >= 1);
 });
 
-test('hero actions use a wrapping flex/grid and Swirl Paint keeps Back to Rublox clear of tools', () => {
+test("hero actions use a wrapping flex/grid and Swirl Paint keeps Tessa's Home clear of tools", () => {
   assert.match(html, /class="hero-actions"/);
   assert.match(html, /\.hero-actions\{display:flex;flex-wrap:wrap/);
   assert.match(html, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -113,7 +113,7 @@ test('the list includes Bossa Beat Box hosted under bossa-beat-box/', () => {
   assert.match(game, /viewport-fit=cover/);
   assert.match(game, /width=device-width/);
   assert.match(game, /100dvh/);
-  assert.match(game, /Back to Rublox/);
+  assert.match(game, /Tessa's Home/);
   assert.match(game, /href="\.\.\/"/);
   assert.match(game, /Chill Bossa Guitar/);
   assert.match(game, /Cozy Piano/);

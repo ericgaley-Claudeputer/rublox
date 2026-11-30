@@ -49,6 +49,7 @@ const overlapFn = (screen) => {
   const isCritical = el => {
     if (el.closest && (el.closest('.hero-actions') || el.closest('#hero') && el.matches('button, a'))) return true;
     if (el.closest && el.closest('#othergames')) return true;
+    if (el.closest && el.closest('#tessaHome')) return true;
     if (el.id === 'mpHost' || el.id === 'mpJoin') return true;
     if (el.classList && el.classList.contains('rubloxBack')) return true;
     if (el.closest && (el.closest('#dock') || el.closest('#presets') || el.closest('#board')) && el.matches('button, a')) return true;
@@ -58,7 +59,7 @@ const overlapFn = (screen) => {
     if (el.id === 'toast') return true;
     return false;
   };
-  const raw = [...document.querySelectorAll('button, a[href], [role=button], input[type=button], input[type=submit], .tool, .sw, .big, #cotdPop.open, #toast.show')];
+  const raw = [...document.querySelectorAll('button, a[href], [role=button], [role=link].tccard, input[type=button], input[type=submit], .tool, .sw, .big, .tccard, #cotdPop.open, #toast.show')];
   const vis = [];
   for (const el of raw) {
     if (!isShown(el)) continue;
@@ -143,8 +144,13 @@ function fail(msg, extra) {
     L.watch(p, errs);
 
     const screens = [
-      { name: 'hub-hero', setup: async () => {
+      { name: 'tessa-home', setup: async () => {
         await p.goto(url);
+        await p.waitForSelector('#tessaHome.show .tccard, #tcGrid .tccard', { timeout: 20000 });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'hub-hero', setup: async () => {
+        await p.goto(L.hubUrl(url));
         await p.waitForSelector('#grid .card, .hero, #welcome', { timeout: 20000 });
         const nm = await p.$('#nameIn');
         if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
