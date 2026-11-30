@@ -18,14 +18,14 @@ test('grid helpers toggle, clear, and stay in bounds', () => {
   assert.equal(BBB.isOn(off, 2, 3), false);
   const bad = BBB.toggleCell(on, -1, 99);
   assert.deepEqual(bad, on);
-  assert.equal(BBB.isOn(on, 9, 0), false);
+  assert.equal(BBB.isOn(on, 99, 0), false);
   const cleared = BBB.clearGrid();
   assert.ok(cleared.every(row => row.every(c => c === 0)));
 });
 
-test('presets are musical 6x8 loops with original names', () => {
+test('presets are musical 10x8 loops with original names', () => {
   const names = BBB.listPresetNames();
-  assert.deepEqual(names.map(n => n.id), ['bossa-breeze', 'starry-lullaby', 'arcade-hop']);
+  assert.deepEqual(names.map(n => n.id), ['bossa-breeze', 'starry-lullaby', 'arcade-hop', 'tropical-sunset', 'cozy-cafe', 'critter-party']);
   assert.ok(names.every(n => n.bpm >= BBB.TEMPO_MIN && n.bpm <= BBB.TEMPO_MAX));
   for (const n of names) {
     const p = BBB.applyPreset(n.id);
@@ -42,7 +42,14 @@ test('presets are musical 6x8 loops with original names', () => {
   assert.match(joined, /Bossa Breeze/);
   assert.match(joined, /Starry Lullaby/);
   assert.match(joined, /Arcade Hop/);
+  assert.match(joined, /Tropical Sunset/);
+  assert.match(joined, /Cozy Cafe/);
+  assert.match(joined, /Critter Party/);
   assert.doesNotMatch(joined, /disney|pokemon|barbie|mario|nintendo|fortnite/i);
+  // new loops actually use the new instruments
+  const trop = BBB.applyPreset('tropical-sunset');
+  const steel = BBB.TRACKS.findIndex(tr => tr.id === 'steel');
+  assert.ok(trop.grid[steel].some(Boolean));
 });
 
 test('instruments include the cozy bossa set and original critters', () => {
@@ -53,9 +60,15 @@ test('instruments include the cozy bossa set and original critters', () => {
   assert.match(names, /Sparkle Synth/);
   assert.match(names, /Soft Drums/);
   assert.match(names, /Shaker/);
+  assert.match(names, /Kalimba/);
+  assert.match(names, /Warm Bass/);
+  assert.match(names, /Steel Drum/);
+  assert.match(names, /Bell Flute/);
+  assert.equal(BBB.TRACKS.length, 10);
   assert.equal(BBB.CRITTERS.length, BBB.TRACKS.length);
-  assert.deepEqual(BBB.CRITTERS.map(c => c.kind), ['chick', 'bunny', 'bird', 'kitty', 'frog', 'owl']);
-  assert.doesNotMatch(names + BBB.CRITTERS.map(c => c.name).join(' '), /disney|pokemon|barbie|mario|nintendo|fortnite|pikachu|mickey/i);
+  assert.deepEqual(BBB.CRITTERS.map(c => c.kind), ['chick', 'bunny', 'bird', 'kitty', 'frog', 'owl', 'hamster', 'bear', 'fox', 'otter']);
+  assert.deepEqual(BBB.CRITTERS.slice(6).map(c => c.name), ['Mochi', 'Boba', 'Sunny', 'Zuzu']);
+  assert.doesNotMatch(names + BBB.CRITTERS.map(c => c.name + c.kind).join(' '), /disney|pokemon|barbie|mario|nintendo|fortnite|pikachu|mickey/i);
 });
 
 test('tempo is clamped and step duration is eighth notes', () => {
@@ -102,6 +115,28 @@ test('save/load round-trips and rejects junk', () => {
   assert.equal(BBB.AUTO_KEY, 'bossaBeatBoxAuto');
 });
 
+test('legacy 6-row bossaBeatBoxV1 saves pad new instrument rows and still load', () => {
+  const six = [
+    [1, 0, 0, 1, 1, 0, 0, 1],
+    [1, 0, 1, 1, 1, 0, 1, 1],
+    [1, 0, 1, 0, 1, 0, 0, 1],
+    [0, 0, 1, 0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0, 0, 0, 1]
+  ];
+  const loaded = BBB.parseSave({ v: 1, name: 'Legacy Jam', bpm: 96, grid: six });
+  assert.ok(loaded);
+  assert.equal(loaded.grid.length, 10);
+  assert.deepEqual(loaded.grid.slice(0, 6), six);
+  assert.ok(loaded.grid.slice(6).every(row => row.length === 8 && row.every(c => c === 0)));
+  assert.equal(loaded.bpm, 96);
+  assert.equal(loaded.name, 'Legacy Jam');
+  // normalizeGrid itself pads without throwing
+  const padded = BBB.normalizeGrid(six);
+  assert.equal(padded.length, 10);
+  assert.deepEqual(padded.slice(0, 6), six);
+});
+
 test('pitched tracks return musical frequencies', () => {
   assert.ok(Math.abs(BBB.noteFreq(69) - 440) < 0.01);
   assert.ok(BBB.pitchesFor('guitar', 0).length >= 2);
@@ -109,4 +144,8 @@ test('pitched tracks return musical frequencies', () => {
   assert.deepEqual(BBB.pitchesFor('drums', 0), []);
   const g0 = BBB.pitchesFor('guitar', 8); // wraps
   assert.deepEqual(g0, BBB.pitchesFor('guitar', 0));
+  assert.ok(BBB.freqsFor('bass', 0)[0] < 100, 'warm bass is low');
+  assert.ok(BBB.freqsFor('kalimba', 0)[0] > 300);
+  assert.ok(BBB.freqsFor('steel', 0)[0] > 200);
+  assert.ok(BBB.freqsFor('flute', 0)[0] > 400);
 });

@@ -24,6 +24,23 @@ const SIZES = [
 // (e.g. Swirl Paint #home), ignore 1px hairlines, and only treat hub nav /
 // sticky header collisions as a failure for the CTAs on this screen.
 const overlapFn = (screen) => {
+  // Visible box after clipping to overflow:auto/scroll/hidden ancestors (a
+  // scrolling beat grid should not count pads that have scrolled under the dock).
+  const visibleRect = el => {
+    let r = el.getBoundingClientRect();
+    let p = el.parentElement;
+    while (p && p !== document.documentElement) {
+      const ps = getComputedStyle(p);
+      if (/(auto|scroll|hidden)/.test(ps.overflowX) || /(auto|scroll|hidden)/.test(ps.overflowY)) {
+        const pr = p.getBoundingClientRect();
+        const left = Math.max(r.left, pr.left), top = Math.max(r.top, pr.top);
+        const right = Math.min(r.right, pr.right), bottom = Math.min(r.bottom, pr.bottom);
+        r = { left, top, right, bottom, width: right - left, height: bottom - top };
+      }
+      p = p.parentElement;
+    }
+    return r;
+  };
   const isShown = el => {
     if (!el || !el.isConnected) return false;
     let p = el;
@@ -34,7 +51,7 @@ const overlapFn = (screen) => {
     }
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0 || s.pointerEvents === 'none') return false;
-    const r = el.getBoundingClientRect();
+    const r = visibleRect(el);
     if (r.width < 2 || r.height < 2) return false;
     if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return false;
     return true;
@@ -88,20 +105,20 @@ const overlapFn = (screen) => {
   };
   for (let i = 0; i < leaf.length; i++) {
     const a = leaf[i];
-    const ar = a.getBoundingClientRect();
+    const ar = visibleRect(a);
     const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2;
     const top = controlAt(cx, cy);
     if (top && top !== a) {
       const aChrome = isHubChrome(a), bChrome = isHubChrome(top);
       if (aChrome && bChrome) continue;
       if ((aChrome || bChrome) && !isCritical(a) && !isCritical(top)) continue;
-      add(a, top, 'covered-center', Math.min(ar.width, top.getBoundingClientRect().width), 1, 1, 1);
+      add(a, top, 'covered-center', Math.min(ar.width, visibleRect(top).width), 1, 1, 1);
     }
   }
   for (let i = 0; i < leaf.length; i++) {
     for (let j = i + 1; j < leaf.length; j++) {
       const A = leaf[i], B = leaf[j];
-      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
+      const a = visibleRect(A), b = visibleRect(B);
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (w <= 1 || h <= 1) continue;

@@ -13,7 +13,11 @@
     { id: 'guitar',  name: 'Chill Bossa Guitar',  short: 'Guitar',  color: '#6bcb77', emoji: '🎸', critter: 'luma' },
     { id: 'piano',   name: 'Cozy Piano',          short: 'Piano',   color: '#4d96ff', emoji: '🎹', critter: 'coco' },
     { id: 'marimba', name: 'Marimba',             short: 'Marimba', color: '#ff9f1c', emoji: '🎵', critter: 'dot' },
-    { id: 'sparkle', name: 'Sparkle Synth',       short: 'Sparkle', color: '#c77dff', emoji: '💫', critter: 'glow' }
+    { id: 'sparkle', name: 'Sparkle Synth',       short: 'Sparkle', color: '#c77dff', emoji: '💫', critter: 'glow' },
+    { id: 'kalimba', name: 'Kalimba',             short: 'Kalimba', color: '#ff86c8', emoji: '🌟', critter: 'mochi' },
+    { id: 'bass',    name: 'Warm Bass',           short: 'Bass',    color: '#c0894f', emoji: '🌰', critter: 'boba' },
+    { id: 'steel',   name: 'Steel Drum',          short: 'Steel',   color: '#ffbe0b', emoji: '☀️', critter: 'sunny' },
+    { id: 'flute',   name: 'Bell Flute',          short: 'Flute',   color: '#7bdff2', emoji: '🎐', critter: 'zuzu' }
   ];
 
   const CRITTERS = [
@@ -22,7 +26,11 @@
     { id: 'luma', name: 'Luma', kind: 'bird',   color: '#2ec4b6', track: 'guitar' },
     { id: 'coco', name: 'Coco', kind: 'kitty',  color: '#ff8fab', track: 'piano' },
     { id: 'dot',  name: 'Dot',  kind: 'frog',   color: '#8ac926', track: 'marimba' },
-    { id: 'glow', name: 'Glow', kind: 'owl',    color: '#c77dff', track: 'sparkle' }
+    { id: 'glow',  name: 'Glow',  kind: 'owl',     color: '#c77dff', track: 'sparkle' },
+    { id: 'mochi', name: 'Mochi', kind: 'hamster', color: '#ffb3c6', track: 'kalimba' },
+    { id: 'boba',  name: 'Boba',  kind: 'bear',    color: '#d4a373', track: 'bass' },
+    { id: 'sunny', name: 'Sunny', kind: 'fox',     color: '#ffb703', track: 'steel' },
+    { id: 'zuzu',  name: 'Zuzu',  kind: 'otter',   color: '#4cc9f0', track: 'flute' }
   ];
 
   // MIDI notes for each melodic step (C-major / cozy bossa voicings).
@@ -32,7 +40,11 @@
     guitar:  [[48, 55], [52, 59], [50, 57], [53, 60], [43, 50], [47, 53], [48, 55], [52, 59]],
     piano:   [[72], [71], [69], [67], [69], [71], [72], [76]],
     marimba: [[64], [67], [69], [72], [67], [64], [62], [60]],
-    sparkle: [[79], [81], [83], [84], [83], [81], [79], [76]]
+    sparkle: [[79], [81], [83], [84], [83], [81], [79], [76]],
+    kalimba: [[76], [79], [81], [84], [83], [79], [76], [72]],
+    bass:    [[36], [36], [38], [38], [31], [31], [36], [43]],
+    steel:   [[72], [67], [64], [60], [67], [72], [76], [67]],
+    flute:   [[84], [83], [81], [79], [81], [83], [84], [88]]
   };
 
   const PRESETS = {
@@ -45,7 +57,11 @@
         [1, 0, 1, 0, 1, 0, 0, 1],
         [0, 0, 1, 0, 0, 1, 0, 0],
         [0, 1, 0, 0, 0, 0, 1, 0],
-        [0, 0, 0, 1, 0, 0, 0, 1]
+        [0, 0, 0, 1, 0, 0, 0, 1],
+        [0, 0, 0, 1, 0, 0, 1, 0],
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 0, 1],
+        [0, 1, 0, 0, 0, 0, 0, 0]
       ]
     },
     'starry-lullaby': {
@@ -57,7 +73,11 @@
         [1, 0, 0, 0, 0, 1, 0, 0],
         [0, 1, 0, 1, 0, 0, 1, 0],
         [0, 0, 0, 0, 1, 0, 0, 1],
-        [1, 0, 0, 1, 0, 0, 1, 0]
+        [1, 0, 0, 1, 0, 0, 1, 0],
+        [0, 1, 0, 0, 0, 1, 0, 0],
+        [1, 0, 0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 0, 1]
       ]
     },
     'arcade-hop': {
@@ -69,7 +89,59 @@
         [1, 0, 0, 1, 1, 0, 0, 1],
         [0, 0, 1, 0, 0, 0, 1, 0],
         [0, 1, 0, 0, 0, 1, 0, 0],
-        [0, 0, 0, 1, 0, 0, 0, 1]
+        [0, 0, 0, 1, 0, 0, 0, 1],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [1, 0, 0, 1, 1, 0, 0, 1],
+        [0, 1, 0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 1, 0, 0, 0, 0]
+      ]
+    },
+    'tropical-sunset': {
+      name: 'Tropical Sunset',
+      bpm: 100,
+      grid: [
+        [1, 0, 0, 1, 1, 0, 0, 0],
+        [1, 0, 1, 0, 1, 0, 1, 1],
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 0, 1, 0, 0, 1, 0],
+        [0, 1, 0, 0, 0, 0, 0, 1],
+        [0, 0, 0, 0, 0, 1, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [1, 0, 0, 0, 1, 0, 0, 1],
+        [1, 0, 1, 0, 1, 0, 0, 1],
+        [0, 0, 0, 1, 0, 0, 1, 0]
+      ]
+    },
+    'cozy-cafe': {
+      name: 'Cozy Cafe',
+      bpm: 92,
+      grid: [
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [1, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 0, 0, 1, 0],
+        [0, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 1, 0, 0, 0, 0],
+        [1, 0, 0, 1, 1, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 1]
+      ]
+    },
+    'critter-party': {
+      name: 'Critter Party',
+      bpm: 120,
+      grid: [
+        [1, 0, 1, 0, 1, 0, 1, 0],
+        [0, 1, 0, 1, 0, 1, 0, 1],
+        [1, 0, 0, 1, 0, 0, 1, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 0, 1, 0, 0, 1],
+        [1, 0, 0, 1, 0, 0, 1, 0],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [1, 0, 0, 0, 1, 0, 0, 1],
+        [0, 1, 0, 1, 0, 0, 0, 1],
+        [0, 0, 0, 0, 1, 0, 1, 0]
       ]
     }
   };
@@ -79,7 +151,20 @@
   }
 
   function cloneGrid(grid) {
-    return (grid || emptyGrid()).map(row => row.slice());
+    return normalizeGrid(grid);
+  }
+
+  // Pad a short (legacy 6-row) grid with empty new-instrument rows, and trim extras.
+  function normalizeGrid(grid) {
+    const next = emptyGrid();
+    if (!Array.isArray(grid)) return next;
+    const n = Math.min(grid.length, TRACKS.length);
+    for (let t = 0; t < n; t++) {
+      const row = grid[t];
+      if (!Array.isArray(row)) continue;
+      for (let s = 0; s < STEPS; s++) next[t][s] = row[s] ? 1 : 0;
+    }
+    return next;
   }
 
   function inBounds(track, step) {
@@ -134,7 +219,7 @@
   function applyPreset(id) {
     const p = PRESETS[id];
     if (!p) return null;
-    return { id, name: p.name, bpm: p.bpm, grid: cloneGrid(p.grid) };
+    return { id, name: p.name, bpm: p.bpm, grid: normalizeGrid(p.grid) };
   }
 
   function randomize(grid, rng) {
@@ -180,20 +265,19 @@
     if (typeof raw === 'string') {
       try { data = JSON.parse(raw); } catch (e) { return null; }
     }
-    if (!data || data.v !== 1 || !Array.isArray(data.grid) || data.grid.length !== TRACKS.length) return null;
-    const grid = emptyGrid();
-    for (let t = 0; t < TRACKS.length; t++) {
+    if (!data || data.v !== 1 || !Array.isArray(data.grid) || data.grid.length < 1) return null;
+    const limit = Math.min(data.grid.length, TRACKS.length);
+    for (let t = 0; t < limit; t++) {
       const row = data.grid[t];
       if (!Array.isArray(row) || row.length !== STEPS) return null;
-      for (let s = 0; s < STEPS; s++) grid[t][s] = row[s] ? 1 : 0;
     }
-    return { v: 1, name: String(data.name || 'My Beat').slice(0, 40), bpm: clampTempo(data.bpm), grid };
+    return { v: 1, name: String(data.name || 'My Beat').slice(0, 40), bpm: clampTempo(data.bpm), grid: normalizeGrid(data.grid) };
   }
 
   const BBB = {
     STEPS, TEMPO_MIN, TEMPO_MAX, DEFAULT_BPM, STORAGE_KEY, AUTO_KEY,
     TRACKS, CRITTERS, PRESETS, PITCHES,
-    emptyGrid, cloneGrid, isOn, toggleCell, clearGrid,
+    emptyGrid, cloneGrid, normalizeGrid, isOn, toggleCell, clearGrid,
     clampTempo, stepDuration, nextStep, moveCursor,
     listPresetNames, applyPreset, randomize,
     noteFreq, pitchesFor, freqsFor, serialize, parseSave
