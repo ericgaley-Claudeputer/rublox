@@ -9,7 +9,8 @@ function serve(){
   return new Promise(res => {
     const s = http.createServer((req, rsp) => {
       let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
-      const f = path.join(ROOT, p);
+      let f = path.join(ROOT, p);
+      if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
       if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ rsp.writeHead(404); return rsp.end(); }
       const ext = path.extname(f); rsp.writeHead(200, {'content-type': ext === '.html' ? 'text/html' : ext === '.json' ? 'application/json' : 'application/octet-stream'});
       fs.createReadStream(f).pipe(rsp);
