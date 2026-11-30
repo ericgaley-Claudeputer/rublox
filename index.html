@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="tcThemeBoot">
+(function(){
+  try {
+    var raw = localStorage.getItem('tessaHomeTheme');
+    if (!raw) return;
+    var t = JSON.parse(raw);
+    if (!t || typeof t !== 'object') return;
+    var r = document.documentElement;
+    var theme = String(t.theme || '');
+    var okTheme = /^(sunny-pop|pastel-rainbow|starry-night|cotton-candy|ocean-breeze|cozy-sunset|mint-forest)$/;
+    var okPat = /^(plain|sparkles|polka|waves|hearts)$/;
+    if (okTheme.test(theme) && theme !== 'sunny-pop') r.setAttribute('data-tc-theme', theme);
+    else if (okTheme.test(theme) && (t.accent || (t.pattern && t.pattern !== 'plain'))) r.setAttribute('data-tc-theme', theme);
+    var pat = String(t.pattern || '');
+    if (okPat.test(pat) && pat !== 'plain') r.setAttribute('data-tc-pattern', pat);
+    var acc = String(t.accent || '');
+    if (/^#[0-9a-fA-F]{3}$/.test(acc)) acc = '#' + acc[1]+acc[1]+acc[2]+acc[2]+acc[3]+acc[3];
+    if (/^#[0-9a-fA-F]{6}$/.test(acc)) r.style.setProperty('--tc-accent-custom', acc.toLowerCase());
+  } catch (e) {}
+})();
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1531,44 +1552,132 @@ body:not(:has(#obby.show)) .toast{color:#111;background:#8ef0be;box-shadow:0 6px
 </head>
 
 <style id="tessaHomeCss">
-#tessaHome{position:fixed;inset:0;z-index:28;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;
-  background:radial-gradient(1200px 600px at 10% -10%,#fff3a0 0%,transparent 50%),radial-gradient(900px 500px at 110% 10%,#ffb3e0 0%,transparent 45%),radial-gradient(800px 500px at 50% 120%,#9be7ff 0%,transparent 50%),linear-gradient(160deg,#7ad7ff 0%,#c9a8ff 45%,#ffb4e0 100%);
-  color:#1d2340;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#tessaHome{
+  --tc-ink:#1d2340;--tc-paper:#fff;--tc-accent:var(--tc-accent-custom,#2ec27e);--tc-accent-shadow:color-mix(in srgb,var(--tc-accent) 70%,#000);
+  --tc-badge:#fff3a8;--tc-badge-empty:#eef6ff;--tc-outline:#3a86ff;--tc-border:#1d2340;--tc-shadow:#1d2340;
+  --tc-title-shadow:3px 3px 0 #fff8,0 8px 24px #ff89c855;
+  --tc-bg:radial-gradient(1200px 600px at 10% -10%,#fff3a0 0%,transparent 50%),radial-gradient(900px 500px at 110% 10%,#ffb3e0 0%,transparent 45%),radial-gradient(800px 500px at 50% 120%,#9be7ff 0%,transparent 50%),linear-gradient(160deg,#7ad7ff 0%,#c9a8ff 45%,#ffb4e0 100%);
+  position:fixed;inset:0;z-index:28;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;
+  background:var(--tc-bg);color:var(--tc-ink);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #tessaHome[hidden]{display:none!important}
 #tessaHome.show{display:block}
-.tessaInner{max-width:1100px;margin:0 auto}
+#tessaHome::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.42}
+.tessaInner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
 .tessaHero{text-align:center;margin:0 0 18px}
-.tessaHero h1{font-size:clamp(28px,7vw,56px);margin:4px 0 8px;letter-spacing:-.03em;text-shadow:3px 3px 0 #fff8,0 8px 24px #ff89c855}
+.tessaHero h1{font-size:clamp(28px,7vw,56px);margin:4px 0 8px;letter-spacing:-.03em;text-shadow:var(--tc-title-shadow)}
 .tessaHi{font-weight:800;margin:0;opacity:.85}
-.tessaLead{margin:0 auto;max-width:36em;font-weight:700;opacity:.9}
+.tessaLead{margin:0 auto 10px;max-width:36em;font-weight:700;opacity:.9}
+#tcThemeBtn{margin:6px auto 0}
 .tcgrid{display:grid;grid-template-columns:1fr;gap:16px}
-.tccard{display:flex;flex-direction:column;background:#fff;color:#1d2340;border:4px solid #1d2340;border-radius:24px;box-shadow:6px 6px 0 #1d2340;overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%;font:inherit}
+.tccard{display:flex;flex-direction:column;background:var(--tc-paper);color:var(--tc-ink);border:4px solid var(--tc-border);border-radius:24px;box-shadow:6px 6px 0 var(--tc-shadow);overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%;font:inherit}
 .tccard canvas{width:100%;height:auto;display:block;background:#def;aspect-ratio:320/200}
 .tcinfo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
 .tcinfo h3{margin:0;font-size:22px}
 .tcinfo small{display:block;font-weight:650;opacity:.8;line-height:1.3}
 .tcbadges{display:flex;flex-wrap:wrap;gap:6px}
-.tcbadge{display:inline-flex;align-items:center;gap:4px;background:#fff3a8;border:2px solid #1d2340;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;line-height:1.2}
-.tcbadge-empty{background:#eef6ff}
+.tcbadge{display:inline-flex;align-items:center;gap:4px;background:var(--tc-badge);border:2px solid var(--tc-border);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;line-height:1.2;color:var(--tc-ink)}
+.tcbadge-empty{background:var(--tc-badge-empty)}
 .tccard .big{align-self:flex-start;pointer-events:none;margin:0}
-.tccard:focus,.tccard.gpf{outline:4px solid #3a86ff;outline-offset:3px}
-body.dark #tessaHome{color:#eef}
-body.dark #tessaHome .tccard{background:#1e2440;color:#eef;border-color:#eef;box-shadow:6px 6px 0 #080a14}
-body.dark .tcbadge{background:#5b4a12;border-color:#eef;color:#fff8d0}
-body.dark .tcbadge-empty{background:#2a3150;color:#eef}
+#tessaHome .tccard .big.green{background:var(--tc-accent);color:#fff;box-shadow:0 6px 0 var(--tc-accent-shadow)}
+.tccard:focus,.tccard.gpf{outline:4px solid var(--tc-outline);outline-offset:3px}
 body.tessahome-on{overflow:hidden}
 body.tessahome-on header.top,body.tessahome-on main{display:none!important}
 .gamesHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gamesHead .tessaHomeChip{margin:0 0 0 auto;flex:none}
 @media (max-width:699px){.gamesHead{gap:8px}.gamesHead .tessaHomeChip{padding:6px 10px;font-size:13px}}
-.tessaHomeChip{flex:none;border:3px solid var(--ink,#1d2340);background:#fff3a8;border-radius:999px;font-weight:800;cursor:pointer;padding:6px 12px;font-size:15px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink,#1d2340);color:#1d2340}
-.tessaHomeChip:focus,.tessaHomeChip.gpf{outline:3px solid #3a86ff;outline-offset:2px}
+.tessaHomeChip{flex:none;border:3px solid var(--tc-border,var(--ink,#1d2340));background:var(--tc-badge,#fff3a8);border-radius:999px;font-weight:800;cursor:pointer;padding:6px 12px;font-size:15px;white-space:nowrap;box-shadow:2px 2px 0 var(--tc-shadow,var(--ink,#1d2340));color:var(--tc-ink,#1d2340)}
+.tessaHomeChip:focus,.tessaHomeChip.gpf{outline:3px solid var(--tc-outline,#3a86ff);outline-offset:2px}
 #ogTessaHome{border:0;background:none;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+
+html[data-tc-theme="pastel-rainbow"] #tessaHome{
+  --tc-ink:#3b2050;--tc-paper:#fffafc;--tc-accent:var(--tc-accent-custom,#ff7eb6);--tc-badge:#ffe3f1;--tc-badge-empty:#eef5ff;--tc-outline:#7b5cff;--tc-border:#3b2050;--tc-shadow:#3b2050;
+  --tc-title-shadow:3px 3px 0 #fff,0 8px 24px #c77dff66;
+  --tc-bg:linear-gradient(160deg,#ffd1dc 0%,#fff3b0 28%,#c8f7c5 55%,#c1e7ff 78%,#e4d0ff 100%)}
+html[data-tc-theme="starry-night"] #tessaHome{
+  --tc-ink:#eef4ff;--tc-paper:#1c2248;--tc-accent:var(--tc-accent-custom,#8be9fd);--tc-badge:#3a2f6b;--tc-badge-empty:#243056;--tc-outline:#ffd60a;--tc-border:#eef4ff;--tc-shadow:#080918;
+  --tc-title-shadow:0 0 18px #8be9fd88,0 4px 0 #0b1028;
+  --tc-bg:radial-gradient(900px 500px at 20% 0%,#3b2d73 0%,transparent 55%),radial-gradient(700px 400px at 100% 10%,#16335b 0%,transparent 50%),linear-gradient(180deg,#0b1028 0%,#1a1440 55%,#2a1b4a 100%)}
+html[data-tc-theme="cotton-candy"] #tessaHome{
+  --tc-ink:#4a1c40;--tc-paper:#fff7fb;--tc-accent:var(--tc-accent-custom,#ff5fa2);--tc-badge:#ffd3ea;--tc-badge-empty:#e8f4ff;--tc-outline:#7c4dff;--tc-border:#4a1c40;--tc-shadow:#4a1c40;
+  --tc-title-shadow:3px 3px 0 #fff,0 8px 20px #ff89c866;
+  --tc-bg:radial-gradient(800px 480px at 10% 0%,#fff 0%,transparent 45%),linear-gradient(160deg,#ffc2e0 0%,#ffe0f0 40%,#d8f0ff 100%)}
+html[data-tc-theme="ocean-breeze"] #tessaHome{
+  --tc-ink:#083344;--tc-paper:#f4fffe;--tc-accent:var(--tc-accent-custom,#0ea5a8);--tc-badge:#c7f9ff;--tc-badge-empty:#e6fbf3;--tc-outline:#0369a1;--tc-border:#083344;--tc-shadow:#083344;
+  --tc-title-shadow:3px 3px 0 #fff,0 8px 20px #0ea5a866;
+  --tc-bg:radial-gradient(900px 500px at 90% 0%,#9be7ff 0%,transparent 50%),linear-gradient(180deg,#e0f7ff 0%,#7ad7ff 45%,#2ec4b6 100%)}
+html[data-tc-theme="cozy-sunset"] #tessaHome{
+  --tc-ink:#3b1408;--tc-paper:#fff7ef;--tc-accent:var(--tc-accent-custom,#ff7a1a);--tc-badge:#ffe0a8;--tc-badge-empty:#ffe8d6;--tc-outline:#c2410c;--tc-border:#3b1408;--tc-shadow:#3b1408;
+  --tc-title-shadow:3px 3px 0 #fff3e0,0 8px 20px #ff7a1a55;
+  --tc-bg:radial-gradient(800px 420px at 10% 0%,#ffe08a 0%,transparent 50%),linear-gradient(165deg,#ffd23f 0%,#ff9f1c 40%,#ff6b6b 75%,#c77dff 100%)}
+html[data-tc-theme="mint-forest"] #tessaHome{
+  --tc-ink:#14331f;--tc-paper:#f4fff7;--tc-accent:var(--tc-accent-custom,#16a34a);--tc-badge:#d8f8c8;--tc-badge-empty:#e8fff3;--tc-outline:#15803d;--tc-border:#14331f;--tc-shadow:#14331f;
+  --tc-title-shadow:3px 3px 0 #fff,0 8px 20px #16a34a55;
+  --tc-bg:radial-gradient(800px 480px at 80% 0%,#b8f0c8 0%,transparent 50%),linear-gradient(165deg,#e8fff0 0%,#8ef0be 40%,#2ec27e 78%,#147a4b 100%)}
+html[data-tc-theme="sunny-pop"] #tessaHome{
+  --tc-ink:#1d2340;--tc-paper:#fff;--tc-accent:var(--tc-accent-custom,#2ec27e);--tc-badge:#fff3a8;--tc-badge-empty:#eef6ff;--tc-outline:#3a86ff;--tc-border:#1d2340;--tc-shadow:#1d2340;
+  --tc-title-shadow:3px 3px 0 #fff8,0 8px 24px #ff89c855;
+  --tc-bg:radial-gradient(1200px 600px at 10% -10%,#fff3a0 0%,transparent 50%),radial-gradient(900px 500px at 110% 10%,#ffb3e0 0%,transparent 45%),radial-gradient(800px 500px at 50% 120%,#9be7ff 0%,transparent 50%),linear-gradient(160deg,#7ad7ff 0%,#c9a8ff 45%,#ffb4e0 100%)}
+
+html[data-tc-pattern="sparkles"] #tessaHome::before{
+  background-image:radial-gradient(circle,rgba(255,255,255,.95) 1.2px,transparent 1.8px),radial-gradient(circle,rgba(255,214,10,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) .8px,transparent 1.3px);
+  background-size:84px 84px, 52px 52px, 28px 28px;background-position:8px 10px, 26px 30px, 4px 40px}
+html[data-tc-pattern="polka"] #tessaHome::before{
+  background-image:radial-gradient(circle,rgba(255,255,255,.55) 7px,transparent 8px),radial-gradient(circle,rgba(29,35,64,.18) 5px,transparent 6px);
+  background-size:36px 36px, 36px 36px;background-position:0 0, 18px 18px}
+html[data-tc-pattern="waves"] #tessaHome::before{
+  background:
+    repeating-linear-gradient(120deg,transparent 0 10px,rgba(255,255,255,.18) 10px 12px),
+    repeating-linear-gradient(-120deg,transparent 0 14px,rgba(29,35,64,.08) 14px 16px)}
+html[data-tc-pattern="hearts"] #tessaHome::before{
+  background-image:
+    radial-gradient(circle at 30% 30%,rgba(255,111,181,.55) 0 5px,transparent 6px),
+    radial-gradient(circle at 70% 40%,rgba(255,214,10,.55) 0 3px,transparent 4px),
+    radial-gradient(circle at 50% 70%,rgba(255,255,255,.7) 0 2px,transparent 3px),
+    radial-gradient(circle at 20% 80%,rgba(139,92,246,.45) 0 4px,transparent 5px);
+  background-size:70px 70px, 46px 46px, 28px 28px, 90px 90px}
+
+#tcTheme{position:fixed;inset:0;z-index:32;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(12,16,40,.48);box-sizing:border-box}
+#tcTheme[hidden]{display:none!important}
+#tcTheme.show{display:flex}
+#tessaHome:has(#tcTheme.show) .tessaInner{visibility:hidden;pointer-events:none}
+.tcThemeBox{position:relative;width:min(640px,100%);max-height:min(90dvh,calc(100dvh - 24px));overflow:auto;background:var(--tc-paper,#fff);color:var(--tc-ink,#1d2340);border:4px solid var(--tc-border,#1d2340);border-radius:24px;box-shadow:8px 8px 0 var(--tc-shadow,#1d2340);padding:18px 18px 16px;box-sizing:border-box}
+#tcThemeX{position:absolute;top:8px;right:8px;width:40px;height:40px;border:3px solid var(--tc-border,#1d2340);border-radius:14px;background:#fff3a8;font-weight:900;font-size:20px;line-height:1;cursor:pointer;color:var(--tc-ink,#1d2340)}
+#tcThemeTitle{margin:0 48px 6px 0;font-size:26px}
+.tcThemeLead{margin:0 48px 12px 0;font-weight:700;opacity:.85}
+.tcThemeBox h3{margin:14px 0 8px;font-size:16px}
+.tcThemeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.tcThemeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tcPreset,.tcPattern{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;border:3px solid var(--tc-border,#1d2340);border-radius:16px;background:#fff;color:inherit;font:inherit;font-weight:800;text-align:left;cursor:pointer;min-width:0}
+.tcPattern{flex-direction:row;align-items:center;justify-content:flex-start}
+.tcPreset.on,.tcPattern.on,.tcSwatch.on{outline:3px solid var(--tc-outline,#3a86ff);outline-offset:2px;background:#e8fff0}
+.tcPreset:focus,.tcPattern:focus,.tcSwatch:focus,#tcThemeX:focus,#tcThemeReset:focus,#tcThemeDone:focus,.tcPreset.gpf,.tcPattern.gpf,.tcSwatch.gpf,#tcThemeX.gpf{outline:3px solid var(--tc-outline,#3a86ff);outline-offset:2px}
+.tcPresetSwatch{display:block;height:28px;border-radius:10px;border:2px solid #0003;background:#7ad7ff}
+.tcPresetSwatch[data-theme="sunny-pop"]{background:linear-gradient(90deg,#7ad7ff,#c9a8ff,#ffb4e0)}
+.tcPresetSwatch[data-theme="pastel-rainbow"]{background:linear-gradient(90deg,#ffd1dc,#fff3b0,#c8f7c5,#c1e7ff,#e4d0ff)}
+.tcPresetSwatch[data-theme="starry-night"]{background:linear-gradient(90deg,#0b1028,#3b2d73,#8be9fd)}
+.tcPresetSwatch[data-theme="cotton-candy"]{background:linear-gradient(90deg,#ffc2e0,#ffe0f0,#d8f0ff)}
+.tcPresetSwatch[data-theme="ocean-breeze"]{background:linear-gradient(90deg,#e0f7ff,#7ad7ff,#2ec4b6)}
+.tcPresetSwatch[data-theme="cozy-sunset"]{background:linear-gradient(90deg,#ffd23f,#ff9f1c,#ff6b6b)}
+.tcPresetSwatch[data-theme="mint-forest"]{background:linear-gradient(90deg,#e8fff0,#8ef0be,#147a4b)}
+.tcAccentRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tcSwatch{width:40px;height:40px;border:3px solid var(--tc-border,#1d2340);border-radius:50%;padding:0;cursor:pointer;flex:none}
+.tcAccentPickLab{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+#tcAccentPick{width:44px;height:36px;border:3px solid var(--tc-border,#1d2340);border-radius:10px;padding:0;background:#fff;cursor:pointer}
+.tcThemeActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tcThemeActions .big{margin:0;flex:1 1 160px}
+html[data-tc-theme="starry-night"] #tcTheme .tcThemeBox{background:#1c2248;color:#eef4ff}
+html[data-tc-theme="starry-night"] #tcTheme .tcPreset,html[data-tc-theme="starry-night"] #tcTheme .tcPattern,html[data-tc-theme="starry-night"] #tcThemeX,html[data-tc-theme="starry-night"] #tcAccentPick{background:#2a315c;color:#eef4ff;border-color:#eef4ff}
+html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="starry-night"] #tcTheme .tcPattern.on{background:#16335b}
+
 @media (min-width:700px){.tcgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:699px){
   .tessaHero h1{font-size:clamp(26px,9vw,36px)}
   .tccard{border-width:3px;border-radius:18px}
   .tessaHomeChip{padding:6px 10px;font-size:14px}
+  .tcThemeBox{padding:14px 12px 12px;border-radius:18px}
+  #tcThemeTitle{font-size:22px}
+  .tcSwatch{width:36px;height:36px}
 }
 @media (max-height:500px) and (orientation:landscape){
   #tessaHome{padding:8px 12px}
@@ -1576,12 +1685,20 @@ body.tessahome-on header.top,body.tessahome-on main{display:none!important}
   .tessaHero h1{font-size:22px;margin:0 0 2px}
   .tessaHi{font-size:13px}
   .tessaLead{display:none}
+  #tcThemeBtn{padding:4px 8px;font-size:12px;margin:2px auto 0}
   .tcgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .tcinfo{padding:8px;gap:4px}
   .tcinfo h3{font-size:16px}
   .tcinfo small{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tccard canvas{max-height:90px;object-fit:cover}
   .tccard .big{padding:6px 10px;font-size:13px}
+  .tcThemeBox{padding:10px 12px 10px;max-height:calc(100dvh - 16px)}
+  #tcThemeTitle{font-size:18px;margin:0 40px 4px 0}
+  .tcThemeLead{display:none}
+  .tcThemeBox h3{margin:8px 0 6px;font-size:14px}
+  .tcPresetSwatch{height:16px}
+  .tcThemeActions{margin-top:8px}
+  #tcThemeX{top:6px;right:6px;width:36px;height:36px}
 }
 </style>
 
@@ -1593,8 +1710,16 @@ body.tessahome-on header.top,body.tessahome-on main{display:none!important}
       <p class="tessaHi">✨ Welcome back ✨</p>
       <h1>Tessa's Creations</h1>
       <p class="tessaLead">Everything you made, all in one joyful home.</p>
+      <button type="button" class="tessaHomeChip" id="tcThemeBtn" data-gp aria-haspopup="dialog" aria-controls="tcTheme">🎨 Customize Theme</button>
     </header>
     <div id="tcGrid" class="tcgrid"></div>
+  </div>
+  <div id="tcTheme" hidden>
+    <div class="tcThemeBox" role="dialog" aria-modal="true" aria-labelledby="tcThemeTitle">
+      <button type="button" id="tcThemeX" class="tcThemeClose" data-gp aria-label="Close">✕</button>
+      <h2 id="tcThemeTitle">🎨 Customize Theme</h2>
+      <div id="tcThemeBody"></div>
+    </div>
   </div>
 </div>
 
@@ -3358,7 +3483,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-8';
+const BUILD = '2026.11.30-9';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -14709,6 +14834,20 @@ function drawNds(ctx){
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', goHome);
     });
+    const themeBtn = document.getElementById('tcThemeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); tessaThemeOpen(); });
+    const themeX = document.getElementById('tcThemeX');
+    if (themeX) themeX.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); tessaThemeClose(); });
+    const theme = document.getElementById('tcTheme');
+    if (theme) theme.addEventListener('click', ev => { if (ev.target === theme) tessaThemeClose(); });
+    document.addEventListener('keydown', ev => {
+      if (!tessaThemeIsOpen()) return;
+      if (ev.key === 'Escape' || ev.code === 'Escape' || ev.key === 'Esc'){
+        if (ev.preventDefault) ev.preventDefault();
+        if (ev.stopPropagation) ev.stopPropagation();
+        tessaThemeClose();
+      }
+    }, true);
     if (typeof window !== 'undefined'){
       window.addEventListener('hashchange', () => { try { syncTessaHomeFromLocation(); } catch (e){} });
       window.addEventListener('popstate', () => { try { syncTessaHomeFromLocation(); } catch (e){} });
@@ -14739,6 +14878,8 @@ function drawNds(ctx){
   }
   function buildTessaHome(store){
     tessaHomeBind();
+    try { tessaThemeApply(tessaThemeLoad(store)); } catch (e){}
+    try { tessaThemeBuild(); } catch (e){}
     if (typeof document === 'undefined') return;
     const grid = document.getElementById('tcGrid');
     if (!grid) return;
@@ -14768,6 +14909,7 @@ function drawNds(ctx){
       } catch (err) {}
       const open = ev => {
         if (ev && ev.preventDefault) ev.preventDefault();
+        if (typeof tessaThemeIsOpen === 'function' && tessaThemeIsOpen()) return;
         if (g.open === 'rublox' || g.id === 'rublox'){ enterRublox({ push: true }); return; }
         if (href) location.href = href;
       };
@@ -14781,6 +14923,207 @@ function drawNds(ctx){
       tessaCountSwirlDrawings().then(n => { try { tessaRefreshBadges({ swirl: n, store: store }); } catch (e){} });
     }
   }
+
+  /* ---------- Tessa's Creations theme customizer (GB-17). Optional key: tessaHomeTheme. ---------- */
+  const TESSA_THEME_KEY = 'tessaHomeTheme';
+  const TESSA_THEMES = [
+    { id: 'sunny-pop', name: 'Sunny Pop', emoji: '☀️' },
+    { id: 'pastel-rainbow', name: 'Pastel Rainbow', emoji: '🌈' },
+    { id: 'starry-night', name: 'Starry Night', emoji: '🌟' },
+    { id: 'cotton-candy', name: 'Cotton Candy', emoji: '🍬' },
+    { id: 'ocean-breeze', name: 'Ocean Breeze', emoji: '🌊' },
+    { id: 'cozy-sunset', name: 'Cozy Sunset', emoji: '🌅' },
+    { id: 'mint-forest', name: 'Mint Forest', emoji: '🌿' }
+  ];
+  const TESSA_ACCENTS = ['#ff4d5e', '#ff9f1c', '#ffd23f', '#2ec27e', '#3a86ff', '#8b5cf6', '#ff6fb5', '#111827'];
+  const TESSA_PATTERNS = [
+    { id: 'plain', name: 'Clean / Plain', emoji: '◻️' },
+    { id: 'sparkles', name: 'Sparkles', emoji: '✨' },
+    { id: 'polka', name: 'Polka Dots', emoji: '🟣' },
+    { id: 'waves', name: 'Waves', emoji: '〰️' },
+    { id: 'hearts', name: 'Hearts & Stars', emoji: '💖' }
+  ];
+  const TESSA_THEME_DEFAULT = { v: 1, theme: 'sunny-pop', accent: '', pattern: 'plain' };
+  function tessaThemeIds(list){
+    const out = {};
+    (list || []).forEach(item => { out[item.id] = item; });
+    return out;
+  }
+  function tessaThemeHex(raw){
+    const s = String(raw || '').trim();
+    if (/^#[0-9a-fA-F]{3}$/.test(s)){
+      return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    }
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+    return '';
+  }
+  function tessaThemeParse(raw){
+    let data = raw;
+    if (data == null || data === '') return Object.assign({}, TESSA_THEME_DEFAULT);
+    if (typeof data === 'string'){
+      try { data = JSON.parse(data); } catch (e){ return Object.assign({}, TESSA_THEME_DEFAULT); }
+    }
+    if (!data || typeof data !== 'object') return Object.assign({}, TESSA_THEME_DEFAULT);
+    const themes = tessaThemeIds(TESSA_THEMES);
+    const pats = tessaThemeIds(TESSA_PATTERNS);
+    const theme = themes[data.theme] ? data.theme : TESSA_THEME_DEFAULT.theme;
+    const pattern = pats[data.pattern] ? data.pattern : TESSA_THEME_DEFAULT.pattern;
+    const accent = tessaThemeHex(data.accent);
+    return { v: 1, theme: theme, accent: accent, pattern: pattern };
+  }
+  function tessaThemeLoad(store){
+    try {
+      let raw;
+      if (store && Object.prototype.hasOwnProperty.call(store, TESSA_THEME_KEY)) raw = store[TESSA_THEME_KEY];
+      else if (typeof localStorage !== 'undefined') raw = localStorage.getItem(TESSA_THEME_KEY);
+      return tessaThemeParse(raw);
+    } catch (e){ return Object.assign({}, TESSA_THEME_DEFAULT); }
+  }
+  function tessaThemeSave(state, store){
+    const next = tessaThemeParse(state);
+    const sameDefault = next.theme === TESSA_THEME_DEFAULT.theme && !next.accent && next.pattern === TESSA_THEME_DEFAULT.pattern;
+    try {
+      if (store){
+        if (sameDefault) delete store[TESSA_THEME_KEY];
+        else store[TESSA_THEME_KEY] = next;
+      } else if (typeof localStorage !== 'undefined'){
+        if (sameDefault) localStorage.removeItem(TESSA_THEME_KEY);
+        else localStorage.setItem(TESSA_THEME_KEY, JSON.stringify(next));
+      }
+    } catch (e){}
+    tessaThemeApply(next);
+    return next;
+  }
+  function tessaThemeApply(state){
+    const next = tessaThemeParse(state);
+    if (typeof document === 'undefined') return next;
+    const root = document.documentElement;
+    if (!root) return next;
+    if (!next.theme || next.theme === TESSA_THEME_DEFAULT.theme){
+      if (next.accent || next.pattern !== TESSA_THEME_DEFAULT.pattern) root.setAttribute('data-tc-theme', next.theme);
+      else root.removeAttribute('data-tc-theme');
+    } else root.setAttribute('data-tc-theme', next.theme);
+    if (!next.pattern || next.pattern === TESSA_THEME_DEFAULT.pattern) root.removeAttribute('data-tc-pattern');
+    else root.setAttribute('data-tc-pattern', next.pattern);
+    try {
+      if (next.accent) root.style.setProperty('--tc-accent-custom', next.accent);
+      else root.style.removeProperty('--tc-accent-custom');
+    } catch (e){}
+    tessaThemeSyncUI(next);
+    return next;
+  }
+  function tessaThemeReset(store){
+    return tessaThemeSave(Object.assign({}, TESSA_THEME_DEFAULT), store);
+  }
+  function tessaThemeIsOpen(){
+    if (typeof document === 'undefined') return false;
+    const el = document.getElementById('tcTheme');
+    return !!(el && !el.hidden && el.classList.contains('show'));
+  }
+  function tessaThemeSyncUI(state){
+    if (typeof document === 'undefined') return;
+    const next = state || tessaThemeLoad();
+    document.querySelectorAll('#tcTheme [data-tc-theme]').forEach(btn => {
+      const on = btn.getAttribute('data-tc-theme') === next.theme;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#tcTheme [data-tc-pattern]').forEach(btn => {
+      const on = btn.getAttribute('data-tc-pattern') === next.pattern;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#tcTheme [data-tc-accent]').forEach(btn => {
+      const val = (btn.getAttribute('data-tc-accent') || '').toLowerCase();
+      const on = !!next.accent && tessaThemeHex(val) === next.accent;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const pick = document.getElementById('tcAccentPick');
+    if (pick){
+      pick.value = next.accent || '#2ec27e';
+    }
+  }
+  function tessaThemeOpen(){
+    if (typeof document === 'undefined') return;
+    tessaThemeBuild();
+    const el = document.getElementById('tcTheme');
+    if (!el) return;
+    el.hidden = false;
+    el.classList.add('show');
+    try { tessaThemeSyncUI(); } catch (e){}
+    try {
+      const pick = el.querySelector('.tcPreset.on, .tcPreset, #tcThemeX');
+      if (pick) pick.focus();
+    } catch (e){}
+  }
+  function tessaThemeClose(){
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('tcTheme');
+    if (el){ el.hidden = true; el.classList.remove('show'); }
+    try {
+      const btn = document.getElementById('tcThemeBtn');
+      if (btn) btn.focus();
+    } catch (e){}
+  }
+  function tessaThemeBuild(){
+    if (typeof document === 'undefined') return;
+    const body = document.getElementById('tcThemeBody');
+    if (!body) return;
+    if (body.getAttribute('data-built') === '1'){ tessaThemeSyncUI(); return; }
+    const esc = s => String(s || '').replace(/[<>]/g, '');
+    let html = '<p class="tcThemeLead">Pick a look for your home. Your games and saves stay just the way they are.</p>';
+    html += '<h3>Theme presets</h3><div class="tcThemeGrid" id="tcThemePresets">';
+    TESSA_THEMES.forEach(t => {
+      html += '<button type="button" class="tcPreset" data-gp data-tc-theme="' + t.id + '" aria-pressed="false">' +
+        '<span class="tcPresetSwatch" data-theme="' + t.id + '"></span>' +
+        '<span>' + t.emoji + ' ' + esc(t.name) + '</span></button>';
+    });
+    html += '</div><h3>Accent color</h3><div class="tcAccentRow" id="tcThemeAccents">';
+    TESSA_ACCENTS.forEach(c => {
+      html += '<button type="button" class="tcSwatch" data-gp data-tc-accent="' + c + '" aria-label="Accent ' + c + '" aria-pressed="false" style="background:' + c + '"></button>';
+    });
+    html += '<label class="tcAccentPickLab">🎨 <input id="tcAccentPick" type="color" value="#2ec27e" aria-label="Custom accent color"></label>';
+    html += '</div><h3>Background pattern</h3><div class="tcThemeGrid tcPatternGrid" id="tcThemePatterns">';
+    TESSA_PATTERNS.forEach(t => {
+      html += '<button type="button" class="tcPattern" data-gp data-tc-pattern="' + t.id + '" aria-pressed="false">' + t.emoji + ' ' + esc(t.name) + '</button>';
+    });
+    html += '</div><div class="tcThemeActions">' +
+      '<button type="button" class="big" id="tcThemeReset" data-gp>↩️ Reset to Default</button>' +
+      '<button type="button" class="big green" id="tcThemeDone" data-gp>✅ Done</button>' +
+      '</div>';
+    body.innerHTML = html;
+    body.setAttribute('data-built', '1');
+    const pickAndSave = (patch) => {
+      const cur = tessaThemeLoad();
+      Object.assign(cur, patch);
+      tessaThemeSave(cur);
+    };
+    body.querySelectorAll('[data-tc-theme]').forEach(btn => {
+      btn.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); pickAndSave({ theme: btn.getAttribute('data-tc-theme') }); });
+    });
+    body.querySelectorAll('[data-tc-pattern]').forEach(btn => {
+      btn.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); pickAndSave({ pattern: btn.getAttribute('data-tc-pattern') }); });
+    });
+    body.querySelectorAll('[data-tc-accent]').forEach(btn => {
+      btn.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); pickAndSave({ accent: btn.getAttribute('data-tc-accent') }); });
+    });
+    const pick = document.getElementById('tcAccentPick');
+    if (pick){
+      const commit = () => {
+        const cur = tessaThemeLoad();
+        cur.accent = pick.value;
+        tessaThemeSave(cur);
+      };
+      pick.addEventListener('input', commit);
+      pick.addEventListener('change', commit);
+    }
+    const reset = document.getElementById('tcThemeReset');
+    if (reset) reset.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); tessaThemeReset(); });
+    const done = document.getElementById('tcThemeDone');
+    if (done) done.addEventListener('click', ev => { if (ev && ev.preventDefault) ev.preventDefault(); tessaThemeClose(); });
+    tessaThemeSyncUI();
+  }
   if (typeof window !== 'undefined'){
     window.tessaCreations = tessaCreations;
     window.tessaHomeShouldShow = tessaHomeShouldShow;
@@ -14789,12 +15132,23 @@ function drawNds(ctx){
     window.enterRublox = enterRublox;
     window.syncTessaHomeFromLocation = syncTessaHomeFromLocation;
     window.buildTessaHome = buildTessaHome;
+    window.tessaThemeLoad = tessaThemeLoad;
+    window.tessaThemeSave = tessaThemeSave;
+    window.tessaThemeApply = tessaThemeApply;
+    window.tessaThemeReset = tessaThemeReset;
+    window.tessaThemeOpen = tessaThemeOpen;
+    window.tessaThemeClose = tessaThemeClose;
+    window.tessaThemeIsOpen = tessaThemeIsOpen;
+    window.TESSA_THEMES = TESSA_THEMES;
+    window.TESSA_THEME_KEY = TESSA_THEME_KEY;
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
       OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
       tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaBadgeHtml, tessaCountsFromStore,
-      tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome
+      tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
+      TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
+      tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild
     };
   }
 function buildGames(){
@@ -18133,6 +18487,7 @@ $('#setOk').onclick = () => $('#setModal').classList.remove('show');
 $('#setModal').onclick = e => { if (e.target.id === 'setModal') $('#setModal').classList.remove('show'); };
 document.addEventListener('keydown', e => {
   if (e.code !== 'Escape' && e.key !== 'Escape') return;
+  if (typeof tessaThemeIsOpen === 'function' && tessaThemeIsOpen()){ if (typeof tessaThemeClose === 'function') tessaThemeClose(); if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); return; }
   if (typeof resetModalIsOpen === 'function' && resetModalIsOpen()){ if (typeof resetClose === 'function') resetClose(); if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); return; }
   const sm = document.getElementById('setModal');
   if (sm && sm.classList.contains('show')){
@@ -57516,6 +57871,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     const chw0 = document.getElementById('chWheel'); if (chw0 && chw0.classList.contains('show')) return {kind: 'panel', root: chw0};
     const muPick = document.getElementById('muArtPick'); if (muPick && muPick.classList.contains('show') && shown(muPick)) return {kind: 'panel', root: muPick};
     const dhPick = document.getElementById('dhArtPick'); if (dhPick && dhPick.classList.contains('show') && shown(dhPick)) return {kind: 'panel', root: dhPick};
+    const tcTheme = document.getElementById('tcTheme'); if (tcTheme && tcTheme.classList.contains('show') && !tcTheme.hidden && shown(tcTheme)) return {kind: 'panel', root: tcTheme};
     const tessaHome = document.getElementById('tessaHome'); if (tessaHome && tessaHome.classList.contains('show') && !tessaHome.hidden && shown(tessaHome)) return {kind: 'panel', root: tessaHome};
     const g = G();
     if (g && g.running){
@@ -57539,6 +57895,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (!list.length) return null;
     if (c.root.id === 'spPick'){ const lv = list.filter(e => e.classList.contains('splv')); return lv.find(e => e.classList.contains('cur')) || lv[0] || list[0]; }
     if (c.root.id === 'lvlModal'){ const open = list.filter(e => e.classList.contains('lvbtn')); const nd = open.filter(e => !e.classList.contains('done')); return nd[nd.length - 1] || open[open.length - 1] || list[0]; }
+    if (c.root && c.root.id === 'tcTheme'){ const on = list.find(e => e.classList.contains('on')) || list.find(e => e.classList.contains('tcPreset')); return on || list[0]; }
     if (c.root && c.root.id === 'tessaHome'){ const cards = list.filter(e => e.classList.contains('tccard')); return cards[0] || list[0]; }
     if (c.kind === 'page'){ const main = list.filter(e => e.closest('main') && inView(e.getBoundingClientRect())); return main[0] || list.find(e => e.matches('nav button.active')) || list[0]; }
     if (c.root && c.root.id === 'resetModal'){ const no = list.find(e => e.id === 'resetCancel'); if (no) return no; }
@@ -57587,7 +57944,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
   }
   function closeOf(c){
     const id = c.root.id;
-    const map = {muArtPick: '#muArtX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
+    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
     if (id === 'rcPick'){ const b = document.querySelector('#rcBack'); if (b && !b.hidden) return b; }   // B in the ride list = back to the modes
     if (map[id]) return document.querySelector(map[id]);
     return null;
