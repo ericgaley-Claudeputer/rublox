@@ -352,9 +352,21 @@ function sampleAround(im, W, H, x, y, r) {
     await p.click('#mirrorBtn');
     await p.waitForSelector('#mirrorPanel', { state: 'visible' });
     await p.waitForTimeout(200);
+    const tops = await p.evaluate(() => [...document.querySelectorAll('#symRow [data-sym]')].map(b => {
+      const r = b.getBoundingClientRect();
+      let el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      while (el && !el.dataset.sym) el = el.parentElement;
+      return { mode: b.dataset.sym, top: el && el.dataset.sym, y: Math.round(r.top), h: Math.round(r.height) };
+    }));
+    if (tops.some(x => x.top !== x.mode)) fail('mode button covered ' + sz.tag, tops);
     hits = await p.evaluate(overlapFn);
     if (hits.length) fail('overlap panel ' + sz.tag, hits);
     await p.screenshot({ path: path.join(OUT, sz.tag + '-panel.png') });
+    // actually click a mode (Left-Right) so the picker is usable, then reopen and close
+    await p.click('#symRow [data-sym="lr"]');
+    await p.waitForTimeout(100);
+    const on = await p.evaluate(() => document.getElementById('mirrorBtn').classList.contains('on') && document.querySelector('[data-sym].active')?.dataset.sym);
+    if (on !== 'lr') fail('could not click Left-Right in ' + sz.tag, on);
     await p.evaluate(() => { if (typeof closePanels === 'function') closePanels(); });
   }
 
