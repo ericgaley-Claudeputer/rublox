@@ -34,7 +34,7 @@
   #stage.panning canvas { cursor:grab; }
   #lines, #paper, #guide { pointer-events:none; }
   #paper { mix-blend-mode:multiply; }
-  .panel { display:none; position:fixed; top:110px; left:14px; z-index:5; background:#fff; border-radius:16px; padding:12px; box-shadow:0 6px 18px #0004; color:#333; max-width:340px; }
+  .panel { display:none; position:fixed; top:110px; left:14px; z-index:24; background:#fff; border-radius:16px; padding:12px; box-shadow:0 6px 18px #0004; color:#333; max-width:340px; }
   .panel.open { display:block; }
   .stampRow { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
   .stampRow button { font-size:28px; border:none; background:#f3efff; border-radius:12px; padding:4px; cursor:pointer; font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
@@ -69,7 +69,7 @@
   #toast { position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#333; color:#fff; padding:12px 22px; border-radius:20px; font-size:20px; z-index:30; display:none; }
   .picker { position:relative; width:34px; height:34px; border-radius:50%; background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red); border:3px solid #fff; box-shadow:0 2px 0 #0003; cursor:pointer; overflow:hidden; }
   .picker input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
-  #recentPanel { display:none; position:fixed; top:110px; left:14px; z-index:5; background:#fff; border-radius:16px; padding:12px; box-shadow:0 6px 18px #0004; color:#333; max-width:320px; }
+  #recentPanel { display:none; position:fixed; top:110px; left:14px; z-index:24; background:#fff; border-radius:16px; padding:12px; box-shadow:0 6px 18px #0004; color:#333; max-width:320px; }
   #recentPanel.open { display:block; }
   #recentPanel .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
   .tool.on { background:#c8f7c5; }
@@ -722,12 +722,14 @@ PAPERS.forEach(k => {
 });
 
 // ---------- PANELS (recent colors, stamps, paper) ----------
-function closePanels() { document.querySelectorAll('.panel').forEach(p => p.classList.remove('open')); }
+function closePanels() { document.querySelectorAll('.panel').forEach(p => p.classList.remove('open')); const cotd = document.getElementById('cotdPop'); if (cotd) cotd.classList.remove('open'); }
 function openPanel(id, btn) {
   const panel = document.getElementById(id), was = panel.classList.contains('open'), r = btn.getBoundingClientRect();
   closePanels(); if (was) return;
-  panel.style.top = (r.bottom + 8) + 'px'; panel.style.left = Math.max(8, Math.min(r.left, innerWidth - 360)) + 'px';
+  panel.style.top = (r.bottom + 8) + 'px'; panel.style.left = r.left + 'px';
   panel.classList.add('open');
+  const w = panel.offsetWidth || 360;
+  panel.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
 }
 const STAMPS = ['❤️','⭐','🌸','🐱','🐶','🦄','🦋','🌈','☀️','🍦','🎈','💎','🌙','🍓','🐠','🌟','🎀','👑'];
 let stamp = '⭐';
@@ -2455,6 +2457,7 @@ const today = new Date(), cotd = COTD[Math.floor(Date.UTC(today.getFullYear(), t
 { const d = document.createElement('div'); d.className = 'sw cotd'; d.style.background = cotd[0]; d.dataset.c = cotd[0];
   d.onclick = () => setColor(cotd[0]); document.getElementById('colors').appendChild(d); }
 function showCotd() {
+  if (document.querySelector('.panel.open')) return;
   const pop = document.getElementById('cotdPop'), dot = document.createElement('div'), txt = document.createElement('div'), b = document.createElement('b');
   dot.className = 'dot'; dot.style.background = cotd[0];
   b.textContent = '🎁 ' + t('cotd') + ' ' + (cotd[1][prefs.lang] || cotd[1].en);
