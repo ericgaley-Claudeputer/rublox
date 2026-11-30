@@ -237,7 +237,7 @@ test('Shop and Yard Close sit in a sticky top header, not below the item list', 
     // Close must not appear after the grids anymore
     assert.ok(!/<div class="dhsgrid">.*<\/div><button class="dhb" id="dh(Shop|Yard)X">Close<\/button>/.test(t), f + ' close still after grid');
   }
-  assert.ok(src.includes('.dhshead{') && (src.includes('#dhShopX,#dhYardX,#dhUpX{') || src.includes('#dhShopX,#dhYardX{')));
+  assert.ok(src.includes('.dhshead{') && (src.includes('#dhShopX,#dhYardX,#dhUpX,#dhArtX{') || src.includes('#dhShopX,#dhYardX,#dhUpX{') || src.includes('#dhShopX,#dhYardX{')));
   assert.ok(src.includes('overflow:hidden') && src.includes('.dhsbody{'));
 });
 
@@ -262,9 +262,9 @@ test('live page has a single Continue section between Home and Games', () => {
 
 test('history key is new and version is bumped', () => {
   assert.ok(src.includes("const RECENT_KEY = 'rubloxRecentGames'"));
-  assert.ok(src.includes("const BUILD = '2026.11.30-2'"));
+  assert.ok(src.includes("const BUILD = '2026.11.30-3'"));
   const v = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
-  assert.strictEqual(v.build, '2026.11.30-2');
+  assert.strictEqual(v.build, '2026.11.30-3');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
