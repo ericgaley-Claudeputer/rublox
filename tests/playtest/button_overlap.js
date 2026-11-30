@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// Fails if visible, clickable controls overlap on the hub hero, Other Games,
+// or Swirl Paint home / paint screens at the phone, landscape, tablet, and
+// desktop sizes Tessa hits. Run:
+//   node tests/playtest/button_overlap.js [--out=/workspace/rublox-shots/othergames-fix]
+const fs = require('fs');
+const path = require('path');
+const L = require('./lib');
+const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k)); if (!a) return d; const i = a.indexOf('='); return i < 0 ? true : a.slice(i + 1); };
+const OUT = arg('out', '/workspace/rublox-shots/othergames-fix');
+const PREFIX = arg('prefix', 'after');
+fs.mkdirSync(OUT, { recursive: true });
+
+const SIZES = [
+  { tag: 'phone-360x640', w: 360, h: 640, mobile: true },
+  { tag: 'phone-390x844', w: 390, h: 844, mobile: true },
+  { tag: 'phone-412x915', w: 412, h: 915, mobile: true },
+  { tag: 'land-844x390', w: 844, h: 390, mobile: true, land: true },
+  { tag: 'tablet-768x1024', w: 768, h: 1024, mobile: true },
+  { tag: 'desk-1280x800', w: 1280, h: 800, mobile: false }
+];
+
+// Hit-tested overlap check: skip controls covered by a non-control overlay
+// (e.g. Swirl Paint #home), ignore 1px hairlines, and only treat hub nav /
+// sticky header collisions as a failure for the CTAs on this screen.
+const overlapFn = (screen) => {
+  const isShown = el => {
+    if (!el || !el.isConnected) return false;
+    let p = el;
+    while (p && p !== document.documentElement) {
+      const ps = getComputedStyle(p);
+      if (ps.display === 'none' || ps.visibility === 'hidden' || +ps.opacity === 0) return false;
+      p = p.parentElement;
+    }
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0 || s.pointerEvents === 'none') return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return false;
+    return true;
+  };
+  const label = el => {
+    const id = el.id ? ('#' + el.id) : '';
+    const cls = (el.className && typeof el.className === 'string') ? ('.' + el.className.trim().split(/\s+/).slice(0, 3).join('.')) : '';
+    const t = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    return (el.tagName.toLowerCase() + id + cls + (t ? (' "' + t + '"') : ''));
+  };
+  const isHubChrome = el => !!(el.closest && el.closest('header.top, nav'));
+  const isCritical = el => {
+    if (el.closest && (el.closest('.hero-actions') || el.closest('#hero') && el.matches('button, a'))) return true;
+    if (el.closest && el.closest('#othergames')) return true;
+    if (el.id === 'mpHost' || el.id === 'mpJoin') return true;
+    if (el.classList && el.classList.contains('rubloxBack')) return true;
+    if (el.id === 'cotdPop' || (el.closest && el.closest('#cotdPop'))) return true;
+    if (el.closest && el.closest('#home') && el.matches('button, a')) return true;
+    if (el.closest && el.closest('header') && !el.closest('header.top') && el.matches('button, a, .tool, .sw')) return true;
+    if (el.id === 'toast') return true;
+    return false;
+  };
+  const raw = [...document.querySelectorAll('button, a[href], [role=button], input[type=button], input[type=submit], .tool, .sw, .big, #cotdPop.open, #toast.show')];
+  const vis = [];
+  for (const el of raw) {
+    if (!isShown(el)) continue;
+    vis.push(el);
+  }
+  const leaf = vis.filter(a => !vis.some(b => b !== a && a.contains(b)));
+  const controlAt = (x, y) => {
+    let el = document.elementFromPoint(x, y);
+    while (el) {
+      if (leaf.includes(el)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  };
+  const hits = [];
+  const seen = new Set();
+  const add = (a, b, why, w, h, area, frac) => {
+    const key = [label(a), label(b)].sort().join('||') + why;
+    if (seen.has(key)) return;
+    seen.add(key);
+    hits.push({
+      a: label(a), b: label(b), why,
+      w: Math.round(w), h: Math.round(h), area: Math.round(area),
+      frac: Math.round(frac * 1000) / 10
+    });
+  };
+  for (let i = 0; i < leaf.length; i++) {
+    const a = leaf[i];
+    const ar = a.getBoundingClientRect();
+    const cx = ar.left + ar.width / 2, cy = ar.top + ar.height / 2;
+    const top = controlAt(cx, cy);
+    if (top && top !== a) {
+      const aChrome = isHubChrome(a), bChrome = isHubChrome(top);
+      if (aChrome && bChrome) continue;
+      if ((aChrome || bChrome) && !isCritical(a) && !isCritical(top)) continue;
+      add(a, top, 'covered-center', Math.min(ar.width, top.getBoundingClientRect().width), 1, 1, 1);
+    }
+  }
+  for (let i = 0; i < leaf.length; i++) {
+    for (let j = i + 1; j < leaf.length; j++) {
+      const A = leaf[i], B = leaf[j];
+      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w <= 1 || h <= 1) continue;
+      const area = w * h;
+      const minA = Math.min(a.width * a.height, b.width * b.height);
+      const frac = area / minA;
+      if (frac < 0.02 && area < 8) continue;
+      const aChrome = isHubChrome(A), bChrome = isHubChrome(B);
+      if (aChrome && bChrome) continue;
+      if ((aChrome || bChrome) && !isCritical(A) && !isCritical(B)) continue;
+      // Only count if at least one of the two is actually on top in the overlap.
+      const ix = Math.max(a.left, b.left) + w / 2;
+      const iy = Math.max(a.top, b.top) + h / 2;
+      const top = controlAt(ix, iy);
+      if (top !== A && top !== B) continue; // a non-control overlay covers both
+      add(A, B, 'rect', w, h, area, frac);
+    }
+  }
+  return { n: leaf.length, screen, hits };
+};
+
+function fail(msg, extra) {
+  console.error('FAIL', msg, extra || '');
+  process.exit(1);
+}
+
+(async () => {
+  const { server, url } = await L.serve();
+  const b = await L.launch();
+  const all = [];
+  for (const sz of SIZES) {
+    const ctx = await b.newContext({
+      viewport: { width: sz.w, height: sz.h },
+      hasTouch: !!sz.mobile,
+      isMobile: !!sz.mobile && !sz.land,
+      deviceScaleFactor: sz.mobile ? 2 : 1
+    });
+    const p = await ctx.newPage();
+    const errs = [];
+    L.watch(p, errs);
+
+    const screens = [
+      { name: 'hub-hero', setup: async () => {
+        await p.goto(url);
+        await p.waitForSelector('#grid .card, .hero, #welcome', { timeout: 20000 });
+        const nm = await p.$('#nameIn');
+        if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
+        await p.waitForTimeout(500);
+        await p.evaluate(() => window.scrollTo(0, 0));
+        await p.waitForTimeout(200);
+      } },
+      { name: 'hub-othergames', setup: async () => {
+        await p.evaluate(() => {
+          const t = document.getElementById('toast');
+          if (t) t.classList.remove('show');
+          const el = document.getElementById('othergames');
+          if (el) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+        });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'swirl-home', setup: async () => {
+        const swirl = url.replace(/\/index\.html.*/, '/swirl-paint/');
+        await p.goto(swirl);
+        await p.waitForSelector('#home, #freeBtn', { timeout: 20000 });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'swirl-paint', setup: async () => {
+        await p.evaluate(() => {
+          const f = document.getElementById('freeBtn');
+          if (f) f.click();
+        });
+        await p.waitForTimeout(500);
+      } }
+    ];
+
+    for (const sc of screens) {
+      await sc.setup();
+      const res = await p.evaluate(overlapFn, sc.name);
+      const rec = { size: sz.tag, screen: sc.name, n: res.n, hits: res.hits, errs: errs.slice() };
+      all.push(rec);
+      const shot = path.join(OUT, PREFIX + '-' + sz.tag + '-' + sc.name + '.png');
+      await p.screenshot({ path: shot, fullPage: false });
+      console.log(JSON.stringify({ size: sz.tag, screen: sc.name, overlaps: res.hits.length, hits: res.hits, shot }));
+    }
+    await ctx.close();
+  }
+  const report = path.join(OUT, PREFIX + '-report.json');
+  fs.writeFileSync(report, JSON.stringify(all, null, 2));
+  const total = all.reduce((n, r) => n + r.hits.length, 0);
+  console.log('TOTAL_OVERLAPS', total);
+  await b.close();
+  server.close();
+  if (total) fail('overlapping visible buttons', total + ' hit(s) — see ' + report);
+  const pageErr = all.find(r => r.errs && r.errs.length);
+  if (pageErr) fail('page errors', JSON.stringify(pageErr.errs));
+  console.log('ok, no overlapping visible buttons');
+})().catch(e => { console.error(e); process.exit(1); });
