@@ -1923,6 +1923,13 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
 .evmode #evgShopBtn{display:block}
 #evNextNote{margin:8px 16px;font-weight:700;color:#445}
 @media (max-width:700px){ #evgAct{bottom:120px} #evgShopBtn{bottom:184px} }
+
+/* Other Games cards on the hub */
+.othergames{margin-top:28px;padding-top:8px}
+.othergames h3{font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.oglead{margin:0 0 16px;font-weight:700;color:var(--muted)}
+.ogcard{cursor:pointer}
+.ogcard:focus,.ogcard.gpf{outline:3px solid var(--blue);outline-offset:4px}
 /* QA t330u: on a portrait phone the third column of Pet Kart rides ran off the right edge. */
 @media (max-width:560px){#rcPick .rcrides{grid-template-columns:repeat(2,minmax(0,1fr))}#rcPick .rcride{min-width:0}}
 </style>
@@ -1956,6 +1963,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
       <button class="big" data-go="quests" style="margin-left:8px">📜 Daily Quests</button>
       <button class="big" data-go="leaderboard" style="margin-left:8px">🏅 Leaderboard</button>
       <button class="big" data-go="friends" style="margin-left:8px">👫 Friends</button>
+      <button class="big" data-go="othergames" style="margin-left:8px">🌀 Other Games</button>
     </div>
   <div id="evBanner">
     <h3>❄️ Snow Festival is on!</h3>
@@ -1992,6 +2000,11 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
       <button class="updbar" id="updBar" hidden onclick="location.replace(location.pathname + '?v=' + Date.now() + location.hash)">🆕 A newer Rublox is ready! Tap here to refresh</button>
     </div>
     <div class="grid" id="grid"></div>
+    <div id="othergames" class="othergames">
+      <h3>🎲 Other Games</h3>
+      <p class="oglead">More games Tessa made, just a tap away. Open one any time — they live next to Rublox.</p>
+      <div class="grid" id="ogGrid"></div>
+    </div>
   </section>
 
   <section id="avatar">
@@ -3239,7 +3252,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.22-17';
+const BUILD = '2026.11.22-18';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -14206,6 +14219,88 @@ function drawNds(ctx){
     ctx.strokeStyle = 'rgba(255,200,80,.75)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 16 + k, y - 16 + k); ctx.lineTo(x + k, y + k); ctx.stroke();
     ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.arc(x + k, y + k, 6, 0, 7); ctx.fill(); });
 }
+/* ---------- Other Games (GB-9): standalone games hosted next to Rublox. Push a new entry onto OTHER_GAMES to add one. ---------- */
+  const OTHER_GAMES = [
+    {
+      id: 'swirl-paint',
+      name: 'Swirl Paint',
+      emoji: '🌀',
+      tag: 'A kids paint app with a Swirl Smudge tool — press and hold to swirl the colors!',
+      href: 'swirl-paint/'
+    }
+  ];
+  function otherGameHref(g){
+    if (!g) return '';
+    if (g.href) return g.href;
+    return g.id ? (String(g.id).replace(/[^a-z0-9-]/gi, '') + '/') : '';
+  }
+  function drawSwirlPaintThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, w, h);
+    sky.addColorStop(0, '#7ad7ff'); sky.addColorStop(1, '#c9a8ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // paper
+    ctx.fillStyle = '#fffef8';
+    ctx.fillRect(28, 22, w - 56, h - 44);
+    ctx.strokeStyle = '#d7c7ff'; ctx.lineWidth = 3;
+    ctx.strokeRect(28, 22, w - 56, h - 44);
+    // original swirl strokes in the paint-app colors
+    const cols = ['#ff4d6d','#ff9f1c','#ffd60a','#70e000','#00b4d8','#4361ee','#7b2ff7','#f72585'];
+    const cx = w * 0.48, cy = h * 0.52;
+    cols.forEach((c, i) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 7 - i * 0.4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let t = 0; t < 6.2; t += 0.12){
+        const r = 12 + t * (14 + i * 1.1);
+        const a = t + i * 0.55;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.72;
+        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    // soft brush tip
+    ctx.fillStyle = '#5d6788';
+    ctx.beginPath(); ctx.arc(w - 70, 48, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff9f1c';
+    ctx.fillRect(w - 74, 54, 8, 36);
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); ctx.moveTo(w - 74, 90); ctx.lineTo(w - 66, 90); ctx.lineTo(w - 70, 108); ctx.closePath(); ctx.fill();
+  }
+  function buildOtherGames(){
+    const grid = (typeof $ === 'function' ? $('#ogGrid') : document.getElementById('ogGrid'));
+    if (!grid) return;
+    grid.innerHTML = '';
+    (OTHER_GAMES || []).forEach((g, i) => {
+      const href = otherGameHref(g);
+      const card = document.createElement('div');
+      card.className = 'card ogcard';
+      card.dataset.ogame = g.id;
+      card.setAttribute('data-gp', '');
+      card.tabIndex = 0;
+      card.setAttribute('role', 'link');
+      card.setAttribute('aria-label', 'Play ' + g.name);
+      card.style.animationDelay = (i * 0.08) + 's';
+      const name = String(g.name || '').replace(/[<>]/g, '');
+      const tag = String(g.tag || '').replace(/[<>]/g, '');
+      const emoji = String(g.emoji || '🎮');
+      card.innerHTML = '<canvas width="320" height="200"></canvas>' +
+        '<div class="cinfo"><div><h3>' + emoji + ' ' + name + '</h3><small>' + tag + '</small></div>' +
+        '<a class="big green" href="' + href + '">▶ Play</a></div>';
+      try { drawSwirlPaintThumb(card.querySelector('canvas').getContext('2d'), 320, 200); } catch (err) {}
+      const open = ev => {
+        if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
+        if (href) location.href = href;
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.code === 'KeyA'){ ev.preventDefault(); open(); }
+      });
+      grid.appendChild(card);
+    });
+  }
+  if (typeof module === 'object' && module.exports){
+    module.exports = { OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, buildOtherGames };
+  }
 function buildGames(){
   const grid = $('#grid'); grid.innerHTML = '';
   const evList = GAMES.filter(g => g.id !== 'snowfest' || (typeof evFestOn === 'function' && evFestOn()));
@@ -20128,6 +20223,7 @@ document.addEventListener('click', ev => { if (dhResetModalIsOpen() && dhIsUiEve
 /* ---------- start ---------- */
 setTheme(load('rubloxDark', false));
 try { buildGames(); } catch (err) {}
+try { buildOtherGames(); } catch (err) {}
 try { renderContinue(); } catch (err) {}
 requestAnimationFrame(animateLava);
 
