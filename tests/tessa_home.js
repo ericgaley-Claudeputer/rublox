@@ -77,6 +77,13 @@ test('badge helpers read existing saves and fall back gracefully when empty', ()
   assert.match(bossaEmpty, /Make a beat/);
   const bossaSome = OG.tessaBadgeHtml({ id: 'bossa-beat-box' }, { bossa: 1 });
   assert.match(bossaSome, /1 loop/);
+  assert.equal(OG.tessaPixelArtCount({}), 0);
+  const pixelArt = { id: 'p1', name: 'Star', size: 16, frames: [new Array(256).fill(null)], fps: 8 };
+  assert.equal(OG.tessaPixelArtCount({ pixelArtMakerV1: { v: 1, arts: [pixelArt] } }), 1);
+  const pixelEmpty = OG.tessaBadgeHtml({ id: 'pixel-art-maker' }, { pixel: 0 });
+  assert.match(pixelEmpty, /Draw pixel art/);
+  const pixelSome = OG.tessaBadgeHtml({ id: 'pixel-art-maker' }, { pixel: 3 });
+  assert.match(pixelSome, /3 pixel arts/);
 });
 
 test('the Rublox thumbnail drawer runs without a DOM', () => {
