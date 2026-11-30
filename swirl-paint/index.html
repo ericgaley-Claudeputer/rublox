@@ -150,6 +150,59 @@
   #dicePop .row { display:flex; gap:10px; justify-content:center; }
   #confetti { display:none; position:fixed; inset:0; z-index:45; pointer-events:none; }
   body.dark #cotdPop, body.dark #dicePop .box { background:#232a45; color:#eef; }
+
+  /* ---------- slideshow order + art filters ---------- */
+  #filterPop, #ssOrderPop { display:none; position:fixed; inset:0; background:#0006; z-index:28; align-items:center; justify-content:center; padding:12px; padding-bottom:max(12px, env(safe-area-inset-bottom)); }
+  #filterPop.open, #ssOrderPop.open { display:flex; }
+  #filterPop .box, #ssOrderPop .box { background:#fff; color:#333; border-radius:22px; padding:14px 16px; width:min(520px, 100%); max-height:min(92dvh, 740px); overflow:auto; display:flex; flex-direction:column; gap:10px; box-shadow:0 8px 24px #0006; }
+  #filterPop h3, #ssOrderPop h3 { margin:0; font-size:24px; }
+  #filterPop .tip, #ssOrderPop .tip { margin:0; font-size:15px; opacity:.8; }
+  #fxPreview { display:block; width:100%; height:auto; max-height:28vh; object-fit:contain; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 2px #ddd; }
+  .fxGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px; }
+  .fxGrid .tool { width:100%; min-height:48px; text-align:center; }
+  #filterPop .row, #ssOrderPop .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  #ssOrderPop .modeRow { flex-wrap:wrap; justify-content:center; }
+  #ssOrderPop .modeRow .tool { min-height:44px; }
+  #ssOrderList { display:flex; flex-direction:column; gap:8px; }
+  .ssOrd { display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:#f3efff; border-radius:14px; padding:6px 8px; touch-action:pan-y; }
+  .ssOrd.dragging { opacity:.65; outline:3px solid #7b2ff7; }
+  .ssOrd.off { background:#ececec; }
+  .ssOrd img { width:64px; height:48px; object-fit:cover; border-radius:8px; background:#fff; flex-shrink:0; }
+  .ssOrd .ssMeta { flex:1; min-width:80px; font-size:14px; text-align:left; }
+  .ssDrag { cursor:grab; font-size:22px; padding:8px 6px; touch-action:none; user-select:none; flex-shrink:0; }
+  .ssOrd .tool { padding:8px 10px; min-width:44px; min-height:44px; }
+  .ssPick { display:inline-flex; align-items:center; gap:6px; background:#c8f7c5 !important; font-weight:700; flex:1 1 140px; justify-content:flex-start; }
+  .ssPick.off { background:#fff !important; color:#555; }
+  #ssPickCount { margin:0; font-size:16px; text-align:center; }
+  body.dark .ssOrd.off { background:#1c2238; }
+  body.dark .ssPick { background:#2f6b3a !important; color:#eef; }
+  body.dark .ssPick.off { background:#2a3150 !important; color:#cdd; }
+  .ssHomeBtns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:flex-start; margin-bottom:18px; }
+  .ssHomeBtns .big { margin-bottom:0; font-size:22px; padding:12px 24px; }
+  #slideshow canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1s; }
+  #slideshow canvas.show { opacity:1; }
+  #slideshow canvas.kb { animation:kb 4s ease-out forwards; }
+  #ssCount { z-index:2; top:max(10px, env(safe-area-inset-top)); }
+  .ssBar, .ssFxBar { z-index:2; left:8px; right:8px; transform:none; max-width:calc(100% - 16px); margin:0 auto; justify-content:center; flex-wrap:wrap; opacity:1; }
+  .ssBar { bottom:max(10px, env(safe-area-inset-bottom)); }
+  .ssFxBar { bottom:72px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; gap:8px; padding:6px; pointer-events:auto; }
+  .ssFxBar .tool { flex-shrink:0; min-height:44px; }
+  @media (hover:hover) {
+    .ssBar, .ssFxBar { opacity:.85; }
+    .ssBar:hover, .ssFxBar:hover { opacity:1; }
+  }
+  @media (max-height:430px) {
+    #ssCount { left:max(8px, env(safe-area-inset-left)); transform:none; }
+    .ssFxBar { top:max(44px, env(safe-area-inset-top)); bottom:auto; }
+  }
+  body.dark #filterPop .box, body.dark #ssOrderPop .box { background:#232a45; color:#eef; }
+  body:has(#ssOrderPop.open) #home,
+  body:has(#slideshow.open) #home,
+  body:has(#filterPop.open) header,
+  body:has(#settings.open) header,
+  body:has(#replay.open) header { pointer-events:none; }
+  body.dark .ssOrd { background:#2a3150; }
+  body.dark #fxPreview { background:#1a2038; box-shadow:inset 0 0 0 2px #445; }
 </style>
 </head>
 <body>
@@ -176,6 +229,7 @@
   <button class="tool" id="blendBtn" title="Paint blends into white, great for skies">☁️ <span id="blendTxt">Sky Blend: Off</span></button>
   <button class="tool" id="mirrorBtn">🪞 <span id="mirrorTxt">Mirror: Off</span></button>
   <button class="tool" id="paperBtn">📄 <span data-t="paper">Paper</span></button>
+  <button class="tool" id="filterBtn">🪄 <span data-t="filters">Filters</span></button>
   <button class="tool" id="stencilBtn">🐾 <span data-t="stencil">Stencil</span></button>
   <button class="tool" id="layerBtn">📚 <span id="layerTxt">Back</span></button>
   <label><span data-t="size">Size</span> <input type="range" id="size" min="4" max="180" value="24"></label>
@@ -200,6 +254,34 @@
   <label>🌀 <span data-t="spiralSpeed">Spiral speed</span> 🐢 <input type="range" id="spiralSpeed" min="1" max="10" value="5"> 🐇</label>
   <label>🔊 <span data-t="sounds">Sounds</span> <span class="modeRow"><button class="tool" id="soundOn">🔊 <span data-t="on">On</span></button><button class="tool" id="soundOff">🔇 <span data-t="off">Off</span></button></span></label>
   <button class="big" id="settingsDone">✅ <span data-t="done">Done</span></button>
+</div></div>
+
+<div id="filterPop"><div class="box">
+  <h3>🪄 <span data-t="filters">Filters</span></h3>
+  <p class="tip" data-t="fxTip">Try a look, then tap Apply. You can always undo!</p>
+  <canvas id="fxPreview" width="360" height="200"></canvas>
+  <div class="fxGrid" id="fxGrid"></div>
+  <div class="row">
+    <button class="tool" id="fxApply">✅ <span data-t="fxApply">Apply</span></button>
+    <button class="tool" id="fxCancel">✖️ <span data-t="close">Close</span></button>
+  </div>
+</div></div>
+<div id="ssOrderPop"><div class="box">
+  <h3>↕️ <span data-t="ssOrder">Slideshow pictures</span></h3>
+  <p class="tip" data-t="ssOrderTip">Check the drawings you want in the slideshow, then move them earlier or later!</p>
+  <div class="modeRow" id="ssModeRow">
+    <button class="tool" data-ssmode="newest">✨ <span data-t="ssNewest">Newest first</span></button>
+    <button class="tool" data-ssmode="oldest">🕰️ <span data-t="ssOldest">Oldest first</span></button>
+    <button class="tool" data-ssmode="custom">⭐ <span data-t="ssCustom">My order</span></button>
+  </div>
+  <div class="row" id="ssPickRow">
+    <button class="tool" id="ssOrderReset">↺ <span data-t="ssReset">Reset</span></button>
+    <button class="tool" id="ssSelectAll">☑️ <span data-t="ssSelectAll">Select all</span></button>
+    <button class="tool" id="ssClearAll">☐ <span data-t="ssClearAll">Clear</span></button>
+  </div>
+  <p id="ssPickCount"></p>
+  <div id="ssOrderList"></div>
+  <button class="big" id="ssOrderDone">✅ <span data-t="done">Done</span></button>
 </div></div>
 <div id="toast"></div>
 <div id="stampPanel" class="panel"><b>⭐ <span data-t="stampTitle">Pick a stamp!</span></b><div class="stampRow" id="stampRow"></div></div>
@@ -255,8 +337,9 @@
 </div></div>
 <div id="recentPanel" class="panel"><b>🕘 <span data-t="recentTitle">Your recent colors</span></b><div class="row" id="recentRow"></div></div>
 <div id="slideshow">
-  <img id="ssA" alt=""><img id="ssB" alt="">
+  <canvas id="ssA"></canvas><canvas id="ssB"></canvas>
   <div id="ssCount"></div>
+  <div class="ssFxBar" id="ssFxBar"></div>
   <div class="ssBar"><button class="tool" id="ssPrev">⏮️</button><button class="tool" id="ssPlay">⏸️</button><button class="tool" id="ssNext">⏭️</button><button class="tool" id="ssClose">✖️ <span data-t="close">Close</span></button></div>
 </div>
 <div id="home">
@@ -268,7 +351,10 @@
   <p data-t="pick">…or pick a picture to color in:</p>
   <div class="grid" id="grid"></div>
   <h2 style="font-size:34px;margin-top:34px">📚 <span data-t="library">My Library</span></h2>
-  <button class="big" id="ssBtn" style="font-size:22px;padding:10px 24px">🎞️ <span data-t="slideshow">Slideshow</span></button>
+  <div class="ssHomeBtns">
+    <button class="big" id="ssBtn">🎞️ <span data-t="slideshow">Slideshow</span></button>
+    <button class="big" id="ssOrderBtn">↕️ <span data-t="ssOrder">Slideshow pictures</span></button>
+  </div>
   <div class="grid" id="libGrid"></div>
 </div>
 <script>
@@ -336,7 +422,19 @@ const MORE2 = {
         stickerHint:'Zieh deinen Sticker! Zieh an der gelben Ecke für die Größe. Tippe woanders hin, wenn du fertig bist.',
         challenges:['Male eine Katze mit Hut! 🐱🎩','Male einen Drachen, der Eis isst! 🐉🍦','Male dein Traum-Baumhaus! 🌳🏠','Male einen Fisch, der fliegen kann! 🐟☁️','Male einen Roboterhund! 🤖🐶','Male ein Schloss in den Wolken! 🏰☁️','Male ein super freundliches Monster! 👾💕','Male einen Pizza-Planeten! 🍕🪐','Male ein Einhorn am Strand! 🦄🏖️','Male dein Lieblingsessen mit Gesicht! 😋','Male eine Rakete aus Süßigkeiten! 🚀🍬','Male einen Schneemann im Sommer! ⛄☀️'] },
 };
+
+const MORE3 = {
+  en: { filters:'Filters', fxTip:'Try a look, then tap Apply. You can always undo!', fxApply:'Apply', fxNone:'None', fxRainbow:'Rainbow Glow', fxPastel:'Pastel Dream', fxVintage:'Vintage', fxNeon:'Neon Pop', fxComic:'Comic', fxSunset:'Warm Sunset', fxOcean:'Cool Ocean', fxBw:'Black & White', fxPixel:'Pixelate', fxSparkle:'Sparkle', fxInvert:'Invert',
+        ssOrder:'Slideshow pictures', ssOrderTip:'Check the drawings you want in the slideshow, then move them earlier or later!', ssNewest:'Newest first', ssOldest:'Oldest first', ssCustom:'My order', ssReset:'Reset', ssEarlier:'Move earlier', ssLater:'Move later', ssInclude:'Show in slideshow', ssSkip:'Hide from slideshow', ssDrag:'Drag to reorder', ssIn:'In slideshow', ssOut:'Not in slideshow', ssSelectAll:'Select all', ssClearAll:'Clear', ssPickCount:'%1 of %2 drawings in the slideshow', ssNone:'Check some drawings in Slideshow pictures first!' },
+  es: { filters:'Filtros', fxTip:'Prueba un estilo y pulsa Aplicar. ¡Siempre puedes deshacer!', fxApply:'Aplicar', fxNone:'Ninguno', fxRainbow:'Brillo arcoíris', fxPastel:'Sueño pastel', fxVintage:'Vintage', fxNeon:'Neón', fxComic:'Cómic', fxSunset:'Atardecer', fxOcean:'Océano', fxBw:'Blanco y negro', fxPixel:'Pixelar', fxSparkle:'Brillos', fxInvert:'Invertir',
+        ssOrder:'Fotos del pase', ssOrderTip:'Marca los dibujos que quieres en la presentación y muévelos antes o después!', ssNewest:'Más nuevos', ssOldest:'Más antiguos', ssCustom:'Mi orden', ssReset:'Reiniciar', ssEarlier:'Mover antes', ssLater:'Mover después', ssInclude:'Ver en la presentación', ssSkip:'Ocultar de la presentación', ssDrag:'Arrastra para ordenar', ssIn:'En la presentación', ssOut:'Fuera de la presentación', ssSelectAll:'Elegir todas', ssClearAll:'Quitar todas', ssPickCount:'%1 de %2 dibujos en la presentación', ssNone:'¡Marca algunos dibujos en Fotos del pase primero!' },
+  fr: { filters:'Filtres', fxTip:'Essaie un effet, puis appuie sur Appliquer. Tu peux toujours annuler !', fxApply:'Appliquer', fxNone:'Aucun', fxRainbow:'Lueur arc-en-ciel', fxPastel:'Rêve pastel', fxVintage:'Vintage', fxNeon:'Néon', fxComic:'BD', fxSunset:'Coucher de soleil', fxOcean:'Océan', fxBw:'Noir et blanc', fxPixel:'Pixeliser', fxSparkle:'Éclats', fxInvert:'Inverser',
+        ssOrder:'Images du diaporama', ssOrderTip:'Coche les dessins à montrer, puis déplace-les plus tôt ou plus tard !', ssNewest:'Plus récentes', ssOldest:'Plus anciennes', ssCustom:'Mon ordre', ssReset:'Réinitialiser', ssEarlier:'Plus tôt', ssLater:'Plus tard', ssInclude:'Voir dans le diaporama', ssSkip:'Cacher du diaporama', ssDrag:'Glisse pour réordonner', ssIn:'Dans le diaporama', ssOut:'Pas dans le diaporama', ssSelectAll:'Tout cocher', ssClearAll:'Tout décocher', ssPickCount:'%1 dessins sur %2 dans le diaporama', ssNone:'Coche d’abord quelques dessins dans Images du diaporama !' },
+  de: { filters:'Filter', fxTip:'Probier einen Look und tippe auf Anwenden. Rückgängig geht immer!', fxApply:'Anwenden', fxNone:'Keiner', fxRainbow:'Regenbogen-Leuchten', fxPastel:'Pastelltraum', fxVintage:'Vintage', fxNeon:'Neon-Pop', fxComic:'Comic', fxSunset:'Abendrot', fxOcean:'Ozean', fxBw:'Schwarz-Weiß', fxPixel:'Pixelig', fxSparkle:'Funkeln', fxInvert:'Umkehren',
+        ssOrder:'Diashow-Bilder', ssOrderTip:'Hake die Bilder an, die in die Diashow sollen, und schiebe sie nach vorn oder hinten!', ssNewest:'Neueste zuerst', ssOldest:'Älteste zuerst', ssCustom:'Meine Reihenfolge', ssReset:'Zurücksetzen', ssEarlier:'Nach vorn', ssLater:'Nach hinten', ssInclude:'In der Diashow zeigen', ssSkip:'Aus der Diashow ausblenden', ssDrag:'Zum Sortieren ziehen', ssIn:'In der Diashow', ssOut:'Nicht in der Diashow', ssSelectAll:'Alle auswählen', ssClearAll:'Keine', ssPickCount:'%1 von %2 Bildern in der Diashow', ssNone:'Hake zuerst ein paar Bilder unter Diashow-Bilder an!' },
+};
 for (const k in MORE2) Object.assign(MORE[k], MORE2[k]);
+for (const k in MORE3) Object.assign(MORE[k], MORE3[k]);
 for (const k in MORE) { const m = MORE[k]; WORDS[k].tpl = WORDS[k].tpl.concat(m.tpl2); delete m.tpl2; Object.assign(WORDS[k], m); }
 const prefs = Object.assign({ lang:'en', bright:100, spiral:5, theme:'light', paper:'plain', sound:true }, JSON.parse(localStorage.getItem('swirlPrefs') || '{}'));
 let spiralSpeed = prefs.spiral;
@@ -1083,8 +1181,9 @@ Object.keys(TEMPLATES).forEach(name => {
 // ---------- SETTINGS: brightness, language, spiral speed (saved for next time) ----------
 function mirrorLabel() { document.getElementById('mirrorTxt').textContent = t('mirror') + ': ' + (mirror ? t({2:'halves',4:'quarters',8:'eighths'}[mirrorN]) : t('off')); }
 function blendLabel() { document.getElementById('blendTxt').textContent = t('skyBlend') + ': ' + t(skyBlend ? 'on' : 'off'); }
+function savePrefs() { localStorage.setItem('swirlPrefs', JSON.stringify(prefs)); }
 function applyPrefs() {
-  localStorage.setItem('swirlPrefs', JSON.stringify(prefs));
+  savePrefs();
   document.documentElement.style.filter = prefs.bright === 100 ? '' : `brightness(${prefs.bright}%)`;
   spiralSpeed = prefs.spiral;
   document.body.classList.toggle('dark', prefs.theme === 'dark');
@@ -1179,31 +1278,302 @@ async function showLibrary() {
 }
 showLibrary();
 
-// ---------- SLIDESHOW: plays every drawing in your library, newest first ----------
+
+// ----- BEGIN SWIRL_FX -----
+// Shared helpers for art filters + slideshow order (also tested in tests/swirl_filters.js).
+// New swirlPrefs keys (ssMode, ssOrder, ssSkip, ssFilter) are optional and ignored by older saves.
+const SWIRL_FILTERS = [
+  {id:'none', emoji:'🚫', key:'fxNone'},
+  {id:'rainbow', emoji:'🌈', key:'fxRainbow'},
+  {id:'pastel', emoji:'🧁', key:'fxPastel'},
+  {id:'vintage', emoji:'📷', key:'fxVintage'},
+  {id:'neon', emoji:'💜', key:'fxNeon'},
+  {id:'comic', emoji:'💥', key:'fxComic'},
+  {id:'sunset', emoji:'🌅', key:'fxSunset'},
+  {id:'ocean', emoji:'🌊', key:'fxOcean'},
+  {id:'bw', emoji:'⬛', key:'fxBw'},
+  {id:'pixel', emoji:'🟦', key:'fxPixel'},
+  {id:'sparkle', emoji:'✨', key:'fxSparkle'},
+  {id:'invert', emoji:'🔄', key:'fxInvert'}
+];
+function swirlClamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+function swirlHslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => {
+    const k = (n + h * 12) % 12;
+    return l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+  };
+  return [swirlClamp(f(0) * 255), swirlClamp(f(8) * 255), swirlClamp(f(4) * 255)];
+}
+function swirlSortDrawings(all, p) {
+  const mode = (p && p.ssMode) || 'newest';
+  const skip = new Set((p && p.ssSkip) || []);
+  const list = (all || []).slice();
+  if (mode === 'custom' && p && Array.isArray(p.ssOrder) && p.ssOrder.length) {
+    const map = new Map(list.map(d => [d.id, d]));
+    const out = [];
+    for (const id of p.ssOrder) { if (map.has(id)) { out.push(map.get(id)); map.delete(id); } }
+    const rest = [...map.values()].sort((a, b) => (b.when || 0) - (a.when || 0));
+    list.length = 0; list.push(...out, ...rest);
+  } else if (mode === 'oldest') list.sort((a, b) => (a.when || 0) - (b.when || 0));
+  else list.sort((a, b) => (b.when || 0) - (a.when || 0));
+  return { all: list, show: list.filter(d => !skip.has(d.id)) };
+}
+function swirlApplyFilter(im, id, w, h, rng) {
+  const d = im.data, W = w || im.width, H = h || im.height, rand = rng || Math.random;
+  if (!id || id === 'none') return im;
+  const copy = (id === 'pixel' || id === 'comic') ? new Uint8ClampedArray(d) : null;
+  if (id === 'pixel') {
+    const cell = Math.max(4, Math.round(Math.min(W, H) / 40));
+    for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
+      let r = 0, g = 0, b = 0, n = 0;
+      const y2 = Math.min(H, y + cell), x2 = Math.min(W, x + cell);
+      for (let yy = y; yy < y2; yy++) for (let xx = x; xx < x2; xx++) {
+        const i = (yy * W + xx) * 4; if (!copy[i + 3]) continue;
+        r += copy[i]; g += copy[i + 1]; b += copy[i + 2]; n++;
+      }
+      if (!n) continue;
+      r /= n; g /= n; b /= n;
+      for (let yy = y; yy < y2; yy++) for (let xx = x; xx < x2; xx++) {
+        const i = (yy * W + xx) * 4; if (!copy[i + 3]) continue;
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+    }
+    return im;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; if (!d[i + 3]) continue;
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (id === 'bw') { const l = 0.299 * r + 0.587 * g + 0.114 * b; r = g = b = l; }
+    else if (id === 'invert') { r = 255 - r; g = 255 - g; b = 255 - b; }
+    else if (id === 'pastel') { r = r * 0.55 + 255 * 0.45; g = g * 0.55 + 240 * 0.45; b = b * 0.55 + 250 * 0.45; }
+    else if (id === 'vintage') {
+      const nr = r * 0.39 + g * 0.77 + b * 0.19, ng = r * 0.35 + g * 0.69 + b * 0.17, nb = r * 0.27 + g * 0.53 + b * 0.13;
+      const cx = x / W - 0.5, cy = y / H - 0.5, dark = 1 - Math.min(1, Math.sqrt(cx * cx + cy * cy) * 1.5) ** 2 * 0.45;
+      r = nr * dark; g = ng * dark * 0.98; b = nb * dark * 0.85;
+    } else if (id === 'neon') {
+      const rr = swirlClamp((r - 128) * 1.45 + 128), gg = swirlClamp((g - 128) * 1.45 + 128), bb = swirlClamp((b - 128) * 1.45 + 128);
+      const l = (Math.max(rr, gg, bb) + Math.min(rr, gg, bb)) / 2;
+      r = swirlClamp(rr + (rr - l) * 0.6); g = swirlClamp(gg + (gg - l) * 0.6); b = swirlClamp(bb + (bb - l) * 0.6);
+    } else if (id === 'sunset') { r = r * 1.15 + 25; g = g * 0.95 + 8; b = b * 0.75 - 5; }
+    else if (id === 'ocean') { r = r * 0.75; g = g * 1.05 + 10; b = b * 1.2 + 20; }
+    else if (id === 'rainbow') {
+      const hue = (x / W) * 330, rgb = swirlHslToRgb(hue, 0.85, 0.55), m = 0.45;
+      r = r * (1 - m) + rgb[0] * m; g = g * (1 - m) + rgb[1] * m; b = b * (1 - m) + rgb[2] * m;
+      r *= 1.08; g *= 1.08; b *= 1.08;
+    } else if (id === 'comic') {
+      const q = v => Math.round(v / 63.75) * 63.75;
+      r = q(r); g = q(g); b = q(b);
+      if (x > 0 && y > 0) {
+        const j = (y * W + x - 1) * 4, k = ((y - 1) * W + x) * 4;
+        const diff = Math.abs(copy[i] - copy[j]) + Math.abs(copy[i + 1] - copy[j + 1]) + Math.abs(copy[i + 2] - copy[j + 2])
+          + Math.abs(copy[i] - copy[k]) + Math.abs(copy[i + 1] - copy[k + 1]) + Math.abs(copy[i + 2] - copy[k + 2]);
+        if (diff > 140) { r = 20; g = 16; b = 24; }
+      }
+    } else if (id === 'sparkle') { r = r * 1.06 + 4; g = g * 1.06 + 4; b = b * 1.06 + 6; }
+    d[i] = swirlClamp(r); d[i + 1] = swirlClamp(g); d[i + 2] = swirlClamp(b);
+  }
+  if (id === 'sparkle') {
+    const n = Math.max(12, Math.round(W * H / 1800));
+    for (let s = 0; s < n; s++) {
+      const x = Math.floor(rand() * W), y = Math.floor(rand() * H), i = (y * W + x) * 4;
+      if (d[i + 3] < 20) continue;
+      const col = rand() < 0.5 ? [255, 255, 255] : [255, 250, 120], rad = 1 + (rand() * 2 | 0);
+      for (let yy = y - rad; yy <= y + rad; yy++) for (let xx = x - rad; xx <= x + rad; xx++) {
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const dist = Math.abs(xx - x) + Math.abs(yy - y); if (dist > rad) continue;
+        const j = (yy * W + xx) * 4, k = dist === 0 ? 1 : 0.45;
+        d[j] = swirlClamp(d[j] * (1 - k) + col[0] * k);
+        d[j + 1] = swirlClamp(d[j + 1] * (1 - k) + col[1] * k);
+        d[j + 2] = swirlClamp(d[j + 2] * (1 - k) + col[2] * k);
+      }
+    }
+  }
+  return im;
+}
+// ----- END SWIRL_FX -----
+
+// ---------- FILTERS: live preview in the editor, then Apply (undoable!) ----------
+let fxSnap = null, fxPick = 'none';
+function fxClose() { document.getElementById('filterPop').classList.remove('open'); }
+function fxPreview() {
+  const cv = document.getElementById('fxPreview'); if (!fxSnap) return;
+  cv.width = fxSnap.width; cv.height = fxSnap.height;
+  const g = cv.getContext('2d'); g.drawImage(fxSnap, 0, 0);
+  if (fxPick && fxPick !== 'none') { const im = g.getImageData(0, 0, cv.width, cv.height); swirlApplyFilter(im, fxPick, cv.width, cv.height); g.putImageData(im, 0, 0); }
+  document.querySelectorAll('#fxGrid .tool').forEach(b => b.classList.toggle('active', b.dataset.fx === fxPick));
+}
+function fxBuildGrid(box, current, onPick) {
+  box.innerHTML = '';
+  for (const f of SWIRL_FILTERS) {
+    const b = document.createElement('button'); b.className = 'tool' + (f.id === current ? ' active' : ''); b.dataset.fx = f.id;
+    b.innerHTML = f.emoji + ' <span data-t="' + f.key + '">' + t(f.key) + '</span>';
+    b.onclick = () => onPick(f.id);
+    box.appendChild(b);
+  }
+}
+document.getElementById('filterBtn').onclick = () => {
+  bakeSticker(); closePanels();
+  const src = document.createElement('canvas'), w = Math.min(480, canvas.width), h = Math.max(1, Math.round(w * canvas.height / canvas.width));
+  src.width = w; src.height = h; composite(src.getContext('2d'), w, h);
+  fxSnap = src; fxPick = 'none';
+  fxBuildGrid(document.getElementById('fxGrid'), fxPick, id => { fxPick = id; fxPreview(); });
+  document.getElementById('filterPop').classList.add('open'); fxPreview();
+};
+document.getElementById('fxCancel').onclick = fxClose;
+document.getElementById('fxApply').onclick = () => {
+  if (!fxPick || fxPick === 'none') { fxClose(); return; }
+  saveUndo([0, 1]);
+  for (const L of [0, 1]) {
+    const cv = layers[L].cv, g = layers[L].g, im = g.getImageData(0, 0, cv.width, cv.height);
+    swirlApplyFilter(im, fxPick, cv.width, cv.height); g.putImageData(im, 0, 0);
+  }
+  rec(); fxClose(); toast(t('fxApply') + '! 🪄'); sfx('tada');
+};
+
+// ---------- SLIDESHOW: plays library pictures in the order you picked, with optional filters ----------
 let ss = { list: [], at: 0, timer: null, playing: true, flip: false };
+let libCache = [];
+function ssFilterId() { return prefs.ssFilter || 'none'; }
+function ssDraw(cv, src, filterId, cb) {
+  const im = new Image();
+  im.onload = () => {
+    const W = innerWidth, H = innerHeight;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+    const s = Math.min(W / im.width, H / im.height), dw = Math.max(1, Math.round(im.width * s)), dh = Math.max(1, Math.round(im.height * s));
+    const tmp = document.createElement('canvas'); tmp.width = dw; tmp.height = dh;
+    const tg = tmp.getContext('2d'); tg.drawImage(im, 0, 0, dw, dh);
+    if (filterId && filterId !== 'none') { const data = tg.getImageData(0, 0, dw, dh); swirlApplyFilter(data, filterId, dw, dh); tg.putImageData(data, 0, 0); }
+    g.drawImage(tmp, (W - dw) / 2, (H - dh) / 2);
+    cb && cb();
+  };
+  im.src = src;
+}
 function ssShow(i) {
-  const n = ss.list.length; ss.at = (i + n) % n;
+  const n = ss.list.length; if (!n) return; ss.at = (i + n) % n;
   const d = ss.list[ss.at], front = document.getElementById(ss.flip ? 'ssA' : 'ssB'), back = document.getElementById(ss.flip ? 'ssB' : 'ssA');
   ss.flip = !ss.flip;
-  front.classList.remove('kb'); void front.offsetWidth;
-  front.src = d.full || d.thumb; front.classList.add('show', 'kb'); back.classList.remove('show');
+  front.classList.remove('kb', 'show'); void front.offsetWidth;
+  ssDraw(front, d.full || d.thumb, ssFilterId(), () => { front.classList.add('show', 'kb'); back.classList.remove('show'); });
   document.getElementById('ssCount').textContent = (ss.at + 1) + ' / ' + n;
+  document.getElementById('ssCount').dataset.at = String(ss.at);
+  document.getElementById('ssCount').dataset.id = d.id;
   clearTimeout(ss.timer); if (ss.playing) ss.timer = setTimeout(() => ssShow(ss.at + 1), 4000);
+}
+function ssBuildFxBar() {
+  fxBuildGrid(document.getElementById('ssFxBar'), ssFilterId(), id => {
+    prefs.ssFilter = id; savePrefs();
+    document.querySelectorAll('#ssFxBar .tool').forEach(b => b.classList.toggle('active', b.dataset.fx === id));
+    if (ss.list.length) ssShow(ss.at);
+  });
 }
 document.getElementById('ssBtn').onclick = async () => {
   let all = []; try { all = await req((await store('readonly')).getAll()); } catch (e) {}
+  libCache = all;
+  const { show } = swirlSortDrawings(all, prefs);
   if (!all.length) { toast(t('ssEmpty')); return; }
-  ss.list = all.sort((a, b) => b.when - a.when); ss.playing = true; document.getElementById('ssPlay').textContent = '⏸️';
+  if (!show.length) { toast(t('ssNone')); return; }
+  ss.list = show; ss.playing = true; document.getElementById('ssPlay').textContent = '⏸️';
+  ssBuildFxBar();
   document.getElementById('slideshow').classList.add('open'); ssShow(0);
 };
-function ssClose() { clearTimeout(ss.timer); document.getElementById('slideshow').classList.remove('open'); document.querySelectorAll('#slideshow img').forEach(i => i.classList.remove('show')); }
+function ssClose() { clearTimeout(ss.timer); document.getElementById('slideshow').classList.remove('open'); document.querySelectorAll('#slideshow canvas').forEach(i => i.classList.remove('show', 'kb')); }
 document.getElementById('ssClose').onclick = ssClose;
 document.getElementById('ssNext').onclick = () => ssShow(ss.at + 1);
 document.getElementById('ssPrev').onclick = () => ssShow(ss.at - 1);
-document.getElementById('ssPlay').onclick = () => { ss.playing = !ss.playing; document.getElementById('ssPlay').textContent = ss.playing ? '⏸️' : '▶️'; ssShow(ss.at); };
+document.getElementById('ssPlay').onclick = () => { ss.playing = !ss.playing; document.getElementById('ssPlay').textContent = ss.playing ? '⏸️' : '▶️'; if (ss.playing) ssShow(ss.at); };
+function ssOrderClose() { document.getElementById('ssOrderPop').classList.remove('open'); }
+function markSsModes() {
+  document.querySelectorAll('#ssModeRow .tool').forEach(b => b.classList.toggle('active', b.dataset.ssmode === (prefs.ssMode || 'newest')));
+}
+function renderOrderList() {
+  markSsModes();
+  const box = document.getElementById('ssOrderList'); box.innerHTML = '';
+  const { all, show } = swirlSortDrawings(libCache, prefs);
+  const skip = new Set(prefs.ssSkip || []);
+  const count = document.getElementById('ssPickCount');
+  if (all.length) count.textContent = t('ssPickCount').replace('%1', show.length).replace('%2', all.length);
+  else count.textContent = t('libEmpty');
+  if (!all.length) { box.innerHTML = ''; return; }
+  all.forEach((d, i) => {
+    const on = !skip.has(d.id);
+    const row = document.createElement('div'); row.className = 'ssOrd' + (on ? '' : ' off'); row.dataset.id = d.id; row.dataset.on = on ? '1' : '0';
+    const handle = document.createElement('span'); handle.className = 'ssDrag'; handle.textContent = '☰'; handle.title = t('ssDrag');
+    const pick = document.createElement('button'); pick.className = 'tool ssPick' + (on ? '' : ' off'); pick.dataset.sspick = d.id;
+    pick.setAttribute('aria-pressed', on ? 'true' : 'false');
+    pick.title = on ? t('ssIn') : t('ssOut');
+    pick.innerHTML = (on ? '☑️ ' : '☐ ') + '<span>' + (on ? t('ssIn') : t('ssOut')) + '</span>';
+    pick.onclick = e => { e.stopPropagation(); toggleSkip(d.id); };
+    const img = document.createElement('img'); img.src = d.thumb || d.full; img.alt = '';
+    img.onclick = e => { e.stopPropagation(); toggleSkip(d.id); };
+    const meta = document.createElement('div'); meta.className = 'ssMeta';
+    meta.textContent = new Date(d.when).toLocaleDateString(prefs.lang, { month: 'short', day: 'numeric' }) + ' ' + new Date(d.when).toLocaleTimeString(prefs.lang, { hour: 'numeric', minute: '2-digit' });
+    const up = document.createElement('button'); up.className = 'tool'; up.textContent = '⬆️'; up.title = t('ssEarlier'); up.disabled = i === 0;
+    up.onclick = e => { e.stopPropagation(); moveOrder(d.id, -1); };
+    const down = document.createElement('button'); down.className = 'tool'; down.textContent = '⬇️'; down.title = t('ssLater'); down.disabled = i === all.length - 1;
+    down.onclick = e => { e.stopPropagation(); moveOrder(d.id, 1); };
+    row.append(handle, pick, img, meta, up, down); box.appendChild(row); bindOrderDrag(row, handle);
+  });
+}
+function selectAllDrawings() { prefs.ssSkip = []; savePrefs(); renderOrderList(); }
+function clearAllDrawings() { prefs.ssSkip = (libCache || []).map(d => d.id); savePrefs(); renderOrderList(); }
+function moveOrder(id, dir) {
+  const { all } = swirlSortDrawings(libCache, prefs);
+  const ids = all.map(d => d.id), i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  prefs.ssMode = 'custom'; prefs.ssOrder = ids; savePrefs(); renderOrderList();
+}
+function toggleSkip(id) {
+  const skip = new Set(prefs.ssSkip || []);
+  if (skip.has(id)) skip.delete(id); else skip.add(id);
+  prefs.ssSkip = [...skip]; savePrefs(); renderOrderList();
+}
+function commitOrderFromDom() {
+  prefs.ssMode = 'custom';
+  prefs.ssOrder = [...document.querySelectorAll('#ssOrderList .ssOrd')].map(r => r.dataset.id);
+  savePrefs(); markSsModes();
+}
+let dragEl = null;
+function bindOrderDrag(row, handle) {
+  handle.addEventListener('pointerdown', e => {
+    e.preventDefault(); dragEl = row; row.classList.add('dragging'); handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!dragEl) return;
+    const list = document.getElementById('ssOrderList');
+    const rows = [...list.querySelectorAll('.ssOrd')].filter(r => r !== dragEl);
+    const y = e.clientY; let place = null;
+    for (const r of rows) { const box = r.getBoundingClientRect(); if (y > box.top + box.height / 2) place = r; }
+    if (place) place.after(dragEl); else if (rows[0]) list.insertBefore(dragEl, rows[0]);
+  });
+  const end = () => { if (!dragEl) return; dragEl.classList.remove('dragging'); dragEl = null; commitOrderFromDom(); };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+}
+async function openOrder() {
+  let all = []; try { all = await req((await store('readonly')).getAll()); } catch (e) {}
+  libCache = all;
+  document.getElementById('ssOrderPop').classList.add('open'); renderOrderList();
+}
+document.getElementById('ssOrderBtn').onclick = openOrder;
+document.getElementById('ssOrderDone').onclick = ssOrderClose;
+document.getElementById('ssSelectAll').onclick = selectAllDrawings;
+document.getElementById('ssClearAll').onclick = clearAllDrawings;
+document.getElementById('ssOrderReset').onclick = () => { prefs.ssMode = 'newest'; prefs.ssOrder = []; prefs.ssSkip = []; savePrefs(); renderOrderList(); };
+document.getElementById('ssModeRow').onclick = e => {
+  const b = e.target.closest('[data-ssmode]'); if (!b) return;
+  prefs.ssMode = b.dataset.ssmode; savePrefs(); renderOrderList();
+};
 addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('slideshow').classList.contains('open')) { ssClose(); return; }
+    if (document.getElementById('filterPop').classList.contains('open')) { fxClose(); return; }
+    if (document.getElementById('ssOrderPop').classList.contains('open')) { ssOrderClose(); return; }
+  }
   if (!document.getElementById('slideshow').classList.contains('open')) return;
-  if (e.key === 'Escape') ssClose(); if (e.key === 'ArrowRight') ssShow(ss.at + 1); if (e.key === 'ArrowLeft') ssShow(ss.at - 1);
+  if (e.key === 'ArrowRight') ssShow(ss.at + 1); if (e.key === 'ArrowLeft') ssShow(ss.at - 1);
 });
 
 // ---------- NEON: a glowing light-up line with a bright white middle ----------
