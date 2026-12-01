@@ -28,7 +28,8 @@
     {id: 'rug',     e: '🧶', name: 'Rug',       cost: 5,  stack: 1,  carry: 1, furn: true},
     {id: 'tv',      e: '📺', name: 'TV',        cost: 14, stack: 1,  carry: 1, furn: true},
     {id: 'shelf',   e: '📚', name: 'Bookshelf', cost: 10, stack: 1,  carry: 1, furn: true},
-    {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true}
+    {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true},
+    {id: 'jukebox', e: '🎵', name: 'Bossa Jukebox', cost: 0, stack: 1, carry: 1, furn: true, free: true}
   ];
   // Kept so older debug hooks / tests can still see a parts list (construction kinds, not prefab walls)
   const DH_PARTS = [
@@ -37,7 +38,7 @@
     {id: 'rafter', e: '🪜', name: 'Rafter'}, {id: 'shingle', e: '🏠', name: 'Shingle'}, {id: 'doorframe', e: '🚪', name: 'Door frame'},
     {id: 'winframe', e: '🪟', name: 'Window frame'}, {id: 'door', e: '🚪', name: 'Door'}, {id: 'pane', e: '🪟', name: 'Glass pane'},
     {id: 'paint', e: '🎨', name: 'Paint'}, {id: 'sofa', e: '🛋️', name: 'Sofa'}, {id: 'bed', e: '🛏️', name: 'Bed'},
-    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}, {id: 'swirlart', e: '🖼️', name: 'Framed Painting'}
+    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}, {id: 'swirlart', e: '🖼️', name: 'Framed Painting'}, {id: 'jukebox', e: '🎵', name: 'Bossa Jukebox'}
   ];
   const DH_JOBS = ['mark', 'dig', 'mix', 'pour', 'brick', 'stud', 'rafter', 'shingle', 'frame', 'glass', 'paint', 'furn'];
   const DH_GOALS = [
@@ -105,7 +106,8 @@
       rug: {w: 1.70, h: 0.04, d: 1.15},
       tv: {w: 1.12, h: 1.42, d: 0.36},
       shelf: {w: 0.90, h: 1.80, d: 0.36},
-      swirlart: {w: 1.04, h: 0.82, d: 0.08}
+      swirlart: {w: 1.04, h: 0.82, d: 0.08},
+      jukebox: {w: 0.76, h: 1.02, d: 0.50}
     };
     return boxes[id] || {w: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92, h: 0.4, d: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92};
   }
@@ -895,6 +897,20 @@
       solid(.90, 1.80, .32, 0, 0.90, 0, M.wood);
       ['#ff6fb5','#3a86ff','#ffd23f','#2ec27e','#ff9f1c'].forEach((c, i) => add(box(.12, .24, .22, dhMat(c)), -0.28 + (i % 3) * .26, (i < 3 ? 1.35 : 0.70), .04));
     }
+    else if (id === 'jukebox'){
+      const wood = M.wood || dhMat('#6b4226');
+      const dark = M.dark || dhMat('#2a1a12');
+      const gold = dhMat('#ffd23f');
+      const pink = dhMat('#ff8fab', {emissive: '#ff6fb5', emissiveIntensity: .35});
+      add(box(.72, .14, .46, dark), 0, 0.07, 0);
+      add(box(.68, .70, .42, wood), 0, 0.49, 0);
+      add(box(.72, .10, .46, gold), 0, 0.88, 0);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .04, 16), pink), 0, 0.96, .04);
+      add(box(.18, .18, .08, dhMat('#1d2340')), -0.18, 0.58, .18);
+      add(box(.18, .18, .08, dhMat('#1d2340')), 0.18, 0.58, .18);
+      add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), dhMat('#7ad3ff', {emissive: '#3a86ff', emissiveIntensity: .4})), -0.18, 0.58, .23);
+      add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), dhMat('#ffd23f', {emissive: '#ffd23f', emissiveIntensity: .4})), 0.18, 0.58, .23);
+    }
     else if (id === 'swirlart'){
       const artW = 0.96, artH = 0.72, frame = 0.05, depth = 0.05;
       const wood = M.wood || dhMat('#6b4226');
@@ -949,7 +965,7 @@
     if (id === 'swirlart'){
       return (typeof dhArtWorld === 'function') ? dhArtWorld(plot, rec[4]|0, rec[1]|0) : {x:0,y:1.6,z:0,ry:0};
     }
-    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf'].indexOf(id) >= 0;
+    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf','jukebox'].indexOf(id) >= 0;
     const baseY = (id === 'slab' || id === 'wet' || id === 'trench') ? (DH_SLAB_H / 2) : id === 'mark' ? .02 : furn ? DH_SLAB_H : .35;
     const w = dhCellWorld(plot, ix, iz, baseY);
     w.ry = (face || 0) * Math.PI / 2;
@@ -3113,11 +3129,16 @@
     if (!dh) return;
     if (dh.intro || dh.celebrate) return dhSkipCut();
     if (dh.inviteOpen){ dhToggleInvite(false); return true; }
-    if (dhIsVisitor()){ return dhVisitLike(); }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen()){ DhJukebox.closePicker(); return true; }
+    if (dhIsVisitor()){
+      if (typeof dhNearJukebox === 'function' && dhNearJukebox()){ dhOpenJukebox(); return true; }
+      return dhVisitLike();
+    }
     if (dh.yardOpen){ dhToggleYard(false); return; }
     if (dh.shopOpen){ dhToggleShop(false); return; }
     if (dh.upOpen){ dhToggleUp(false); return; }
     if (dh.artOpen){ dhCloseArtPicker(); return true; }
+    if (typeof dhNearJukebox === 'function' && dhNearJukebox() && !(typeof dhHeldFurn === 'function' && dhHeldFurn())){ dhOpenJukebox(); return true; }
     const plot = dhPlotAt(P.x, P.z);
     if (plot >= 0 && plot !== dh.mine) return dhLike();
     const mx = dhNearMixer();
@@ -3236,6 +3257,25 @@
   }
 
 
+
+  function dhNearJukebox(){
+    if (!dh || typeof P === 'undefined' || !P) return false;
+    const plot = (typeof dhOnLot === 'function' ? (dh.mine|0) : (dh.mine|0));
+    const list = (dh.pieces && dh.pieces[plot]) || [];
+    for (let i = 0; i < list.length; i++){
+      const rec = list[i];
+      if (!rec || rec[0] !== 'jukebox') continue;
+      const w = (typeof dhWorldRec === 'function') ? dhWorldRec(plot, rec) : null;
+      if (!w) continue;
+      if (Math.hypot((P.x||0) - w.x, (P.z||0) - w.z) < 2.2) return true;
+    }
+    return false;
+  }
+  function dhOpenJukebox(){
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.togglePicker){ DhJukebox.togglePicker(true); return true; }
+    return false;
+  }
+
   function dhShopBuyFurn(id){
     if (!dh) return false;
     if (dhBlockVisitor()) return false;
@@ -3244,6 +3284,7 @@
     dh.stock[id] = (dh.stock[id] || 0) + 1;
     if (typeof dhEnsureHeld === 'function') dhEnsureHeld(id, 1);
     if (id === 'swirlart') banner('🖼️ Framed Painting is free — go inside, look at a wall, and press E to hang your Swirl Paint art');
+    else if (id === 'jukebox') banner('🎵 Bossa Jukebox is free — place it in your house, or tap 🎵 Jukebox to play right now!');
     else banner(m.e + ' Bought a ' + m.name + ' — go into your house and press E to place it');
     dhSave(); dhHud(); dhBar(); dhRenderShop();
     return true;
@@ -3266,6 +3307,7 @@
     if (dh.shopOpen) dhToggleShop(false);
     if (dh.upOpen) dhToggleUp(false);
     if (dh.artOpen) dhCloseArtPicker();
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen()) DhJukebox.closePicker();
   }
   function dhAnyMenuOpen(){ return !!(dh && (dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen || dh.artOpen)); }
   function dhToggleYard(on){
@@ -3305,7 +3347,7 @@
     const furn = DH_MATS.filter(m => m.furn).map(m => {
       const n = dh.stock[m.id] | 0;
       const price = (m.cost > 0) ? (m.cost + '🪙') : 'Free';
-      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : '';
+      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : (m.id === 'jukebox' ? ' · play your Bossa Beat Box songs' : '');
       return '<button class="dhsitem" data-dhbuy="' + m.id + '" data-gp><span class="dhe">' + m.e + '</span><b>' + m.name + '</b><small>' + price + extra + (n ? ' · have ' + n : '') + '</small></button>';
     }).join('');
     el.innerHTML = '<div class="dhsbox"><div class="dhshead"><h3>🛋️ Furniture Store</h3><button class="dhb" id="dhShopX">Close</button></div><div class="dhsbody"><p class="dhsbank">🪙 ' + Math.floor(dh.bank) + ' coins · earned from build milestones</p><div class="dhsgrid">' + furn + '</div></div></div>';
@@ -3847,6 +3889,7 @@
     choosing = false; over = false;
     if (typeof dhClosePauseMenus === 'function') dhClosePauseMenus();
     dhBindUI();
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.bootFromSave) try { DhJukebox.bootFromSave(); const b = (typeof $ === 'function' ? $('#dhJukeBtn') : (typeof document !== 'undefined' ? document.getElementById('dhJukeBtn') : null)); if (b) b.style.display = ''; } catch (e){}
     if (dh.visiting) dh.introSeen = true;
     if (!dh.introSeen){
       dhStartIntro(false);
@@ -3926,6 +3969,7 @@
     if (typeof dhCloseReset === 'function') try { dhCloseReset(); } catch (e){}
     if (typeof dhHideLookHint === 'function') try { dhHideLookHint(); } catch (e){}
     if (!dh) return;
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.stopAll) try { DhJukebox.stopAll(); } catch (e){}
     if (!dh._skipSave) dhSave();
     if (dh.intro){ dh.intro = null; }
     if (dh.celebrate){ dh.celebrate = null; }
@@ -3948,7 +3992,7 @@
     (dh.trees || []).forEach(t => t.mesh && scene.remove(t.mesh));
     if (typeof model !== 'undefined' && model && model.g) model.g.visible = true;
     if (typeof dhHideTestNote === 'function') dhHideTestNote();
-    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhArtPick', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
+    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhArtPick', '#dhJukePick', '#dhJukeBtn', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
     const replay = $('#dhReplay'); if (replay) replay.style.display = 'none';
     const resetBtn = $('#dhResetBtn'); if (resetBtn) resetBtn.style.display = 'none';
     if (typeof document !== 'undefined' && document.getElementById){ const root = document.getElementById('obby'); if (root && root.classList) root.classList.remove('dhouse'); }
@@ -3981,6 +4025,7 @@
     const floorStockP = (typeof dhFloorFurnIds === 'function' ? dhFloorFurnIds() : []).some(id => (dh.stock[id]|0) > 0);
     if ((typeof dhAimArtRec === 'function') && dhAimArtRec() && onLot && !holdingFloorP) return '🖼️ ' + key + ': Change this painting';
     const hangHere = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
+    if (typeof dhNearJukebox === 'function' && dhNearJukebox()) return '🎵 ' + key + ': Play Bossa Jukebox';
     if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Swirl Art';
     if (dhNearUp() && !dhNearMixer() && !dhNearPile()) return key + ': Talk to the builder';
     if (mxn && dh.carry && (dh.carry.id === 'cement' || dh.carry.id === 'sand')) return '🪨 Load the mixer';
@@ -5516,6 +5561,7 @@
     if (jp.y || jp[3]){ dhToggleInvite(true); return true; }
     if (dh.yardOpen && (jp.b || jp[1])){ dhToggleYard(false); return true; }
     if (dh.shopOpen && (jp.b || jp[1])){ dhToggleShop(false); return true; }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen() && (jp.b || jp[1])){ DhJukebox.closePicker(); return true; }
     if (dh.artOpen && (jp.b || jp[1])){ dhCloseArtPicker(); return true; }
     if (dh.artOpen && (jp.a || jp[0] || jp.x || jp[2])){
       const el = typeof document !== 'undefined' ? document.activeElement : null;
@@ -5536,7 +5582,7 @@
   }
   function dhNodeOpenMenu(n){
     if (!n) return null;
-    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick') : null;
+    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick, #dhJukePick') : null;
     if (!root) return null;
     if (root.id === 'dhResetModal' && typeof dhResetModalIsOpen === 'function' && !dhResetModalIsOpen()) return null;
     if (root.classList && root.classList.contains('opanel') && !root.classList.contains('show') && !root.open) return null;
@@ -5555,7 +5601,7 @@
       return !!dhNodeOpenMenu(t);
     }
     if (typeof t.closest === 'function'){
-      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick');
+      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick, #dhJukePick');
     }
     let n = t;
     while (n){
@@ -5644,6 +5690,8 @@
     }
     if (dhTipOpen() && (k === 'KeyE' || k === 'Enter' || k === 'Space' || k === 'KeyA' || k === 'Escape')){ dhDismissTip(); return true; }
     if (dh.inviteOpen && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ dhToggleInvite(false); return true; }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen() && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ DhJukebox.closePicker(); return true; }
+    if (k === 'KeyM'){ if (typeof DhJukebox !== 'undefined' && DhJukebox.togglePicker){ DhJukebox.togglePicker(true); return true; } }
     if (k === 'KeyV'){ if (dhIsVisitor()) return true; dhToggleInvite(true); return true; }
     if (dhIsVisitor()){
       if (k === 'KeyE' || k === 'KeyL'){ dhVisitLike(); return true; }

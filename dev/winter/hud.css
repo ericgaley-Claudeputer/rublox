@@ -26,5 +26,19 @@
 
 /* GB-22: during a Snowslide run, hide throw / topping / fort so the Hop button stays clear */
 #obby.wnsled #wnSnowBtn{display:block;bottom:200px;background:#ffe8c8}
-#obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn{display:none}
+#obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn, #obby.wnsled #wnFortClear{display:none}
 @media (max-width:700px){ #obby.wnsled #wnSnowBtn{right:12px;bottom:268px} }
+/* GB-21: Clear / Rebuild Fort — stacked above scoop on tall screens, beside it on short ones */
+#wnFortClear{position:absolute;right:16px;bottom:304px;z-index:8;padding:10px 14px;font-size:16px;border:3px solid #1d2340;border-radius:16px;background:#fff3a8;font-weight:800;box-shadow:3px 3px 0 #1d2340;display:none}
+.wnmode #wnFortClear.near{display:block}
+#obby:has(#wnFortClear.near) #wnTopBtn,#obby:has(#wnFortBtn.near) #wnTopBtn{display:none}
+@media (max-width:700px){ #wnFortClear{right:12px;bottom:388px} }
+@media (max-height:520px){ #wnFortClear{right:150px;bottom:252px} }
+@media (max-width:700px) and (max-height:520px){ #wnFortClear{right:140px;bottom:328px} }
+#wnFortAsk{z-index:270}
+#wnFortAskGo{background:#9fd4ff}
+#wnFortAskX{background:#ffd23f}
+
+#obby:has(#wnFortBtn.near) #wnAct.show{left:max(12px,env(safe-area-inset-left));right:auto;bottom:120px;max-width:min(220px,46vw);font-size:16px;padding:8px 12px}
+@media (max-width:700px){ #obby:has(#wnFortBtn.near) #wnAct.show{bottom:max(150px,calc(env(safe-area-inset-bottom) + 128px))} }
+@media (max-height:520px){ #obby:has(#wnFortBtn.near) #wnAct.show{left:max(12px,env(safe-area-inset-left));right:auto;bottom:max(16px,env(safe-area-inset-bottom));max-width:180px} }

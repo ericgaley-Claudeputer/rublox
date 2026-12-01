@@ -260,7 +260,9 @@
       return;
     }
     wnPaintFortCell(r.i, r.j);
-    if (add){ wn.sv = WinterRules.wnFortBank(wn.sv, 1); wnSave(wn.sv); }
+    if (add){ wn.sv = WinterRules.wnFortBank(wn.sv, 1); }
+    if (!wnIsGuest() && WinterRules.wnFortPersist){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); }
+    wnSave(wn.sv);
     try { beep(add ? [392, 523] : [523, 392], .05, 'triangle', .05); } catch(e){}
     wnSendEv({ev:'fort', i:r.i, j:r.j, h:r.h});
     wnHud();
@@ -724,7 +726,7 @@
     }
     const J = WinterRules.WN_JUDGES;
     if (J && wnNear(J.x, J.z, 3.4)) return {lab:'⭐ Start the Star Show for the judges (E / Ⓧ)', act:() => wnStartShow()};
-    if (wnInFortNow()) return {lab:'🧱 Place a snow block (E / Ⓧ)  ·  F / Ⓨ scoop', act:() => wnFortDo(true)};
+    if (wnInFortNow()) return {lab:'🧱 Place block', act:() => wnFortDo(true)};
     if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'🛷 Start the Snowslide Sledding Race (E / Ⓧ)', act:() => wnStartSled()};
     if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 5) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'🏁 Collect your medal (E / Ⓧ)', act:() => wnCashSled()};
     if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)) return {lab:'☕ Buy cocoa (E) or serve a mug (F / hold Ⓧ)', act:() => wnCocoa(false)};
@@ -844,10 +846,13 @@
       const root = document.getElementById('obby') || document.body;
       if (root && root.classList) root.classList.toggle('wnsled', sledOn);
     } catch (e){}
+    const nearFort = !!(wn && wnInFortNow() && !showOn && !sledOn);
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
-      fortBtn.classList.toggle('near', !!(wn && wnInFortNow() && !showOn && !sledOn));
+      fortBtn.classList.toggle('near', nearFort);
     }
+    const clearBtn = document.getElementById('wnFortClear');
+    if (clearBtn) clearBtn.classList.toggle('near', nearFort);
     const snowBtn = document.getElementById('wnSnowBtn');
     if (snowBtn) snowBtn.textContent = sledOn ? '📴 Hop off' : (showOn ? '🦢 Spiral' : '❄️ Throw');
     const topBtn = document.getElementById('wnTopBtn');
@@ -869,6 +874,7 @@
       if (c === 'KeyQ' || c === 'KeyF'){ wnShowDo('spiral'); return true; }
       if (c === 'Space' && wnOnIce()){ wnShowDo('hop'); return false; }
     }
+    if (c === 'KeyC' && wnInFortNow()){ wnFortAskOpen(); return true; }
     if (c === 'KeyF' && wnInFortNow()){ wnFortDo(false); return true; }
     if (c === 'KeyF'){ if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){ wnSnugDo(true); return true; } if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)){ wnCocoa(true); return true; } wnAct(); return true; }
     if (c === 'KeyQ'){ if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){ wnSnugCycle(); return true; } wnThrowNow(); return true; }
@@ -901,7 +907,7 @@
     if (jp && !jp[1]) wn._b = false;
     if (!wn._rb && jp && jp[5]){ wn._rb = true; wnThrowNow(); return true; }
     if (jp && !jp[5]) wn._rb = false;
-    if (!wn._lb && jp && jp[4]){ wn._lb = true; if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)) wnSnugCycle(); return true; }
+    if (!wn._lb && jp && jp[4]){ wn._lb = true; if (wnInFortNow()){ wnFortAskOpen(); return true; } if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)) wnSnugCycle(); return true; }
     if (jp && !jp[4]) wn._lb = false;
     return false;
   }
@@ -990,9 +996,47 @@
     if (scoop && !scoop.__wn){ scoop.__wn=true; scoop.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortDo(false); }); }
     const cycle=document.getElementById('wnTopBtn');
     if (cycle && !cycle.__wn){ cycle.__wn=true; cycle.addEventListener('click', ev => { ev.preventDefault(); wnSnugCycle(); }); }
+    const clear=document.getElementById('wnFortClear');
+    if (clear && !clear.__wn){ clear.__wn=true; clear.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortAskOpen(); }); }
+    const askX=document.getElementById('wnFortAskX');
+    if (askX && !askX.__wn){ askX.__wn=true; askX.addEventListener('click', ev => { ev.preventDefault(); wnFortAskClose(); }); }
+    const askGo=document.getElementById('wnFortAskGo');
+    if (askGo && !askGo.__wn){ askGo.__wn=true; askGo.addEventListener('click', ev => { ev.preventDefault(); wnFortClearDo(); }); }
+    const ask=document.getElementById('wnFortAsk');
+    if (ask && !ask.__wn){ ask.__wn=true; ask.addEventListener('click', ev => { if (ev.target === ask) wnFortAskClose(); }); }
+  }
+  function wnFortAskOpen(){
+    if (!wn || wnIsGuest()) return;
+    const ask=document.getElementById('wnFortAsk');
+    if (!ask){ wnFortClearDo(); return; }
+    ask.hidden = false;
+    ask.removeAttribute('hidden');
+    const keep=document.getElementById('wnFortAskX');
+    if (keep && keep.focus) try { keep.focus(); } catch(e){}
+  }
+  function wnFortAskClose(){
+    const ask=document.getElementById('wnFortAsk');
+    if (ask){ ask.hidden = true; ask.setAttribute('hidden',''); }
+  }
+  function wnFortClearDo(){
+    if (!wn || wnIsGuest()) return;
+    wnFortAskClose();
+    const n = (wn.run.fort && wn.run.fort.n) | 0;
+    wn.run.fort = WinterRules.wnFortFresh();
+    if (WinterRules.wnFortClearSaved) wn.sv = WinterRules.wnFortClearSaved(wn.sv);
+    wnSave(wn.sv);
+    wnPaintFortAll();
+    try { beep([523, 392, 330], .06, 'triangle', .05); } catch(e){}
+    banner(n ? '❄️ Fort cleared — ready to rebuild!' : '❄️ Fort field is clear — start stacking!');
+    wnHud();
+    if (!wnIsGuest()) wnSendEv({fort: WinterRules.wnFortWire(wn.run.fort)});
   }
   function winterStop(){
     if (!wn) return;
+    try { if (!wnIsGuest() && WinterRules.wnFortPersist && wn.run && wn.run.fort){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); } } catch(e){}
+    try { wnFortAskClose(); } catch(e){}
+    const clr=document.getElementById('wnFortClear'); if (clr) clr.classList.remove('near');
+    const scoop=document.getElementById('wnFortBtn'); if (scoop) scoop.classList.remove('near');
     (wn.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
     (wn.trash||[]).forEach(m => { try{ scene.remove(m);}catch(e){} });
     wn=null;
@@ -1022,6 +1066,16 @@
     showProbe(){ return wn && wn.run.show ? {on:!!wn.run.show.on, moves:(wn.run.show.moves||[]).length, claimed:!!wn.run.show.claimed, sum:wn.run.show.sum|0, shows:wn.sv.shows|0, showPaid:wn.sv.showPaid|0} : null; },
     at(x, z, y){ if (!wn) return; P.x = x; P.z = z; P.y = y == null ? 0.6 : y; P.vx = P.vz = 0; },
     aim(x, z, pitch, dist){ if (!wn || !cam) return; cam.yaw = Math.atan2(-(x - P.x), -(z - P.z)); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; },
-    fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0} : null; },
+    stampFort(){
+      if (!wn) return null;
+      WinterRules.wnFortSet(wn.run.fort, 4, 6, 2);
+      WinterRules.wnFortSet(wn.run.fort, 7, 6, 2);
+      wnPaintFortAll();
+      if (!wnIsGuest() && WinterRules.wnFortPersist){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); }
+      wnHud();
+      return (typeof window !== 'undefined' && window.wnDebug && window.wnDebug.fortProbe) ? window.wnDebug.fortProbe() : {n:(wn.run.fort.n)|0};
+    },
+    fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0, layout:(wn.sv&&wn.sv.fortLayout)||'', cells: (wn.run.fort&&wn.run.fort.cells)||{}} : null; },
+    clearFort(){ if (wn) wnFortClearDo(); },
     probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0} : null; }
   };
