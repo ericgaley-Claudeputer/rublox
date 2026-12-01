@@ -24,6 +24,10 @@
 #obby:has(#wnFortBtn.near) #wnTopBtn{display:none}
 @media (max-width:700px){ #wnFortBtn{right:12px;bottom:328px} }
 
+/* GB-22: during a Snowslide run, hide throw / topping / fort so the Hop button stays clear */
+#obby.wnsled #wnSnowBtn{display:block;bottom:200px;background:#ffe8c8}
+#obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn, #obby.wnsled #wnFortClear{display:none}
+@media (max-width:700px){ #obby.wnsled #wnSnowBtn{right:12px;bottom:268px} }
 /* GB-21: Clear / Rebuild Fort — stacked above scoop on tall screens, beside it on short ones */
 #wnFortClear{position:absolute;right:16px;bottom:304px;z-index:8;padding:10px 14px;font-size:16px;border:3px solid #1d2340;border-radius:16px;background:#fff3a8;font-weight:800;box-shadow:3px 3px 0 #1d2340;display:none}
 .wnmode #wnFortClear.near{display:block}

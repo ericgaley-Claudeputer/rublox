@@ -20,6 +20,35 @@
     id:c.id, a:'outside', b:c.id, x:c.x, z:c.z + c.d/2, w:WN_DOOR_W, h:WN_DOOR_H, axis:'z', thick:0.42
   }));
   const WN_HILL = {x:0, w:18, startZ:-82, finishZ:-16, finishW:20, finishD:12, steps:8, stepD:8, startY:13, stepDrop:1.5, platH:1.2, bumpZs:[-58, -36]};
+  // GB-22: Snowslide Sledding Race — boost arches, slalom flags, ramps, finish banner, Gold/Silver/Bronze medals.
+  // Course props live on the hill (not in wnLayoutBoxes) so village overlap checks stay the same.
+  const WN_SLED_ARCHES = [
+    {id:'arch-1', x:0, z:-74, w:5.4},
+    {id:'arch-2', x:0, z:-48, w:5.4},
+    {id:'arch-3', x:0, z:-22, w:5.4}
+  ];
+  const WN_SLED_GATES = [
+    {id:'gate-1', x:-2.6, z:-66, w:5.0},
+    {id:'gate-2', x:2.6, z:-54, w:5.0},
+    {id:'gate-3', x:-2.6, z:-40, w:5.0},
+    {id:'gate-4', x:2.6, z:-26, w:5.0}
+  ];
+  const WN_SLED_RAMPS = [
+    {id:'ramp-1', z:-58},
+    {id:'ramp-2', z:-36}
+  ];
+  const WN_SLED_TREES = [
+    {id:'pine-l1', x:-11.2, z:-76}, {id:'pine-r1', x:11.2, z:-76},
+    {id:'pine-l2', x:-11.6, z:-60}, {id:'pine-r2', x:11.6, z:-62},
+    {id:'pine-l3', x:-11.2, z:-46}, {id:'pine-r3', x:11.2, z:-48},
+    {id:'pine-l4', x:-11.6, z:-32}, {id:'pine-r4', x:11.6, z:-30}
+  ];
+  const WN_SLED_GATE_PENALTY = 0.85;
+  const WN_SLED_MEDALS = [
+    {id:'gold',   name:'Gold Medal',   emoji:'🥇', maxAdj:5.6, bonus:12, jar:5},
+    {id:'silver', name:'Silver Medal', emoji:'🥈', maxAdj:7.6, bonus:8,  jar:3},
+    {id:'bronze', name:'Bronze Medal', emoji:'🥉', maxAdj:99,  bonus:5,  jar:2}
+  ];
   const WN_POND = {id:'pond', name:'Frostlane Rink', x:20, z:4, r:7.5, w:15, d:15};
   const WN_YARD = {id:'yard', name:'Snow pal yard', x:2, z:30, w:4, d:4};
   const WN_POSTS = [
@@ -149,6 +178,10 @@
       coinsEarned: 0,
       sledBest: 0,
       sledRuns: 0,
+      sledGold: 0,
+      sledSilver: 0,
+      sledBronze: 0,
+      sledGatesBest: 0,
       snowmen: 0,
       skateLaps: 0,
       skateTricks: 0,
@@ -179,7 +212,7 @@
   function wnLoad(raw){
     const o = raw && typeof raw === 'object' ? raw : {};
     const d = wnFresh();
-    ['coinsEarned','sledRuns','snowmen','skateLaps','skateTricks','cocoaServed','cocoaBought','snugBought','snugServed','snowHits','races','snowballs','lights','nightShows','wraps','forts','fortHits','shows','showPaid','freeCoins'].forEach(k => {
+    ['coinsEarned','sledRuns','snowmen','skateLaps','skateTricks','cocoaServed','cocoaBought','snugBought','snugServed','snowHits','races','snowballs','lights','nightShows','wraps','forts','fortHits','shows','showPaid','freeCoins','sledGold','sledSilver','sledBronze','sledGatesBest'].forEach(k => {
       d[k] = Math.max(0, o[k] | 0);
     });
     d.sledBest = Math.max(0, +o.sledBest || 0);
@@ -227,10 +260,17 @@
     return {ok:true, area};
   }
 
+  function wnSledBlank(now){
+    return {
+      on:true, x:0, y:1.2, z:WN_HILL.startZ, vx:0, vz:10, yaw:0, air:0, t:0,
+      started: now || 0, jumps:0, done:false, time:0, claimed:false,
+      boost:0, boostCool:0, arches:[], gates:[], missed:0, hops:0
+    };
+  }
   function wnSledStart(run, now){
     if (!run) return {ok:false, why:'no'};
     run.area = 'hill';
-    run.sled = {on:true, x:0, y:1.2, z:WN_HILL.startZ, vx:0, vz:10, yaw:0, air:0, t:0, started: now || 0, jumps:0, done:false, time:0};
+    run.sled = wnSledBlank(now);
     return {ok:true, why:'ok'};
   }
 
@@ -238,58 +278,132 @@
     if (!run || !run.sled || !run.sled.on || run.sled.done) return run;
     const a = Math.max(-1, Math.min(1, +ax || 0));
     dt = Math.max(0, Math.min(0.12, +dt || 0));
-    run.sled.yaw = Math.max(-0.7, Math.min(0.7, (run.sled.yaw || 0) + a * 1.8 * dt));
+    run.sled.yaw = Math.max(-0.9, Math.min(0.9, (run.sled.yaw || 0) + a * 2.3 * dt));
     return run;
   }
 
   function wnSledJump(run){
     if (!run || !run.sled || !run.sled.on || run.sled.done) return {ok:false, why:'sled'};
-    if ((run.sled.air || 0) > 0) return {ok:false, why:'air'};
-    run.sled.air = 0.7;
-    run.sled.jumps = (run.sled.jumps | 0) + 1;
-    return {ok:true, why:'ok'};
+    const s = run.sled;
+    // Boost/Hop: a hop if you are on the snow, plus a short speed burst with a cooldown.
+    let hopped = false;
+    if ((s.air || 0) <= 0){
+      s.air = 0.7;
+      s.jumps = (s.jumps | 0) + 1;
+      s.hops = (s.hops | 0) + 1;
+      hopped = true;
+    }
+    if ((s.boostCool || 0) <= 0){
+      s.boost = Math.max(s.boost || 0, 0.55);
+      s.boostCool = 1.15;
+      return {ok:true, why: hopped ? 'hop' : 'boost', boost:true, hopped};
+    }
+    if (hopped) return {ok:true, why:'ok', boost:false, hopped:true};
+    return {ok:false, why:'air'};
   }
 
+  function wnSledCrossed(prevZ, z, at){
+    return prevZ < at && z >= at;
+  }
+  function wnSledMedalFor(time, gates, missed){
+    const t = Math.max(0, +time || 0);
+    const miss = Math.max(0, missed == null ? (WN_SLED_GATES.length - (gates | 0)) : (missed | 0));
+    const adj = t + miss * WN_SLED_GATE_PENALTY;
+    let medal = WN_SLED_MEDALS[WN_SLED_MEDALS.length - 1];
+    for (let i = 0; i < WN_SLED_MEDALS.length; i++){
+      if (adj <= WN_SLED_MEDALS[i].maxAdj){ medal = WN_SLED_MEDALS[i]; break; }
+    }
+    return {medal, adj, missed: miss, time: t, gates: gates | 0};
+  }
   function wnSledTick(run, dt){
     if (!run || !run.sled || !run.sled.on || run.sled.done) return run;
     dt = Math.max(0, Math.min(0.12, +dt || 0));
     const s = run.sled;
+    const prevZ = s.z || 0;
     s.t = (s.t || 0) + dt;
     s.air = Math.max(0, (s.air || 0) - dt);
-    const speed = 14 + (s.air > 0 ? 3 : 0);
+    s.boost = Math.max(0, (s.boost || 0) - dt);
+    s.boostCool = Math.max(0, (s.boostCool || 0) - dt);
+    const speed = 14 + (s.air > 0 ? 2 : 0) + (s.boost > 0 ? 5 : 0);
     s.vz = speed;
-    s.vx = Math.sin(s.yaw || 0) * 9;
+    s.vx = Math.sin(s.yaw || 0) * 11;
     s.x = Math.max(-8, Math.min(8, (s.x || 0) + s.vx * dt));
     s.z = (s.z || 0) + s.vz * dt;
     s.y = s.air > 0 ? 1.2 + Math.sin((0.7 - s.air) / 0.7 * Math.PI) * 1.6 : 1.2;
     // bumps / jump ramps along the hill (not in the village)
-    const bumps = WN_HILL.bumpZs || [];
+    const bumps = (WN_SLED_RAMPS || []).map(r => r.z).concat(WN_HILL.bumpZs || []);
     if (s.air <= 0 && bumps.some(bz => Math.abs(s.z - bz) < 1.2)){
       s.air = 0.55;
       s.jumps = (s.jumps | 0) + 1;
     }
+    s.arches = s.arches || [];
+    (WN_SLED_ARCHES || []).forEach(a => {
+      if (s.arches.indexOf(a.id) >= 0) return;
+      if (wnSledCrossed(prevZ, s.z, a.z) && Math.abs((s.x || 0) - a.x) <= (a.w || 5) / 2){
+        s.arches.push(a.id);
+        s.boost = Math.max(s.boost || 0, 0.9);
+      }
+    });
+    s.gates = s.gates || [];
+    (WN_SLED_GATES || []).forEach(g => {
+      if (s.gates.indexOf(g.id) >= 0 || (s._missedIds && s._missedIds.indexOf(g.id) >= 0)) return;
+      if (!wnSledCrossed(prevZ, s.z, g.z)) return;
+      if (Math.abs((s.x || 0) - g.x) <= (g.w || 3.4) / 2){
+        s.gates.push(g.id);
+      } else {
+        s._missedIds = s._missedIds || [];
+        s._missedIds.push(g.id);
+        s.missed = (s.missed | 0) + 1;
+      }
+    });
     if (s.x <= -8 || s.x >= 8) s.yaw = (s.yaw || 0) * 0.4;
     if (s.z >= WN_HILL.finishZ){
       s.z = WN_HILL.finishZ;
       s.on = false;
       s.done = true;
       s.time = Math.max(0.1, (s.t || 0));
+      const look = wnSledMedalFor(s.time, (s.gates || []).length, s.missed | 0);
+      s.medal = look.medal;
+      s.adj = look.adj;
     }
     return run;
   }
 
   function wnSledFinish(run, state){
     if (!run || !run.sled || !run.sled.done || !run.sled.time) return {ok:false, why:'race'};
-    if (run.sled.claimed) return {ok:true, why:'have', coins:0, already:true, time:+run.sled.time, jumps:run.sled.jumps|0, state: wnLoad(state)};
-    run.sled.claimed = true;
-    const time = +run.sled.time;
-    const jumps = run.sled.jumps | 0;
+    const s = run.sled;
+    const time = +s.time;
+    const jumps = s.jumps | 0;
+    const gates = (s.gates || []).length;
+    const missed = s.missed | 0;
+    const look = s.medal ? {medal:s.medal, adj:s.adj, missed, time, gates} : wnSledMedalFor(time, gates, missed);
+    const medal = look.medal;
+    if (s.claimed) return {ok:true, why:'have', coins:0, already:true, time, jumps, gates, missed, medal, best: wnLoad(state).sledBest, state: wnLoad(state)};
+    s.claimed = true;
     const st = wnLoad(state);
     st.sledRuns = (st.sledRuns | 0) + 1;
     if (!st.sledBest || time < st.sledBest) st.sledBest = time;
-    const coins = 6 + (time < 8 ? 8 : time < 10 ? 5 : 2) + Math.min(4, jumps);
+    st.sledGatesBest = Math.max(st.sledGatesBest | 0, gates);
+    let firstMedal = false, medalBonus = 0;
+    const mk = medal.id === 'gold' ? 'sledGold' : medal.id === 'silver' ? 'sledSilver' : 'sledBronze';
+    if (!(st[mk] | 0)){
+      st[mk] = 1;
+      firstMedal = true;
+      medalBonus = medal.bonus | 0;
+    }
+    const want = (medal.jar | 0) + Math.min(2, gates);
+    const jar = wnFreePay(st, run, want);
+    const coins = medalBonus + jar;
     st.coinsEarned += coins;
-    return {ok:true, why:'ok', time, jumps, coins, best: st.sledBest, state: st, message:'You zoomed down Sledwhistle Hill!'};
+    const parts = ['You zoomed down the Snowslide Sledding Race!', medal.emoji + ' ' + medal.name + '!'];
+    if (firstMedal) parts.push('First ' + medal.name.toLowerCase() + ' bonus!');
+    if (gates) parts.push(gates + ' slalom gate' + (gates === 1 ? '' : 's') + '!');
+    if (!coins) parts.push("Pinebell's coin jar is empty for today.");
+    return {
+      ok:true, why:'ok', time, jumps, gates, missed, coins, jar, medalBonus, firstMedal,
+      medal, best: st.sledBest, capped: jar === 0 && medalBonus === 0, state: st,
+      message: parts.join(' ')
+    };
   }
 
   function wnRealPlayers(roster){
@@ -544,6 +658,7 @@
     }
     add('hill', 'Sledwhistle Hill', WN_HILL.x, WN_HILL.startZ, WN_HILL.startY + 2, 'hill-0');
     add('finish', 'Finish', WN_HILL.x, WN_HILL.finishZ, 2.2, 'hill-finish');
+    add('sledsign', 'Snowslide Sledding Race', 0, -8, 3.4, 'plaza');
     add('village', 'Pinebell Village', 0, -2, 3.6, 'plaza');
     WN_COTTAGES.forEach(c => add(c.id, c.name, c.x, c.z + c.d/2 + 0.8, 3.4, c.id));
     add('pond', WN_POND.name, WN_POND.x, WN_POND.z - 4.2, 2.4, 'pond');
@@ -925,7 +1040,8 @@
   return {
     WN_KEY, WN_VER, WN_COCOA_COST, WN_SNOWMAN, WN_DOOR_H, WN_DOOR_W, WN_WALL_H, WN_COTTAGES, WN_DOORS,
     wnFresh, wnLoad, wnNewVisit, wnGo,
-    wnSledStart, wnSledSteer, wnSledJump, wnSledTick, wnSledFinish, wnSledRace,
+    WN_SLED_ARCHES, WN_SLED_GATES, WN_SLED_RAMPS, WN_SLED_TREES, WN_SLED_MEDALS, WN_SLED_GATE_PENALTY,
+    wnSledBlank, wnSledStart, wnSledSteer, wnSledJump, wnSledTick, wnSledFinish, wnSledRace, wnSledMedalFor, wnSledCrossed,
     wnRealPlayers, wnCanPelt, wnThrowSnowball, wnSnowballTick,
     wnAddSnowmanPart, wnFinishSnowman,
     wnSkateStart, wnSkateTick, wnSkateBank, wnOnRink, wnSkateTrick,

@@ -182,6 +182,7 @@
   function wnCapNote(r){ if (r && r.capped && !wn._capNote){ wn._capNote = true; banner('🫙 Pinebell\'s coin jar is empty for today — the fun keeps going!'); } }
   function wnThrowNow(){
     if (!wn) return;
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){ wnHopOff(); return; }
     if (wn.run.show && wn.run.show.on){ wnShowDo('spiral'); return; }
     const yaw = (typeof cam !== 'undefined' && cam) ? cam.yaw : 0;
     const dir = {x: -Math.sin(yaw), z: -Math.cos(yaw)};
@@ -444,6 +445,84 @@
     wnCapNote(r);
     wnHud();
   }
+
+  function wnHillY(z){
+    const H = WinterRules.WN_HILL;
+    const t = (Math.max(H.startZ, Math.min(H.finishZ, +z || 0)) - H.startZ) / (H.finishZ - H.startZ);
+    return Math.max(0.2, (H.startY || 13) - t * ((H.startY || 13) - 0.2));
+  }
+  function wnPine(x, z){
+    const y = 0.2;
+    wnMesh(new THREE.CylinderGeometry(0.16, 0.22, 1.1, 6), '#6b3f1d', x, y + 0.55, z);
+    wnMesh(new THREE.ConeGeometry(1.05, 1.8, 8), '#1f7a4c', x, y + 1.7, z);
+    wnMesh(new THREE.ConeGeometry(0.8, 1.3, 8), '#2f9a5c', x, y + 2.6, z);
+  }
+  function wnBuildSledCourse(){
+    if (!wn || typeof WinterRules === 'undefined') return;
+    const H = WinterRules.WN_HILL;
+    (WinterRules.WN_SLED_TREES || []).forEach(t => wnPine(t.x, t.z));
+    (WinterRules.WN_SLED_RAMPS || []).forEach(r => {
+      const y = wnHillY(r.z);
+      const m = wnMesh(new THREE.BoxGeometry(6.2, 0.7, 2.4), '#e8f6ff', r.x || 0, y + 0.55, r.z);
+      if (m) m.rotation.x = -0.38;
+    });
+    (WinterRules.WN_SLED_ARCHES || []).forEach(a => {
+      const y = wnHillY(a.z);
+      const half = (a.w || 5.4) / 2;
+      [['#ff6fb5', -half], ['#5ad0ff', half]].forEach(([c, dx]) => {
+        wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 3.2, 8), c, a.x + dx, y + 1.7, a.z);
+      });
+      const bar = wnMesh(new THREE.BoxGeometry((a.w || 5.4) + 0.4, 0.28, 0.28), '#ffd23f', a.x, y + 3.3, a.z);
+      if (bar) bar.material = wnMat('#ffd23f', {emissive:'#ff9f1c', emissiveIntensity:0.35});
+
+    });
+    (WinterRules.WN_SLED_GATES || []).forEach((g, i) => {
+      const y = wnHillY(g.z);
+      const half = (g.w || 5) / 2;
+      const col = i % 2 ? '#3a86ff' : '#e63946';
+      [-half, half].forEach((dx, k) => {
+        wnMesh(new THREE.CylinderGeometry(0.08, 0.08, 2.1, 8), '#f4fbff', g.x + dx, y + 1.15, g.z);
+        const flag = wnMesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), col, g.x + dx + (k ? -0.25 : 0.25), y + 2.0, g.z);
+        if (flag) flag.rotation.y = k ? 0.2 : -0.2;
+      });
+    });
+    // finish banner
+    const fy = wnHillY(H.finishZ);
+    wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 4.2, 8), '#f4d35e', H.x - 5.5, fy + 2.2, H.finishZ);
+    wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 4.2, 8), '#f4d35e', H.x + 5.5, fy + 2.2, H.finishZ);
+    wnMesh(new THREE.BoxGeometry(11.4, 1.3, 0.16), '#c44536', H.x, fy + 4.3, H.finishZ);
+    // plaza sign pointing toward the hill (the place-label system already names the race and finish)
+    wnMesh(new THREE.BoxGeometry(0.16, 1.6, 0.16), '#6b3f1d', 0, 0.8, -8);
+    wnMesh(new THREE.BoxGeometry(2.6, 1.1, 0.14), '#fff6d8', 0, 1.85, -8);
+  }
+  function wnMakeSled(){
+    if (!wn) return null;
+    const g = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 2.1), wnMat('#c45c1a'));
+    deck.position.y = 0.28; g.add(deck);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.5), wnMat('#e76f51'));
+    nose.position.set(0, 0.32, -1.15); g.add(nose);
+    [-0.42, 0.42].forEach(x => {
+      const run = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 2.3), wnMat('#9aa3b5'));
+      run.position.set(x, 0.1, -0.05); g.add(run);
+    });
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 6, 10), wnMat('#f2c14e'));
+    rope.position.set(0, 0.55, -0.9); rope.rotation.x = Math.PI / 2; g.add(rope);
+    g.visible = false;
+    scene.add(g); wnKeep(g);
+    wn.sledMesh = g;
+    return g;
+  }
+  function wnPaintSled(){
+    if (!wn || !wn.sledMesh) return;
+    const s = wn.run && wn.run.sled;
+    const on = !!(s && (s.on || s.done) && (s.z || 0) < -12);
+    wn.sledMesh.visible = !!(s && (s.on || (s.done && !s.claimed)));
+    if (!s) return;
+    wn.sledMesh.position.set(s.x || 0, (s.y || 1.2) - 0.85, s.z || 0);
+    wn.sledMesh.rotation.y = s.yaw || 0;
+  }
+
   function buildWinter(){
     const started = WinterRules.wnNewVisit(wnState(), Date.now());
     wn = {trash:[], solids:[], labels:[], sv: started.state, run: started.run, sledMesh:null, snowmanMesh:null, lights:[], lamp:null};
@@ -456,6 +535,8 @@
     });
     wn.lift = {x:H.x, z:H.startZ};
     wn.finish = {x:H.x, z:H.finishZ};
+    wnBuildSledCourse();
+    wnMakeSled();
     (WinterRules.WN_COTTAGES || []).forEach(c => {
       wnCottage(c.x, c.z, c.color, c.roof, {w:c.w, d:c.d});
     });
@@ -493,7 +574,7 @@
     wnBuildFestive();
     wnBind();
     wnHud();
-    banner('🎄 Welcome to Pinebell Village! Build a snow fort at Snowdrift Fort Field, put on a Star Show for the judges at Frostlane Rink, and toss snowballs (Q / RB / ❄️) at mitten flags or real friends. Hits go poof with a giggle.');
+    banner('🎄 Welcome to Pinebell Village! Hop a sled at the 🛷 Snowslide Sledding Race, build a snow fort at Snowdrift Fort Field, put on a Star Show at Frostlane Rink, and toss snowballs (Q / RB / ❄️) with real friends.');
   }
 
   function wnBuildFestive(){
@@ -638,7 +719,7 @@
   function wnNear(x,z,r){ return Math.hypot(P.x-x, P.z-z) < (r||2.4); }
   function wnPrompt(){
     if (!wn) return null;
-    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) return {lab:'Steer with the stick · Ⓐ jump · Ⓑ hop off', act:() => wnHopOff()};
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) return {lab:'⬆️ Hop / Boost', act:() => WinterRules.wnSledJump(wn.run)};
     if (wn.run.show && wn.run.show.on){
       const s = wn.run.show;
       return {lab:'🌀 Spin (E / Ⓧ)  ·  ' + (s.moves || []).length + '/' + WinterRules.WN_SHOW_MOVES + ' moves  ·  ' + Math.max(0, Math.ceil(WinterRules.WN_SHOW_T - (s.t || 0))) + 's', act:() => wnShowDo('spin')};
@@ -646,8 +727,8 @@
     const J = WinterRules.WN_JUDGES;
     if (J && wnNear(J.x, J.z, 3.4)) return {lab:'⭐ Start the Star Show for the judges (E / Ⓧ)', act:() => wnStartShow()};
     if (wnInFortNow()) return {lab:'🧱 Place block', act:() => wnFortDo(true)};
-    if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'Start a timed sled run (E / Ⓧ)', act:() => wnStartSled()};
-    if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 4) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'Collect your sled coins (E / Ⓧ)', act:() => wnCashSled()};
+    if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'🛷 Start the Snowslide Sledding Race (E / Ⓧ)', act:() => wnStartSled()};
+    if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 5) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'🏁 Collect your medal (E / Ⓧ)', act:() => wnCashSled()};
     if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)) return {lab:'☕ Buy cocoa (E) or serve a mug (F / hold Ⓧ)', act:() => wnCocoa(false)};
     if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){
       const top = (typeof WinterRules.wnTopping === 'function') ? WinterRules.wnTopping(wn.snugTop) : {name:'Whipped cloud', emoji:'☁️'};
@@ -669,20 +750,27 @@
   function wnStartSled(){
     WinterRules.wnSledStart(wn.run, Date.now());
     P.x = wn.run.sled.x; P.y = wn.run.sled.y; P.z = wn.run.sled.z;
+    if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI; cam.pitch = 0.28; cam.dist = 12; }
+    banner('🛷 Snowslide Sledding Race! Steer with A / D, hop and boost with Space, zip through rainbow arches and slalom flags!');
+    wnPaintSled();
     banner('🛷 Whoosh! Steer with A/D or the left stick, jump the bumps, and beat the clock.');
     wnHud();
   }
   function wnHopOff(){
     if (wn.run.sled){ wn.run.sled.on = false; }
     banner('You hopped off the sled.');
+    wnPaintSled();
     wnHud();
   }
   function wnCashSled(){
     const r = WinterRules.wnSledFinish(wn.run, wn.sv);
     if (!r.ok){ banner('Finish a run first!'); return; }
-    if (r.already || !(r.coins > 0)){ banner('You already collected those sled coins.'); return; }
-    wn.sv = r.state; wnSave(wn.sv); wnPay(r.coins);
-    banner('🏁 ' + r.message + ' ' + r.time.toFixed(1) + 's, ' + r.jumps + ' jumps. +' + r.coins + ' 🪙');
+    if (r.already){ banner('You already collected those sled coins.'); return; }
+    wn.sv = r.state; wnSave(wn.sv); if (r.coins) wnPay(r.coins);
+    const medal = r.medal ? (r.medal.emoji + ' ' + r.medal.name + ' · ') : '';
+    banner('🏁 ' + medal + (r.message || 'Nice run!') + ' ' + Number(r.time).toFixed(1) + 's' + (r.best ? (', best ' + Number(r.best).toFixed(1) + 's') : '') + (r.coins ? ('  +' + r.coins + ' 🪙') : ''));
+    wnCapNote(r);
+    wnPaintSled();
     wnHud(); wnNet();
   }
   function wnStartSkate(){
@@ -739,7 +827,10 @@
     const hint = document.getElementById('wnHint');
     if (hint && wn){
       const s = wn.sv, run = wn.run;
-      const sled = run.sled && run.sled.on ? ('  ·  🛷 ' + (run.sled.t||0).toFixed(1) + 's') : (s.sledBest ? ('  ·  best ' + Number(s.sledBest).toFixed(1) + 's') : '');
+      const sledOn = run.sled && run.sled.on && !run.sled.done;
+      const sled = sledOn
+        ? ('  ·  🛷 ' + (run.sled.t||0).toFixed(1) + 's  ·  flags ' + ((run.sled.gates||[]).length) + '/' + ((WinterRules.WN_SLED_GATES||[]).length) + ((run.sled.boost||0) > 0 ? '  ·  🚀' : ''))
+        : (s.sledBest ? ('  ·  🛷 best ' + Number(s.sledBest).toFixed(1) + 's' + (s.sledGold ? ' 🥇' : '') + (s.sledSilver ? ' 🥈' : '') + (s.sledBronze ? ' 🥉' : '')) : '');
       const warm = (run.cocoa && run.cocoa.warm > 0) ? ('  ·  ☕ warm ' + Math.ceil(run.cocoa.warm) + 's') : '';
       const fight = (run.fight && (run.fight.hits || run.fight.got)) ? ('  ·  ❄️ ' + (run.fight.hits|0) + ' hits / ' + (run.fight.got|0) + ' poofed') : '';
       const fort = wnInFortNow() ? ('  ·  🧱 ' + ((run.fort && run.fort.n)|0) + ' blocks') : '';
@@ -750,7 +841,12 @@
     const p = wnPrompt();
     if (btn){ if (p){ btn.textContent = p.lab; btn.classList.add('show'); } else btn.classList.remove('show'); }
     const showOn = !!(wn && wn.run.show && wn.run.show.on);
-    const nearFort = !!(wn && wnInFortNow() && !showOn);
+    const sledOn = !!(wn && wn.run.sled && wn.run.sled.on && !wn.run.sled.done);
+    try {
+      const root = document.getElementById('obby') || document.body;
+      if (root && root.classList) root.classList.toggle('wnsled', sledOn);
+    } catch (e){}
+    const nearFort = !!(wn && wnInFortNow() && !showOn && !sledOn);
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
       fortBtn.classList.toggle('near', nearFort);
@@ -758,7 +854,7 @@
     const clearBtn = document.getElementById('wnFortClear');
     if (clearBtn) clearBtn.classList.toggle('near', nearFort);
     const snowBtn = document.getElementById('wnSnowBtn');
-    if (snowBtn) snowBtn.textContent = showOn ? '🦢 Spiral' : '❄️ Throw';
+    if (snowBtn) snowBtn.textContent = sledOn ? '📴 Hop off' : (showOn ? '🦢 Spiral' : '❄️ Throw');
     const topBtn = document.getElementById('wnTopBtn');
     if (topBtn){
       const near = !!(wn && wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8));
@@ -839,7 +935,11 @@
     if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){
       WinterRules.wnSledTick(wn.run, dt);
       P.x = wn.run.sled.x; P.y = wn.run.sled.y; P.z = wn.run.sled.z; P.vx = P.vz = 0;
-      if (wn.run.sled.done) banner('🏁 You reached the finish! Collect your coins.');
+      if (wn.run.sled.done) banner('🏁 Finish! Walk to the banner and collect your medal.');
+      wnPaintSled();
+      if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI + (wn.run.sled.yaw || 0) * 0.35; }
+    } else if (wn && wn.sledMesh && wn.run && wn.run.sled && wn.run.sled.done){
+      wnPaintSled();
     }
     if (wn.pond && WinterRules.wnOnRink && WinterRules.wnOnRink(P.x, P.z)){
       if (!wn.run.skate || !wn.run.skate.on) WinterRules.wnSkateStart(wn.run);
@@ -940,6 +1040,7 @@
     (wn.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
     (wn.trash||[]).forEach(m => { try{ scene.remove(m);}catch(e){} });
     wn=null;
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.remove('wnsled'); } catch(e){}
     const box=document.getElementById('wnBox'); if(box) box.style.display='none';
     const b=document.getElementById('wnAct'); if(b) b.classList.remove('show');
   }
@@ -948,7 +1049,11 @@
     layout(){ if (!wn) return; P.x=0; P.y=0.5; P.z=42; if (cam){ cam.yaw=0; cam.pitch=0.52; cam.dist=42; } (wn.labels||[]).forEach(lab => { if (lab) lab.visible = true; }); },
     lights(){ if (!wn) return; (WinterRules.WN_LIGHT_SLOTS||[]).forEach(s => WinterRules.wnPlaceLight(wn.sv, wn.run, s.id)); WinterRules.wnShowLights(wn.sv, wn.run); wnPaintLights(); const s=WinterRules.WN_SPAWN||{x:0,z:8}; P.x=s.x; P.y=0.5; P.z=s.z+2; if (cam){ cam.yaw=0.2; cam.pitch=0.4; cam.dist=30; } wnPaintLabels(); },
     wrap(){ if (!wn) return; const w=WinterRules.WN_WRAP; P.x=w.x; P.y=0.5; P.z=w.z+2; wnOpenWrap(); if (cam){ cam.yaw=0; cam.pitch=0.4; cam.dist=10; } },
-    sled(){ if (!wn) return; wnStartSled(); for (let i=0;i<20;i++) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; if (cam){ cam.yaw=Math.PI; cam.pitch=0.28; cam.dist=12; } },
+    sled(){ if (!wn) return; wnStartSled(); for (let i=0;i<20;i++) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.28; cam.dist=12; } },
+    sledStart(){ if (!wn) return; wnStartSled(); wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.32; cam.dist=14; } },
+    sledFinish(){ if (!wn) return; const H=WinterRules.WN_HILL; if (!(wn.run.sled && wn.run.sled.on)) wnStartSled(); while (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.3; cam.dist=13; } return wn.run.sled ? {done:!!wn.run.sled.done, time:wn.run.sled.time, gates:(wn.run.sled.gates||[]).length, medal:wn.run.sled.medal&&wn.run.sled.medal.id} : null; },
+    sledCash(){ if (!wn) return; wnCashSled(); return wn.sv; },
+    lift(){ if (!wn) return; const H=WinterRules.WN_HILL; P.x=H.x; P.y=wnHillY(H.startZ)+0.5; P.z=H.startZ; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.35; cam.dist=16; } wnHud(); },
     pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; },
     fort(demo){ if (!wn) return; const F=WinterRules.WN_FORT; P.x=F.x; P.y=0.5; P.z=F.z-6.5; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.4; cam.dist=14; }
       if (demo){ const D=WinterRules.wnFortDims(); for (let i=3;i<D.cols-3;i++){ WinterRules.wnFortSet(wn.run.fort, i, 4, (i%3===0)?2:3); wnPaintFortCell(i, 4); } [[3,3],[3,2],[D.cols-4,3],[D.cols-4,2]].forEach(c => { WinterRules.wnFortSet(wn.run.fort, c[0], c[1], 2); wnPaintFortCell(c[0], c[1]); }); } wnHud(); },
@@ -972,5 +1077,5 @@
     },
     fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0, layout:(wn.sv&&wn.sv.fortLayout)||'', cells: (wn.run.fort&&wn.run.fort.cells)||{}} : null; },
     clearFort(){ if (wn) wnFortClearDo(); },
-    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length} : null; }
+    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0} : null; }
   };
