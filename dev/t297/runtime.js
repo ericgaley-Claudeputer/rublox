@@ -483,6 +483,7 @@
     // Real pet mesh (every species, including dogs) — attached in psEnter/psUpdate.
     psg.mesh = null; psg.ownMesh = false; psg.useFollow = false; psg.busy = null; psg.lastMat = null; psg.holdFollow = false;
     try { psFarmBuild(); } catch (e){ psg.farm = null; }
+    try { ptcBuild(); } catch (e){ psg.trick = null; }
     checkpoints[0] = {idx:0, spawn:{x:0,y:0.5,z:4}, flag:new THREE.Object3D()};
     Object.assign(P, {x:0,y:0.5,z:4, vx:0,vy:0,vz:0, face:Math.PI});
   }
@@ -511,6 +512,7 @@
     if (!psg) return;
     if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
     try { psFarmStop(); } catch (e){}
+    try { ptcStop(); } catch (e){}
     try { psg.trash.forEach(m => { if (m && m.parent) m.parent.remove(m); }); } catch (e){}
     const el = document.getElementById('psVoteBox'); if (el) el.classList.remove('show');
     psg = null;
@@ -620,6 +622,8 @@
     if (psg.show) return true;
     if (psg.farm && psg.farm.run.show) return true;
     if (psFarmAct()) return true;
+    if (psg.trick && psg.trick.run && psg.trick.run.on){ ptcHitCurrent(); return true; }
+    if (ptcAct()) return true;
     const mat = psMatNear();
     if (mat){
       if (psg.busy) psg.busy = null;
@@ -675,6 +679,7 @@
   }
   function psUpdate(dt){
     if (!psg) return;
+    if (ptcUpdate(dt)) return;
     if (psFarmUpdate(dt)){ if (psg.busy){ psg.busy.t += dt; if (psg.busy.t >= psg.busy.dur) psg.busy = null; } if (!psg.busy){ psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false; } psDrivePet(dt); return; }
     if (psg.show){
       psg.holdFollow = true; if (typeof pf !== 'undefined' && pf) pf.holdFollow = true;
@@ -914,14 +919,235 @@
     fast(){ const F = psg && psg.farm; if (F && F.run.show) F.st = 99; }
   };
 
+
+  /* ===== GB-22: 🌟 Pet Trick Contest — Hazel, Otto and Juniper score a rhythm routine ===== */
+  const PTC_STAGE = {x:-22.2, z:0}, PTC_GATE = {x:-16.2, z:6.2};
+  function ptcBuild(){
+    if (!psg || typeof TrickContestRules === 'undefined') return;
+    const TR = TrickContestRules;
+    const sv = TR.ptcLoad(typeof load === 'function' ? load(TR.PTC_KEY, null) : null);
+    const pets = TR.ptcPickPets(psg.pets);
+    psg.trick = {sv, pets, pick: 0, run: TR.ptcNewRun(), judges: [], scoreLabs: [], pose: null, poseT: 0, flash: 0};
+    const keep = m => t297Keep(psg, m);
+    const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c})); m.position.set(x, y, z); scene.add(m); return keep(m); };
+    const cyl = (r1, r2, h, c, x, y, z, seg) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 12), new THREE.MeshLambertMaterial({color: c})); m.position.set(x, y, z); scene.add(m); return keep(m); };
+    plat(-22, 0, 0, 16, 18, '#f3e6ff', 0.2);
+    // spotlight stage
+    cyl(3.1, 3.1, 0.16, '#f7e27a', PTC_STAGE.x, 0.12, PTC_STAGE.z, 28);
+    cyl(0.6, 1.6, 0.04, '#fff6c2', PTC_STAGE.x, 0.22, PTC_STAGE.z, 16);
+    box(0.2, 4.4, 0.2, '#6b4aa0', PTC_STAGE.x, 2.4, PTC_STAGE.z - 3.4);
+    cyl(0.7, 0.9, 0.16, '#ffe566', PTC_STAGE.x, 4.7, PTC_STAGE.z - 3.4, 12);
+    keep(t297Lab('🌟 Trick Contest', PTC_STAGE.x, 5.5, PTC_STAGE.z, 'rgba(80,40,120,.92)'));
+    { const ar = t297Lab('🌟 Trick Contest ←', -12.4, 3.0, -1.6, 'rgba(80,40,120,.92)'); if (ar) ar.scale.multiplyScalar(0.6); keep(ar); }
+    box(2.2, 0.9, 0.12, '#c9a0e8', PTC_GATE.x + 1.0, 0.45, PTC_GATE.z - 1.1);
+    box(0.12, 0.9, 2.0, '#c9a0e8', PTC_GATE.x + 0.0, 0.45, PTC_GATE.z);
+    psg.trick.gateLab = keep(t297Lab('🐾 Pick a pal', PTC_GATE.x, 2.3, PTC_GATE.z - 0.5));
+    box(1.2, 0.8, 6.6, '#3d2a62', -27.6, 0.4, 0);
+    const looks = [
+      {body:'girl', head:'#f1c27d', shirt:'#c0762b', pants:'#5b3a1a', pantsPat:'skirt', hair:'bun', hairColor:'#5a2e0c', face:'smile', hat:'none'},
+      {body:'boy', head:'#e0ac69', shirt:'#1d2340', pants:'#f4fbff', hair:'short', hairColor:'#1d2340', face:'smile', hat:'none'},
+      {body:'girl', head:'#f1c27d', shirt:'#2f8f4a', pants:'#3a5a2a', pantsPat:'skirt', hair:'pigtails', hairColor:'#7a3d14', face:'smile', hat:'flower'}
+    ];
+    TR.PTC_JUDGES.forEach((j, i) => {
+      const z = -2.4 + i * 2.4, x = -28.6;
+      let m = null;
+      try { m = buildPlayer(Object.assign({}, typeof DEF !== 'undefined' ? DEF : {}, looks[i] || looks[0])); m.g.position.set(x, 0.05, z); m.g.rotation.y = Math.atan2(PTC_STAGE.x - x, PTC_STAGE.z - z); scene.add(m.g); keep(m.g); } catch (e){ box(0.6, 1.6, 0.5, '#f6d2b0', x, 0.8, z); }
+      { const jl = t297Lab(j.emoji + ' ' + j.name.replace('Judge ', ''), x, 3.5 + (i % 2) * 0.45, z, 'rgba(40,20,70,.92)'); if (jl) jl.scale.multiplyScalar(0.55); keep(jl); }
+      psg.trick.judges.push({id: j.id, x, z, m});
+    });
+    ptcBind();
+  }
+  function ptcStop(){
+    ptcPad(false);
+    ptcScores(null);
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.remove('ptcon'); } catch (e){}
+  }
+  function ptcBind(){
+    const pad = document.getElementById('ptcPad');
+    if (pad && !pad.__ptc){
+      pad.__ptc = true;
+      pad.addEventListener('click', ev => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('[data-ptc]') : null;
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        ptcHitCurrent(b.getAttribute('data-ptc'));
+      });
+    }
+  }
+  function ptcZone(){ return !!(psg && psg.trick && P && P.x < -14.2); }
+  function ptcPet(){
+    const T = psg && psg.trick; if (!T) return TrickContestRules.ptcStarter();
+    const list = T.pets || [];
+    return list.length ? list[(T.pick | 0) % list.length] : TrickContestRules.ptcStarter();
+  }
+  function ptcPad(on){
+    const el = document.getElementById('ptcPad');
+    if (el){ if (on) el.classList.add('show'); else el.classList.remove('show'); }
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.toggle('ptcon', !!on); } catch (e){}
+    const T = psg && psg.trick;
+    if (T && T.gateLab) T.gateLab.visible = !on;
+  }
+  function ptcPaint(){
+    const T = psg && psg.trick, TR = TrickContestRules;
+    if (!T || !TR) return;
+    const prompt = document.getElementById('ptcPrompt');
+    const p = TR.ptcPrompt(T.run);
+    if (prompt){
+      if (p){
+        const hit = Math.round((0.5 - Math.abs(p.u - 0.5)) * 200);
+        prompt.innerHTML = '<b>' + p.trick.emoji + ' ' + p.trick.name + '</b>  ·  ' + (p.step + 1) + '/' + p.total + (p.combo ? ('  ·  🔥 ' + p.combo) : '') + '<i style="width:' + Math.max(8, hit) + '%"></i>';
+        prompt.classList.add('show');
+      } else prompt.classList.remove('show');
+    }
+  }
+  function ptcScores(judged){
+    const T = psg && psg.trick; if (!T) return;
+    (T.scoreLabs || []).forEach(l => { try { if (l && l.parent) l.parent.remove(l); } catch (e){} });
+    T.scoreLabs = [];
+    if (!judged) return;
+    judged.judges.forEach((j, i) => {
+      const J = T.judges[i]; if (!J) return;
+      const l = t297Lab('⭐ ' + j.score, J.x + 1.0, 2.6, J.z, 'rgba(255,170,40,.95)');
+      if (l){ l.scale.multiplyScalar(0.55); t297Keep(psg, l); T.scoreLabs.push(l); }
+    });
+    const rl = t297Lab(judged.ribbon.emoji + ' ' + judged.ribbon.name, PTC_STAGE.x, 2.4, PTC_STAGE.z, 'rgba(255,111,181,.95)');
+    if (rl){ rl.scale.multiplyScalar(0.7); t297Keep(psg, rl); T.scoreLabs.push(rl); }
+  }
+  function ptcAct(){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    if (T.run && T.run.on){ ptcHitCurrent(); return true; }
+    if (!ptcZone()) return false;
+    const TR = TrickContestRules;
+    if (t297Near(PTC_GATE.x, PTC_GATE.z, 2.1)){
+      if (!T.pets.length){ banner('🐰 Stage Pal will perform with you today — bring a pal from Adopt a Pet next time!'); return true; }
+      T.pick = ((T.pick | 0) + 1) % T.pets.length;
+      const pet = ptcPet();
+      psg.pet = pet;
+      try { psAttachPet(); } catch (e){}
+      banner('🐾 ' + TR.ptcPetName(pet) + ' is ready for the Trick Contest!');
+      return true;
+    }
+    if (t297Near(PTC_STAGE.x, PTC_STAGE.z, 3.2)){
+      const pet = ptcPet();
+      const r = TR.ptcStart(T.run, pet, Date.now());
+      if (!r.ok){ banner('The judges are getting ready…'); return true; }
+      psg.pet = pet;
+      T.pose = null; T.poseT = 0; T.flash = 0;
+      ptcScores(null);
+      ptcPad(true);
+      ptcPaint();
+      banner('🌟 Showtime! ' + TR.ptcPetName(pet) + ' — hit ' + r.trick.emoji + ' ' + r.trick.name + ' when the beat is in the middle!');
+      t297Hud('Hit ' + r.trick.emoji + ' ' + r.trick.name + ' in time!', r.trick.emoji + ' ' + r.trick.name);
+      return true;
+    }
+    banner('🌟 Pick a pal at the gate, then walk onto the spotlight to start the Trick Contest!');
+    return true;
+  }
+  function ptcHitCurrent(id){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    if (!T.run || !T.run.on) return false;
+    const TR = TrickContestRules;
+    const r = TR.ptcHit(T.run, id);
+    if (!r.ok) return false;
+    T.pose = r.hit.id; T.poseT = 0; T.flash = 0.35;
+    const word = r.hit.tag === 'perfect' ? 'Perfect!' : r.hit.tag === 'great' ? 'Great!' : r.hit.tag === 'good' ? 'Nice!' : r.hit.tag === 'oops' ? 'Almost — that was a different trick!' : 'A little early!';
+    if (r.done){
+      ptcFinish();
+    } else {
+      banner((r.trick ? r.trick.emoji : '✨') + ' ' + word + (r.combo > 1 ? ('  🔥 combo ' + r.combo) : '') + (r.next ? ('  ·  Next: ' + r.next.emoji + ' ' + r.next.name) : ''));
+      t297Hud('Next: ' + (r.next ? (r.next.emoji + ' ' + r.next.name) : 'Judges!'), r.next ? (r.next.emoji + ' ' + r.next.name) : '🌟');
+    }
+    ptcPaint();
+    return true;
+  }
+  function ptcFinish(){
+    const T = psg && psg.trick, TR = TrickContestRules; if (!T || !TR) return;
+    const judged = TR.ptcJudge(T.run);
+    const rec = TR.ptcRecord(T.sv, T.run, judged, Date.now());
+    ptcPad(false);
+    if (judged.ok) ptcScores(judged);
+    if (rec.ok){
+      T.sv = rec.state; t297Save(TR.PTC_KEY, T.sv);
+      const head = rec.ribbon.emoji + ' ' + rec.ribbon.name + ' · ' + rec.score + '/10';
+      if (rec.coins) t297Pay(rec.coins, head);
+      else banner(head + (rec.capped ? '  The judges have handed out the contest coins for today — come back tomorrow!' : ''));
+    } else if (judged.ok){
+      banner(judged.ribbon.emoji + ' ' + judged.ribbon.name + ' · ' + judged.score + '/10');
+    }
+    judged.judges.forEach(j => { try { banner(j.line); } catch (e){} });
+    if (judged.judges[0]) banner(judged.judges.map(j => j.emoji + ' ' + j.score).join('   ') + '  ·  ' + (judged.ribbon ? judged.ribbon.emoji : ''));
+    t297Hud('Walk back onto the spotlight to try again!', '🌟 Again');
+  }
+  function ptcDrive(dt){
+    const T = psg && psg.trick; if (!T) return;
+    psAttachPet();
+    const M = psPetMesh();
+    if (!M || !M.g) return;
+    const pet = ptcPet();
+    const onStage = !!(T.run && (T.run.on || T.pose));
+    const x = onStage ? PTC_STAGE.x : (P.x - 1.2), z = onStage ? PTC_STAGE.z : (P.z + 0.2);
+    if (T.pose && TrickContestRules.ptcPose){
+      T.poseT = (T.poseT || 0) + dt;
+      const pose = TrickContestRules.ptcPose(T.pose, T.poseT, 1.05);
+      M.g.position.set(x, pose.hop || 0, z);
+      M.g.rotation.y = pose.yaw || 0;
+      if (typeof animPet === 'function') animPet(M, pose.act, 0, dt, T.poseT);
+      if (pose.roll){ if (M.inner) M.inner.rotation.z = pose.roll; else M.g.rotation.z = pose.roll; }
+      if (pose.pitch){ if (M.inner) M.inner.rotation.x = pose.pitch; else M.g.rotation.x = pose.pitch; }
+      if (T.poseT > 1.05) T.pose = null;
+      psg.holdFollow = true; if (typeof pf !== 'undefined' && pf) pf.holdFollow = true;
+      return;
+    }
+    psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
+    if (psg.useFollow) return;
+    M.g.position.set(x, 0, z);
+    if (typeof animPet === 'function') animPet(M, 0, 0, dt, (typeof worldT !== 'undefined' ? worldT : 0));
+  }
+  function ptcUpdate(dt){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    const running = !!(T.run && T.run.on);
+    if (!running && !ptcZone()) { ptcPad(false); return false; }
+    if (running){
+      const before = T.run.step;
+      TrickContestRules.ptcTick(T.run, dt);
+      if (T.run.done){ ptcFinish(); }
+      else if ((T.run.step | 0) !== before){
+        const p = TrickContestRules.ptcPrompt(T.run);
+        if (p){ banner('Next: ' + p.trick.emoji + ' ' + p.trick.name); t297Hud('Hit ' + p.trick.emoji + ' ' + p.trick.name + ' in time!', p.trick.emoji + ' ' + p.trick.name); }
+      }
+      ptcPaint();
+      ptcPad(true);
+    } else {
+      const pet = ptcPet();
+      if (t297Near(PTC_GATE.x, PTC_GATE.z, 2.1)) t297Hud('Pick who will perform: ' + TrickContestRules.ptcPetName(pet), '🐾 Next pal');
+      else if (t297Near(PTC_STAGE.x, PTC_STAGE.z, 3.2)) t297Hud('Start the Trick Contest with ' + TrickContestRules.ptcPetName(pet) + '!', '🌟 Start');
+      else t297Hud('🌟 Trick Contest: pick a pal, then walk onto the spotlight.', '');
+    }
+    ptcDrive(dt);
+    return true;
+  }
+  if (typeof window !== 'undefined') window.ptcDebug = {
+    state(){ const T = psg && psg.trick; return T ? {pick:T.pick, pets:(T.pets||[]).map(p => p.n || p.name), on:!!(T.run&&T.run.on), step:T.run&&T.run.step, done:!!(T.run&&T.run.done), sv:T.sv} : null; },
+    go(where){ const t = {gate: PTC_GATE, stage: PTC_STAGE}[where] || PTC_STAGE; if (P){ P.x = t.x; P.z = t.z + (where === 'gate' ? 1.1 : 0); P.y = 0.5; P.vx = P.vz = 0; } if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI / 2; cam.pitch = 0.28; cam.dist = 11; } },
+    start(){ if (P){ P.x = PTC_STAGE.x; P.z = PTC_STAGE.z; P.y = 0.5; } ptcAct(); },
+    hit(id){ ptcHitCurrent(id); },
+    arm(){ const T = psg && psg.trick; if (T && T.run && T.run.on) T.run.beat = TrickContestRules.PTC_BEAT * 0.5; },
+    perfect(){ const T = psg && psg.trick; if (!T || !T.run || !T.run.on) return; T.run.beat = TrickContestRules.PTC_BEAT * 0.5; ptcHitCurrent(TrickContestRules.ptcPrompt(T.run).trick.id); },
+    finish(){ const T = psg && psg.trick; if (!T) return; while (T.run && T.run.on && !T.run.done){ T.run.beat = TrickContestRules.PTC_BEAT * 0.5; ptcHitCurrent(TrickContestRules.ptcPrompt(T.run).trick.id); } return T.sv; }
+  };
+
   function pshowKey(e){
     if (!psg || e.repeat) return false;
     if (t297EatOverlayKey(e)) return true;
+    if (psg.trick && psg.trick.run && psg.trick.run.on){
+      if (e.code && /^Digit[1-6]$/.test(e.code)){ const t = TrickContestRules.PTC_TRICKS[+e.code.slice(-1) - 1]; if (t) ptcHitCurrent(t.id); return true; }
+      if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ ptcHitCurrent(); return true; }
+    }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ pshowAct(); return true; }
     if (e.code && /^Digit[1-9]$/.test(e.code) && psg.show && mp.on){ psCastVote(+e.code.slice(-1)); return true; }
     return false;
   }
-  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
 
   /* ===== Treasure Trail ===== */
   function buildHunt(){
