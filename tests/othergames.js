@@ -214,3 +214,66 @@ test('the Pixel Art Maker thumbnail drawer runs without a DOM', () => {
   assert.ok(calls.length >= 1);
 });
 
+
+test('the list includes Comic Strip Maker hosted under comic-maker/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'comic-maker');
+  assert.ok(g);
+  assert.equal(g.name, 'Comic Strip Maker');
+  assert.equal(OG.otherGameHref(g), 'comic-maker/');
+  const game = fs.readFileSync(path.join(ROOT, 'comic-maker/index.html'), 'utf8');
+  assert.match(game, /<title>Comic Strip Maker<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /comicMakerV1/);
+  assert.match(game, /getGamepads/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+});
+
+test('the Comic Strip Maker thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}, set textBaseline(v){}
+  };
+  OG.drawComicMakerThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'comic-maker'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
+
+test('the list includes Boba & Bakery hosted under boba-bakery/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'boba-bakery');
+  assert.ok(g);
+  assert.equal(g.name, 'Boba & Bakery');
+  assert.equal(g.emoji, '🧋');
+  assert.match(g.tag, /boba|bakery|treat|cafe|rush/i);
+  assert.equal(OG.otherGameHref(g), 'boba-bakery/');
+  const game = fs.readFileSync(path.join(ROOT, 'boba-bakery/index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(ROOT, 'boba-bakery/engine.js'), 'utf8');
+  assert.ok(game.includes(engine.replace(/\n$/, '')), 'engine.js is inlined in the game page');
+  assert.match(game, /<title>Boba &amp; Bakery<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /Milk Tea/);
+  assert.match(game, /bobaBakeryV1/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+  assert.doesNotMatch(html.slice(html.indexOf('const GAMES = ['), html.indexOf('\n];', html.indexOf('const GAMES = ['))), /boba-bakery/);
+});
+
+test('the Boba & Bakery thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, quadraticCurveTo(){}, arc(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawBobaBakeryThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'boba-bakery'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});

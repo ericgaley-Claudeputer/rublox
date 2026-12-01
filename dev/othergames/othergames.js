@@ -27,6 +27,20 @@
       emoji: '🎀',
       tag: 'Dress up cute pals and build a sticker scene — save it and download a PNG!',
       href: 'sticker-studio/'
+    },
+    {
+      id: 'comic-maker',
+      name: 'Comic Strip Maker',
+      emoji: '💬',
+      tag: 'Tell a story in pictures — draw, sticker, and add speech bubbles in every panel!',
+      href: 'comic-maker/'
+    },
+    {
+      id: 'boba-bakery',
+      name: 'Boba & Bakery',
+      emoji: '🧋',
+      tag: 'Serve cute pals cozy boba and baked treats — play chill or rush for a high score!',
+      href: 'boba-bakery/'
     }
   ];
   function otherGameHref(g){
@@ -244,10 +258,84 @@
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(w * 0.34, 34, 10, 0, 7); ctx.arc(w * 0.34 + 10, 36, 8, 0, 7); ctx.fill();
   }
+
+  function drawComicMakerThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    ctx.fillStyle = '#f4efe4'; ctx.fillRect(0, 0, w, h);
+    // title banner
+    ctx.fillStyle = '#111'; ctx.fillRect(10, 8, w - 20, 28);
+    ctx.fillStyle = '#ffd60a'; ctx.fillRect(13, 11, w - 26, 22);
+    ctx.fillStyle = '#111'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('MY COMIC', w / 2, 22);
+    const gap = 8, cols = 3, pw = (w - 20 - gap * 2) / 3, ph = h - 48;
+    const bgs = ['#7ad7ff', '#ffd3e8', '#141a3a'];
+    for (let i = 0; i < 3; i++){
+      const x = 10 + i * (pw + gap), y = 42;
+      ctx.fillStyle = bgs[i]; ctx.fillRect(x, y, pw, ph);
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.strokeRect(x, y, pw, ph);
+    }
+    // girl
+    ctx.fillStyle = '#ffe0c2'; ctx.beginPath(); ctx.arc(10 + pw * 0.5, 42 + ph * 0.45, 12, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff6fb5'; ctx.fillRect(10 + pw * 0.5 - 8, 42 + ph * 0.52, 16, 16);
+    // cat
+    const cx = 10 + pw + gap + pw * 0.5, cy = 42 + ph * 0.48;
+    ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 10, cy - 6); ctx.lineTo(cx - 5, cy - 16); ctx.lineTo(cx - 1, cy - 5); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + 10, cy - 6); ctx.lineTo(cx + 5, cy - 16); ctx.lineTo(cx + 1, cy - 5); ctx.fill();
+    // speech
+    const sx = 10 + 2 * (pw + gap) + pw * 0.5, sy = 42 + ph * 0.38;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(sx, sy, 22, 12, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.font = 'bold 10px sans-serif'; ctx.fillText('POW!', sx, sy);
+  }
+  function drawBobaBakeryThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#ffd6e8'); sky.addColorStop(0.5, '#fff0c9'); sky.addColorStop(1, '#c9f0ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // wall + counter
+    ctx.fillStyle = '#ffe5d9'; ctx.fillRect(0, 0, w, h * 0.62);
+    ctx.fillStyle = '#d4a373'; ctx.fillRect(0, h * 0.68, w, h * 0.32);
+    ctx.fillStyle = '#b08968'; ctx.fillRect(0, h * 0.68, w, 10);
+    // window
+    ctx.fillStyle = '#bde0fe'; ctx.fillRect(16, 16, 56, 44);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(16, 16, 56, 44);
+    // fairy lights
+    ctx.strokeStyle = '#5d3a4a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(10, 12); ctx.quadraticCurveTo(w / 2, 28, w - 10, 12); ctx.stroke();
+    ['#ff6b6b','#ffd60a','#6bcb77','#4d96ff','#c77dff'].forEach((c, i) => {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(20 + i * (w - 40) / 4, 16 + (i % 2) * 6, 4, 0, 7); ctx.fill();
+    });
+    // customer chick
+    ctx.fillStyle = '#ffd93d';
+    ctx.beginPath(); ctx.arc(w * 0.28, h * 0.58, 18, 0, 7); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(w * 0.28 - 6, h * 0.56, 2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * 0.28 + 6, h * 0.56, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff9f1c';
+    ctx.beginPath(); ctx.moveTo(w * 0.28 + 16, h * 0.58); ctx.lineTo(w * 0.28 + 26, h * 0.6); ctx.lineTo(w * 0.28 + 16, h * 0.64); ctx.closePath(); ctx.fill();
+    // boba cup
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    ctx.beginPath(); ctx.moveTo(w * 0.62 - 14, h * 0.42); ctx.lineTo(w * 0.62 + 14, h * 0.42); ctx.lineTo(w * 0.62 + 11, h * 0.68); ctx.lineTo(w * 0.62 - 11, h * 0.68); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c0894f';
+    ctx.beginPath(); ctx.moveTo(w * 0.62 - 12, h * 0.5); ctx.lineTo(w * 0.62 + 12, h * 0.5); ctx.lineTo(w * 0.62 + 10, h * 0.66); ctx.lineTo(w * 0.62 - 10, h * 0.66); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3d2a1f';
+    ctx.beginPath(); ctx.arc(w * 0.62 - 4, h * 0.6, 3, 0, 7); ctx.arc(w * 0.62 + 4, h * 0.62, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(w * 0.62 + 6, h * 0.34, 3, 22);
+    // cupcake
+    ctx.fillStyle = '#c0894f';
+    ctx.beginPath(); ctx.moveTo(w * 0.82 - 12, h * 0.56); ctx.lineTo(w * 0.82 + 12, h * 0.56); ctx.lineTo(w * 0.82 + 8, h * 0.7); ctx.lineTo(w * 0.82 - 8, h * 0.7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff8fab';
+    ctx.beginPath(); ctx.arc(w * 0.82 - 6, h * 0.52, 7, 0, 7); ctx.arc(w * 0.82, h * 0.48, 8, 0, 7); ctx.arc(w * 0.82 + 6, h * 0.52, 7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); ctx.arc(w * 0.82, h * 0.42, 4, 0, 7); ctx.fill();
+  }
   function drawOtherGameThumb(g, ctx, w, h){
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
     if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
     if (g && g.id === 'pixel-art-maker') return drawPixelArtThumb(ctx, w, h);
+    if (g && g.id === 'boba-bakery') return drawBobaBakeryThumb(ctx, w, h);
+    if (g && g.id === 'comic-maker') return drawComicMakerThumb(ctx, w, h);
     if (g && g.id === 'rublox') return drawRubloxThumb(ctx, w, h);
     return drawSwirlPaintThumb(ctx, w, h);
   }
@@ -394,6 +482,35 @@
     } catch (e){}
     return 0;
   }
+  function tessaComicCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'comicMakerV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !Array.isArray(raw.comics)) return 0;
+      return raw.comics.length;
+    } catch (e){}
+    return 0;
+  }
+  function tessaBobaOrderCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'bobaBakeryV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1) return 0;
+      const n = +raw.ordersServed;
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (e){}
+    return 0;
+  }
+  function tessaBobaStarCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'bobaBakeryV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1) return 0;
+      const n = +raw.starsEarned || +raw.stars;
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (e){}
+    return 0;
+  }
   function tessaCountsFromStore(store){
     const counts = {
       coins: tessaCoinCount(store),
@@ -401,6 +518,9 @@
       bossa: tessaBossaLoopCount(store),
       pixel: tessaPixelArtCount(store),
       sticker: tessaStickerSceneCount(store),
+      comic: tessaComicCount(store),
+      bobaOrders: tessaBobaOrderCount(store),
+      bobaStars: tessaBobaStarCount(store),
       swirl: null
     };
     if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
@@ -454,6 +574,13 @@
     } else if (g && g.id === 'sticker-studio'){
       if (counts.sticker > 0) bits.push('<span class="tcbadge">🎀 ' + counts.sticker + ' scene' + (counts.sticker === 1 ? '' : 's') + '</span>');
       else if (counts.sticker === 0) bits.push('<span class="tcbadge tcbadge-empty">🎀 Make a scene!</span>');
+    } else if (g && g.id === 'comic-maker'){
+      if (counts.comic > 0) bits.push('<span class="tcbadge">💬 ' + counts.comic + ' comic' + (counts.comic === 1 ? '' : 's') + '</span>');
+      else if (counts.comic === 0) bits.push('<span class="tcbadge tcbadge-empty">💬 Make a comic!</span>');
+    } else if (g && g.id === 'boba-bakery'){
+      if (counts.bobaOrders > 0) bits.push('<span class="tcbadge">🧋 ' + counts.bobaOrders + ' order' + (counts.bobaOrders === 1 ? '' : 's') + '</span>');
+      else if (counts.bobaStars > 0) bits.push('<span class="tcbadge">⭐ ' + counts.bobaStars + ' star' + (counts.bobaStars === 1 ? '' : 's') + '</span>');
+      else bits.push('<span class="tcbadge tcbadge-empty">🧋 Open your cafe!</span>');
     }
     return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
   }
@@ -830,8 +957,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaBadgeHtml, tessaCountsFromStore,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaBadgeHtml, tessaCountsFromStore,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild

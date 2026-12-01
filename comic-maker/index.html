@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Comic Strip Maker</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(160deg, #ffd36b, #ff8fab 55%, #7ad7ff);
+    color: #222;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    height: 100vh; height: 100dvh;
+  }
+  header, #tools, #stickers, #textBar, #panelBar {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  }
+  header {
+    background: linear-gradient(90deg, #ff4d5e, #ff9f1c);
+    color: #fff;
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    position: relative; z-index: 20;
+  }
+  header h1 { margin: 0 6px 0 0; font-size: 22px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; flex-shrink: 0; }
+  .hint { margin: 0; font-size: 12px; opacity: .95; white-space: nowrap; }
+  a.rubloxBack {
+    text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    background: #fff; color: #333; font: inherit; font-size: 15px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; box-shadow: 0 3px 0 #0003;
+    min-height: 44px; flex-shrink: 0;
+  }
+  a.rubloxBack:hover { transform: translateY(-2px); }
+  #tools, #stickers, #textBar, #panelBar {
+    background: #fff8;
+    padding: 8px 10px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  #panelBar { padding-bottom: max(8px, env(safe-area-inset-bottom)); background: #fff9; }
+  .tool, button, #layouts button {
+    border: none; border-radius: 14px; padding: 7px 10px; font-size: 15px;
+    font-family: inherit; cursor: pointer; background: #fff; color: #333;
+    box-shadow: 0 3px 0 #0003; min-height: 44px; min-width: 44px; flex-shrink: 0; white-space: nowrap;
+  }
+  .tool.active, #layouts button.active, #panelBar button.active, .sw.active, .bgBtn.active { background: #ffd60a; transform: translateY(2px); box-shadow: 0 1px 0 #0003; }
+  .sep { width: 2px; align-self: stretch; background: #0002; border-radius: 2px; flex-shrink: 0; }
+  #layouts { display: flex; gap: 6px; flex-shrink: 0; }
+  .sw, .bgBtn {
+    width: 34px; height: 34px; min-width: 34px; min-height: 34px; border-radius: 50%;
+    border: 3px solid #fff; cursor: pointer; box-shadow: 0 2px 0 #0003; flex-shrink: 0; padding: 0;
+  }
+  .bgBtn { width: auto; min-width: 44px; height: 36px; border-radius: 12px; padding: 0 8px; font-size: 13px; font-weight: 800; }
+  .sw[data-c="#ffffff"] { box-shadow: inset 0 0 0 1px #bbb, 0 2px 0 #0003; }
+  label.size { display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+  label.size input { width: 90px; }
+  #textBar input {
+    font-family: inherit; font-size: 16px; border: 3px solid #7b2ff7; border-radius: 12px;
+    padding: 8px 10px; min-width: 160px; min-height: 44px; flex: 1;
+  }
+  #stage { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+  #page { touch-action: none; cursor: crosshair; background: #fff; border-radius: 12px; box-shadow: 0 8px 22px #0003; max-width: 100%; max-height: 100%; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #333; color: #fff;
+    padding: 10px 18px; border-radius: 18px; font-size: 16px; z-index: 50; display: none; }
+  #gallery { display: none; position: fixed; inset: 0; background: #0007; z-index: 40; align-items: center; justify-content: center;
+    padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  #gallery.open { display: flex; }
+  #gallery .box { background: #fff; color: #333; border-radius: 22px; padding: 16px 18px; max-width: min(620px, 100%);
+    width: 100%; max-height: min(80vh, 80dvh); overflow: auto; box-shadow: 0 8px 24px #0005; }
+  #gallery h3 { margin: 0 0 10px; }
+  #galleryList { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  #galleryList .card { width: 140px; text-align: center; }
+  #galleryList canvas { width: 128px; height: 96px; display: block; margin: 0 auto 6px; border-radius: 8px; box-shadow: 0 2px 0 #0002; background: #fff; }
+  @media (max-width: 700px), (max-height: 700px) {
+    header h1 { font-size: 18px; }
+    a.rubloxBack { padding: 6px 9px; font-size: 13px; }
+    .hint { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    header, #tools, #stickers, #textBar, #panelBar { padding-top: 4px; padding-bottom: 4px; }
+    .tool, button, #layouts button { min-height: 36px; padding: 5px 8px; font-size: 13px; }
+    a.rubloxBack { min-height: 36px; }
+    #textBar input { min-height: 36px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="rubloxBack" href="../" id="homeLink">🏠 Tessa's Home</a>
+  <h1>💬 Comic Strip Maker</h1>
+  <div id="layouts"></div>
+  <button type="button" class="tool" id="saveBtn">💾 Save</button>
+  <button type="button" class="tool" id="galleryBtn">📚 Gallery</button>
+  <button type="button" class="tool" id="downloadBtn">⬇️ PNG</button>
+  <p class="hint">LB/RB panels · D-pad moves · A adds/selects · B goes home</p>
+</header>
+<div id="tools">
+  <button type="button" class="tool active" data-tool="draw" id="drawBtn">✏️ Draw</button>
+  <button type="button" class="tool" data-tool="eraser" id="eraserBtn">🧼 Eraser</button>
+  <label class="size">Brush <input id="brush" type="range" min="2" max="18" value="6"> <span id="brushVal">6</span></label>
+  <div id="colors" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+  <button type="button" class="tool" id="undoBtn">↶ Undo</button>
+  <span class="sep"></span>
+  <div id="bgs" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+  <span class="sep"></span>
+  <button type="button" class="tool" data-bubble="speech" id="speechBtn">💬 Speech</button>
+  <button type="button" class="tool" data-bubble="thought" id="thoughtBtn">💭 Thought</button>
+  <button type="button" class="tool" data-bubble="caption" id="captionBtn">▢ Caption</button>
+</div>
+<div id="stickers"></div>
+<div id="textBar">
+  <span id="editLabel">Title</span>
+  <input id="editText" type="text" maxlength="80" placeholder="Type here!" aria-label="Edit text">
+  <button type="button" class="tool" id="delItem">🗑️ Delete</button>
+</div>
+<div id="stage"><canvas id="page" width="1000" height="560"></canvas></div>
+<div id="panelBar"></div>
+<div id="gallery"><div class="box">
+  <h3>📚 Saved comics</h3>
+  <p>Tap a comic to load it. Nothing is required — this list lives only on this device.</p>
+  <div id="galleryList"></div>
+  <button type="button" class="tool" id="galleryClose">Close</button>
+</div></div>
+<div id="toast"></div>
+<script>
+// ----- BEGIN COMIC_MAKER -----
+const COMIC_LAYOUTS = [
+  { id: '2', name: '2-panel', count: 2, cols: 2, rows: 1 },
+  { id: '3', name: '3-panel strip', count: 3, cols: 3, rows: 1 },
+  { id: '4', name: '4-panel grid', count: 4, cols: 2, rows: 2 },
+  { id: '6', name: '6-panel page', count: 6, cols: 2, rows: 3 }
+];
+const COMIC_BACKGROUNDS = [
+  { id: 'sky', name: 'Sky' },
+  { id: 'meadow', name: 'Meadow' },
+  { id: 'bedroom', name: 'Bedroom' },
+  { id: 'space', name: 'Space' },
+  { id: 'sunset', name: 'Sunset' },
+  { id: 'halftone', name: 'Comic Halftone' },
+  { id: 'white', name: 'Plain White' }
+];
+const COMIC_STICKERS = [
+  { id: 'girl', name: 'Cute girl' },
+  { id: 'cat', name: 'Cat' },
+  { id: 'bunny', name: 'Bunny' },
+  { id: 'dog', name: 'Dog' },
+  { id: 'sparkles', name: 'Sparkles' },
+  { id: 'pow', name: 'POW!' },
+  { id: 'yay', name: 'YAY!' },
+  { id: 'whoa', name: 'WHOA!' },
+  { id: 'zap', name: 'ZAP!' },
+  { id: 'smile', name: ':3' }
+];
+const COMIC_BUBBLES = [
+  { id: 'speech', name: 'Speech', text: 'Hi!' },
+  { id: 'thought', name: 'Thought', text: 'Hmm...' },
+  { id: 'caption', name: 'Caption', text: 'Meanwhile...' }
+];
+const COMIC_STORAGE_KEY = 'comicMakerV1';
+const COMIC_EXPORT_SCALE = 2;
+const COMIC_COLORS = ['#000000','#ffffff','#ff4d6d','#ff9f1c','#ffd60a','#70e000','#00b4d8','#4361ee','#7b2ff7','#f72585','#8d5524','#22223b'];
+
+function comicLayout(id) {
+  return COMIC_LAYOUTS.find(l => l.id === String(id)) || COMIC_LAYOUTS[1];
+}
+function comicPageSize(id) {
+  const map = { '2': [1000, 560], '3': [1100, 500], '4': [900, 920], '6': [800, 1140] };
+  const p = map[String(id)] || map['3'];
+  return { w: p[0], h: p[1], titleH: 88 };
+}
+function comicPanelRects(id, W, H, titleH) {
+  const lay = comicLayout(id);
+  const gap = 12;
+  const cols = lay.cols, rows = lay.rows;
+  const bodyH = H - titleH;
+  const pw = (W - gap * (cols + 1)) / cols;
+  const ph = (bodyH - gap * (rows + 1)) / rows;
+  const rects = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    rects.push({ x: gap + c * (pw + gap), y: titleH + gap + r * (ph + gap), w: pw, h: ph });
+  }
+  return rects;
+}
+function comicTitleRect(W, titleH) { return { x: 12, y: 8, w: W - 24, h: titleH - 12 }; }
+function comicBlankPanel() { return { bg: 'white', strokes: [], stickers: [], bubbles: [] }; }
+function comicNew(layout) {
+  const lay = comicLayout(layout || '3');
+  return { id: null, title: 'My Comic', layout: lay.id, panels: Array.from({ length: lay.count }, comicBlankPanel) };
+}
+function comicClonePanel(p) {
+  return {
+    bg: p.bg,
+    strokes: (p.strokes || []).map(s => ({ color: s.color, size: s.size, eraser: !!s.eraser, points: (s.points || []).map(q => ({ x: q.x, y: q.y })) })),
+    stickers: (p.stickers || []).map(s => ({ id: s.id, x: s.x, y: s.y, s: s.s })),
+    bubbles: (p.bubbles || []).map(b => ({ type: b.type, x: b.x, y: b.y, w: b.w, h: b.h, text: b.text }))
+  };
+}
+function comicClone(c) {
+  return { id: c.id, title: c.title, layout: c.layout, panels: (c.panels || []).map(comicClonePanel), when: c.when };
+}
+function comicResizeLayout(comic, layout) {
+  const lay = comicLayout(layout);
+  const next = comicClone(comic);
+  next.layout = lay.id;
+  const panels = next.panels.slice(0, lay.count);
+  while (panels.length < lay.count) panels.push(comicBlankPanel());
+  next.panels = panels;
+  return next;
+}
+function comicValid(c) {
+  if (!c || !comicLayout(c.layout) || !Array.isArray(c.panels)) return false;
+  const n = comicLayout(c.layout).count;
+  if (c.panels.length !== n) return false;
+  return c.panels.every(p => p && typeof p.bg === 'string' && Array.isArray(p.strokes) && Array.isArray(p.stickers) && Array.isArray(p.bubbles));
+}
+function comicParseStore(raw) {
+  let data = raw;
+  if (typeof raw === 'string') { try { data = JSON.parse(raw); } catch (e) { return { v: 1, comics: [] }; } }
+  if (!data || data.v !== 1 || !Array.isArray(data.comics)) return { v: 1, comics: [] };
+  return { v: 1, comics: data.comics.filter(comicValid) };
+}
+function comicCount(raw) { return comicParseStore(raw).comics.length; }
+function comicHitPanel(rects, x, y) {
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h) return i;
+  }
+  return -1;
+}
+function comicLocal(rect, x, y) { return { x: (x - rect.x) / rect.w, y: (y - rect.y) / rect.h }; }
+function comicWorld(rect, p) { return { x: rect.x + p.x * rect.w, y: rect.y + p.y * rect.h }; }
+function comicHitBubble(panel, lx, ly) {
+  const list = panel.bubbles || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const b = list[i];
+    const hw = (b.w || 0.36) / 2, hh = (b.h || 0.22) / 2;
+    if (Math.abs(lx - b.x) <= hw && Math.abs(ly - b.y) <= hh) return i;
+  }
+  return -1;
+}
+function comicHitSticker(panel, lx, ly) {
+  const list = panel.stickers || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const s = list[i], r = (s.s || 0.22) * 0.6;
+    if (Math.hypot(lx - s.x, ly - s.y) <= r) return i;
+  }
+  return -1;
+}
+function comicDrawBackground(g, id, w, h) {
+  if (id === 'sky') {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#7ad7ff'); gr.addColorStop(1, '#d6f0ff');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(w * 0.82, h * 0.2, Math.min(w, h) * 0.12, 0, 7); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(w * 0.22, h * 0.22, 16, 0, 7); g.arc(w * 0.28, h * 0.2, 20, 0, 7); g.arc(w * 0.34, h * 0.23, 14, 0, 7); g.fill();
+    return;
+  }
+  if (id === 'meadow') {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#9be7ff'); gr.addColorStop(0.55, '#b8f0a8'); gr.addColorStop(1, '#5fd068');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#49b85a'; g.beginPath(); g.ellipse(w * 0.5, h * 1.05, w * 0.7, h * 0.45, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(w * 0.16, h * 0.18, 16, 0, 7); g.fill();
+    ['#ff4d6d','#ffd60a','#7b2ff7','#fff'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(20 + i * (w - 40) / 3, h * 0.78, 6, 0, 7); g.fill(); });
+    return;
+  }
+  if (id === 'bedroom') {
+    g.fillStyle = '#ffd3e8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#7cc6ff'; g.fillRect(w * 0.12, h * 0.12, w * 0.32, h * 0.32);
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(w * 0.12, h * 0.12, w * 0.32, h * 0.32);
+    g.fillStyle = '#7ad7ff'; g.fillRect(w * 0.12, h * 0.12, w * 0.32, h * 0.16);
+    g.fillStyle = '#fff'; g.fillRect(w * 0.4, h * 0.62, w * 0.5, h * 0.28);
+    g.fillStyle = '#c77dff'; g.fillRect(w * 0.4, h * 0.54, w * 0.5, 12);
+    g.fillStyle = '#8d5524'; g.fillRect(0, h * 0.9, w, h * 0.1);
+    return;
+  }
+  if (id === 'space') {
+    g.fillStyle = '#141a3a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff';
+    for (let i = 0; i < 18; i++) { g.beginPath(); g.arc((i * 47 + 13) % w, (i * 31 + 9) % (h * 0.85), 1.4 + (i % 3), 0, 7); g.fill(); }
+    g.fillStyle = '#c77dff'; g.beginPath(); g.arc(w * 0.78, h * 0.28, 18, 0, 7); g.fill();
+    g.fillStyle = '#ff9f1c'; g.beginPath(); g.arc(w * 0.22, h * 0.7, 10, 0, 7); g.fill();
+    return;
+  }
+  if (id === 'sunset') {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#7b2ff7'); gr.addColorStop(0.4, '#ff6fb5'); gr.addColorStop(1, '#ff9f1c');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(w * 0.5, h * 0.72, Math.min(w, h) * 0.16, 0, 7); g.fill();
+    g.fillStyle = '#3a2a5c'; g.fillRect(0, h * 0.82, w, h * 0.18);
+    return;
+  }
+  if (id === 'halftone') {
+    g.fillStyle = '#fff7e8'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(20,20,30,0.18)';
+    const step = 10;
+    for (let y = 0; y < h; y += step) for (let x = (y / step) % 2 === 0 ? 0 : step / 2; x < w; x += step) {
+      g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill();
+    }
+    return;
+  }
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+}
+function comicDrawSticker(g, id, x, y, size) {
+  const s = size || 40;
+  g.save(); g.translate(x, y); g.scale(s / 40, s / 40);
+  if (id === 'girl') {
+    g.fillStyle = '#8d5524'; g.beginPath(); g.arc(0, -6, 16, 0, 7); g.fill();
+    g.fillStyle = '#ffc2d1'; g.beginPath(); g.arc(-14, -2, 6, 0, 7); g.arc(14, -2, 6, 0, 7); g.fill();
+    g.fillStyle = '#ffe0c2'; g.beginPath(); g.arc(0, -4, 12, 0, 7); g.fill();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(-4, -5, 1.6, 0, 7); g.arc(4, -5, 1.6, 0, 7); g.fill();
+    g.strokeStyle = '#333'; g.lineWidth = 1.4; g.beginPath(); g.arc(0, -1, 4, 0.2, 2.8); g.stroke();
+    g.fillStyle = '#ff6fb5'; g.beginPath(); g.moveTo(-10, 8); g.lineTo(10, 8); g.lineTo(8, 22); g.lineTo(-8, 22); g.closePath(); g.fill();
+  } else if (id === 'cat') {
+    g.fillStyle = '#ff9f1c';
+    g.beginPath(); g.moveTo(-12, -8); g.lineTo(-6, -20); g.lineTo(-2, -6); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(12, -8); g.lineTo(6, -20); g.lineTo(2, -6); g.closePath(); g.fill();
+    g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(-5, -2, 1.8, 0, 7); g.arc(5, -2, 1.8, 0, 7); g.fill();
+    g.strokeStyle = '#333'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(-14, 2); g.lineTo(-22, 0); g.moveTo(-14, 5); g.lineTo(-22, 6); g.moveTo(14, 2); g.lineTo(22, 0); g.moveTo(14, 5); g.lineTo(22, 6); g.stroke();
+    g.fillStyle = '#ff4d6d'; g.beginPath(); g.moveTo(0, 2); g.lineTo(3, 6); g.lineTo(-3, 6); g.closePath(); g.fill();
+  } else if (id === 'bunny') {
+    g.fillStyle = '#ffe8f0';
+    g.beginPath(); g.ellipse(-7, -18, 5, 14, -0.2, 0, 7); g.ellipse(7, -18, 5, 14, 0.2, 0, 7); g.fill();
+    g.fillStyle = '#ffc2d1';
+    g.beginPath(); g.ellipse(-7, -18, 2.4, 8, -0.2, 0, 7); g.ellipse(7, -18, 2.4, 8, 0.2, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill();
+    g.strokeStyle = '#e0b8c4'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(-5, -2, 1.8, 0, 7); g.arc(5, -2, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#ff8fab'; g.beginPath(); g.arc(0, 4, 3, 0, 7); g.fill();
+  } else if (id === 'dog') {
+    g.fillStyle = '#e0a45a';
+    g.beginPath(); g.ellipse(-14, 2, 7, 10, 0.4, 0, 7); g.ellipse(14, 2, 7, 10, -0.4, 0, 7); g.fill();
+    g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 6, 7, 0, 7); g.fill();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(-5, -3, 1.8, 0, 7); g.arc(5, -3, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#8d5524'; g.beginPath(); g.arc(0, 2, 2.2, 0, 7); g.fill();
+  } else if (id === 'sparkles') {
+    const star = (sx, sy, r, c) => {
+      g.fillStyle = c; g.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + i * Math.PI * 0.8;
+        const x2 = sx + Math.cos(a) * r, y2 = sy + Math.sin(a) * r;
+        if (i === 0) g.moveTo(x2, y2); else g.lineTo(x2, y2);
+      }
+      g.closePath(); g.fill();
+    };
+    star(-8, -4, 10, '#ffd60a'); star(10, 6, 7, '#fff'); star(4, -12, 5, '#ff8fab');
+  } else {
+    const label = { pow: 'POW!', yay: 'YAY!', whoa: 'WHOA!', zap: 'ZAP!', smile: ':3' }[id] || String(id).toUpperCase();
+    const col = { pow: '#ff4d5e', yay: '#70e000', whoa: '#4361ee', zap: '#ffd60a', smile: '#ff8fab' }[id] || '#ff9f1c';
+    g.fillStyle = col;
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5, r = i % 2 ? 22 : 14;
+      const x2 = Math.cos(a) * r, y2 = Math.sin(a) * r;
+      if (i === 0) g.moveTo(x2, y2); else g.lineTo(x2, y2);
+    }
+    g.closePath(); g.fill();
+    g.strokeStyle = '#222'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#111'; g.font = 'bold 11px Comic Sans MS, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(label, 0, 1);
+  }
+  g.restore();
+}
+function comicDrawBubble(g, b, rect) {
+  const cx = rect.x + b.x * rect.w, cy = rect.y + b.y * rect.h;
+  const bw = (b.w || 0.4) * rect.w, bh = (b.h || 0.24) * rect.h;
+  const x = cx - bw / 2, y = cy - bh / 2, type = b.type || 'speech';
+  g.save();
+  if (type === 'caption') {
+    g.fillStyle = '#ffe566'; g.strokeStyle = '#222'; g.lineWidth = 3;
+    g.fillRect(x, y, bw, bh); g.strokeRect(x, y, bw, bh);
+  } else if (type === 'thought') {
+    g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy, bw / 2, bh / 2, 0, 0, 7); g.fill(); g.stroke();
+    [[cx - bw * 0.2, cy + bh * 0.62, 6], [cx - bw * 0.32, cy + bh * 0.82, 4]].forEach(p => {
+      g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.fill(); g.stroke();
+    });
+  } else {
+    g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy, bw / 2, bh / 2, 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath();
+    g.moveTo(cx - bw * 0.15, cy + bh * 0.35);
+    g.lineTo(cx - bw * 0.28, cy + bh * 0.72);
+    g.lineTo(cx + bw * 0.02, cy + bh * 0.38);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(cx - bw * 0.12, cy + bh * 0.28); g.lineTo(cx - bw * 0.2, cy + bh * 0.5); g.lineTo(cx + bw * 0.02, cy + bh * 0.32); g.fill();
+  }
+  g.fillStyle = '#111';
+  const fs = Math.max(10, Math.min(22, bh * 0.38));
+  g.font = 'bold ' + fs + 'px Comic Sans MS, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const text = String(b.text || '');
+  const maxW = bw - 10;
+  if (g.measureText(text).width <= maxW) g.fillText(text, cx, cy);
+  else {
+    const words = text.split(' ');
+    let line = '', lines = [];
+    words.forEach(w => {
+      const t = line ? line + ' ' + w : w;
+      if (g.measureText(t).width <= maxW) line = t;
+      else { if (line) lines.push(line); line = w; }
+    });
+    if (line) lines.push(line);
+    const mid = (lines.length - 1) * fs * 0.55;
+    lines.forEach((ln, i) => g.fillText(ln, cx, cy - mid + i * fs * 1.1));
+  }
+  g.restore();
+}
+function comicDrawStrokes(g, panel, rect) {
+  const strokeOne = (ctx, s, ox, oy) => {
+    const pts = s.points || [];
+    if (!pts.length) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.5, (s.size || 6) * rect.w / 180);
+    ctx.strokeStyle = s.eraser ? '#000' : (s.color || '#000');
+    if (s.eraser) ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = ox + p.x * rect.w, y = oy + p.y * rect.h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    if (pts.length === 1) {
+      const p = pts[0];
+      ctx.arc(ox + p.x * rect.w, oy + p.y * rect.h, ctx.lineWidth / 2, 0, 7);
+    }
+    ctx.stroke();
+    ctx.restore();
+  };
+  if (typeof document !== 'undefined' && document.createElement) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(rect.w));
+    c.height = Math.max(1, Math.ceil(rect.h));
+    const lg = c.getContext('2d');
+    (panel.strokes || []).forEach(s => strokeOne(lg, s, 0, 0));
+    g.drawImage(c, rect.x, rect.y);
+  } else {
+    (panel.strokes || []).forEach(s => { if (!s.eraser) strokeOne(g, s, rect.x, rect.y); });
+  }
+}
+function comicDrawPage(g, comic, W, H, opts) {
+  opts = opts || {};
+  const titleH = comicPageSize(comic.layout).titleH;
+  const rects = comicPanelRects(comic.layout, W, H, titleH);
+  g.fillStyle = '#f4efe4'; g.fillRect(0, 0, W, H);
+  const tr = comicTitleRect(W, titleH);
+  g.fillStyle = '#111'; g.fillRect(tr.x, tr.y, tr.w, tr.h);
+  g.fillStyle = '#ffd60a';
+  g.fillRect(tr.x + 4, tr.y + 4, tr.w - 8, tr.h - 8);
+  g.fillStyle = '#111';
+  g.font = 'bold ' + Math.max(18, tr.h * 0.45) + 'px Comic Sans MS, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(comic.title || 'My Comic', tr.x + tr.w / 2, tr.y + tr.h / 2 + 1);
+  if (opts.titleSelected) { g.strokeStyle = '#7b2ff7'; g.lineWidth = 4; g.strokeRect(tr.x + 2, tr.y + 2, tr.w - 4, tr.h - 4); }
+  comic.panels.forEach((panel, i) => {
+    const r = rects[i]; if (!r) return;
+    g.save();
+    g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
+    g.translate(r.x, r.y);
+    comicDrawBackground(g, panel.bg || 'white', r.w, r.h);
+    g.translate(-r.x, -r.y);
+    comicDrawStrokes(g, panel, r);
+    (panel.stickers || []).forEach(s => {
+      const p = comicWorld(r, s);
+      comicDrawSticker(g, s.id, p.x, p.y, (s.s || 0.28) * Math.min(r.w, r.h));
+    });
+    (panel.bubbles || []).forEach(b => comicDrawBubble(g, b, r));
+    g.restore();
+    g.lineWidth = opts.selected === i ? 6 : 4;
+    g.strokeStyle = opts.selected === i ? '#7b2ff7' : '#111';
+    g.strokeRect(r.x, r.y, r.w, r.h);
+  });
+  return rects;
+}
+function comicExportSize(comic, scale) {
+  scale = scale || COMIC_EXPORT_SCALE;
+  const sz = comicPageSize(comic.layout);
+  return { width: Math.round(sz.w * scale), height: Math.round(sz.h * scale), scale: scale, page: sz };
+}
+// ----- END COMIC_MAKER -----
+
+(function () {
+  const canvas = document.getElementById('page');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  let comic = comicNew('3');
+  let selected = 0;
+  let tool = 'draw';
+  let color = '#000000';
+  let brush = 6;
+  let selTitle = false;
+  let selBubble = -1, selSticker = -1;
+  let drawing = false;
+  let drag = null;
+  let cursor = { x: 0.5, y: 0.5 };
+  let undoStack = [];
+  let artId = null;
+
+  function panel() { return comic.panels[selected]; }
+  function pageSize() { return comicPageSize(comic.layout); }
+  function rectsFor(W, H) { const sz = pageSize(); return comicPanelRects(comic.layout, W || sz.w, H || sz.h, sz.titleH); }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 1800);
+  }
+  function snap() { return comicClone(Object.assign(comicClone(comic), { id: artId })); }
+  function pushUndo() { undoStack.push(snap()); if (undoStack.length > 40) undoStack.shift(); }
+  function undo() {
+    const s = undoStack.pop(); if (!s) return;
+    comic = s; if (selected >= comic.panels.length) selected = comic.panels.length - 1;
+    selBubble = selSticker = -1; draw(); syncUI();
+  }
+
+  function fit() {
+    const sz = pageSize();
+    const r = stage.getBoundingClientRect();
+    const availW = Math.max(80, r.width - 8), availH = Math.max(80, r.height - 8);
+    const scale = Math.min(availW / sz.w, availH / sz.h);
+    const cssW = Math.max(40, Math.floor(sz.w * scale)), cssH = Math.max(40, Math.floor(sz.h * scale));
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+    draw();
+  }
+  function viewScale() { return canvas.getBoundingClientRect().width / pageSize().w; }
+
+  function draw() {
+    const sz = pageSize();
+    const sx = canvas.width / sz.w, sy = canvas.height / sz.h;
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    const rects = comicDrawPage(ctx, comic, sz.w, sz.h, { selected: selected, titleSelected: selTitle });
+    if (selBubble >= 0) {
+      const b = panel().bubbles[selBubble], r = rects[selected];
+      if (b && r) { const p = comicWorld(r, b); ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.strokeRect(p.x - (b.w||0.36)*r.w/2, p.y - (b.h||0.22)*r.h/2, (b.w||0.36)*r.w, (b.h||0.22)*r.h); ctx.setLineDash([]); }
+    }
+    const r = rects[selected];
+    if (r) {
+      const p = comicWorld(r, cursor);
+      ctx.strokeStyle = '#7b2ff7'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 7); ctx.stroke();
+    }
+  }
+
+  function eventPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const sz = pageSize();
+    return { x: (e.clientX - r.left) * sz.w / r.width, y: (e.clientY - r.top) * sz.h / r.height };
+  }
+
+  function setSelected(i, keepItem) {
+    if (i < 0 || i >= comic.panels.length) return;
+    selected = i;
+    if (!keepItem) { selBubble = -1; selSticker = -1; selTitle = false; }
+    cursor = { x: 0.5, y: 0.5 };
+    draw(); syncUI();
+  }
+
+  function onDown(e) {
+    const pos = eventPos(e);
+    canvas.setPointerCapture(e.pointerId);
+    const sz = pageSize();
+    const tr = comicTitleRect(sz.w, sz.titleH);
+    if (pos.x >= tr.x && pos.y >= tr.y && pos.x <= tr.x + tr.w && pos.y <= tr.y + tr.h) {
+      selTitle = true; selBubble = selSticker = -1; drawing = false; drag = null; draw(); syncUI();
+      document.getElementById('editText').focus();
+      return;
+    }
+    const rects = rectsFor();
+    const hit = comicHitPanel(rects, pos.x, pos.y);
+    if (hit < 0) return;
+    if (hit !== selected) setSelected(hit);
+    const r = rects[selected];
+    const loc = comicLocal(r, pos.x, pos.y);
+    cursor = loc;
+    const bi = comicHitBubble(panel(), loc.x, loc.y);
+    const si = comicHitSticker(panel(), loc.x, loc.y);
+    if (tool === 'draw' || tool === 'eraser') {
+      if (bi < 0 && si < 0) {
+        pushUndo();
+        drawing = { eraser: tool === 'eraser', color, size: brush, points: [loc] };
+        panel().strokes.push(drawing);
+        selBubble = selSticker = -1; selTitle = false;
+        draw(); return;
+      }
+    }
+    if (bi >= 0) {
+      selBubble = bi; selSticker = -1; selTitle = false;
+      drag = { kind: 'bubble', i: bi, ox: loc.x - panel().bubbles[bi].x, oy: loc.y - panel().bubbles[bi].y };
+      syncUI(); draw(); return;
+    }
+    if (si >= 0) {
+      selSticker = si; selBubble = -1; selTitle = false;
+      drag = { kind: 'sticker', i: si, ox: loc.x - panel().stickers[si].x, oy: loc.y - panel().stickers[si].y };
+      syncUI(); draw(); return;
+    }
+    selBubble = selSticker = -1; selTitle = false; syncUI(); draw();
+  }
+  function onMove(e) {
+    const pos = eventPos(e);
+    const rects = rectsFor();
+    const r = rects[selected]; if (!r) return;
+    const loc = comicLocal(r, pos.x, pos.y);
+    cursor = { x: Math.max(0, Math.min(1, loc.x)), y: Math.max(0, Math.min(1, loc.y)) };
+    if (drawing) { drawing.points.push({ x: cursor.x, y: cursor.y }); draw(); return; }
+    if (drag) {
+      const item = drag.kind === 'bubble' ? panel().bubbles[drag.i] : panel().stickers[drag.i];
+      if (item) { item.x = Math.max(0.08, Math.min(0.92, cursor.x - drag.ox)); item.y = Math.max(0.08, Math.min(0.92, cursor.y - drag.oy)); }
+      draw();
+    } else draw();
+  }
+  function onUp() { drawing = false; drag = null; }
+
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+
+  // UI build
+  const layoutsEl = document.getElementById('layouts');
+  COMIC_LAYOUTS.forEach(l => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.layout = l.id;
+    b.textContent = l.id === '2' ? '2-panel' : l.id === '3' ? '3-panel' : l.id === '4' ? '4-grid' : '6-page';
+    b.onclick = () => setLayout(l.id);
+    layoutsEl.appendChild(b);
+  });
+  const colorsEl = document.getElementById('colors');
+  COMIC_COLORS.forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (c === color ? ' active' : '');
+    b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', c);
+    b.onclick = () => setColor(c);
+    colorsEl.appendChild(b);
+  });
+  const bgsEl = document.getElementById('bgs');
+  COMIC_BACKGROUNDS.forEach(bg => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bgBtn'; b.dataset.bg = bg.id;
+    b.textContent = bg.name; b.onclick = () => setBg(bg.id);
+    bgsEl.appendChild(b);
+  });
+  const stickersEl = document.getElementById('stickers');
+  COMIC_STICKERS.forEach(s => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tool'; b.dataset.sticker = s.id;
+    b.textContent = s.id === 'pow' || s.id === 'yay' || s.id === 'whoa' || s.id === 'zap' || s.id === 'smile' ? s.name : ('✨ ' + s.name);
+    if (s.id === 'girl') b.textContent = '👧 Girl';
+    if (s.id === 'cat') b.textContent = '🐱 Cat';
+    if (s.id === 'bunny') b.textContent = '🐰 Bunny';
+    if (s.id === 'dog') b.textContent = '🐶 Dog';
+    if (s.id === 'sparkles') b.textContent = '✨ Sparkles';
+    b.onclick = () => addSticker(s.id);
+    stickersEl.appendChild(b);
+  });
+
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  document.querySelectorAll('[data-bubble]').forEach(b => b.onclick = () => addBubble(b.dataset.bubble));
+  document.getElementById('undoBtn').onclick = undo;
+  document.getElementById('brush').oninput = e => { brush = +e.target.value; document.getElementById('brushVal').textContent = String(brush); };
+  document.getElementById('editText').oninput = e => {
+    if (selTitle) comic.title = e.target.value;
+    else if (selBubble >= 0 && panel().bubbles[selBubble]) panel().bubbles[selBubble].text = e.target.value;
+    draw();
+  };
+  document.getElementById('delItem').onclick = deleteSelected;
+
+  function setTool(t) { tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t)); }
+  function setColor(c) { color = c; document.querySelectorAll('#colors .sw').forEach(s => s.classList.toggle('active', s.dataset.c === c)); }
+  function setBg(id) { pushUndo(); panel().bg = id; draw(); syncUI(); }
+  function setLayout(id) {
+    if (String(id) === comic.layout) return;
+    pushUndo();
+    comic = comicResizeLayout(comic, id);
+    if (selected >= comic.panels.length) selected = 0;
+    selBubble = selSticker = -1;
+    fit(); syncUI();
+  }
+  function addSticker(id) {
+    pushUndo();
+    panel().stickers.push({ id, x: cursor.x || 0.5, y: cursor.y || 0.55, s: 0.3 });
+    selSticker = panel().stickers.length - 1; selBubble = -1; selTitle = false;
+    draw(); syncUI();
+  }
+  function addBubble(type) {
+    const meta = COMIC_BUBBLES.find(b => b.id === type) || COMIC_BUBBLES[0];
+    pushUndo();
+    panel().bubbles.push({ type: meta.id, x: cursor.x || 0.5, y: cursor.y || 0.35, w: type === 'caption' ? 0.7 : 0.42, h: type === 'caption' ? 0.18 : 0.24, text: meta.text });
+    selBubble = panel().bubbles.length - 1; selSticker = -1; selTitle = false; setTool('draw');
+    draw(); syncUI();
+    document.getElementById('editText').focus();
+  }
+  function deleteSelected() {
+    if (selBubble >= 0) { pushUndo(); panel().bubbles.splice(selBubble, 1); selBubble = -1; }
+    else if (selSticker >= 0) { pushUndo(); panel().stickers.splice(selSticker, 1); selSticker = -1; }
+    else { toast('Select a bubble or sticker first!'); return; }
+    draw(); syncUI();
+  }
+
+  function syncUI() {
+    document.querySelectorAll('#layouts button').forEach(b => b.classList.toggle('active', b.dataset.layout === comic.layout));
+    document.querySelectorAll('#bgs .bgBtn').forEach(b => b.classList.toggle('active', b.dataset.bg === (panel() && panel().bg)));
+    const bar = document.getElementById('panelBar');
+    bar.innerHTML = '';
+    comic.panels.forEach((_, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Panel ' + (i + 1);
+      b.className = i === selected ? 'active' : '';
+      b.onclick = () => setSelected(i);
+      bar.appendChild(b);
+    });
+    const input = document.getElementById('editText');
+    const lab = document.getElementById('editLabel');
+    if (selTitle) { lab.textContent = 'Title'; input.value = comic.title || ''; input.disabled = false; }
+    else if (selBubble >= 0 && panel().bubbles[selBubble]) { lab.textContent = 'Bubble'; input.value = panel().bubbles[selBubble].text || ''; input.disabled = false; }
+    else { lab.textContent = 'Title / bubble'; input.value = ''; input.disabled = true; }
+  }
+
+  function readStore() { try { return comicParseStore(localStorage.getItem(COMIC_STORAGE_KEY)); } catch (e) { return { v: 1, comics: [] }; } }
+  function writeStore(data) { localStorage.setItem(COMIC_STORAGE_KEY, JSON.stringify(data)); }
+  function saveComic() {
+    const rec = comicClone(comic);
+    rec.id = artId || (Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+    rec.when = Date.now();
+    artId = rec.id; comic.id = rec.id;
+    const store = readStore();
+    const i = store.comics.findIndex(c => c.id === rec.id);
+    if (i >= 0) store.comics[i] = rec; else store.comics.unshift(rec);
+    writeStore(store);
+    toast('Saved to this device!');
+    return rec;
+  }
+  function loadComic(id) {
+    const rec = readStore().comics.find(c => c.id === id);
+    if (!rec || !comicValid(rec)) return false;
+    pushUndo();
+    comic = comicClone(rec); artId = rec.id; selected = 0; selBubble = selSticker = -1; selTitle = false;
+    fit(); syncUI(); toast('Loaded ' + (comic.title || 'comic') + '!');
+    return true;
+  }
+  function deleteComic(id) {
+    const store = readStore();
+    store.comics = store.comics.filter(c => c.id !== id);
+    if (store.comics.length) writeStore(store); else localStorage.removeItem(COMIC_STORAGE_KEY);
+    if (artId === id) artId = null;
+    renderGallery();
+  }
+  function exportCanvas() {
+    const info = comicExportSize(comic, COMIC_EXPORT_SCALE);
+    const c = document.createElement('canvas');
+    c.width = info.width; c.height = info.height;
+    const g = c.getContext('2d');
+    g.scale(info.scale, info.scale);
+    comicDrawPage(g, comic, info.page.w, info.page.h, {});
+    return c;
+  }
+  function downloadPng() {
+    const a = document.createElement('a');
+    a.href = exportCanvas().toDataURL('image/png');
+    a.download = (comic.title || 'comic').replace(/\s+/g, '-').toLowerCase() + '.png';
+    a.click();
+  }
+  document.getElementById('saveBtn').onclick = saveComic;
+  document.getElementById('downloadBtn').onclick = downloadPng;
+  document.getElementById('galleryBtn').onclick = () => { renderGallery(); document.getElementById('gallery').classList.add('open'); };
+  document.getElementById('galleryClose').onclick = () => document.getElementById('gallery').classList.remove('open');
+  document.getElementById('gallery').addEventListener('click', e => { if (e.target.id === 'gallery') e.currentTarget.classList.remove('open'); });
+
+  function renderGallery() {
+    const list = document.getElementById('galleryList');
+    list.innerHTML = '';
+    const store = readStore();
+    if (!store.comics.length) {
+      const p = document.createElement('p'); p.textContent = 'No saved comics yet — make one and tap Save!';
+      list.appendChild(p); return;
+    }
+    store.comics.forEach(c => {
+      const card = document.createElement('div'); card.className = 'card';
+      const thumb = document.createElement('canvas');
+      const sz = comicPageSize(c.layout);
+      const scale = 128 / sz.w;
+      thumb.width = 128; thumb.height = Math.round(sz.h * scale);
+      const g = thumb.getContext('2d'); g.scale(scale, scale);
+      comicDrawPage(g, c, sz.w, sz.h, {});
+      const load = document.createElement('button'); load.type = 'button'; load.textContent = 'Load';
+      load.onclick = () => { loadComic(c.id); document.getElementById('gallery').classList.remove('open'); };
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete';
+      del.onclick = () => deleteComic(c.id);
+      const cap = document.createElement('div'); cap.textContent = c.title || 'Comic';
+      card.append(thumb, cap, load, del);
+      list.appendChild(card);
+    });
+  }
+
+  function moveCursor(dx, dy) {
+    if (selBubble >= 0 && panel().bubbles[selBubble] && !selTitle) {
+      const b = panel().bubbles[selBubble];
+      b.x = Math.max(0.08, Math.min(0.92, b.x + dx * 0.05));
+      b.y = Math.max(0.08, Math.min(0.92, b.y + dy * 0.05));
+      cursor = { x: b.x, y: b.y };
+    } else {
+      cursor = { x: Math.max(0, Math.min(1, cursor.x + dx * 0.08)), y: Math.max(0, Math.min(1, cursor.y + dy * 0.08)) };
+    }
+    draw();
+  }
+  function padA() {
+    const p = panel();
+    const bi = comicHitBubble(p, cursor.x, cursor.y);
+    const si = comicHitSticker(p, cursor.x, cursor.y);
+    if (bi >= 0) { selBubble = bi; selSticker = -1; selTitle = false; syncUI(); draw(); return; }
+    if (si >= 0) { selSticker = si; selBubble = -1; selTitle = false; syncUI(); draw(); return; }
+    if (tool === 'eraser' || tool === 'draw') {
+      pushUndo();
+      p.strokes.push({ color, size: brush, eraser: tool === 'eraser', points: [{ x: cursor.x, y: cursor.y }, { x: cursor.x + 0.001, y: cursor.y }] });
+      draw(); return;
+    }
+    addBubble('speech');
+  }
+
+  let padPrev = new Array(17).fill(0), padRepeat = 0, padDir = { x: 0, y: 0 };
+  function readPad(now) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0];
+    if (!gp) return;
+    const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const edge = i => pressed(i) && !padPrev[i];
+    let dx = 0, dy = 0;
+    if (pressed(12) || gp.axes[1] < -0.55) dy = -1;
+    else if (pressed(13) || gp.axes[1] > 0.55) dy = 1;
+    if (pressed(14) || gp.axes[0] < -0.55) dx = -1;
+    else if (pressed(15) || gp.axes[0] > 0.55) dx = 1;
+    if (dx || dy) {
+      if (padDir.x !== dx || padDir.y !== dy) { moveCursor(dx, dy); padRepeat = now + 280; }
+      else if (now >= padRepeat) { moveCursor(dx, dy); padRepeat = now + 110; }
+    }
+    padDir = { x: dx, y: dy };
+    if (edge(4)) setSelected((selected - 1 + comic.panels.length) % comic.panels.length);
+    if (edge(5)) setSelected((selected + 1) % comic.panels.length);
+    if (edge(0)) padA();
+    if (edge(1)) location.href = '../';
+    for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+  }
+  setInterval(() => readPad(performance.now()), 50);
+
+  window.addEventListener('keydown', ev => {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) {
+      if (ev.key === 'Escape') ev.target.blur();
+      return;
+    }
+    if (ev.key === 'ArrowUp') { ev.preventDefault(); moveCursor(0, -1); }
+    else if (ev.key === 'ArrowDown') { ev.preventDefault(); moveCursor(0, 1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); moveCursor(-1, 0); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); moveCursor(1, 0); }
+    else if (ev.key === 'z' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); undo(); }
+    else if (ev.key === 'Backspace' || ev.key === 'Delete') { ev.preventDefault(); deleteSelected(); }
+    else if (ev.key === '[' ) { ev.preventDefault(); setSelected((selected - 1 + comic.panels.length) % comic.panels.length); }
+    else if (ev.key === ']' ) { ev.preventDefault(); setSelected((selected + 1) % comic.panels.length); }
+  });
+
+  new ResizeObserver(fit).observe(stage);
+  window.addEventListener('resize', fit);
+  fit(); syncUI();
+
+  window.COMICApp = {
+    getState() {
+      return {
+        layout: comic.layout, title: comic.title, selected, tool, color, brush,
+        panels: comicClone(comic).panels, selBubble, selSticker, selTitle, cursor, saved: artId, undo: undoStack.length
+      };
+    },
+    setLayout, setTool, setColor, setBg, setSelected, setTitle(t) { comic.title = t; selTitle = true; draw(); syncUI(); },
+    addSticker, addBubble, undo, save: saveComic, load: loadComic,
+    drawStroke(points, opts) {
+      opts = opts || {};
+      pushUndo();
+      panel().strokes.push({ color: opts.color || color, size: opts.size || brush, eraser: !!opts.eraser, points: points.map(q => ({ x: q.x, y: q.y })) });
+      draw();
+    },
+    setCursor(x, y) { cursor = { x, y }; draw(); },
+    downloadDataURL() { return exportCanvas().toDataURL('image/png'); },
+    fit, draw, padA
+  };
+  window.COMIC = { COMIC_LAYOUTS, COMIC_BACKGROUNDS, COMIC_STICKERS, COMIC_BUBBLES, COMIC_STORAGE_KEY, COMIC_EXPORT_SCALE, comicLayout, comicPageSize, comicPanelRects, comicTitleRect, comicBlankPanel, comicNew, comicClone, comicResizeLayout, comicValid, comicParseStore, comicCount, comicHitPanel, comicHitBubble, comicHitSticker, comicDrawBackground, comicDrawSticker, comicDrawPage, comicExportSize };
+})();
+</script>
+</body>
+</html>
