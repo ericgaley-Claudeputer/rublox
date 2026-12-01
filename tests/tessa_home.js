@@ -22,7 +22,7 @@ test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up
   assert.match(list[0].tag, /Dream House|Museum|multiplayer/i);
   assert.ok(!OG.OTHER_GAMES.some(g => g.id === 'rublox'), 'Rublox stays out of the in-hub Other Games list');
   const ids = list.map(g => g.id);
-  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box') && ids.includes('pixel-art-maker') && ids.includes('sticker-studio'));
+  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box') && ids.includes('pixel-art-maker') && ids.includes('sticker-studio') && ids.includes('comic-maker'));
   const extra = OG.OTHER_GAMES.concat([{id:'future-game', name:'Future Game', emoji:'🎲', tag:'A placeholder.', href:'future-game/'}]);
   // the helper always reads OTHER_GAMES live, so adding an entry is enough
   const before = OG.OTHER_GAMES.length;
@@ -97,6 +97,13 @@ test('badge helpers read existing saves and fall back gracefully when empty', ()
   const pixelSome = OG.tessaBadgeHtml({ id: 'pixel-art-maker' }, { pixel: 3 });
   assert.match(pixelSome, /3 pixel arts/);
   assert.equal(OG.tessaCountsFromStore({ pixelArtMakerV1: { v: 1, arts: [pixelArt] } }).pixel, 1);
+  assert.equal(OG.tessaComicCount({}), 0);
+  const comicRec = { id: 'c1', title: 'Wow', layout: '3', panels: [{ bg: 'white', strokes: [], stickers: [], bubbles: [] }, { bg: 'white', strokes: [], stickers: [], bubbles: [] }, { bg: 'white', strokes: [], stickers: [], bubbles: [] }] };
+  assert.equal(OG.tessaComicCount({ comicMakerV1: { v: 1, comics: [comicRec, comicRec] } }), 2);
+  const comicEmpty = OG.tessaBadgeHtml({ id: 'comic-maker' }, { comic: 0 });
+  assert.match(comicEmpty, /Make a comic/);
+  const comicSome = OG.tessaBadgeHtml({ id: 'comic-maker' }, { comic: 2 });
+  assert.match(comicSome, /2 comics/);
 });
 
 test('the Rublox thumbnail drawer runs without a DOM', () => {
