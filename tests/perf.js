@@ -15,9 +15,9 @@ function test(name, fn){
   catch (e){ failed++; console.log('not ok  ' + name); console.log('  ' + (e.stack || e.message)); }
 }
 
-test('BUILD is 2026.11.30-14 and matches version.json', () => {
-  assert.ok(src.includes("const BUILD = '2026.11.30-14'"));
-  assert.strictEqual(version.build, '2026.11.30-14');
+test('BUILD is 2026.11.30-16 and matches version.json', () => {
+  assert.ok(src.includes("const BUILD = '2026.11.30-16'"));
+  assert.strictEqual(version.build, '2026.11.30-16');
 });
 
 test('only one game RAF loop can run: armGameLoop cancels and bumps loopId', () => {
