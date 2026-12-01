@@ -12,6 +12,7 @@ const paint = fs.readFileSync(path.join(ROOT, 'swirl-paint/index.html'), 'utf8')
 const bossa = fs.readFileSync(path.join(ROOT, 'bossa-beat-box/index.html'), 'utf8');
 const sticker = fs.readFileSync(path.join(ROOT, 'sticker-studio/index.html'), 'utf8');
 const pixel = fs.readFileSync(path.join(ROOT, 'pixel-art-maker/index.html'), 'utf8');
+const boba = fs.readFileSync(path.join(ROOT, 'boba-bakery/index.html'), 'utf8');
 
 test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up automatically", () => {
   const list = OG.tessaCreations();
@@ -22,7 +23,7 @@ test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up
   assert.match(list[0].tag, /Dream House|Museum|multiplayer/i);
   assert.ok(!OG.OTHER_GAMES.some(g => g.id === 'rublox'), 'Rublox stays out of the in-hub Other Games list');
   const ids = list.map(g => g.id);
-  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box') && ids.includes('pixel-art-maker') && ids.includes('sticker-studio'));
+  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box') && ids.includes('pixel-art-maker') && ids.includes('sticker-studio') && ids.includes('boba-bakery'));
   const extra = OG.OTHER_GAMES.concat([{id:'future-game', name:'Future Game', emoji:'🎲', tag:'A placeholder.', href:'future-game/'}]);
   // the helper always reads OTHER_GAMES live, so adding an entry is enough
   const before = OG.OTHER_GAMES.length;
@@ -97,6 +98,17 @@ test('badge helpers read existing saves and fall back gracefully when empty', ()
   const pixelSome = OG.tessaBadgeHtml({ id: 'pixel-art-maker' }, { pixel: 3 });
   assert.match(pixelSome, /3 pixel arts/);
   assert.equal(OG.tessaCountsFromStore({ pixelArtMakerV1: { v: 1, arts: [pixelArt] } }).pixel, 1);
+  assert.equal(OG.tessaBobaOrderCount({}), 0);
+  assert.equal(OG.tessaBobaOrderCount({ bobaBakeryV1: 'nope' }), 0);
+  assert.equal(OG.tessaBobaOrderCount({ bobaBakeryV1: { v: 1, ordersServed: 4, starsEarned: 4 } }), 4);
+  assert.equal(OG.tessaBobaStarCount({ bobaBakeryV1: { v: 1, ordersServed: 4, starsEarned: 3 } }), 3);
+  const bobaEmpty = OG.tessaBadgeHtml({ id: 'boba-bakery' }, { bobaOrders: 0, bobaStars: 0 });
+  assert.match(bobaEmpty, /Open your cafe/);
+  const bobaOrders = OG.tessaBadgeHtml({ id: 'boba-bakery' }, { bobaOrders: 2, bobaStars: 2 });
+  assert.match(bobaOrders, /2 orders/);
+  const bobaStarsOnly = OG.tessaBadgeHtml({ id: 'boba-bakery' }, { bobaOrders: 0, bobaStars: 3 });
+  assert.match(bobaStarsOnly, /3 stars/);
+  assert.equal(OG.tessaCountsFromStore({ bobaBakeryV1: { v: 1, ordersServed: 5, starsEarned: 5 } }).bobaOrders, 5);
 });
 
 test('the Rublox thumbnail drawer runs without a DOM', () => {
@@ -131,7 +143,7 @@ test("index.html wires Tessa's Creations at the root, with a way back from the R
   assert.ok(html.includes(snippet), 'dev/othergames/othergames.js appears verbatim in index.html');
 });
 
-test("Swirl Paint, Bossa Beat Box, Pixel Art Maker, and Sticker Studio link back to Tessa's Home", () => {
+test("standalone creations link back to Tessa's Home", () => {
   assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.doesNotMatch(paint, /Back to Rublox/);
@@ -144,4 +156,7 @@ test("Swirl Paint, Bossa Beat Box, Pixel Art Maker, and Sticker Studio link back
   assert.ok((pixel.match(/Tessa's Home/g) || []).length >= 1);
   assert.match(pixel, /href="\.\.\/"/);
   assert.doesNotMatch(pixel, /Back to Rublox/);
+  assert.equal((boba.match(/Tessa's Home/g) || []).length, 1);
+  assert.match(boba, /href="\.\.\/"/);
+  assert.doesNotMatch(boba, /Back to Rublox/);
 });
