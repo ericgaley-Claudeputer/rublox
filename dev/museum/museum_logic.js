@@ -119,10 +119,12 @@
     if (!raw || typeof raw !== 'object') return null;
     const sid = raw.sid != null ? String(raw.sid).slice(0, 80) : '';
     if (!sid) return null;
-    const name = (raw.name != null ? String(raw.name) : 'My Swirl Art').slice(0, 80) || 'My Swirl Art';
+    const fallback = raw.kind === 'pixel' ? 'My Pixel Art' : raw.kind === 'sticker' ? 'My Sticker Scene' : 'My Swirl Art';
+    const name = (raw.name != null ? String(raw.name) : fallback).slice(0, 80) || fallback;
     const ref = {sid, name};
     if (typeof raw.thumb === 'string' && raw.thumb.indexOf('data:image') === 0 && raw.thumb.length < 200000) ref.thumb = raw.thumb;
     if (raw.sample) ref.sample = true;
+    if (raw.kind === 'pixel' || raw.kind === 'sticker' || raw.kind === 'sample' || raw.kind === 'swirl') ref.kind = raw.kind;
     return ref;
   }
   function muLoadGallery(raw){
@@ -279,7 +281,7 @@
         if (d(g) <= (g.r || 1.8)){
           const hung = (st.gallery && st.gallery[g.id]) || null;
           return {kind:'gallery', id:g.id, name: hung ? hung.name : g.name, hung: !!hung,
-            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Swirl Art'};
+            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Art'};
         }
       }
       for (let i = 0; i < MU_FINDS.length; i++){
