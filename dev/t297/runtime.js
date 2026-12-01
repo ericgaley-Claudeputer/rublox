@@ -484,6 +484,7 @@
     psg.mesh = null; psg.ownMesh = false; psg.useFollow = false; psg.busy = null; psg.lastMat = null; psg.holdFollow = false;
     try { psFarmBuild(); } catch (e){ psg.farm = null; }
     try { ptcBuild(); } catch (e){ psg.trick = null; }
+    try { prwBuild(); } catch (e){ psg.runway = null; }
     checkpoints[0] = {idx:0, spawn:{x:0,y:0.5,z:4}, flag:new THREE.Object3D()};
     Object.assign(P, {x:0,y:0.5,z:4, vx:0,vy:0,vz:0, face:Math.PI});
   }
@@ -513,6 +514,7 @@
     if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
     try { psFarmStop(); } catch (e){}
     try { ptcStop(); } catch (e){}
+    try { prwStop(); } catch (e){}
     try { psg.trash.forEach(m => { if (m && m.parent) m.parent.remove(m); }); } catch (e){}
     const el = document.getElementById('psVoteBox'); if (el) el.classList.remove('show');
     psg = null;
@@ -624,6 +626,8 @@
     if (psFarmAct()) return true;
     if (psg.trick && psg.trick.run && psg.trick.run.on){ ptcHitCurrent(); return true; }
     if (ptcAct()) return true;
+    if (psg.runway && psg.runway.run && psg.runway.run.on && psg.runway.run.phase === 'walk'){ if (prwAct()) return true; }
+    if (prwAct()) return true;
     const mat = psMatNear();
     if (mat){
       if (psg.busy) psg.busy = null;
@@ -679,6 +683,7 @@
   }
   function psUpdate(dt){
     if (!psg) return;
+    if (prwUpdate(dt)) return;
     if (ptcUpdate(dt)) return;
     if (psFarmUpdate(dt)){ if (psg.busy){ psg.busy.t += dt; if (psg.busy.t >= psg.busy.dur) psg.busy = null; } if (!psg.busy){ psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false; } psDrivePet(dt); return; }
     if (psg.show){
@@ -1143,11 +1148,309 @@
       if (e.code && /^Digit[1-6]$/.test(e.code)){ const t = TrickContestRules.PTC_TRICKS[+e.code.slice(-1) - 1]; if (t) ptcHitCurrent(t.id); return true; }
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ ptcHitCurrent(); return true; }
     }
+    if (psg.runway && psg.runway.run && psg.runway.run.on){
+      if (e.code && /^Digit[1-6]$/.test(e.code)){ const acc = PetRunwayRules.PRW_ACCESSORIES[+e.code.slice(-1) - 1]; if (acc) prwWearToggle(acc.id); return true; }
+      if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ prwAct(); return true; }
+    }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ pshowAct(); return true; }
     if (e.code && /^Digit[1-9]$/.test(e.code) && psg.show && mp.on){ psCastVote(+e.code.slice(-1)); return true; }
     return false;
   }
-  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (psg.runway && psg.runway.run && psg.runway.run.on && jp && (jp[0] || jp[2])){ if (!psg.runway._pad){ psg.runway._pad = true; prwAct(); } return true; } if (psg.runway) psg.runway._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+
+
+  /* ===== GB-26: 🐾 Pet Fashion Runway ===== */
+  const PRW_GATE = {x:0, z:16.8}, PRW_STYLE = {x:3.4, z:18.6};
+  const PRW_SPOTS_AT = [
+    {id:'sparkle', x:0, z:20.8},
+    {id:'twirl',   x:0, z:23.4},
+    {id:'finale',  x:0, z:26.0}
+  ];
+  const PRW_JUDGE_AT = {x:0, z:28.8};
+  function prwBuild(){
+    if (!psg || typeof PetRunwayRules === 'undefined') return;
+    const R = PetRunwayRules;
+    const sv = R.prwLoad(typeof load === 'function' ? load(R.PRW_KEY, null) : null);
+    psg.runway = {trash:[], sv, run: R.prwNewRun(), pick:0, pets: R.prwPickPets(psg.pets), mesh:null, acc:[], flash:null, confetti:[], t:0};
+    const keep = m => { if (m){ t297Keep(psg, m); psg.runway.trash.push(m); } return m; };
+    const box = (w,h,d,c,x,y,z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color:c}));
+      m.position.set(x,y,z); scene.add(m); return keep(m);
+    };
+    const cyl = (rt, rb, h, c, x, y, z, seg) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 16), new THREE.MeshLambertMaterial({color:c, emissive:c, emissiveIntensity:0.18}));
+      m.position.set(x,y,z); scene.add(m); return keep(m);
+    };
+    plat(0, 0, 22.6, 12, 18, '#1b1230', 0.16);
+    plat(0, 0.06, 23.2, 3.4, 15.2, '#ffd0f0', 0.06);
+    plat(0, 0.09, 23.2, 2.4, 14.4, '#fff6c8', 0.04);
+    // glowing edge lights
+    for (let i = 0; i < 10; i++){
+      const z = 16.8 + i * 1.4;
+      cyl(0.08, 0.08, 0.28, i % 2 ? '#ff8fab' : '#ffe566', -1.5, 0.24, z, 8);
+      cyl(0.08, 0.08, 0.28, i % 2 ? '#ffe566' : '#9fd4ff',  1.5, 0.24, z, 8);
+    }
+    keep(t297Lab('🐾 Pet Fashion Runway', 0, 5.4, 22.4, 'rgba(90,20,70,.92)'));
+    box(2.4, 0.9, 0.12, '#ff8fab', PRW_GATE.x, 0.45, PRW_GATE.z - 1.0);
+    box(0.12, 0.9, 2.0, '#ff8fab', PRW_GATE.x - 1.2, 0.45, PRW_GATE.z);
+    box(0.12, 0.9, 2.0, '#ff8fab', PRW_GATE.x + 1.2, 0.45, PRW_GATE.z);
+    keep(t297Lab('🐾 Pick a pal', PRW_GATE.x, 2.3, PRW_GATE.z - 0.5));
+    box(2.2, 0.9, 1.4, '#c77dff', PRW_STYLE.x, 0.5, PRW_STYLE.z);
+    keep(t297Lab('🎀 Style booth', PRW_STYLE.x, 2.3, PRW_STYLE.z));
+    PRW_SPOTS_AT.forEach((s, i) => {
+      cyl(0.7, 0.7, 0.08, i === 2 ? '#ffe566' : '#ff9ed1', s.x, 0.16, s.z, 20);
+      keep(t297Lab((R.prwSpot(s.id) || s).emoji + ' ' + ((R.prwSpot(s.id) || s).name), s.x, 2.0, s.z, 'rgba(80,20,60,.9)'));
+    });
+    const looks = [
+      {skin:'#f6d2b0', hair:'#3d2a18', top:'#ffe566', bot:'#6b4aa0', name:'Hazel'},
+      {skin:'#f3d0b8', hair:'#1d2340', top:'#4d96ff', bot:'#1d2340', name:'Otto'},
+      {skin:'#f8dcc4', hair:'#6b3a2a', top:'#80ed99', bot:'#3d2a18', name:'Juniper'}
+    ];
+    R.PRW_JUDGES.forEach((j, i) => {
+      const x = PRW_JUDGE_AT.x + (i - 1) * 2.4, z = PRW_JUDGE_AT.z;
+      plat(x, 0.7, z, 1.4, 1.0, '#3d2a62', 0.7);
+      try {
+        const m = buildPlayer(Object.assign({}, typeof DEF !== 'undefined' ? DEF : {}, looks[i] || looks[0]));
+        m.g.position.set(x, 0.05, z);
+        m.g.rotation.y = Math.PI;
+        scene.add(m.g); keep(m.g);
+      } catch (e){ box(0.6, 1.6, 0.5, '#f6d2b0', x, 0.8, z); }
+      keep(t297Lab(j.emoji + ' ' + j.name, x, 2.7, z, 'rgba(40,20,70,.92)'));
+    });
+    prwBind();
+  }
+  function prwWhere(){
+    if (!psg || !psg.runway) return '';
+    if (t297Near(PRW_GATE.x, PRW_GATE.z, 2.0)) return 'gate';
+    if (t297Near(PRW_STYLE.x, PRW_STYLE.z, 2.1)) return 'style';
+    for (const s of PRW_SPOTS_AT){ if (t297Near(s.x, s.z, 1.35)) return s.id; }
+    if (t297Near(PRW_JUDGE_AT.x, PRW_JUDGE_AT.z, 3.0)) return 'judges';
+    if (P && P.z > 17.4 && Math.abs(P.x) < 2.4 && P.z < 27.4) return 'walk';
+    return '';
+  }
+  function prwPet(){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return R ? R.prwStarter() : null;
+    const list = T.pets && T.pets.length ? T.pets : R.prwPickPets(psg.pets);
+    T.pets = list;
+    return list[(T.pick | 0) % list.length];
+  }
+  function prwBind(){
+    const box = document.getElementById('prwWear');
+    if (box && !box.__prw){
+      box.__prw = true;
+      box.addEventListener('click', ev => {
+        const b = ev.target.closest && ev.target.closest('[data-prwacc]');
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        prwWearToggle(b.getAttribute('data-prwacc'));
+      });
+    }
+  }
+  function prwWearPanel(on){
+    let el = document.getElementById('prwWear');
+    if (!el && on && typeof document !== 'undefined'){
+      el = document.createElement('div'); el.id = 'prwWear';
+      const host = document.getElementById('obby') || document.body;
+      host.appendChild(el);
+    }
+    if (!el) return;
+    const R = PetRunwayRules, T = psg && psg.runway;
+    if (!on || !T || !R){ el.classList.remove('show'); el.innerHTML = ''; return; }
+    const worn = R.prwWearList(T.run);
+    el.innerHTML = '<div class="prwwear-h">🎀 Runway looks (all free)</div>' + R.PRW_ACCESSORIES.map(a =>
+      '<button type="button" class="prwacc' + (worn.indexOf(a.id) >= 0 ? ' on' : '') + '" data-prwacc="' + a.id + '" data-gp>' + a.emoji + ' ' + a.name + '</button>'
+    ).join('');
+    el.classList.add('show');
+    prwBind();
+  }
+  function prwWearToggle(id){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    if (!T.run.on) R.prwStart(T.run, prwPet());
+    const r = R.prwToggleWear(T.run, id);
+    if (!r.ok){ if (r.why === 'walk') banner('Looks are locked once the walk starts!'); return false; }
+    prwWearPanel(true);
+    prwPaintAcc();
+    const acc = R.prwAcc(id);
+    banner((r.on ? '🎀 On: ' : 'Returned: ') + (acc ? acc.emoji + ' ' + acc.name : id));
+    return true;
+  }
+  function prwPaintAcc(){
+    const T = psg && psg.runway;
+    if (!T) return;
+    (T.acc || []).forEach(m => { try { if (m && m.parent) m.parent.remove(m); } catch (e){} });
+    T.acc = [];
+    const host = (T.mesh && T.mesh.g) ? T.mesh.g : (psg.mesh && psg.mesh.g);
+    if (!host || typeof THREE === 'undefined') return;
+    const worn = PetRunwayRules.prwWearList(T.run);
+    const add = (geo, mat, x, y, z, rx, ry, rz) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      host.add(m); T.acc.push(m);
+    };
+    const lamb = c => new THREE.MeshLambertMaterial({color:c, emissive:c, emissiveIntensity:0.2});
+    if (worn.indexOf('crown') >= 0) add(new THREE.ConeGeometry(0.16, 0.28, 5), lamb('#ffe566'), 0, 1.55, 0);
+    if (worn.indexOf('wings') >= 0){
+      add(new THREE.BoxGeometry(0.7, 0.4, 0.04), lamb('#c77dff'), -0.45, 1.05, -0.1, 0, 0.4, 0.2);
+      add(new THREE.BoxGeometry(0.7, 0.4, 0.04), lamb('#c77dff'),  0.45, 1.05, -0.1, 0, -0.4, -0.2);
+    }
+    if (worn.indexOf('bowtie') >= 0) add(new THREE.BoxGeometry(0.28, 0.12, 0.08), lamb('#ff6fb5'), 0, 0.95, 0.22);
+    if (worn.indexOf('shades') >= 0) add(new THREE.BoxGeometry(0.36, 0.08, 0.08), lamb('#1d2340'), 0, 1.28, 0.22);
+    if (worn.indexOf('garland') >= 0) add(new THREE.TorusGeometry(0.2, 0.04, 6, 10), lamb('#80ed99'), 0, 1.48, 0, Math.PI / 2, 0, 0);
+    if (worn.indexOf('cape') >= 0) add(new THREE.BoxGeometry(0.7, 0.7, 0.05), lamb('#9d4edd'), 0, 0.85, -0.28, 0.25, 0, 0);
+  }
+  function prwFlash(){
+    const T = psg && psg.runway; if (!T) return;
+    let el = document.getElementById('prwFlash');
+    if (!el){
+      el = document.createElement('div'); el.id = 'prwFlash';
+      (document.getElementById('obby') || document.body).appendChild(el);
+    }
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    // confetti bursts
+    if (typeof THREE === 'undefined') return;
+    for (let i = 0; i < 10; i++){
+      const c = ['#ffe566', '#ff8fab', '#9fd4ff', '#80ed99', '#c77dff'][i % 5];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.04), new THREE.MeshLambertMaterial({color:c}));
+      const z = (PRW_SPOTS_AT[Math.min((T.run.poses||[]).length, 3) - 1] || PRW_SPOTS_AT[0]).z;
+      m.position.set((Math.random() - 0.5) * 2.2, 1.6 + Math.random(), z + (Math.random() - 0.5));
+      m.userData.v = 1.6 + Math.random(); m.userData.life = 0.9;
+      scene.add(m); t297Keep(psg, m); T.confetti.push(m);
+    }
+  }
+  function prwScoreShow(judged){
+    const T = psg && psg.runway; if (!T || !judged) return;
+    (T.scoreLabs || []).forEach(m => { try { if (m && m.parent) m.parent.remove(m); } catch (e){} });
+    T.scoreLabs = [];
+    judged.judges.forEach((j, i) => {
+      const x = PRW_JUDGE_AT.x + (i - 1) * 2.4, z = PRW_JUDGE_AT.z - 0.6;
+      const lab = t297Lab(j.emoji + ' ' + Math.round(j.score), x, 3.3, z, 'rgba(255,255,255,.96)');
+      if (lab){ T.scoreLabs.push(lab); t297Keep(psg, lab); }
+    });
+    const rl = t297Lab(judged.ribbon.emoji + ' ' + judged.ribbon.name, 0, 3.0, 23.4, 'rgba(255,111,181,.95)');
+    if (rl){ T.scoreLabs.push(rl); t297Keep(psg, rl); }
+  }
+  function prwFinish(){
+    const T = psg && psg.runway, R = PetRunwayRules;
+    if (!T || !R) return null;
+    const judged = R.prwJudge(T.run);
+    if (!judged.ok) return judged;
+    const rec = R.prwRecord(T.sv, T.run, judged, Date.now());
+    if (rec.ok){
+      T.sv = rec.state;
+      if (typeof t297Save === 'function') t297Save(R.PRW_KEY, T.sv);
+      else if (typeof save === 'function') save(R.PRW_KEY, T.sv);
+      if (rec.coins && typeof setCoins === 'function'){
+        try { setCoins((typeof coins === 'number' ? coins : 0) + rec.coins); } catch (e){}
+      } else if (rec.coins && typeof t297Pay === 'function') t297Pay(rec.coins);
+      prwScoreShow(judged);
+      const head = judged.judges.map(j => j.emoji + ' ' + Math.round(j.score)).join('  ') + '  ·  ' + judged.ribbon.emoji + ' ' + judged.ribbon.name;
+      banner('🐾 Fashion score ' + judged.score + '!  ' + head + (rec.coins ? ('  +' + rec.coins + ' 🪙') : '') + (rec.capped ? '  The runway coins for today are all handed out — come back tomorrow!' : ''));
+    }
+    prwWearPanel(false);
+    return rec;
+  }
+  function prwAct(){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    const at = prwWhere();
+    if (T.run && T.run.on && T.run.phase === 'walk' && (at === 'sparkle' || at === 'twirl' || at === 'finale')){
+      const r = R.prwPose(T.run, at);
+      if (!r.ok){ if (r.why === 'posed') banner('You already posed here — stroll to the next glow!'); return true; }
+      prwFlash();
+      banner('📸 ' + r.spot.emoji + ' ' + r.spot.name + '!' + (r.finished ? ' The judges hold up their scorecards!' : (r.next ? ' Next: ' + r.next.emoji + ' ' + r.next.name : '')));
+      if (r.finished) prwFinish();
+      return true;
+    }
+    if (at === 'gate'){
+      if (T.run && T.run.on && !T.run.done && T.run.phase !== 'done'){ banner('The walk is already underway!'); return true; }
+      T.pets = R.prwPickPets(psg.pets);
+      T.pick = ((T.pick | 0) + 1) % Math.max(1, T.pets.length);
+      const pet = prwPet();
+      T.run = R.prwNewRun();
+      R.prwStart(T.run, pet);
+      banner('🐾 ' + R.prwPetName(pet) + ' is ready — style a look at the 🎀 booth, then walk the glowing runway!');
+      prwWearPanel(true);
+      return true;
+    }
+    if (at === 'style'){
+      if (!T.run.on) R.prwStart(T.run, prwPet());
+      prwWearPanel(true);
+      banner('🎀 Tap a look (or press 1–6) — every accessory is free. Then stroll to the first glow!');
+      return true;
+    }
+    if (at === 'walk' || at === 'judges'){
+      if (!T.run.on){ R.prwStart(T.run, prwPet()); }
+      if (T.run.phase === 'style' || T.run.phase === 'pick'){
+        R.prwBeginWalk(T.run);
+        prwWearPanel(false);
+        banner('✨ Walk the glowing runway and strike a pose at each sparkle! E / tap / Ⓐ or Ⓧ to pose.');
+        return true;
+      }
+      if (T.run.phase === 'score'){ prwFinish(); return true; }
+      return false;
+    }
+    return false;
+  }
+  function prwUpdate(dt){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    T.t = (T.t || 0) + (dt || 0);
+    if (T.run && T.run.on) R.prwTick(T.run, dt);
+    (T.confetti || []).forEach(m => {
+      if (!m || !m.userData) return;
+      m.userData.life -= dt || 0;
+      m.position.y += (m.userData.v || 0) * (dt || 0);
+      m.userData.v = (m.userData.v || 0) - 6 * (dt || 0);
+      m.rotation.z += (dt || 0) * 6;
+      if (m.userData.life <= 0 && m.parent) m.parent.remove(m);
+    });
+    T.confetti = (T.confetti || []).filter(m => m && m.userData && m.userData.life > 0);
+    if (T.mesh && T.mesh.g && T.run && T.run.poseId && T.run.poseT < 1.1){
+      const pose = R.prwPoseAnim(T.run.poseId, T.run.poseT, 1.05);
+      T.mesh.g.rotation.y = (T.mesh.baseYaw || 0) + (pose.yaw || 0);
+      T.mesh.g.position.y = pose.hop || 0;
+    }
+    const at = prwWhere();
+    const showWear = at === 'style' || (T.run && T.run.on && (T.run.phase === 'style' || T.run.phase === 'pick') && (at === 'gate' || at === 'style'));
+    if (showWear) prwWearPanel(true);
+    else if (!(T.run && T.run.phase === 'style' && at === 'style')) prwWearPanel(false);
+    if (T.run && T.run.on && T.run.phase === 'walk'){
+      const next = R.prwNextSpot(T.run);
+      const here = at === 'sparkle' || at === 'twirl' || at === 'finale';
+      t297Hud('🐾 Fashion Runway: walk to each glow and strike a pose!', here ? '✨ Pose' : (next ? (next.emoji + ' ' + next.name) : '✨ Pose'));
+      return true;
+    }
+    if (at === 'gate'){ t297Hud('Pick who will walk the runway: ' + R.prwPetName(prwPet()), '🐾 Next pal'); return !!at; }
+    if (at === 'style'){ t297Hud('Style a free runway look, then stroll down the catwalk.', '🎀 Style'); return true; }
+    if (at) { t297Hud('🐾 Pet Fashion Runway: pick a pal, style a look, and hit three pose spots.', ''); return false; }
+    return false;
+  }
+  function prwStop(){
+    prwWearPanel(false);
+    const flash = document.getElementById('prwFlash');
+    if (flash) flash.classList.remove('pop');
+  }
+  if (typeof window !== 'undefined') window.prwDebug = {
+    state(){ const T = psg && psg.runway; return T ? {pick:T.pick, on:!!(T.run&&T.run.on), phase:T.run&&T.run.phase, wear: T.run && PetRunwayRules.prwWearList(T.run), poses:(T.run&&T.run.poses)||[], done:!!(T.run&&T.run.done), sv:T.sv, at: prwWhere()} : null; },
+    go(where){
+      const map = {gate: PRW_GATE, style: PRW_STYLE, judges: PRW_JUDGE_AT};
+      PRW_SPOTS_AT.forEach(s => { map[s.id] = s; });
+      const t = map[where] || PRW_GATE;
+      if (P){ P.x = t.x + (where === 'style' ? -1.1 : 0); P.z = t.z + (where === 'gate' ? 1.0 : 0); P.y = 0.5; P.vx = P.vz = 0; }
+      if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI; cam.pitch = 0.32; cam.dist = 12; }
+    },
+    start(){ const T = psg && psg.runway; if (!T) return null; this.go('gate'); PetRunwayRules.prwStart(T.run, prwPet()); prwWearPanel(true); return this.state(); },
+    wear(id){ return prwWearToggle(id); },
+    walk(){ const T = psg && psg.runway; if (!T) return null; if (!T.run.on) PetRunwayRules.prwStart(T.run, prwPet()); PetRunwayRules.prwBeginWalk(T.run); prwWearPanel(false); return this.state(); },
+    pose(id){ const T = psg && psg.runway; if (!T) return null; const r = PetRunwayRules.prwPose(T.run, id || PetRunwayRules.prwNextSpot(T.run) && PetRunwayRules.prwNextSpot(T.run).id); if (r && r.ok) prwFlash(); if (r && r.finished) prwFinish(); return this.state(); },
+    finish(){ const T = psg && psg.runway; if (!T) return null; if (!T.run.on) PetRunwayRules.prwStart(T.run, prwPet()); ['crown','wings','bowtie','shades','garland','cape'].forEach(id => { if (!T.run.wear[id]) PetRunwayRules.prwToggleWear(T.run, id); }); if (T.run.phase !== 'walk' && T.run.phase !== 'score') PetRunwayRules.prwBeginWalk(T.run); PetRunwayRules.PRW_SPOTS.forEach(s => { if ((T.run.poses||[]).indexOf(s.id) < 0) PetRunwayRules.prwPose(T.run, s.id); }); prwFlash(); prwFinish(); return this.state(); }
+  };
+
 
   /* ===== Treasure Trail ===== */
   function buildHunt(){

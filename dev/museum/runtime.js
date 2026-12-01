@@ -432,40 +432,23 @@
     const el = document.getElementById('muArtPick');
     if (el){ el.style.display = ''; el.classList.add('show'); }
     const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
-    const render = (saved) => {
+    const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+    if (hang && hang.install) hang.install();
+    const render = (saved, tab) => {
       if (!mu || !mu.artOpen) return;
       const box = document.getElementById('muArtPick');
       if (!box) return;
-      const cards = [];
-      (saved || []).forEach(d => {
-        const src = d.thumb || d.full || d.img || '';
-        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
-        cards.push('<button type="button" class="dhsitem dhartcard" data-muart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
-          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
-          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
-      });
-      const samples = (api && api.SWIRL_SAMPLES) || [];
-      const sampleCards = samples.map(s => {
-        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
-        return '<button type="button" class="dhsitem dhartcard" data-musample="' + s.id + '" data-gp>'
-          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
-          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
-      }).join('');
-      const empty = !(saved && saved.length)
-        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
-          + '<p class="dhartactions"><a class="big" id="muArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
-        : '';
-      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div>'
-        + '<div class="dhsbody">' + empty
-        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
-        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
-        + '</div></div>';
-      const first = box.querySelector('[data-muart],[data-musample],#muArtOpenSwirl,#muArtX');
-      if (first && first.focus) first.focus();
+      mu._hangSwirl = saved || [];
+      mu._hangTab = tab || mu._hangTab || 'swirl';
+      if (hang && hang.renderPicker){
+        hang.renderPicker(box, {ns:'mu', tab: mu._hangTab, swirl: mu._hangSwirl});
+        return;
+      }
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div></div>';
     };
-    render([]);
-    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
-    else render([]);
+    render([], 'swirl');
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(list => render(list, mu._hangTab || 'swirl')).catch(() => render([], mu._hangTab || 'swirl'));
+    else render([], 'swirl');
     return true;
   }
   function muPickArt(ref){
@@ -807,6 +790,32 @@
       pick.addEventListener('click', ev => {
         const x = ev.target.closest && ev.target.closest('#muArtX');
         if (x){ ev.preventDefault(); ev.stopPropagation(); muCloseArtPicker(); return; }
+        const tabBtn = ev.target.closest && ev.target.closest('[data-hangtab]');
+        if (tabBtn){
+          ev.preventDefault(); ev.stopPropagation();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const box = document.getElementById('muArtPick');
+          if (hang && hang.renderPicker && mu) hang.renderPicker(box, {ns:'mu', tab: tabBtn.getAttribute('data-hangtab'), swirl: mu._hangSwirl || []});
+          if (mu) mu._hangTab = tabBtn.getAttribute('data-hangtab');
+          return;
+        }
+        const hangCard = ev.target.closest && ev.target.closest('[data-hangkind]');
+        if (hangCard){
+          ev.preventDefault(); ev.stopPropagation();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const kind = hangCard.getAttribute('data-hangkind');
+          if (kind === 'swirl'){
+            const sid = hangCard.getAttribute('data-hangid') || hangCard.getAttribute('data-muart');
+            const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+            const go = rec => { muPickArt((api && rec && api.artRefFromDrawing(rec)) || {sid: sid, name:'My Swirl Art', thumb: rec && (rec.thumb || rec.full), kind:'swirl'}); };
+            if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go).catch(() => go(null));
+            else go(null);
+            return;
+          }
+          const ref = hang && hang.refFromCard ? hang.refFromCard(hangCard) : null;
+          if (ref) muPickArt(ref);
+          return;
+        }
         const sample = ev.target.closest && ev.target.closest('[data-musample]');
         if (sample){
           ev.preventDefault(); ev.stopPropagation();

@@ -518,13 +518,45 @@
     run.skate.tricks = (run.skate.tricks | 0) + 1;
     const st = wnLoad(state);
     st.skateTricks = (st.skateTricks | 0) + 1;
-    const coins = wnFreePay(st, run, 2);
+    const coins = run.skate.free ? 0 : wnFreePay(st, run, 2);
     st.coinsEarned += coins;
-    return {ok:true, why:'ok', name, coins, state: st, tricks: run.skate.tricks, capped: coins === 0};
+    return {ok:true, why:'ok', name, coins, state: st, tricks: run.skate.tricks, capped: coins === 0, free: !!run.skate.free};
+  }
+
+  function wnFreeSkateStart(run, tune){
+    if (!run) return {ok:false, why:'no'};
+    if (run.show && run.show.on) return {ok:false, why:'show'};
+    if (run.sled && run.sled.on && !run.sled.done) return {ok:false, why:'sled'};
+    run.area = 'pond';
+    const keep = (tune || (run.skate && run.skate.tune) || 'waltz');
+    const ids = ['waltz', 'glider', 'bossa', 'off'];
+    const song = ids.indexOf(keep) >= 0 ? keep : 'waltz';
+    run.skate = {on:true, free:true, laps:0, t:0, lastAng:0, ang:0, crossed:true, tricks:0, trickT:0, trick:'', tune: song, banked:0};
+    return {ok:true, why:'ok', tune: song};
+  }
+  function wnFreeSkateStop(run){
+    if (!run || !run.skate) return {ok:false, why:'no'};
+    run.skate.on = false;
+    run.skate.free = false;
+    return {ok:true, why:'ok'};
+  }
+  function wnFreeSkateToggle(run, tune){
+    if (run && run.skate && run.skate.on && run.skate.free) return Object.assign(wnFreeSkateStop(run), {on:false});
+    const r = wnFreeSkateStart(run, tune);
+    return Object.assign(r, {on:true});
+  }
+  function wnSkateSetTune(run, id){
+    const ids = ['waltz', 'glider', 'bossa', 'off'];
+    const song = ids.indexOf(id) >= 0 ? id : 'off';
+    if (!run) return song;
+    if (!run.skate) run.skate = {on:false, free:false, tune:song};
+    else run.skate.tune = song;
+    return song;
   }
 
   function wnSkateBank(run, state){
     if (!run || !run.skate) return {ok:false, why:'no'};
+    if (run.skate.free) return {ok:false, why:'free', coins:0};
     const laps = run.skate.laps | 0;
     if (!laps || run.skate.banked === laps) return {ok:false, why:'laps'};
     const add = laps - (run.skate.banked | 0);
@@ -1052,7 +1084,7 @@
     wnBox, wnHillPlats, wnCottage, wnLayoutBoxes, wnBoxesOverlap, wnLayoutOverlaps,
     wnInDoorway, wnHitWall, wnWalkableAt, wnPlaceLabels, wnVisibleLabels,
     wnLightSlot, wnSetNight, wnPlaceLight, wnShowLights, wnWrapOpen, wnWrapPick, wnWrapScoreLook, wnWrapJudge, wnWrapCompete,
-    WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay,
+    WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay, wnFreeSkateStart, wnFreeSkateStop, wnFreeSkateToggle, wnSkateSetTune,
     wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnFortSanitizeLayout, wnFortRestore, wnFortPersist, wnFortClearSaved, wnGotHit,
     WN_JUDGES, WN_JUDGE_LIST, WN_SHOW_MOVES, WN_SHOW_T, WN_SHOW_PAID_PER_DAY, WN_SHOW_KINDS,
     wnShowStart, wnShowMove, wnShowTick, wnShowScores, wnShowJudge, wnShowQuit

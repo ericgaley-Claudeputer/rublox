@@ -342,6 +342,8 @@
     if (!wn) return;
     const r = WinterRules.wnShowStart(wn.run, Date.now());
     if (!r.ok){ banner('The Star Show is already on — skate!'); return; }
+    if (wn.run.skate && wn.run.skate.free && WinterRules.wnFreeSkateStop) WinterRules.wnFreeSkateStop(wn.run);
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
     wnShowCards(null);
     wnTune([523, 659, 784, 659, 880, 784]);
     banner('⭐ The Frostlane Star Show begins! On the ice: E / Ⓧ / ✨ = 🌀 spin, jump (Space / Ⓐ / ⬆️) = ❄️ hop, Q / RB / 🦢 = swan spiral. Five moves, then the judges score!');
@@ -735,6 +737,10 @@
       return {lab:'☕ Snugmug: E buy / F serve  ·  ' + (top.emoji||'') + ' ' + top.name + '  ·  Q cycles toppings', act:() => wnSnugDo(false)};
     }
     if (wn.pond && wnNear(wn.pond.x, wn.pond.z, 8)){
+      if (wn.run.skate && wn.run.skate.on && wn.run.skate.free){
+        const song = (typeof SkateMusic !== 'undefined' && SkateMusic.trackOf) ? SkateMusic.trackOf(wn.run.skate.tune || 'waltz') : {name:'Music', emoji:'🎵'};
+        return {lab:'🎵 Free Skate · ' + (song.emoji||'') + ' ' + (song.name||'Music') + ' · jump / Ⓐ spin · tap 🎵 to exit', act:() => wnToggleFreeSkate()};
+      }
       if (wn.run.skate && wn.run.skate.on) return {lab:'Skate a loop · jump / Ⓐ spin · Ⓑ cash laps', act:() => wnCashSkate()};
       return {lab:'Start skating at Frostlane Rink (E / Ⓧ)', act:() => wnStartSkate()};
     }
@@ -775,6 +781,7 @@
   }
   function wnStartSkate(){
     WinterRules.wnSkateStart(wn.run);
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
     banner('⛸️ Skate a loop on Frostlane Rink! Jump or Ⓐ for a spin or twirl, then cash in laps when you are done.');
     wnHud();
   }
@@ -835,7 +842,8 @@
       const fight = (run.fight && (run.fight.hits || run.fight.got)) ? ('  ·  ❄️ ' + (run.fight.hits|0) + ' hits / ' + (run.fight.got|0) + ' poofed') : '';
       const fort = wnInFortNow() ? ('  ·  🧱 ' + ((run.fort && run.fort.n)|0) + ' blocks') : '';
       const show = (run.show && run.show.on) ? ('  ·  ⭐ show ' + (run.show.moves||[]).length + '/' + WinterRules.WN_SHOW_MOVES) : (s.showBest ? ('  ·  ⭐ best ' + s.showBest + '/30') : '');
-      hint.textContent = '🎄 Pinebell  ·  🪙 ' + (s.coinsEarned||0) + ' earned  ·  💡 ' + (s.lights||0) + '  ·  🎁 best ' + (s.wrapBest||0) + sled + warm + fort + fight + show;
+      const free = (run.skate && run.skate.on && run.skate.free) ? ('  ·  🎵 Free Skate') : '';
+      hint.textContent = '🎄 Pinebell  ·  🪙 ' + (s.coinsEarned||0) + ' earned  ·  💡 ' + (s.lights||0) + '  ·  🎁 best ' + (s.wrapBest||0) + sled + warm + fort + fight + show + free;
     }
     const btn = document.getElementById('wnAct');
     const p = wnPrompt();
@@ -847,6 +855,22 @@
       if (root && root.classList) root.classList.toggle('wnsled', sledOn);
     } catch (e){}
     const nearFort = !!(wn && wnInFortNow() && !showOn && !sledOn);
+    const skateBox = document.getElementById('wnSkatePlay');
+    const nearRink = !!(wn && wn.pond && wnNear(wn.pond.x, wn.pond.z, 9.5) && !showOn && !sledOn);
+    if (skateBox) skateBox.classList.toggle('near', nearRink);
+    const freeBtn = document.getElementById('wnFreeSkate');
+    const freeOn = !!(wn && wn.run.skate && wn.run.skate.on && wn.run.skate.free);
+    if (freeBtn){
+      freeBtn.classList.toggle('on', freeOn);
+      freeBtn.textContent = freeOn ? '🎵 Free Skate · On' : '🎵 Free Skate with Music';
+    }
+    const tuneBtn = document.getElementById('wnSkateTune');
+    if (tuneBtn){
+      const id = (wn && wn.run.skate && wn.run.skate.tune) || 'waltz';
+      const tr = (typeof SkateMusic !== 'undefined' && SkateMusic.trackOf) ? SkateMusic.trackOf(id) : {emoji:'🎼', name:'Winter Waltz'};
+      tuneBtn.textContent = (tr.emoji || '🎼') + ' ' + (tr.name || 'Music');
+      tuneBtn.style.display = nearRink ? '' : 'none';
+    }
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
       fortBtn.classList.toggle('near', nearFort);
@@ -903,7 +927,7 @@
     if (!wn._x && jp && jp[2]){ wn._x = true; if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8) && wn._holdF) wnSnugDo(true); else if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6) && wn._holdF) wnCocoa(true); else wnAct(); return true; }
     if (jp && !jp[2]) wn._x = false;
     if (!wn._b && jp && jp[1] && wn.run.show && wn.run.show.on){ wn._b = true; wnFinishShow(); return true; }
-    if (!wn._b && jp && jp[1] && wn.run.skate && wn.run.skate.on){ wn._b = true; wnCashSkate(); return true; }
+    if (!wn._b && jp && jp[1] && wn.run.skate && wn.run.skate.on && !wn.run.skate.free){ wn._b = true; wnCashSkate(); return true; }
     if (jp && !jp[1]) wn._b = false;
     if (!wn._rb && jp && jp[5]){ wn._rb = true; wnThrowNow(); return true; }
     if (jp && !jp[5]) wn._rb = false;
@@ -998,6 +1022,10 @@
     if (cycle && !cycle.__wn){ cycle.__wn=true; cycle.addEventListener('click', ev => { ev.preventDefault(); wnSnugCycle(); }); }
     const clear=document.getElementById('wnFortClear');
     if (clear && !clear.__wn){ clear.__wn=true; clear.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortAskOpen(); }); }
+    const free=document.getElementById('wnFreeSkate');
+    if (free && !free.__wn){ free.__wn=true; free.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnToggleFreeSkate(); }); }
+    const tune=document.getElementById('wnSkateTune');
+    if (tune && !tune.__wn){ tune.__wn=true; tune.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnCycleSkateTune(); }); }
     const askX=document.getElementById('wnFortAskX');
     if (askX && !askX.__wn){ askX.__wn=true; askX.addEventListener('click', ev => { ev.preventDefault(); wnFortAskClose(); }); }
     const askGo=document.getElementById('wnFortAskGo');
@@ -1031,8 +1059,38 @@
     wnHud();
     if (!wnIsGuest()) wnSendEv({fort: WinterRules.wnFortWire(wn.run.fort)});
   }
+  function wnMusicSync(){
+    const SM = (typeof SkateMusic !== 'undefined') ? SkateMusic : null;
+    if (!SM) return;
+    const on = !!(wn && wn.run && wn.run.skate && wn.run.skate.on && wn.run.skate.free);
+    if (!on){ try { SM.stop(); } catch (e){} return; }
+    try { SM.play(wn.run.skate.tune || 'waltz'); } catch (e){}
+  }
+  function wnToggleFreeSkate(){
+    if (!wn || !WinterRules.wnFreeSkateToggle) return;
+    if (wn.run.show && wn.run.show.on){ banner('Finish the Star Show first, then Free Skate!'); return; }
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){ banner('Hop off the sled first!'); return; }
+    const r = WinterRules.wnFreeSkateToggle(wn.run, (wn.run.skate && wn.run.skate.tune) || 'waltz');
+    if (r.on){
+      if (!wnOnIce()){ const p = WinterRules.WN_POND; if (p && P){ P.x = p.x; P.z = p.z; P.y = 0.6; P.vx = P.vz = 0; } }
+      banner('🎵 Free Skate with Music! Spin, jump, and glide at your own pace — no show timer, and songs never add coins.');
+    } else banner('🎵 Free Skate ended.');
+    wnMusicSync(); wnHud();
+  }
+  function wnCycleSkateTune(){
+    if (!wn) return;
+    const SM = (typeof SkateMusic !== 'undefined') ? SkateMusic : null;
+    const cur = (wn.run.skate && wn.run.skate.tune) || 'waltz';
+    const next = SM && SM.nextId ? SM.nextId(cur) : (cur === 'waltz' ? 'glider' : cur === 'glider' ? 'bossa' : cur === 'bossa' ? 'off' : 'waltz');
+    if (WinterRules.wnSkateSetTune) WinterRules.wnSkateSetTune(wn.run, next);
+    const tr = SM && SM.trackOf ? SM.trackOf(next) : {emoji:'🎵', name: next};
+    banner('🎵 ' + (tr.emoji || '') + ' ' + (tr.name || next));
+    wnMusicSync(); wnHud();
+  }
   function winterStop(){
     if (!wn) return;
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
+    try { const box = document.getElementById('wnSkatePlay'); if (box) box.classList.remove('near'); } catch (e){}
     try { if (!wnIsGuest() && WinterRules.wnFortPersist && wn.run && wn.run.fort){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); } } catch(e){}
     try { wnFortAskClose(); } catch(e){}
     const clr=document.getElementById('wnFortClear'); if (clr) clr.classList.remove('near');
@@ -1054,7 +1112,10 @@
     sledFinish(){ if (!wn) return; const H=WinterRules.WN_HILL; if (!(wn.run.sled && wn.run.sled.on)) wnStartSled(); while (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.3; cam.dist=13; } return wn.run.sled ? {done:!!wn.run.sled.done, time:wn.run.sled.time, gates:(wn.run.sled.gates||[]).length, medal:wn.run.sled.medal&&wn.run.sled.medal.id} : null; },
     sledCash(){ if (!wn) return; wnCashSled(); return wn.sv; },
     lift(){ if (!wn) return; const H=WinterRules.WN_HILL; P.x=H.x; P.y=wnHillY(H.startZ)+0.5; P.z=H.startZ; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.35; cam.dist=16; } wnHud(); },
-    pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; },
+    pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; wnHud(); },
+    tricks(n){ if (!wn || !WinterRules.wnSkateTrick) return []; const out=[]; for (let i=0;i<(n||1);i++){ if (wn.run.skate) wn.run.skate.trickT=0; out.push(WinterRules.wnSkateTrick(wn.run, wn.sv)); } return out; },
+    freeSkate(on){ if (!wn) return null; const want = on == null ? !(wn.run.skate && wn.run.skate.on && wn.run.skate.free) : !!on; const cur = !!(wn.run.skate && wn.run.skate.on && wn.run.skate.free); if (want !== cur) wnToggleFreeSkate(); return wn && wn.run.skate ? {on:!!wn.run.skate.on, free:!!wn.run.skate.free, tune:wn.run.skate.tune||''} : null; },
+    tune(id){ if (!wn) return null; if (id){ if (WinterRules.wnSkateSetTune) WinterRules.wnSkateSetTune(wn.run, id); wnMusicSync(); wnHud(); } else wnCycleSkateTune(); return wn && wn.run.skate ? {tune: wn.run.skate.tune, on:!!(wn.run.skate.on && wn.run.skate.free)} : null; },
     fort(demo){ if (!wn) return; const F=WinterRules.WN_FORT; P.x=F.x; P.y=0.5; P.z=F.z-6.5; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.4; cam.dist=14; }
       if (demo){ const D=WinterRules.wnFortDims(); for (let i=3;i<D.cols-3;i++){ WinterRules.wnFortSet(wn.run.fort, i, 4, (i%3===0)?2:3); wnPaintFortCell(i, 4); } [[3,3],[3,2],[D.cols-4,3],[D.cols-4,2]].forEach(c => { WinterRules.wnFortSet(wn.run.fort, c[0], c[1], 2); wnPaintFortCell(c[0], c[1]); }); } wnHud(); },
     place(n){ if (!wn) return; for (let k=0;k<(n||1);k++) wnFortDo(true); },
@@ -1077,5 +1138,5 @@
     },
     fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0, layout:(wn.sv&&wn.sv.fortLayout)||'', cells: (wn.run.fort&&wn.run.fort.cells)||{}} : null; },
     clearFort(){ if (wn) wnFortClearDo(); },
-    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0} : null; }
+    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0, free:!!(wn.run.skate&&wn.run.skate.on&&wn.run.skate.free), tune:(wn.run.skate&&wn.run.skate.tune)||'', skateOn:!!(wn.run.skate&&wn.run.skate.on)} : null; }
   };

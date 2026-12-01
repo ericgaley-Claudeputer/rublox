@@ -891,6 +891,12 @@ body.dhreset-open #dhCut, body.dhreset-open #dhSkip, body.dhreset-open .dhbubble
 .dhjukeVol{display:flex;align-items:center;gap:6px;font-weight:800}
 .dhjukeVol input{width:110px}
 @media (max-width:700px){ #dhJukeBtn{top:102px;right:max(10px,env(safe-area-inset-right));left:auto;padding:7px 10px;font-size:14px} }
+@media (max-width:400px){
+  #obby.dhmode #dhJukeBtn{left:max(8px,env(safe-area-inset-left));right:auto;top:max(46px, calc(env(safe-area-inset-top) + 36px))}
+  #obby.dhmode #dhAct, #obby.dhmode #dhAct.dhnear, #obby.dhmode button.dhnear#dhAct{
+    font-size:14px;line-height:1.2;padding:8px 10px;max-width:calc(100vw - 24px);
+  }
+}
 @media (max-height:520px){ #dhJukeBtn{top:54px;left:max(12px,env(safe-area-inset-left));right:auto;transform:none} }
 #muArtPick{z-index:24}
 #obby:has(#muArtPick.show) #oTip,
@@ -900,6 +906,21 @@ body.dhreset-open #dhCut, body.dhreset-open #dhSkip, body.dhreset-open .dhbubble
 #muArtX{display:inline-block;margin:0;min-width:88px;flex:0 0 auto}
 @media (max-width:700px){ #muArtX{min-height:44px} }
 .dhartbox{width:min(94vw,640px);max-height:min(86vh,680px)}
+
+.hangtabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;justify-content:center}
+.hangtab{border:3px solid #1d2340;border-radius:14px;background:#fff8ee;font-weight:800;padding:6px 10px;font-size:14px;box-shadow:2px 2px 0 #1d2340}
+.hangtab.on{background:#ffe566}
+#prwWear{position:absolute;left:50%;transform:translateX(-50%);top:max(88px, calc(env(safe-area-inset-top) + 72px));z-index:9;display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(520px, calc(100vw - 24px));pointer-events:auto}
+#prwWear.show{display:flex}
+#prwWear .prwwear-h{width:100%;text-align:center;font-weight:800;color:#1d2340;background:rgba(255,255,255,.86);border-radius:999px;padding:4px 10px}
+#prwWear .prwacc{border:3px solid #1d2340;border-radius:14px;background:#ffe8ff;font-weight:800;padding:8px 10px;font-size:14px;box-shadow:2px 2px 0 #1d2340}
+#prwWear .prwacc.on{background:#ffe566}
+#prwFlash{position:absolute;inset:0;z-index:20;pointer-events:none;background:#fff;opacity:0}
+#prwFlash.pop{animation:prwPop .45s ease}
+@keyframes prwPop{0%{opacity:.8}100%{opacity:0}}
+#obby:has(#dhArtPick.show) #dhJukeBtn, #obby:has(#muArtPick.show) #muAct{display:none}
+@media (max-width:700px){ #prwWear{top:max(100px, calc(env(safe-area-inset-top) + 86px))} .hangtab{font-size:13px;padding:5px 8px} }
+
 .dhartgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:0 0 12px}
 .dhartcard{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px}
 .dhartcard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#fff;pointer-events:none}
@@ -2162,6 +2183,16 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 #obby.wnsled #wnSnowBtn{display:block;bottom:200px;background:#ffe8c8}
 #obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn, #obby.wnsled #wnFortClear{display:none}
 @media (max-width:700px){ #obby.wnsled #wnSnowBtn{right:12px;bottom:268px} }
+
+#wnSkatePlay{position:absolute;left:max(12px,env(safe-area-inset-left));top:108px;z-index:8;display:none;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.wnmode #wnSkatePlay.near{display:flex}
+#wnSkatePlay button{pointer-events:auto;padding:8px 12px;font-size:14px;border:3px solid #1d2340;border-radius:16px;background:#d9f0ff;font-weight:800;box-shadow:3px 3px 0 #1d2340;max-width:min(230px,44vw);white-space:normal;text-align:left;line-height:1.15}
+#wnSkatePlay #wnFreeSkate.on{background:#ffe566}
+#obby.wnsled #wnSkatePlay, #obby:has(#wnFortBtn.near) #wnSkatePlay, #obby:has(#wnFortClear.near) #wnSkatePlay{display:none}
+#obby:has(#wnWrap:not([hidden])) #wnSkatePlay, #obby:has(#wnFortAsk:not([hidden])) #wnSkatePlay{display:none}
+@media (max-width:700px){ #wnSkatePlay{top:max(100px, calc(env(safe-area-inset-top) + 86px)); left:max(8px, env(safe-area-inset-left))} #wnSkatePlay button{font-size:13px;padding:7px 10px} }
+@media (max-height:520px){ #wnSkatePlay{top:max(8px, env(safe-area-inset-top)); left:max(8px, env(safe-area-inset-left)); flex-direction:row; flex-wrap:wrap; max-width:58vw} }
+
 </style>
 <style id="vtCss">
 #vtBox{position:absolute;left:12px;right:12px;top:58px;z-index:6;pointer-events:none;display:none}
@@ -2772,6 +2803,8 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
     <button type="button" data-ptc="sparkle">✨ Sparkle</button>
     <button type="button" data-ptc="zoomies">💨 Zoomies</button>
   </div>
+  <div id="prwWear" role="group" aria-label="Pet Fashion Runway looks"></div>
+  <div id="prwFlash" aria-hidden="true"></div>
   <div id="elevBox" style="display:none"><span id="elevHint"></span></div>
   <button type="button" id="elevAct">✨ Do it</button>
   <button type="button" id="elevHelpBtn">❓ Help</button>
@@ -2851,6 +2884,10 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   <button type="button" id="wnTopBtn">🍭 Topping</button>
   <button type="button" id="wnFortBtn">🧹 Scoop</button>
   <button type="button" id="wnFortClear">🔄 Clear Fort</button>
+  <div id="wnSkatePlay">
+    <button type="button" id="wnFreeSkate">🎵 Free Skate with Music</button>
+    <button type="button" id="wnSkateTune">🎼 Winter Waltz</button>
+  </div>
 
   <div id="wnFortAsk" class="wnwrap" hidden>
     <div class="wnwrap-card">
@@ -3583,7 +3620,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-17';
+const BUILD = '2026.11.30-18';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -6156,6 +6193,200 @@ try { evBootChrome(); } catch (e){}
     ptcNewRun, ptcSeq, ptcStart, ptcPrompt, ptcGrade, ptcHit, ptcTick, ptcJudge, ptcRecord, ptcPose
   };
 });
+
+/* GB-26: 🐾 Pet Fashion Runway — style a pal, hit three pose spots, and
+   collect scorecards from Judges Hazel, Otto, and Juniper.
+   Coins pay once per walk, and only the first PRW_DAILY_PAID walks each day
+   pay coins (all through setCoins). Save key: rubloxPetRunway (optional). */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.PetRunwayRules = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const PRW_KEY = 'rubloxPetRunway';
+  const PRW_VER = 1;
+  const PRW_DAILY_PAID = 3;
+  const PRW_SPOTS = [
+    {id:'sparkle', name:'Sparkle Pose', emoji:'✨'},
+    {id:'twirl',   name:'Twirl Pose',   emoji:'💫'},
+    {id:'finale',  name:'Finale Pose',  emoji:'🌟'}
+  ];
+  const PRW_ACCESSORIES = [
+    {id:'crown',   name:'Star Crown',      emoji:'👑', likes:'hazel'},
+    {id:'wings',   name:'Butterfly Wings', emoji:'🦋', likes:'juniper'},
+    {id:'bowtie',  name:'Bow Tie',         emoji:'🎀', likes:'otto'},
+    {id:'shades',  name:'Cool Shades',     emoji:'😎', likes:'otto'},
+    {id:'garland', name:'Flower Garland',  emoji:'🌸', likes:'juniper'},
+    {id:'cape',    name:'Sparkle Cape',    emoji:'✨', likes:'hazel'}
+  ];
+  const PRW_JUDGES = [
+    {id:'hazel',   name:'Judge Hazel',    emoji:'🦉', likes:['crown', 'cape']},
+    {id:'otto',    name:'Judge Otto',     emoji:'🐧', likes:['bowtie', 'shades']},
+    {id:'juniper', name:'Judge Juniper',  emoji:'🦌', likes:['wings', 'garland']}
+  ];
+  const PRW_RIBBON = [
+    {id:'part',   min:0,   name:'Participant Ribbon', emoji:'🎀'},
+    {id:'bronze', min:6,   name:'Bronze Ribbon',      emoji:'🥉'},
+    {id:'silver', min:7.5, name:'Silver Ribbon',      emoji:'🥈'},
+    {id:'gold',   min:9,   name:'Gold Trophy',        emoji:'🥇'}
+  ];
+  const PRW_LINES = {
+    hazel: {
+      high: 'Hazel hoots, "That sparkle cape stopped the show!"',
+      mid:  'Hazel smiles, "A lovely, twinkly walk."',
+      low:  'Hazel nods kindly, "A little more sparkle next time!"'
+    },
+    otto: {
+      high: 'Otto flaps, "Those cool shades are a knockout!"',
+      mid:  'Otto claps, "Sharp and cheerful looks!"',
+      low:  'Otto cheers, "Try a bow tie or shades for extra flair."'
+    },
+    juniper: {
+      high: 'Juniper beams, "Wings and flowers — so graceful!"',
+      mid:  'Juniper whispers, "A sweet and gentle stroll."',
+      low:  'Juniper smiles, "A flower garland would bloom on you."'
+    }
+  };
+
+  function prwFresh(){ return {ver: PRW_VER, shows: 0, earned: 0, best: 0, ribbons: {}, day: '', paidToday: 0}; }
+  function prwLoad(raw){
+    const s = prwFresh();
+    const o = raw && typeof raw === 'object' ? raw : {};
+    s.shows = Math.max(0, o.shows | 0);
+    s.earned = Math.max(0, o.earned | 0);
+    s.best = Math.max(0, Math.min(10, +o.best || 0));
+    if (o.ribbons && typeof o.ribbons === 'object') PRW_RIBBON.forEach(r => { if ((o.ribbons[r.id] | 0) > 0) s.ribbons[r.id] = o.ribbons[r.id] | 0; });
+    s.day = typeof o.day === 'string' ? o.day.slice(0, 10) : '';
+    s.paidToday = Math.max(0, Math.min(PRW_DAILY_PAID, o.paidToday | 0));
+    return s;
+  }
+  function prwDay(t){
+    const d = new Date(+t || Date.now());
+    const z = n => ('0' + n).slice(-2);
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  function prwAcc(id){ return PRW_ACCESSORIES.find(a => a.id === id) || null; }
+  function prwSpot(id){ return PRW_SPOTS.find(s => s.id === id) || null; }
+  function prwStarter(){ return {id:'stage-pal', n:'Stage Pal', name:'Stage Pal', k:'bunny', kind:'bunny', emoji:'🐰', pal:true}; }
+  function prwPetId(pet){
+    if (!pet || typeof pet !== 'object') return 'stage-pal';
+    return String(pet.id || pet.key || pet.n || pet.name || 'stage-pal').slice(0, 40);
+  }
+  function prwPetName(pet){ return String((pet && (pet.n || pet.name)) || 'Stage Pal').slice(0, 24); }
+  function prwPickPets(pets){
+    const list = (Array.isArray(pets) ? pets : []).filter(p => p && typeof p === 'object').slice(0, 16);
+    return list.length ? list : [prwStarter()];
+  }
+  function prwNewRun(){
+    return {on:false, paid:false, done:false, phase:'pick', pet:null, petName:'', wear:{}, poses:[], poseT:0, poseId:'', flash:0};
+  }
+  function prwWearList(run){
+    const wear = (run && run.wear) || {};
+    return PRW_ACCESSORIES.filter(a => !!wear[a.id]).map(a => a.id);
+  }
+  function prwToggleWear(run, id){
+    if (!run || run.done) return {ok:false, why:'run'};
+    if (run.phase === 'walk' && run.on) return {ok:false, why:'walk'};
+    if (!prwAcc(id)) return {ok:false, why:'acc'};
+    run.wear = run.wear || {};
+    run.wear[id] = !run.wear[id];
+    if (run.phase === 'pick') run.phase = 'style';
+    return {ok:true, on: !!run.wear[id], wear: prwWearList(run)};
+  }
+  function prwStart(run, pet){
+    if (!run) return {ok:false, why:'run'};
+    if (run.on && !run.done) return {ok:false, why:'show'};
+    const pal = pet && typeof pet === 'object' ? pet : prwStarter();
+    run.on = true; run.paid = false; run.done = false;
+    run.phase = 'style';
+    run.pet = prwPetId(pal); run.petName = prwPetName(pal);
+    run.wear = run.wear || {};
+    run.poses = []; run.poseT = 0; run.poseId = ''; run.flash = 0;
+    return {ok:true, pet: pal, wear: prwWearList(run)};
+  }
+  function prwBeginWalk(run){
+    if (!run || !run.on || run.done) return {ok:false, why:'run'};
+    run.phase = 'walk';
+    run.poses = [];
+    return {ok:true, next: PRW_SPOTS[0]};
+  }
+  function prwNextSpot(run){
+    if (!run || !run.on || run.done) return null;
+    const done = run.poses || [];
+    return PRW_SPOTS.find(s => done.indexOf(s.id) < 0) || null;
+  }
+  function prwPose(run, spotId){
+    if (!run || !run.on || run.done) return {ok:false, why:'run'};
+    if (run.phase !== 'walk') return {ok:false, why:'phase'};
+    const spot = prwSpot(spotId) || prwNextSpot(run);
+    if (!spot) return {ok:false, why:'spot'};
+    if ((run.poses || []).indexOf(spot.id) >= 0) return {ok:false, why:'posed'};
+    run.poses = (run.poses || []).concat([spot.id]);
+    run.poseId = spot.id;
+    run.poseT = 0;
+    run.flash = 0.45;
+    const next = prwNextSpot(run);
+    const finished = !next;
+    if (finished) run.phase = 'score';
+    return {ok:true, spot, poses: run.poses.slice(), next, finished, flash:true};
+  }
+  function prwTick(run, dt){
+    if (!run || !run.on) return run;
+    run.poseT = (run.poseT || 0) + (dt || 0);
+    if (run.flash > 0) run.flash = Math.max(0, run.flash - (dt || 0));
+    return run;
+  }
+  function half(n){ return Math.round(Math.max(1, Math.min(10, n)) * 2) / 2; }
+  function prwJudge(run){
+    if (!run || !run.on) return {ok:false, why:'run'};
+    const poses = run.poses || [];
+    if (poses.length < PRW_SPOTS.length) return {ok:false, why:'poses'};
+    const worn = prwWearList(run);
+    const variety = worn.length;
+    const poseBonus = poses.length >= 3 ? 1 : 0;
+    const setBonus = variety >= 6 ? 0.8 : variety >= 4 ? 0.3 : 0;
+    const judges = PRW_JUDGES.map(j => {
+      const liked = worn.filter(id => j.likes.indexOf(id) >= 0).length;
+      const score = half(3.2 + variety * 0.7 + liked * 1.2 + poseBonus + setBonus);
+      const band = score >= 9 ? 'high' : score >= 7 ? 'mid' : 'low';
+      return Object.assign({}, j, {score, line: PRW_LINES[j.id][band]});
+    });
+    const score = Math.round(judges.reduce((a, j) => a + j.score, 0) / judges.length * 10) / 10;
+    let ribbon = PRW_RIBBON[0];
+    PRW_RIBBON.forEach(r => { if (score >= r.min) ribbon = r; });
+    return {ok:true, score, judges, ribbon, wear: worn, poses: poses.slice()};
+  }
+  function prwRecord(state, run, judged, now){
+    state = prwLoad(state);
+    if (!run || run.paid) return {ok:false, why:'paid', state, coins:0};
+    if (!judged || !judged.ok) return {ok:false, why:'score', state, coins:0};
+    run.paid = true; run.on = false; run.done = true; run.phase = 'done';
+    const day = prwDay(now);
+    if (state.day !== day){ state.day = day; state.paidToday = 0; }
+    const coins = state.paidToday < PRW_DAILY_PAID ? 4 + Math.round(judged.score) : 0;
+    if (coins) state.paidToday += 1;
+    state.shows += 1; state.earned += coins;
+    state.best = Math.max(state.best, judged.score);
+    state.ribbons[judged.ribbon.id] = (state.ribbons[judged.ribbon.id] | 0) + 1;
+    return {ok:true, state, coins, capped: !coins, ribbon: judged.ribbon, score: judged.score, left: PRW_DAILY_PAID - state.paidToday};
+  }
+  function prwPoseAnim(id, t, dur){
+    const d = dur > 0 ? dur : 1.05;
+    const u = Math.max(0, Math.min(1, (+t || 0) / d));
+    if (id === 'sparkle') return {act:5, yaw: Math.sin(u * Math.PI * 4) * 0.25, hop: Math.sin(u * Math.PI) * 0.28, flash: u < 0.4};
+    if (id === 'twirl')   return {act:4, yaw: u * Math.PI * 2, hop: Math.abs(Math.sin(u * Math.PI * 2)) * 0.2, flash:false};
+    if (id === 'finale')  return {act:5, yaw: Math.sin(u * Math.PI) * 0.4, hop: Math.sin(u * Math.PI) * 0.7, flash:true};
+    return {act:4, yaw:0, hop:0, flash:false};
+  }
+
+  return {
+    PRW_KEY, PRW_VER, PRW_DAILY_PAID, PRW_SPOTS, PRW_ACCESSORIES, PRW_JUDGES, PRW_RIBBON,
+    prwFresh, prwLoad, prwDay, prwAcc, prwSpot, prwStarter, prwPetId, prwPetName, prwPickPets,
+    prwNewRun, prwWearList, prwToggleWear, prwStart, prwBeginWalk, prwNextSpot, prwPose,
+    prwTick, prwJudge, prwRecord, prwPoseAnim
+  };
+});
+
 
 /* Treasure Trail rules — daily seeded map, clues, digs, chests. */
 (function (root) {
@@ -11931,13 +12162,45 @@ function drawElevator(ctx){
     run.skate.tricks = (run.skate.tricks | 0) + 1;
     const st = wnLoad(state);
     st.skateTricks = (st.skateTricks | 0) + 1;
-    const coins = wnFreePay(st, run, 2);
+    const coins = run.skate.free ? 0 : wnFreePay(st, run, 2);
     st.coinsEarned += coins;
-    return {ok:true, why:'ok', name, coins, state: st, tricks: run.skate.tricks, capped: coins === 0};
+    return {ok:true, why:'ok', name, coins, state: st, tricks: run.skate.tricks, capped: coins === 0, free: !!run.skate.free};
+  }
+
+  function wnFreeSkateStart(run, tune){
+    if (!run) return {ok:false, why:'no'};
+    if (run.show && run.show.on) return {ok:false, why:'show'};
+    if (run.sled && run.sled.on && !run.sled.done) return {ok:false, why:'sled'};
+    run.area = 'pond';
+    const keep = (tune || (run.skate && run.skate.tune) || 'waltz');
+    const ids = ['waltz', 'glider', 'bossa', 'off'];
+    const song = ids.indexOf(keep) >= 0 ? keep : 'waltz';
+    run.skate = {on:true, free:true, laps:0, t:0, lastAng:0, ang:0, crossed:true, tricks:0, trickT:0, trick:'', tune: song, banked:0};
+    return {ok:true, why:'ok', tune: song};
+  }
+  function wnFreeSkateStop(run){
+    if (!run || !run.skate) return {ok:false, why:'no'};
+    run.skate.on = false;
+    run.skate.free = false;
+    return {ok:true, why:'ok'};
+  }
+  function wnFreeSkateToggle(run, tune){
+    if (run && run.skate && run.skate.on && run.skate.free) return Object.assign(wnFreeSkateStop(run), {on:false});
+    const r = wnFreeSkateStart(run, tune);
+    return Object.assign(r, {on:true});
+  }
+  function wnSkateSetTune(run, id){
+    const ids = ['waltz', 'glider', 'bossa', 'off'];
+    const song = ids.indexOf(id) >= 0 ? id : 'off';
+    if (!run) return song;
+    if (!run.skate) run.skate = {on:false, free:false, tune:song};
+    else run.skate.tune = song;
+    return song;
   }
 
   function wnSkateBank(run, state){
     if (!run || !run.skate) return {ok:false, why:'no'};
+    if (run.skate.free) return {ok:false, why:'free', coins:0};
     const laps = run.skate.laps | 0;
     if (!laps || run.skate.banked === laps) return {ok:false, why:'laps'};
     const add = laps - (run.skate.banked | 0);
@@ -12465,12 +12728,130 @@ function drawElevator(ctx){
     wnBox, wnHillPlats, wnCottage, wnLayoutBoxes, wnBoxesOverlap, wnLayoutOverlaps,
     wnInDoorway, wnHitWall, wnWalkableAt, wnPlaceLabels, wnVisibleLabels,
     wnLightSlot, wnSetNight, wnPlaceLight, wnShowLights, wnWrapOpen, wnWrapPick, wnWrapScoreLook, wnWrapJudge, wnWrapCompete,
-    WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay,
+    WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay, wnFreeSkateStart, wnFreeSkateStop, wnFreeSkateToggle, wnSkateSetTune,
     wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnFortSanitizeLayout, wnFortRestore, wnFortPersist, wnFortClearSaved, wnGotHit,
     WN_JUDGES, WN_JUDGE_LIST, WN_SHOW_MOVES, WN_SHOW_T, WN_SHOW_PAID_PER_DAY, WN_SHOW_KINDS,
     wnShowStart, wnShowMove, wnShowTick, wnShowScores, wnShowJudge, wnShowQuit
   };
 });
+
+/* GB-26: original Web Audio ice-rink music for Frostlane Free Skate.
+   Tracks: Winter Waltz, Starlight Glider, Cozy Bossa Snow, plus Off/Mute.
+   Never awards coins. */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.SkateMusic = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  const TRACKS = [
+    {id:'waltz',    name:'Winter Waltz',       emoji:'🎼', bpm:84,  feel:'waltz'},
+    {id:'glider',   name:'Starlight Glider',   emoji:'✨', bpm:110, feel:'glide'},
+    {id:'bossa',    name:'Cozy Bossa Snow',    emoji:'☕', bpm:96,  feel:'bossa'},
+    {id:'off',      name:'Off / Mute',         emoji:'🔇', bpm:0,   feel:'off'}
+  ];
+  let ctx = null, master = null, timer = 0, playing = '', step = 0, started = 0;
+
+  function trackOf(id){ return TRACKS.find(t => t.id === id) || TRACKS[TRACKS.length - 1]; }
+  function audio(){
+    if (ctx) return ctx;
+    const AC = (root && (root.AudioContext || root.webkitAudioContext)) || (typeof AudioContext !== 'undefined' ? AudioContext : null);
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (e){ ctx = null; }
+    if (ctx){
+      master = ctx.createGain();
+      master.gain.value = 0.09;
+      master.connect(ctx.destination);
+    }
+    return ctx;
+  }
+  function tone(at, freq, dur, type, gain){
+    if (!ctx || !master || !freq) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain || 0.16, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + dur + 0.02);
+  }
+  function chord(at, freqs, dur, type, gain){
+    freqs.forEach((f, i) => tone(at, f, dur, type, (gain || 0.1) * (i ? 0.7 : 1)));
+  }
+  function schedule(id, from){
+    const t = trackOf(id);
+    if (!ctx || t.feel === 'off' || !t.bpm) return 0;
+    const beat = 60 / t.bpm;
+    const t0 = from || ctx.currentTime + 0.04;
+    const bars = 4;
+    for (let bar = 0; bar < bars; bar++){
+      const b0 = t0 + bar * beat * (t.feel === 'waltz' ? 3 : 4);
+      if (t.feel === 'waltz'){
+        const roots = [392, 329.63, 349.23, 293.66];
+        const r = roots[bar % roots.length];
+        chord(b0, [r, r * 5/4, r * 3/2], beat * 2.7, 'triangle', 0.11);
+        tone(b0, r * 2, beat * 0.7, 'sine', 0.08);
+        tone(b0 + beat, r * 5/2, beat * 0.55, 'sine', 0.07);
+        tone(b0 + beat * 2, r * 3, beat * 0.5, 'sine', 0.06);
+      } else if (t.feel === 'glide'){
+        const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 698.46, 659.25];
+        for (let i = 0; i < 4; i++){
+          const n = melody[(bar * 2 + (i % 2) + i) % melody.length];
+          tone(b0 + i * beat, n, beat * 0.85, i % 2 ? 'sine' : 'triangle', 0.1);
+        }
+        chord(b0, [261.63, 329.63, 392], beat * 3.6, 'sine', 0.06);
+      } else if (t.feel === 'bossa'){
+        const bass = [196, 246.94, 220, 174.61][bar % 4];
+        tone(b0, bass, beat * 0.9, 'triangle', 0.12);
+        tone(b0 + beat * 1.5, bass * 1.5, beat * 0.5, 'triangle', 0.07);
+        tone(b0 + beat * 3, bass * 2, beat * 0.4, 'sine', 0.06);
+        const m = [493.88, 587.33, 659.25, 587.33][bar % 4];
+        tone(b0 + beat * 0.75, m, beat * 0.55, 'sine', 0.08);
+        tone(b0 + beat * 2.25, m * 5/4, beat * 0.5, 'sine', 0.07);
+      }
+    }
+    return (t.feel === 'waltz' ? 3 : 4) * beat * bars;
+  }
+  function stop(){
+    playing = '';
+    if (timer){ try { clearTimeout(timer); } catch (e){} timer = 0; }
+    if (master && ctx){
+      try {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setTargetAtTime(0.0001, now, 0.04);
+      } catch (e){}
+    }
+  }
+  function loop(id){
+    if (playing !== id) return;
+    const a = audio();
+    if (!a) return;
+    if (a.state === 'suspended'){ try { a.resume(); } catch (e){} }
+    if (master){ try { master.gain.setTargetAtTime(0.09, a.currentTime, 0.05); } catch (e){} }
+    const dur = schedule(id, a.currentTime + 0.03);
+    if (dur > 0) timer = setTimeout(() => loop(id), Math.max(200, dur * 1000 - 40));
+  }
+  function playTune(id){
+    const t = trackOf(id || 'off');
+    if (t.feel === 'off'){ stop(); playing = 'off'; return 'off'; }
+    if (playing === t.id) return t.id;
+    stop();
+    playing = t.id;
+    audio();
+    loop(t.id);
+    return t.id;
+  }
+  function current(){ return playing || 'off'; }
+  function nextId(id){
+    const i = Math.max(0, TRACKS.findIndex(t => t.id === (id || playing)));
+    return TRACKS[(i + 1) % TRACKS.length].id;
+  }
+
+  return {TRACKS, trackOf, playTune, play: playTune, stop, current, nextId, audio};
+});
+
 
 /* Pawsley Vet Clinic — original first-person clinic. Real-player co-op only; patient and owner NPCs are customers. */
 (function (root, factory) {
@@ -14403,8 +14784,8 @@ const MODE_CONTROLS = {
     pad: ['Ⓧ: act / shop', 'Ⓨ: floor list', 'Ⓑ: close pop-ups', 'Voting: ✚ d-pad to pick, Ⓐ to vote'], touch: ['Tap the big buttons to act and vote'], walk: true},
   mansion: {kb: ['E or F: read / flip / unlock', 'L: Less scary'], pad: ['Ⓧ: read / flip / unlock', 'Ⓨ: Less scary'], touch: ['Tap the big action button'], walk: true},
   shelter: {kb: ['E or F: rescue / care / desk', 'H: send a happy pal home', 'U: bigger kennels'], pad: ['Ⓧ: rescue / care / desk', 'Ⓨ: send a happy pal home'], touch: ['Tap the big buttons to act'], walk: true},
-  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop / boost', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one, C clears your saved fort (confirm first)', 'Star Show: E spin, Space hop, Q or F swan spiral'],
-    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings, or open Clear Fort in the field', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops / boosts, Ⓑ hops off', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one, LB opens Clear Fort (confirm)', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops / boosts, 📴 hops off', 'Fort Field: big button places a block, 🧹 scoops, 🔄 Clear Fort starts over (confirm)', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
+  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop / boost', 'On the rink: Space does a trick', 'Free Skate with Music: no timer; pick Winter Waltz, Starlight Glider, Cozy Bossa Snow, or Off', 'Fort Field: E places a snow block, F scoops one, C clears your saved fort (confirm first)', 'Star Show: E spin, Space hop, Q or F swan spiral'],
+    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings, or open Clear Fort in the field', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops / boosts, Ⓑ hops off', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one, LB opens Clear Fort (confirm)', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early', 'Free Skate: Ⓐ does a spin or jump, tap 🎵 to pick Winter Waltz, Starlight Glider, Cozy Bossa Snow, or Off/Mute'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops / boosts, 📴 hops off', 'Fort Field: big button places a block, 🧹 scoops, 🔄 Clear Fort starts over (confirm)', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals', 'On the rink, tap 🎵 Free Skate with Music to skate with no timer and pick a song'], walk: true},
   museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
@@ -14416,14 +14797,14 @@ const MODE_CONTROLS = {
   camp: {kb: ['Hold E or F: pick up / add logs', 'L: shine your light', 'J: journal'], pad: ['Hold Ⓧ: pick up / add logs', 'Ⓨ or RT: act', 'RB: shine your light'], touch: ['Hold the big button to pick up / add logs', 'Tap the big buttons to act'], walk: true},
   cafe: {kb: ['E or F: make / serve', 'B: decorate'], pad: ['Ⓧ or Ⓨ: make / serve'], touch: ['Tap the big action button'], walk: true},
   fish: {kb: ['E or F: cast / reel', 'I: fish index'], pad: ['Ⓧ or Ⓨ: cast / reel'], touch: ['Tap the big button to cast and reel', 'Tap 📖 for the fish index'], walk: true},
-  petshow: {kb: ['E or F: teach / perform', 'E or F in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: E or Space hits the beat, 1–6 pick a trick'], pad: ['Ⓧ or Ⓨ: teach / perform', 'Ⓧ or Ⓨ in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: Ⓐ or Ⓧ hits the beat'], touch: ['Tap the big action button', 'In the 🌾 Little Ones Ring, tap it to pick, groom and show a farm baby', 'In the Trick Contest, tap the glowing trick in time'], walk: true},
+  petshow: {kb: ['E or F: teach / perform', 'E or F in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: E or Space hits the beat, 1–6 pick a trick', 'Pet Fashion Runway: E or F picks a pal, toggles a look, or strikes a pose at a glowing spot (1–6 wear accessories)'], pad: ['Ⓧ or Ⓨ: teach / perform', 'Ⓧ or Ⓨ in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: Ⓐ or Ⓧ hits the beat', 'Pet Fashion Runway: Ⓐ or Ⓧ poses or styles'], touch: ['Tap the big action button', 'In the 🌾 Little Ones Ring, tap it to pick, groom and show a farm baby', 'In the Trick Contest, tap the glowing trick in time', 'On the Pet Fashion Runway, tap to style a pal and strike a pose'], walk: true},
   hunt: {kb: ['E or F: dig', 'M: map'], pad: ['Ⓧ or Ⓨ: dig'], touch: ['Tap the big button to dig'], walk: true},
   snowfest: {kb: ['E or F: play / use'], pad: ['Ⓧ or Ⓨ: play / use'], touch: ['Tap the big action button'], walk: true},
   party: {kb: ['E or F: dance / sit / use'], pad: ['Ⓧ or Ⓨ: dance / sit / use'], touch: ['Tap the big action button'], walk: true},
   lantern: {kb: ['E: use (doorbell, lights, door, bed, doodles)', 'G: write on a wall', 'T: decorate', 'M: map', 'Arcade / prize booth: arrows pick, Space or Enter go, Esc close'],
     pad: ['Ⓧ: use', 'Ⓨ: map', 'LB: write on a wall', 'RB: decorate', 'Ⓑ: back / close', 'Arcade / prize booth: ✚ d-pad pick, Ⓐ or Ⓧ go'], touch: ['The yellow button rings the doorbell, flips lights or uses a thing', '🎩 Call Maestro Gleam when a friend is fizzled'], walk: true},
-  dreamhouse: {kb: ['E: buy / carry / build', 'E on a wall: hang or change Swirl Paint art', 'M or 🎵 Jukebox: play a Bossa Beat Box song', 'Q: show spots (empty hands) / drop', 'Tab: show spots', 'R: rotate', '1–9: pick a job', 'Esc: menu'],
-    pad: ['Ⓧ, Ⓐ or RT: buy / carry / build', 'Ⓧ on a wall: hang or change Swirl Paint art', 'Ⓑ: rotate (or close the art picker or jukebox)', 'Ⓨ: invite friends', 'LB / RB: pick a job', '✚▼: show spots'], touch: ['Left thumb: move', 'Tap 🏡 to buy, carry, mix and lay bricks', 'Tap 🖼️ on a wall to hang or change your painting', 'Tap 🎵 Jukebox to play your Bossa Beat Box songs'], walk: false},
+  dreamhouse: {kb: ['E: buy / carry / build', 'E on a wall: hang or change Swirl Paint art, plus Pixel Art and Sticker Studio scenes', 'M or 🎵 Jukebox: play a Bossa Beat Box song', 'Q: show spots (empty hands) / drop', 'Tab: show spots', 'R: rotate', '1–9: pick a job', 'Esc: menu'],
+    pad: ['Ⓧ, Ⓐ or RT: buy / carry / build', 'Ⓧ on a wall: hang or change Swirl Paint art, plus Pixel Art and Sticker Studio scenes', 'Ⓑ: rotate (or close the art picker or jukebox)', 'Ⓨ: invite friends', 'LB / RB: pick a job', '✚▼: show spots'], touch: ['Left thumb: move', 'Tap 🏡 to buy, carry, mix and lay bricks', 'Tap 🖼️ on a wall to hang or change your Swirl Paint, Pixel Art, or Sticker Studio art', 'Tap 🎵 Jukebox to play your Bossa Beat Box songs'], walk: false},
   pethotel: {kb: ['E: check in / care / check out'], pad: ['Ⓧ: check in / care / check out'], touch: ['Tap 🛎️ to check in, care or check out'], walk: true},
   dance: {kb: ['← ↓ ↑ → or A S W D: hit the notes', 'Esc: pause'], pad: ['✚ d-pad: hit the notes', '☰ Start: pause'], touch: ['Tap the ← ↓ ↑ → pads in time'], walk: false},
   haunt: {kb: ['E: use / solve a puzzle', 'Esc: home when you lose'], pad: ['Ⓧ: use / solve a puzzle'], touch: ['Tap 👻 actions'], walk: true},
@@ -17305,7 +17686,7 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
     {id:'camp', name:'Campfire Grove', emoji:'🔥', keys:['rubloxCamp']},
     {id:'cafe', name:'Cozy Corner Café', emoji:'☕', keys:['rubloxCafe']},
     {id:'fish', name:'Ripple Lake Fishing', emoji:'🎣', keys:['rubloxFish']},
-    {id:'petshow', name:'Pet Talent Show', emoji:'🎭', keys:['rubloxPetShow', 'rubloxFarmShow', 'rubloxPetTrick']},
+    {id:'petshow', name:'Pet Talent Show', emoji:'🎭', keys:['rubloxPetShow', 'rubloxFarmShow', 'rubloxPetTrick', 'rubloxPetRunway']},
     {id:'hunt', name:'Treasure Trail', emoji:'🗺️', keys:['rubloxHunt']},
     {id:'snowfest', name:'Snow Festival', emoji:'❄️', keys:['rubloxSeason']},
     {id:'lantern', name:'Lantern Big Top', emoji:'🏮', keys:['rubloxLantern']},
@@ -18837,10 +19218,12 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
     if (!raw || typeof raw !== 'object') return null;
     const sid = raw.sid != null ? String(raw.sid).slice(0, 80) : '';
     if (!sid) return null;
-    const name = (raw.name != null ? String(raw.name) : 'My Swirl Art').slice(0, 80) || 'My Swirl Art';
+    const fallback = raw.kind === 'pixel' ? 'My Pixel Art' : raw.kind === 'sticker' ? 'My Sticker Scene' : 'My Swirl Art';
+    const name = (raw.name != null ? String(raw.name) : fallback).slice(0, 80) || fallback;
     const ref = {sid, name};
     if (typeof raw.thumb === 'string' && raw.thumb.indexOf('data:image') === 0 && raw.thumb.length < 200000) ref.thumb = raw.thumb;
     if (raw.sample) ref.sample = true;
+    if (raw.kind === 'pixel' || raw.kind === 'sticker' || raw.kind === 'sample' || raw.kind === 'swirl') ref.kind = raw.kind;
     return ref;
   }
   function muLoadGallery(raw){
@@ -18997,7 +19380,7 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
         if (d(g) <= (g.r || 1.8)){
           const hung = (st.gallery && st.gallery[g.id]) || null;
           return {kind:'gallery', id:g.id, name: hung ? hung.name : g.name, hung: !!hung,
-            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Swirl Art'};
+            act: hung ? '🖼️ Change this painting' : '🖼️ Hang Art'};
         }
       }
       for (let i = 0; i < MU_FINDS.length; i++){
@@ -37376,6 +37759,380 @@ const Obby = (() => {
   if (root) root.DH_SWIRL_ART = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+/* GB-26: Hang Pixel Art, Sticker Studio scenes, Swirl Paint, and sample art
+   in Dream House frames and Brightwhistle Museum. Reads optional saves
+   pixelArtMakerV1 and stickerStudioV1 (never required). Old swirl-only
+   hung-art refs without a kind field still resolve as Swirl Paint. */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.DH_HANG_ART = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  const PIXEL_KEY = 'pixelArtMakerV1';
+  const STICKER_KEY = 'stickerStudioV1';
+  const PIXEL_SIZES = [16, 24, 32];
+  const PIXEL_SCALE = 8;
+  const TABS = [
+    {id:'swirl',   name:'Swirl Paint',    emoji:'🌀'},
+    {id:'pixel',   name:'Pixel Art',      emoji:'🟦'},
+    {id:'sticker', name:'Sticker Studio', emoji:'🎀'},
+    {id:'sample',  name:'Sample Art',     emoji:'🖼️'}
+  ];
+  const STICKER_BG = {
+    meadow:  ['#8fd96a', '#fff4a8'],
+    bedroom: ['#3d2a62', '#7b5ea7'],
+    beach:   ['#7ec8ff', '#ffe566'],
+    cafe:    ['#c8955a', '#ffe8c8'],
+    castle:  ['#c77dff', '#f4e27a'],
+    snow:    ['#e8f6ff', '#9fd4ff'],
+    rainbow: ['#ffb3c6', '#c77dff']
+  };
+
+  function lsGet(key){
+    try {
+      if (root && root.localStorage) return root.localStorage.getItem(key);
+    } catch (e){}
+    return null;
+  }
+  function parseJson(raw){
+    if (raw && typeof raw === 'object') return raw;
+    if (typeof raw !== 'string' || !raw) return null;
+    try { return JSON.parse(raw); } catch (e){ return null; }
+  }
+  function makeCanvas(w, h){
+    if (typeof document !== 'undefined' && document.createElement){
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+    return null;
+  }
+
+  function pixelParseStore(raw){
+    const o = parseJson(raw) || {};
+    const arts = Array.isArray(o.arts) ? o.arts : [];
+    return {v:1, arts: arts.filter(pixelValidArt)};
+  }
+  function pixelValidArt(a){
+    if (!a || typeof a !== 'object') return false;
+    if (a.id == null || String(a.id) === '') return false;
+    const size = a.size | 0;
+    if (PIXEL_SIZES.indexOf(size) < 0) return false;
+    if (!Array.isArray(a.frames) || !a.frames.length) return false;
+    const fr = a.frames[0];
+    return Array.isArray(fr) && fr.length === size * size;
+  }
+  function pixelDrawPixels(ctx, frame, size, scale){
+    ctx.imageSmoothingEnabled = false;
+    if (ctx.webkitImageSmoothingEnabled != null) ctx.webkitImageSmoothingEnabled = false;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size * scale, size * scale);
+    for (let y = 0; y < size; y++){
+      for (let x = 0; x < size; x++){
+        const c = frame[y * size + x];
+        if (!c || typeof c !== 'string') continue;
+        ctx.fillStyle = c;
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+  }
+  function pixelThumb(art){
+    if (!pixelValidArt(art)) return '';
+    const size = art.size | 0;
+    const frame = art.frames[0];
+    const canvas = makeCanvas(size * PIXEL_SCALE, size * PIXEL_SCALE);
+    if (!canvas || !canvas.getContext) return '';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    pixelDrawPixels(ctx, frame, size, PIXEL_SCALE);
+    try { return canvas.toDataURL('image/png'); } catch (e){ return ''; }
+  }
+  function listPixelArts(raw){
+    const store = pixelParseStore(raw != null ? raw : lsGet(PIXEL_KEY));
+    return store.arts.map(a => {
+      const thumb = pixelThumb(a);
+      return {
+        id: String(a.id),
+        name: String(a.name || 'Pixel Art').slice(0, 80) || 'Pixel Art',
+        size: a.size | 0,
+        when: a.when || 0,
+        thumb,
+        kind: 'pixel'
+      };
+    });
+  }
+
+  function stickerParseStore(raw){
+    const o = parseJson(raw) || {};
+    const scenes = Array.isArray(o.scenes) ? o.scenes : [];
+    return {v:1, scenes: scenes.filter(s => s && typeof s === 'object' && s.id != null)};
+  }
+  function stickerDrawBg(ctx, w, h, bg){
+    const pair = STICKER_BG[bg] || STICKER_BG.meadow;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, pair[0]);
+    g.addColorStop(1, pair[1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  function stickerDrawItem(ctx, item, sx, sy){
+    if (!item || typeof item !== 'object') return;
+    const x = (+item.x || 0) * sx;
+    const y = (+item.y || 0) * sy;
+    const sc = Math.max(0.3, Math.min(2.4, +item.scale || 1));
+    const kind = String(item.kind || item.type || 'sticker');
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(((+item.rot || +item.rotation || 0) * Math.PI) / 180);
+    ctx.scale(sc * sx, sc * sy);
+    if (kind === 'char' || kind === 'character'){
+      ctx.fillStyle = '#f6d2b0';
+      ctx.beginPath(); ctx.arc(0, -18, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = (item.color || '#4d96ff');
+      ctx.beginPath(); ctx.ellipse(0, 16, 16, 22, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'sticker' && (item.id === 'star' || item.sid === 'star')){
+      ctx.fillStyle = '#ffe566';
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++){
+        const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        const x1 = Math.cos(a) * 14, y1 = Math.sin(a) * 14;
+        i ? ctx.lineTo(x1, y1) : ctx.moveTo(x1, y1);
+        const b = a + Math.PI / 5;
+        ctx.lineTo(Math.cos(b) * 6, Math.sin(b) * 6);
+      }
+      ctx.closePath(); ctx.fill();
+    } else if (kind === 'sticker' && (item.id === 'heart' || item.sid === 'heart')){
+      ctx.fillStyle = '#ff6fb5';
+      ctx.beginPath();
+      ctx.moveTo(0, 10);
+      ctx.bezierCurveTo(-16, -2, -10, -16, 0, -8);
+      ctx.bezierCurveTo(10, -16, 16, -2, 0, 10);
+      ctx.fill();
+    } else if (kind === 'sticker' && (item.id === 'cloud' || item.sid === 'cloud')){
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-8, 0, 10, 0, Math.PI * 2); ctx.arc(6, -2, 12, 0, Math.PI * 2); ctx.arc(14, 4, 8, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = item.color || '#ff8fab';
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const label = String(item.text || item.name || item.id || '★').slice(0, 8);
+      ctx.fillText(label, 0, 0);
+    }
+    ctx.restore();
+  }
+  function stickerThumb(scene){
+    if (!scene || typeof scene !== 'object') return '';
+    const W = 320, H = 200, SRC_W = 800, SRC_H = 500;
+    const canvas = makeCanvas(W, H);
+    if (!canvas || !canvas.getContext) return '';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    if (root && root.SS && typeof root.SS.drawScene === 'function'){
+      try {
+        const big = makeCanvas(SRC_W, SRC_H);
+        if (big){
+          root.SS.drawScene(big.getContext('2d'), scene);
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(big, 0, 0, W, H);
+          return canvas.toDataURL('image/png');
+        }
+      } catch (e){}
+    }
+    stickerDrawBg(ctx, W, H, scene.bg || 'meadow');
+    (Array.isArray(scene.items) ? scene.items : []).forEach(it => stickerDrawItem(ctx, it, W / SRC_W, H / SRC_H));
+    try { return canvas.toDataURL('image/png'); } catch (e){ return ''; }
+  }
+  function listStickerScenes(raw){
+    const store = stickerParseStore(raw != null ? raw : lsGet(STICKER_KEY));
+    return store.scenes.map(s => ({
+      id: String(s.id),
+      name: String(s.name || 'Sticker Scene').slice(0, 80) || 'Sticker Scene',
+      bg: s.bg || 'meadow',
+      items: Array.isArray(s.items) ? s.items : [],
+      thumb: stickerThumb(s),
+      kind: 'sticker'
+    }));
+  }
+
+  function samples(){
+    const api = root && root.DH_SWIRL_ART;
+    const list = (api && api.SWIRL_SAMPLES) || [];
+    return list.map(s => ({
+      id: s.id,
+      name: s.name,
+      emoji: s.emoji,
+      thumb: api && api.sampleDataURL ? api.sampleDataURL(s.id) : '',
+      kind: 'sample',
+      sample: true
+    }));
+  }
+
+  function compactThumb(src){
+    if (typeof src !== 'string' || src.indexOf('data:image') !== 0) return '';
+    if (src.length < 180000) return src;
+    const canvas = makeCanvas(240, 160);
+    if (!canvas || typeof Image === 'undefined') return src.slice(0, 180000);
+    try {
+      const img = new Image();
+      // sync path only works if already loaded; otherwise keep a shorter original
+    } catch (e){}
+    return src.length < 199000 ? src : '';
+  }
+
+  function artRef(kind, rec, extra){
+    if (!rec || rec.id == null) return null;
+    const k = kind || rec.kind || 'swirl';
+    const name = String(rec.name || (k === 'pixel' ? 'My Pixel Art' : k === 'sticker' ? 'My Sticker Scene' : k === 'sample' ? 'Sample painting' : 'My Swirl Art')).slice(0, 80);
+    const sid = k === 'sample' ? String(rec.id) : (k === 'swirl' ? String(rec.id) : (k + ':' + rec.id));
+    const ref = {sid, name, kind: k === 'sample' ? 'sample' : k};
+    if (k === 'sample') ref.sample = true;
+    const thumb = rec.thumb || rec.full || rec.img || '';
+    if (typeof thumb === 'string' && thumb.indexOf('data:image') === 0){
+      const t = compactThumb(thumb);
+      if (t) ref.thumb = t;
+    }
+    if (extra) Object.keys(extra).forEach(key => { if (extra[key] != null) ref[key] = extra[key]; });
+    return ref;
+  }
+
+  function kindOf(ref){
+    if (!ref || typeof ref !== 'object') return '';
+    if (ref.kind === 'pixel' || ref.kind === 'sticker' || ref.kind === 'sample' || ref.kind === 'swirl') return ref.kind;
+    if (ref.sample) return 'sample';
+    const sid = String(ref.sid || '');
+    if (sid.indexOf('pixel:') === 0) return 'pixel';
+    if (sid.indexOf('sticker:') === 0) return 'sticker';
+    if (sid.indexOf('sample-') === 0) return 'sample';
+    return 'swirl';
+  }
+  function rawId(ref){
+    const sid = String((ref && ref.sid) || '');
+    const i = sid.indexOf(':');
+    return i >= 0 ? sid.slice(i + 1) : sid;
+  }
+
+  function resolveArtSrc(ref){
+    if (!ref) return Promise.resolve('');
+    const kind = kindOf(ref);
+    if (kind === 'pixel'){
+      if (ref.thumb && ref.thumb.indexOf('data:image') === 0) return Promise.resolve(ref.thumb);
+      const arts = listPixelArts();
+      const hit = arts.find(a => a.id === rawId(ref) || ('pixel:' + a.id) === String(ref.sid));
+      if (hit && hit.thumb) return Promise.resolve(hit.thumb);
+      return Promise.resolve(ref.thumb || '');
+    }
+    if (kind === 'sticker'){
+      if (ref.thumb && ref.thumb.indexOf('data:image') === 0) return Promise.resolve(ref.thumb);
+      const scenes = listStickerScenes();
+      const hit = scenes.find(s => s.id === rawId(ref) || ('sticker:' + s.id) === String(ref.sid));
+      if (hit && hit.thumb) return Promise.resolve(hit.thumb);
+      return Promise.resolve(ref.thumb || '');
+    }
+    const swirl = root && root.DH_SWIRL_ART;
+    if (swirl && swirl.resolveArtSrc) return swirl.resolveArtSrc(ref);
+    return Promise.resolve(ref.thumb || '');
+  }
+
+  function escapeAttr(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function cardHtml(ns, kind, rec){
+    const src = rec.thumb || rec.full || rec.img || '';
+    const when = rec.when ? (function(){ try { return new Date(rec.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}); } catch (e){ return ''; } })() : (rec.sub || '');
+    const id = String(rec.id);
+    const sampleAttr = kind === 'sample' ? (' data-' + ns + 'sample="' + escapeAttr(id) + '"') : '';
+    const artAttr = kind === 'swirl' ? (' data-' + ns + 'art="' + escapeAttr(id) + '"') : '';
+    return '<button type="button" class="dhsitem dhartcard" data-hangkind="' + kind + '" data-hangid="' + escapeAttr(id) + '"' + sampleAttr + artAttr + ' data-gp>'
+      + (src && String(src).indexOf('data:image') === 0 ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">' + (rec.emoji || (kind === 'pixel' ? '🟦' : kind === 'sticker' ? '🎀' : '🎨')) + '</span>')
+      + '<b>' + escapeAttr(rec.name || 'Art') + '</b><small>' + escapeAttr(when) + '</small></button>';
+  }
+
+  function renderPicker(box, opts){
+    opts = opts || {};
+    const ns = opts.ns === 'mu' ? 'mu' : 'dh';
+    const closeId = ns === 'mu' ? 'muArtX' : 'dhArtX';
+    const tab = opts.tab || 'swirl';
+    const swirl = opts.swirl || [];
+    const pixel = opts.pixel || listPixelArts();
+    const sticker = opts.sticker || listStickerScenes();
+    const sample = opts.sample || samples();
+    const groups = {swirl, pixel, sticker, sample};
+    const emptyHint = {
+      swirl: 'You have not saved a Swirl Paint drawing yet — hang a sample, or open Swirl Paint to make one!',
+      pixel: 'No Pixel Art saved yet — open Pixel Art Maker, paint a scene, and it will show up here!',
+      sticker: 'No Sticker Studio scenes saved yet — dress a scene and it will show up here!',
+      sample: 'Sample paintings are always ready to hang.'
+    };
+    const openLink = {
+      swirl: '<p class="dhartactions"><a class="big" id="' + (ns === 'mu' ? 'muArtOpenSwirl' : 'dhArtOpenSwirl') + '" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>',
+      pixel: '<p class="dhartactions"><a class="big" href="pixel-art-maker/" data-gp>🟦 Open Pixel Art Maker</a></p>',
+      sticker: '<p class="dhartactions"><a class="big" href="sticker-studio/" data-gp>🎀 Open Sticker Studio</a></p>',
+      sample: ''
+    };
+    const tabs = TABS.map(t => '<button type="button" class="hangtab' + (t.id === tab ? ' on' : '') + '" data-hangtab="' + t.id + '" data-gp>' + t.emoji + ' ' + t.name + '</button>').join('');
+    const list = groups[tab] || [];
+    const heading = tab === 'swirl' ? 'Hang Swirl Art' : tab === 'pixel' ? 'Your Pixel Art' : tab === 'sticker' ? 'Your Sticker Studio scenes' : 'Sample Art';
+    const cards = list.map(rec => cardHtml(ns, tab === 'sample' ? 'sample' : tab, rec)).join('');
+    const empty = !list.length ? ('<p class="dhartempty">' + emptyHint[tab] + '</p>' + (openLink[tab] || '')) : '';
+    box.innerHTML = '<div class="dhsbox dhartbox hangbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="' + closeId + '" type="button" data-gp>Close</button></div>'
+      + '<div class="hangtabs" role="tablist">' + tabs + '</div>'
+      + '<div class="dhsbody hangbody" data-hangpanel="' + tab + '"><h4>' + heading + '</h4>'
+      + empty
+      + (list.length ? '<div class="dhsgrid dhartgrid">' + cards + '</div>' : '')
+      + '</div></div>';
+    const first = box.querySelector('[data-hangkind], [data-hangtab], a.big, #' + closeId);
+    if (first && first.focus) first.focus();
+  }
+
+  function refFromCard(el){
+    if (!el) return null;
+    const kind = el.getAttribute('data-hangkind') || '';
+    const id = el.getAttribute('data-hangid') || '';
+    if (kind === 'sample'){
+      const api = root && root.DH_SWIRL_ART;
+      return api && api.artRefFromSample ? api.artRefFromSample(id) : artRef('sample', {id, name:'Sample painting', sample:true});
+    }
+    if (kind === 'pixel'){
+      const rec = listPixelArts().find(a => a.id === id);
+      return artRef('pixel', rec || {id, name:'My Pixel Art'});
+    }
+    if (kind === 'sticker'){
+      const rec = listStickerScenes().find(s => s.id === id);
+      return artRef('sticker', rec || {id, name:'My Sticker Scene'});
+    }
+    if (kind === 'swirl'){
+      const api = root && root.DH_SWIRL_ART;
+      // caller may pass the drawing via a lookup
+      return {sid: id, name:'My Swirl Art', kind:'swirl'};
+    }
+    return null;
+  }
+
+  // Patch swirl resolve so museum/dreamhouse frames load pixel & sticker refs too.
+  function install(){
+    const swirl = root && root.DH_SWIRL_ART;
+    if (!swirl || swirl._hangPatched) return;
+    const orig = swirl.resolveArtSrc;
+    swirl.resolveArtSrc = function (ref){
+      const k = kindOf(ref);
+      if (k === 'pixel' || k === 'sticker') return resolveArtSrc(ref);
+      return orig ? orig(ref) : Promise.resolve(ref && ref.thumb || '');
+    };
+    swirl._hangPatched = true;
+    swirl.listPixelArts = listPixelArts;
+    swirl.listStickerScenes = listStickerScenes;
+  }
+  try { install(); } catch (e){}
+
+  return {
+    PIXEL_KEY, STICKER_KEY, TABS, PIXEL_SIZES,
+    pixelParseStore, pixelValidArt, pixelThumb, pixelDrawPixels, listPixelArts,
+    stickerParseStore, stickerThumb, listStickerScenes,
+    samples, artRef, kindOf, rawId, resolveArtSrc, renderPicker, refFromCard, cardHtml, install
+  };
+});
+
+
   /* ===================== t251u + t252u + t253u: first-person Dream House, place every brick yourself, clear concrete steps, reset house in Settings. ===================== */
   const DH_KEY = 'rubloxDreamHouse', DH_CELL = 1.4, DH_N = 8, DH_PLOTS = 4, DH_SPACING = 18, DH_GRANT = 100, DH_VER = 7;
   const DH_FOOT = {x0: 2, z0: 2, x1: 5, z1: 5}; // small house footprint (4x4 cells)
@@ -38547,40 +39304,23 @@ const Obby = (() => {
     const el = typeof $ === 'function' ? $('#dhArtPick') : null;
     if (el){ el.style.display = ''; el.classList.add('show'); }
     const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
-    const render = (saved) => {
+    const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+    if (hang && hang.install) hang.install();
+    const render = (saved, tab) => {
       if (!dh || !dh.artOpen) return;
       const box = typeof $ === 'function' ? $('#dhArtPick') : null;
       if (!box) return;
-      const cards = [];
-      (saved || []).forEach((d, i) => {
-        const src = d.thumb || d.full || d.img || '';
-        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
-        cards.push('<button type="button" class="dhsitem dhartcard" data-dhart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
-          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
-          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
-      });
-      const samples = (api && api.SWIRL_SAMPLES) || [];
-      const sampleCards = samples.map(s => {
-        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
-        return '<button type="button" class="dhsitem dhartcard" data-dhsample="' + s.id + '" data-gp>'
-          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
-          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
-      }).join('');
-      const empty = !(saved && saved.length)
-        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
-          + '<p class="dhartactions"><a class="big" id="dhArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
-        : '';
-      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="dhArtX" type="button" data-gp>Close</button></div>'
-        + '<div class="dhsbody">' + empty
-        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
-        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
-        + '</div></div>';
-      const first = box.querySelector('[data-dhart],[data-dhsample],#dhArtOpenSwirl,#dhArtX');
-      if (first && first.focus) first.focus();
+      dh._hangSwirl = saved || [];
+      dh._hangTab = tab || dh._hangTab || 'swirl';
+      if (hang && hang.renderPicker){
+        hang.renderPicker(box, {ns:'dh', tab: dh._hangTab, swirl: dh._hangSwirl});
+        return;
+      }
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="dhArtX" type="button" data-gp>Close</button></div></div>';
     };
-    render([]);
-    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
-    else render([]);
+    render([], 'swirl');
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(list => render(list, dh._hangTab || 'swirl')).catch(() => render([], dh._hangTab || 'swirl'));
+    else render([], 'swirl');
     if (typeof updateDhChrome === 'function') updateDhChrome();
     return true;
   }
@@ -41405,7 +42145,7 @@ const Obby = (() => {
     if ((typeof dhAimArtRec === 'function') && dhAimArtRec() && onLot && !holdingFloorP) return '🖼️ ' + key + ': Change this painting';
     const hangHere = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
     if (typeof dhNearJukebox === 'function' && dhNearJukebox()) return '🎵 ' + key + ': Play Bossa Jukebox';
-    if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Swirl Art';
+    if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Art';
     if (dhNearUp() && !dhNearMixer() && !dhNearPile()) return key + ': Talk to the builder';
     if (mxn && dh.carry && (dh.carry.id === 'cement' || dh.carry.id === 'sand')) return '🪨 Load the mixer';
     if (mxn && mxn.phase === 'mixing') return '🌀 Mixing…';
@@ -42878,6 +43618,31 @@ const Obby = (() => {
         if (!dh) return;
         const x = ev.target.closest('#dhArtX');
         if (x || ev.target === artPick){ dhCloseArtPicker(); return; }
+        const tabBtn = ev.target.closest('[data-hangtab]');
+        if (tabBtn){
+          ev.preventDefault();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const box = typeof $ === 'function' ? $('#dhArtPick') : artPick;
+          if (hang && hang.renderPicker) hang.renderPicker(box, {ns:'dh', tab: tabBtn.getAttribute('data-hangtab'), swirl: dh._hangSwirl || []});
+          dh._hangTab = tabBtn.getAttribute('data-hangtab');
+          return;
+        }
+        const hangCard = ev.target.closest('[data-hangkind]');
+        if (hangCard){
+          ev.preventDefault();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const kind = hangCard.getAttribute('data-hangkind');
+          if (kind === 'swirl'){
+            const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+            const sid = hangCard.getAttribute('data-hangid') || hangCard.getAttribute('data-dhart');
+            const go = rec => { if (rec) dhPickArt((api && api.artRefFromDrawing(rec)) || {sid: sid, thumb: rec && (rec.thumb || rec.full), name: 'My Swirl Art', kind:'swirl'}); };
+            if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go); else go({id: sid});
+            return;
+          }
+          const ref = hang && hang.refFromCard ? hang.refFromCard(hangCard) : null;
+          if (ref) dhPickArt(ref);
+          return;
+        }
         const sample = ev.target.closest('[data-dhsample]');
         if (sample){
           const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
@@ -47543,6 +48308,7 @@ function start(m = 'obby', d = null){
     psg.mesh = null; psg.ownMesh = false; psg.useFollow = false; psg.busy = null; psg.lastMat = null; psg.holdFollow = false;
     try { psFarmBuild(); } catch (e){ psg.farm = null; }
     try { ptcBuild(); } catch (e){ psg.trick = null; }
+    try { prwBuild(); } catch (e){ psg.runway = null; }
     checkpoints[0] = {idx:0, spawn:{x:0,y:0.5,z:4}, flag:new THREE.Object3D()};
     Object.assign(P, {x:0,y:0.5,z:4, vx:0,vy:0,vz:0, face:Math.PI});
   }
@@ -47572,6 +48338,7 @@ function start(m = 'obby', d = null){
     if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
     try { psFarmStop(); } catch (e){}
     try { ptcStop(); } catch (e){}
+    try { prwStop(); } catch (e){}
     try { psg.trash.forEach(m => { if (m && m.parent) m.parent.remove(m); }); } catch (e){}
     const el = document.getElementById('psVoteBox'); if (el) el.classList.remove('show');
     psg = null;
@@ -47594,6 +48361,8 @@ function start(m = 'obby', d = null){
     if (psFarmAct()) return true;
     if (psg.trick && psg.trick.run && psg.trick.run.on){ ptcHitCurrent(); return true; }
     if (ptcAct()) return true;
+    if (psg.runway && psg.runway.run && psg.runway.run.on && psg.runway.run.phase === 'walk'){ if (prwAct()) return true; }
+    if (prwAct()) return true;
     const mat = psMatNear();
     if (mat){
       if (psg.busy) psg.busy = null;
@@ -47649,6 +48418,7 @@ function start(m = 'obby', d = null){
   }
   function psUpdate(dt){
     if (!psg) return;
+    if (prwUpdate(dt)) return;
     if (ptcUpdate(dt)) return;
     if (psFarmUpdate(dt)){ if (psg.busy){ psg.busy.t += dt; if (psg.busy.t >= psg.busy.dur) psg.busy = null; } if (!psg.busy){ psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false; } psDrivePet(dt); return; }
     if (psg.show){
@@ -48113,11 +48883,308 @@ function start(m = 'obby', d = null){
       if (e.code && /^Digit[1-6]$/.test(e.code)){ const t = TrickContestRules.PTC_TRICKS[+e.code.slice(-1) - 1]; if (t) ptcHitCurrent(t.id); return true; }
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ ptcHitCurrent(); return true; }
     }
+    if (psg.runway && psg.runway.run && psg.runway.run.on){
+      if (e.code && /^Digit[1-6]$/.test(e.code)){ const acc = PetRunwayRules.PRW_ACCESSORIES[+e.code.slice(-1) - 1]; if (acc) prwWearToggle(acc.id); return true; }
+      if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ prwAct(); return true; }
+    }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ pshowAct(); return true; }
     if (e.code && /^Digit[1-9]$/.test(e.code) && psg.show && mp.on){ psCastVote(+e.code.slice(-1)); return true; }
     return false;
   }
-  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (psg.runway && psg.runway.run && psg.runway.run.on && jp && (jp[0] || jp[2])){ if (!psg.runway._pad){ psg.runway._pad = true; prwAct(); } return true; } if (psg.runway) psg.runway._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+
+  /* ===== GB-26: 🐾 Pet Fashion Runway ===== */
+  const PRW_GATE = {x:0, z:16.8}, PRW_STYLE = {x:3.4, z:18.6};
+  const PRW_SPOTS_AT = [
+    {id:'sparkle', x:0, z:20.8},
+    {id:'twirl',   x:0, z:23.4},
+    {id:'finale',  x:0, z:26.0}
+  ];
+  const PRW_JUDGE_AT = {x:0, z:28.8};
+  function prwBuild(){
+    if (!psg || typeof PetRunwayRules === 'undefined') return;
+    const R = PetRunwayRules;
+    const sv = R.prwLoad(typeof load === 'function' ? load(R.PRW_KEY, null) : null);
+    psg.runway = {trash:[], sv, run: R.prwNewRun(), pick:0, pets: R.prwPickPets(psg.pets), mesh:null, acc:[], flash:null, confetti:[], t:0};
+    const keep = m => { if (m){ t297Keep(psg, m); psg.runway.trash.push(m); } return m; };
+    const box = (w,h,d,c,x,y,z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color:c}));
+      m.position.set(x,y,z); scene.add(m); return keep(m);
+    };
+    const cyl = (rt, rb, h, c, x, y, z, seg) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 16), new THREE.MeshLambertMaterial({color:c, emissive:c, emissiveIntensity:0.18}));
+      m.position.set(x,y,z); scene.add(m); return keep(m);
+    };
+    plat(0, 0, 22.6, 12, 18, '#1b1230', 0.16);
+    plat(0, 0.06, 23.2, 3.4, 15.2, '#ffd0f0', 0.06);
+    plat(0, 0.09, 23.2, 2.4, 14.4, '#fff6c8', 0.04);
+    // glowing edge lights
+    for (let i = 0; i < 10; i++){
+      const z = 16.8 + i * 1.4;
+      cyl(0.08, 0.08, 0.28, i % 2 ? '#ff8fab' : '#ffe566', -1.5, 0.24, z, 8);
+      cyl(0.08, 0.08, 0.28, i % 2 ? '#ffe566' : '#9fd4ff',  1.5, 0.24, z, 8);
+    }
+    keep(t297Lab('🐾 Pet Fashion Runway', 0, 5.4, 22.4, 'rgba(90,20,70,.92)'));
+    box(2.4, 0.9, 0.12, '#ff8fab', PRW_GATE.x, 0.45, PRW_GATE.z - 1.0);
+    box(0.12, 0.9, 2.0, '#ff8fab', PRW_GATE.x - 1.2, 0.45, PRW_GATE.z);
+    box(0.12, 0.9, 2.0, '#ff8fab', PRW_GATE.x + 1.2, 0.45, PRW_GATE.z);
+    keep(t297Lab('🐾 Pick a pal', PRW_GATE.x, 2.3, PRW_GATE.z - 0.5));
+    box(2.2, 0.9, 1.4, '#c77dff', PRW_STYLE.x, 0.5, PRW_STYLE.z);
+    keep(t297Lab('🎀 Style booth', PRW_STYLE.x, 2.3, PRW_STYLE.z));
+    PRW_SPOTS_AT.forEach((s, i) => {
+      cyl(0.7, 0.7, 0.08, i === 2 ? '#ffe566' : '#ff9ed1', s.x, 0.16, s.z, 20);
+      keep(t297Lab((R.prwSpot(s.id) || s).emoji + ' ' + ((R.prwSpot(s.id) || s).name), s.x, 2.0, s.z, 'rgba(80,20,60,.9)'));
+    });
+    const looks = [
+      {skin:'#f6d2b0', hair:'#3d2a18', top:'#ffe566', bot:'#6b4aa0', name:'Hazel'},
+      {skin:'#f3d0b8', hair:'#1d2340', top:'#4d96ff', bot:'#1d2340', name:'Otto'},
+      {skin:'#f8dcc4', hair:'#6b3a2a', top:'#80ed99', bot:'#3d2a18', name:'Juniper'}
+    ];
+    R.PRW_JUDGES.forEach((j, i) => {
+      const x = PRW_JUDGE_AT.x + (i - 1) * 2.4, z = PRW_JUDGE_AT.z;
+      plat(x, 0.7, z, 1.4, 1.0, '#3d2a62', 0.7);
+      try {
+        const m = buildPlayer(Object.assign({}, typeof DEF !== 'undefined' ? DEF : {}, looks[i] || looks[0]));
+        m.g.position.set(x, 0.05, z);
+        m.g.rotation.y = Math.PI;
+        scene.add(m.g); keep(m.g);
+      } catch (e){ box(0.6, 1.6, 0.5, '#f6d2b0', x, 0.8, z); }
+      keep(t297Lab(j.emoji + ' ' + j.name, x, 2.7, z, 'rgba(40,20,70,.92)'));
+    });
+    prwBind();
+  }
+  function prwWhere(){
+    if (!psg || !psg.runway) return '';
+    if (t297Near(PRW_GATE.x, PRW_GATE.z, 2.0)) return 'gate';
+    if (t297Near(PRW_STYLE.x, PRW_STYLE.z, 2.1)) return 'style';
+    for (const s of PRW_SPOTS_AT){ if (t297Near(s.x, s.z, 1.35)) return s.id; }
+    if (t297Near(PRW_JUDGE_AT.x, PRW_JUDGE_AT.z, 3.0)) return 'judges';
+    if (P && P.z > 17.4 && Math.abs(P.x) < 2.4 && P.z < 27.4) return 'walk';
+    return '';
+  }
+  function prwPet(){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return R ? R.prwStarter() : null;
+    const list = T.pets && T.pets.length ? T.pets : R.prwPickPets(psg.pets);
+    T.pets = list;
+    return list[(T.pick | 0) % list.length];
+  }
+  function prwBind(){
+    const box = document.getElementById('prwWear');
+    if (box && !box.__prw){
+      box.__prw = true;
+      box.addEventListener('click', ev => {
+        const b = ev.target.closest && ev.target.closest('[data-prwacc]');
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        prwWearToggle(b.getAttribute('data-prwacc'));
+      });
+    }
+  }
+  function prwWearPanel(on){
+    let el = document.getElementById('prwWear');
+    if (!el && on && typeof document !== 'undefined'){
+      el = document.createElement('div'); el.id = 'prwWear';
+      const host = document.getElementById('obby') || document.body;
+      host.appendChild(el);
+    }
+    if (!el) return;
+    const R = PetRunwayRules, T = psg && psg.runway;
+    if (!on || !T || !R){ el.classList.remove('show'); el.innerHTML = ''; return; }
+    const worn = R.prwWearList(T.run);
+    el.innerHTML = '<div class="prwwear-h">🎀 Runway looks (all free)</div>' + R.PRW_ACCESSORIES.map(a =>
+      '<button type="button" class="prwacc' + (worn.indexOf(a.id) >= 0 ? ' on' : '') + '" data-prwacc="' + a.id + '" data-gp>' + a.emoji + ' ' + a.name + '</button>'
+    ).join('');
+    el.classList.add('show');
+    prwBind();
+  }
+  function prwWearToggle(id){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    if (!T.run.on) R.prwStart(T.run, prwPet());
+    const r = R.prwToggleWear(T.run, id);
+    if (!r.ok){ if (r.why === 'walk') banner('Looks are locked once the walk starts!'); return false; }
+    prwWearPanel(true);
+    prwPaintAcc();
+    const acc = R.prwAcc(id);
+    banner((r.on ? '🎀 On: ' : 'Returned: ') + (acc ? acc.emoji + ' ' + acc.name : id));
+    return true;
+  }
+  function prwPaintAcc(){
+    const T = psg && psg.runway;
+    if (!T) return;
+    (T.acc || []).forEach(m => { try { if (m && m.parent) m.parent.remove(m); } catch (e){} });
+    T.acc = [];
+    const host = (T.mesh && T.mesh.g) ? T.mesh.g : (psg.mesh && psg.mesh.g);
+    if (!host || typeof THREE === 'undefined') return;
+    const worn = PetRunwayRules.prwWearList(T.run);
+    const add = (geo, mat, x, y, z, rx, ry, rz) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      host.add(m); T.acc.push(m);
+    };
+    const lamb = c => new THREE.MeshLambertMaterial({color:c, emissive:c, emissiveIntensity:0.2});
+    if (worn.indexOf('crown') >= 0) add(new THREE.ConeGeometry(0.16, 0.28, 5), lamb('#ffe566'), 0, 1.55, 0);
+    if (worn.indexOf('wings') >= 0){
+      add(new THREE.BoxGeometry(0.7, 0.4, 0.04), lamb('#c77dff'), -0.45, 1.05, -0.1, 0, 0.4, 0.2);
+      add(new THREE.BoxGeometry(0.7, 0.4, 0.04), lamb('#c77dff'),  0.45, 1.05, -0.1, 0, -0.4, -0.2);
+    }
+    if (worn.indexOf('bowtie') >= 0) add(new THREE.BoxGeometry(0.28, 0.12, 0.08), lamb('#ff6fb5'), 0, 0.95, 0.22);
+    if (worn.indexOf('shades') >= 0) add(new THREE.BoxGeometry(0.36, 0.08, 0.08), lamb('#1d2340'), 0, 1.28, 0.22);
+    if (worn.indexOf('garland') >= 0) add(new THREE.TorusGeometry(0.2, 0.04, 6, 10), lamb('#80ed99'), 0, 1.48, 0, Math.PI / 2, 0, 0);
+    if (worn.indexOf('cape') >= 0) add(new THREE.BoxGeometry(0.7, 0.7, 0.05), lamb('#9d4edd'), 0, 0.85, -0.28, 0.25, 0, 0);
+  }
+  function prwFlash(){
+    const T = psg && psg.runway; if (!T) return;
+    let el = document.getElementById('prwFlash');
+    if (!el){
+      el = document.createElement('div'); el.id = 'prwFlash';
+      (document.getElementById('obby') || document.body).appendChild(el);
+    }
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    // confetti bursts
+    if (typeof THREE === 'undefined') return;
+    for (let i = 0; i < 10; i++){
+      const c = ['#ffe566', '#ff8fab', '#9fd4ff', '#80ed99', '#c77dff'][i % 5];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.04), new THREE.MeshLambertMaterial({color:c}));
+      const z = (PRW_SPOTS_AT[Math.min((T.run.poses||[]).length, 3) - 1] || PRW_SPOTS_AT[0]).z;
+      m.position.set((Math.random() - 0.5) * 2.2, 1.6 + Math.random(), z + (Math.random() - 0.5));
+      m.userData.v = 1.6 + Math.random(); m.userData.life = 0.9;
+      scene.add(m); t297Keep(psg, m); T.confetti.push(m);
+    }
+  }
+  function prwScoreShow(judged){
+    const T = psg && psg.runway; if (!T || !judged) return;
+    (T.scoreLabs || []).forEach(m => { try { if (m && m.parent) m.parent.remove(m); } catch (e){} });
+    T.scoreLabs = [];
+    judged.judges.forEach((j, i) => {
+      const x = PRW_JUDGE_AT.x + (i - 1) * 2.4, z = PRW_JUDGE_AT.z - 0.6;
+      const lab = t297Lab(j.emoji + ' ' + Math.round(j.score), x, 3.3, z, 'rgba(255,255,255,.96)');
+      if (lab){ T.scoreLabs.push(lab); t297Keep(psg, lab); }
+    });
+    const rl = t297Lab(judged.ribbon.emoji + ' ' + judged.ribbon.name, 0, 3.0, 23.4, 'rgba(255,111,181,.95)');
+    if (rl){ T.scoreLabs.push(rl); t297Keep(psg, rl); }
+  }
+  function prwFinish(){
+    const T = psg && psg.runway, R = PetRunwayRules;
+    if (!T || !R) return null;
+    const judged = R.prwJudge(T.run);
+    if (!judged.ok) return judged;
+    const rec = R.prwRecord(T.sv, T.run, judged, Date.now());
+    if (rec.ok){
+      T.sv = rec.state;
+      if (typeof t297Save === 'function') t297Save(R.PRW_KEY, T.sv);
+      else if (typeof save === 'function') save(R.PRW_KEY, T.sv);
+      if (rec.coins && typeof setCoins === 'function'){
+        try { setCoins((typeof coins === 'number' ? coins : 0) + rec.coins); } catch (e){}
+      } else if (rec.coins && typeof t297Pay === 'function') t297Pay(rec.coins);
+      prwScoreShow(judged);
+      const head = judged.judges.map(j => j.emoji + ' ' + Math.round(j.score)).join('  ') + '  ·  ' + judged.ribbon.emoji + ' ' + judged.ribbon.name;
+      banner('🐾 Fashion score ' + judged.score + '!  ' + head + (rec.coins ? ('  +' + rec.coins + ' 🪙') : '') + (rec.capped ? '  The runway coins for today are all handed out — come back tomorrow!' : ''));
+    }
+    prwWearPanel(false);
+    return rec;
+  }
+  function prwAct(){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    const at = prwWhere();
+    if (T.run && T.run.on && T.run.phase === 'walk' && (at === 'sparkle' || at === 'twirl' || at === 'finale')){
+      const r = R.prwPose(T.run, at);
+      if (!r.ok){ if (r.why === 'posed') banner('You already posed here — stroll to the next glow!'); return true; }
+      prwFlash();
+      banner('📸 ' + r.spot.emoji + ' ' + r.spot.name + '!' + (r.finished ? ' The judges hold up their scorecards!' : (r.next ? ' Next: ' + r.next.emoji + ' ' + r.next.name : '')));
+      if (r.finished) prwFinish();
+      return true;
+    }
+    if (at === 'gate'){
+      if (T.run && T.run.on && !T.run.done && T.run.phase !== 'done'){ banner('The walk is already underway!'); return true; }
+      T.pets = R.prwPickPets(psg.pets);
+      T.pick = ((T.pick | 0) + 1) % Math.max(1, T.pets.length);
+      const pet = prwPet();
+      T.run = R.prwNewRun();
+      R.prwStart(T.run, pet);
+      banner('🐾 ' + R.prwPetName(pet) + ' is ready — style a look at the 🎀 booth, then walk the glowing runway!');
+      prwWearPanel(true);
+      return true;
+    }
+    if (at === 'style'){
+      if (!T.run.on) R.prwStart(T.run, prwPet());
+      prwWearPanel(true);
+      banner('🎀 Tap a look (or press 1–6) — every accessory is free. Then stroll to the first glow!');
+      return true;
+    }
+    if (at === 'walk' || at === 'judges'){
+      if (!T.run.on){ R.prwStart(T.run, prwPet()); }
+      if (T.run.phase === 'style' || T.run.phase === 'pick'){
+        R.prwBeginWalk(T.run);
+        prwWearPanel(false);
+        banner('✨ Walk the glowing runway and strike a pose at each sparkle! E / tap / Ⓐ or Ⓧ to pose.');
+        return true;
+      }
+      if (T.run.phase === 'score'){ prwFinish(); return true; }
+      return false;
+    }
+    return false;
+  }
+  function prwUpdate(dt){
+    const T = psg && psg.runway, R = typeof PetRunwayRules !== 'undefined' ? PetRunwayRules : null;
+    if (!T || !R) return false;
+    T.t = (T.t || 0) + (dt || 0);
+    if (T.run && T.run.on) R.prwTick(T.run, dt);
+    (T.confetti || []).forEach(m => {
+      if (!m || !m.userData) return;
+      m.userData.life -= dt || 0;
+      m.position.y += (m.userData.v || 0) * (dt || 0);
+      m.userData.v = (m.userData.v || 0) - 6 * (dt || 0);
+      m.rotation.z += (dt || 0) * 6;
+      if (m.userData.life <= 0 && m.parent) m.parent.remove(m);
+    });
+    T.confetti = (T.confetti || []).filter(m => m && m.userData && m.userData.life > 0);
+    if (T.mesh && T.mesh.g && T.run && T.run.poseId && T.run.poseT < 1.1){
+      const pose = R.prwPoseAnim(T.run.poseId, T.run.poseT, 1.05);
+      T.mesh.g.rotation.y = (T.mesh.baseYaw || 0) + (pose.yaw || 0);
+      T.mesh.g.position.y = pose.hop || 0;
+    }
+    const at = prwWhere();
+    const showWear = at === 'style' || (T.run && T.run.on && (T.run.phase === 'style' || T.run.phase === 'pick') && (at === 'gate' || at === 'style'));
+    if (showWear) prwWearPanel(true);
+    else if (!(T.run && T.run.phase === 'style' && at === 'style')) prwWearPanel(false);
+    if (T.run && T.run.on && T.run.phase === 'walk'){
+      const next = R.prwNextSpot(T.run);
+      const here = at === 'sparkle' || at === 'twirl' || at === 'finale';
+      t297Hud('🐾 Fashion Runway: walk to each glow and strike a pose!', here ? '✨ Pose' : (next ? (next.emoji + ' ' + next.name) : '✨ Pose'));
+      return true;
+    }
+    if (at === 'gate'){ t297Hud('Pick who will walk the runway: ' + R.prwPetName(prwPet()), '🐾 Next pal'); return !!at; }
+    if (at === 'style'){ t297Hud('Style a free runway look, then stroll down the catwalk.', '🎀 Style'); return true; }
+    if (at) { t297Hud('🐾 Pet Fashion Runway: pick a pal, style a look, and hit three pose spots.', ''); return false; }
+    return false;
+  }
+  function prwStop(){
+    prwWearPanel(false);
+    const flash = document.getElementById('prwFlash');
+    if (flash) flash.classList.remove('pop');
+  }
+  if (typeof window !== 'undefined') window.prwDebug = {
+    state(){ const T = psg && psg.runway; return T ? {pick:T.pick, on:!!(T.run&&T.run.on), phase:T.run&&T.run.phase, wear: T.run && PetRunwayRules.prwWearList(T.run), poses:(T.run&&T.run.poses)||[], done:!!(T.run&&T.run.done), sv:T.sv, at: prwWhere()} : null; },
+    go(where){
+      const map = {gate: PRW_GATE, style: PRW_STYLE, judges: PRW_JUDGE_AT};
+      PRW_SPOTS_AT.forEach(s => { map[s.id] = s; });
+      const t = map[where] || PRW_GATE;
+      if (P){ P.x = t.x + (where === 'style' ? -1.1 : 0); P.z = t.z + (where === 'gate' ? 1.0 : 0); P.y = 0.5; P.vx = P.vz = 0; }
+      if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI; cam.pitch = 0.32; cam.dist = 12; }
+    },
+    start(){ const T = psg && psg.runway; if (!T) return null; this.go('gate'); PetRunwayRules.prwStart(T.run, prwPet()); prwWearPanel(true); return this.state(); },
+    wear(id){ return prwWearToggle(id); },
+    walk(){ const T = psg && psg.runway; if (!T) return null; if (!T.run.on) PetRunwayRules.prwStart(T.run, prwPet()); PetRunwayRules.prwBeginWalk(T.run); prwWearPanel(false); return this.state(); },
+    pose(id){ const T = psg && psg.runway; if (!T) return null; const r = PetRunwayRules.prwPose(T.run, id || PetRunwayRules.prwNextSpot(T.run) && PetRunwayRules.prwNextSpot(T.run).id); if (r && r.ok) prwFlash(); if (r && r.finished) prwFinish(); return this.state(); },
+    finish(){ const T = psg && psg.runway; if (!T) return null; if (!T.run.on) PetRunwayRules.prwStart(T.run, prwPet()); ['crown','wings','bowtie','shades','garland','cape'].forEach(id => { if (!T.run.wear[id]) PetRunwayRules.prwToggleWear(T.run, id); }); if (T.run.phase !== 'walk' && T.run.phase !== 'score') PetRunwayRules.prwBeginWalk(T.run); PetRunwayRules.PRW_SPOTS.forEach(s => { if ((T.run.poses||[]).indexOf(s.id) < 0) PetRunwayRules.prwPose(T.run, s.id); }); prwFlash(); prwFinish(); return this.state(); }
+  };
+
 
   /* ===== Treasure Trail ===== */
   function buildHunt(){
@@ -53713,6 +54780,8 @@ function start(m = 'obby', d = null){
     if (!wn) return;
     const r = WinterRules.wnShowStart(wn.run, Date.now());
     if (!r.ok){ banner('The Star Show is already on — skate!'); return; }
+    if (wn.run.skate && wn.run.skate.free && WinterRules.wnFreeSkateStop) WinterRules.wnFreeSkateStop(wn.run);
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
     wnShowCards(null);
     wnTune([523, 659, 784, 659, 880, 784]);
     banner('⭐ The Frostlane Star Show begins! On the ice: E / Ⓧ / ✨ = 🌀 spin, jump (Space / Ⓐ / ⬆️) = ❄️ hop, Q / RB / 🦢 = swan spiral. Five moves, then the judges score!');
@@ -54106,6 +55175,10 @@ function start(m = 'obby', d = null){
       return {lab:'☕ Snugmug: E buy / F serve  ·  ' + (top.emoji||'') + ' ' + top.name + '  ·  Q cycles toppings', act:() => wnSnugDo(false)};
     }
     if (wn.pond && wnNear(wn.pond.x, wn.pond.z, 8)){
+      if (wn.run.skate && wn.run.skate.on && wn.run.skate.free){
+        const song = (typeof SkateMusic !== 'undefined' && SkateMusic.trackOf) ? SkateMusic.trackOf(wn.run.skate.tune || 'waltz') : {name:'Music', emoji:'🎵'};
+        return {lab:'🎵 Free Skate · ' + (song.emoji||'') + ' ' + (song.name||'Music') + ' · jump / Ⓐ spin · tap 🎵 to exit', act:() => wnToggleFreeSkate()};
+      }
       if (wn.run.skate && wn.run.skate.on) return {lab:'Skate a loop · jump / Ⓐ spin · Ⓑ cash laps', act:() => wnCashSkate()};
       return {lab:'Start skating at Frostlane Rink (E / Ⓧ)', act:() => wnStartSkate()};
     }
@@ -54146,6 +55219,7 @@ function start(m = 'obby', d = null){
   }
   function wnStartSkate(){
     WinterRules.wnSkateStart(wn.run);
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
     banner('⛸️ Skate a loop on Frostlane Rink! Jump or Ⓐ for a spin or twirl, then cash in laps when you are done.');
     wnHud();
   }
@@ -54206,7 +55280,8 @@ function start(m = 'obby', d = null){
       const fight = (run.fight && (run.fight.hits || run.fight.got)) ? ('  ·  ❄️ ' + (run.fight.hits|0) + ' hits / ' + (run.fight.got|0) + ' poofed') : '';
       const fort = wnInFortNow() ? ('  ·  🧱 ' + ((run.fort && run.fort.n)|0) + ' blocks') : '';
       const show = (run.show && run.show.on) ? ('  ·  ⭐ show ' + (run.show.moves||[]).length + '/' + WinterRules.WN_SHOW_MOVES) : (s.showBest ? ('  ·  ⭐ best ' + s.showBest + '/30') : '');
-      hint.textContent = '🎄 Pinebell  ·  🪙 ' + (s.coinsEarned||0) + ' earned  ·  💡 ' + (s.lights||0) + '  ·  🎁 best ' + (s.wrapBest||0) + sled + warm + fort + fight + show;
+      const free = (run.skate && run.skate.on && run.skate.free) ? ('  ·  🎵 Free Skate') : '';
+      hint.textContent = '🎄 Pinebell  ·  🪙 ' + (s.coinsEarned||0) + ' earned  ·  💡 ' + (s.lights||0) + '  ·  🎁 best ' + (s.wrapBest||0) + sled + warm + fort + fight + show + free;
     }
     const btn = document.getElementById('wnAct');
     const p = wnPrompt();
@@ -54218,6 +55293,22 @@ function start(m = 'obby', d = null){
       if (root && root.classList) root.classList.toggle('wnsled', sledOn);
     } catch (e){}
     const nearFort = !!(wn && wnInFortNow() && !showOn && !sledOn);
+    const skateBox = document.getElementById('wnSkatePlay');
+    const nearRink = !!(wn && wn.pond && wnNear(wn.pond.x, wn.pond.z, 9.5) && !showOn && !sledOn);
+    if (skateBox) skateBox.classList.toggle('near', nearRink);
+    const freeBtn = document.getElementById('wnFreeSkate');
+    const freeOn = !!(wn && wn.run.skate && wn.run.skate.on && wn.run.skate.free);
+    if (freeBtn){
+      freeBtn.classList.toggle('on', freeOn);
+      freeBtn.textContent = freeOn ? '🎵 Free Skate · On' : '🎵 Free Skate with Music';
+    }
+    const tuneBtn = document.getElementById('wnSkateTune');
+    if (tuneBtn){
+      const id = (wn && wn.run.skate && wn.run.skate.tune) || 'waltz';
+      const tr = (typeof SkateMusic !== 'undefined' && SkateMusic.trackOf) ? SkateMusic.trackOf(id) : {emoji:'🎼', name:'Winter Waltz'};
+      tuneBtn.textContent = (tr.emoji || '🎼') + ' ' + (tr.name || 'Music');
+      tuneBtn.style.display = nearRink ? '' : 'none';
+    }
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
       fortBtn.classList.toggle('near', nearFort);
@@ -54274,7 +55365,7 @@ function start(m = 'obby', d = null){
     if (!wn._x && jp && jp[2]){ wn._x = true; if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8) && wn._holdF) wnSnugDo(true); else if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6) && wn._holdF) wnCocoa(true); else wnAct(); return true; }
     if (jp && !jp[2]) wn._x = false;
     if (!wn._b && jp && jp[1] && wn.run.show && wn.run.show.on){ wn._b = true; wnFinishShow(); return true; }
-    if (!wn._b && jp && jp[1] && wn.run.skate && wn.run.skate.on){ wn._b = true; wnCashSkate(); return true; }
+    if (!wn._b && jp && jp[1] && wn.run.skate && wn.run.skate.on && !wn.run.skate.free){ wn._b = true; wnCashSkate(); return true; }
     if (jp && !jp[1]) wn._b = false;
     if (!wn._rb && jp && jp[5]){ wn._rb = true; wnThrowNow(); return true; }
     if (jp && !jp[5]) wn._rb = false;
@@ -54369,6 +55460,10 @@ function start(m = 'obby', d = null){
     if (cycle && !cycle.__wn){ cycle.__wn=true; cycle.addEventListener('click', ev => { ev.preventDefault(); wnSnugCycle(); }); }
     const clear=document.getElementById('wnFortClear');
     if (clear && !clear.__wn){ clear.__wn=true; clear.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortAskOpen(); }); }
+    const free=document.getElementById('wnFreeSkate');
+    if (free && !free.__wn){ free.__wn=true; free.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnToggleFreeSkate(); }); }
+    const tune=document.getElementById('wnSkateTune');
+    if (tune && !tune.__wn){ tune.__wn=true; tune.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnCycleSkateTune(); }); }
     const askX=document.getElementById('wnFortAskX');
     if (askX && !askX.__wn){ askX.__wn=true; askX.addEventListener('click', ev => { ev.preventDefault(); wnFortAskClose(); }); }
     const askGo=document.getElementById('wnFortAskGo');
@@ -54402,8 +55497,38 @@ function start(m = 'obby', d = null){
     wnHud();
     if (!wnIsGuest()) wnSendEv({fort: WinterRules.wnFortWire(wn.run.fort)});
   }
+  function wnMusicSync(){
+    const SM = (typeof SkateMusic !== 'undefined') ? SkateMusic : null;
+    if (!SM) return;
+    const on = !!(wn && wn.run && wn.run.skate && wn.run.skate.on && wn.run.skate.free);
+    if (!on){ try { SM.stop(); } catch (e){} return; }
+    try { SM.play(wn.run.skate.tune || 'waltz'); } catch (e){}
+  }
+  function wnToggleFreeSkate(){
+    if (!wn || !WinterRules.wnFreeSkateToggle) return;
+    if (wn.run.show && wn.run.show.on){ banner('Finish the Star Show first, then Free Skate!'); return; }
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){ banner('Hop off the sled first!'); return; }
+    const r = WinterRules.wnFreeSkateToggle(wn.run, (wn.run.skate && wn.run.skate.tune) || 'waltz');
+    if (r.on){
+      if (!wnOnIce()){ const p = WinterRules.WN_POND; if (p && P){ P.x = p.x; P.z = p.z; P.y = 0.6; P.vx = P.vz = 0; } }
+      banner('🎵 Free Skate with Music! Spin, jump, and glide at your own pace — no show timer, and songs never add coins.');
+    } else banner('🎵 Free Skate ended.');
+    wnMusicSync(); wnHud();
+  }
+  function wnCycleSkateTune(){
+    if (!wn) return;
+    const SM = (typeof SkateMusic !== 'undefined') ? SkateMusic : null;
+    const cur = (wn.run.skate && wn.run.skate.tune) || 'waltz';
+    const next = SM && SM.nextId ? SM.nextId(cur) : (cur === 'waltz' ? 'glider' : cur === 'glider' ? 'bossa' : cur === 'bossa' ? 'off' : 'waltz');
+    if (WinterRules.wnSkateSetTune) WinterRules.wnSkateSetTune(wn.run, next);
+    const tr = SM && SM.trackOf ? SM.trackOf(next) : {emoji:'🎵', name: next};
+    banner('🎵 ' + (tr.emoji || '') + ' ' + (tr.name || next));
+    wnMusicSync(); wnHud();
+  }
   function winterStop(){
     if (!wn) return;
+    try { if (typeof SkateMusic !== 'undefined' && SkateMusic.stop) SkateMusic.stop(); } catch (e){}
+    try { const box = document.getElementById('wnSkatePlay'); if (box) box.classList.remove('near'); } catch (e){}
     try { if (!wnIsGuest() && WinterRules.wnFortPersist && wn.run && wn.run.fort){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); } } catch(e){}
     try { wnFortAskClose(); } catch(e){}
     const clr=document.getElementById('wnFortClear'); if (clr) clr.classList.remove('near');
@@ -54425,7 +55550,10 @@ function start(m = 'obby', d = null){
     sledFinish(){ if (!wn) return; const H=WinterRules.WN_HILL; if (!(wn.run.sled && wn.run.sled.on)) wnStartSled(); while (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.3; cam.dist=13; } return wn.run.sled ? {done:!!wn.run.sled.done, time:wn.run.sled.time, gates:(wn.run.sled.gates||[]).length, medal:wn.run.sled.medal&&wn.run.sled.medal.id} : null; },
     sledCash(){ if (!wn) return; wnCashSled(); return wn.sv; },
     lift(){ if (!wn) return; const H=WinterRules.WN_HILL; P.x=H.x; P.y=wnHillY(H.startZ)+0.5; P.z=H.startZ; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.35; cam.dist=16; } wnHud(); },
-    pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; },
+    pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; wnHud(); },
+    tricks(n){ if (!wn || !WinterRules.wnSkateTrick) return []; const out=[]; for (let i=0;i<(n||1);i++){ if (wn.run.skate) wn.run.skate.trickT=0; out.push(WinterRules.wnSkateTrick(wn.run, wn.sv)); } return out; },
+    freeSkate(on){ if (!wn) return null; const want = on == null ? !(wn.run.skate && wn.run.skate.on && wn.run.skate.free) : !!on; const cur = !!(wn.run.skate && wn.run.skate.on && wn.run.skate.free); if (want !== cur) wnToggleFreeSkate(); return wn && wn.run.skate ? {on:!!wn.run.skate.on, free:!!wn.run.skate.free, tune:wn.run.skate.tune||''} : null; },
+    tune(id){ if (!wn) return null; if (id){ if (WinterRules.wnSkateSetTune) WinterRules.wnSkateSetTune(wn.run, id); wnMusicSync(); wnHud(); } else wnCycleSkateTune(); return wn && wn.run.skate ? {tune: wn.run.skate.tune, on:!!(wn.run.skate.on && wn.run.skate.free)} : null; },
     fort(demo){ if (!wn) return; const F=WinterRules.WN_FORT; P.x=F.x; P.y=0.5; P.z=F.z-6.5; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.4; cam.dist=14; }
       if (demo){ const D=WinterRules.wnFortDims(); for (let i=3;i<D.cols-3;i++){ WinterRules.wnFortSet(wn.run.fort, i, 4, (i%3===0)?2:3); wnPaintFortCell(i, 4); } [[3,3],[3,2],[D.cols-4,3],[D.cols-4,2]].forEach(c => { WinterRules.wnFortSet(wn.run.fort, c[0], c[1], 2); wnPaintFortCell(c[0], c[1]); }); } wnHud(); },
     place(n){ if (!wn) return; for (let k=0;k<(n||1);k++) wnFortDo(true); },
@@ -54448,7 +55576,7 @@ function start(m = 'obby', d = null){
     },
     fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0, layout:(wn.sv&&wn.sv.fortLayout)||'', cells: (wn.run.fort&&wn.run.fort.cells)||{}} : null; },
     clearFort(){ if (wn) wnFortClearDo(); },
-    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0} : null; }
+    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0, free:!!(wn.run.skate&&wn.run.skate.on&&wn.run.skate.free), tune:(wn.run.skate&&wn.run.skate.tune)||'', skateOn:!!(wn.run.skate&&wn.run.skate.on)} : null; }
   };
 
   /* ---------- Pawsley Vet Clinic ---------- */
@@ -58450,40 +59578,23 @@ function start(m = 'obby', d = null){
     const el = document.getElementById('muArtPick');
     if (el){ el.style.display = ''; el.classList.add('show'); }
     const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
-    const render = (saved) => {
+    const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+    if (hang && hang.install) hang.install();
+    const render = (saved, tab) => {
       if (!mu || !mu.artOpen) return;
       const box = document.getElementById('muArtPick');
       if (!box) return;
-      const cards = [];
-      (saved || []).forEach(d => {
-        const src = d.thumb || d.full || d.img || '';
-        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
-        cards.push('<button type="button" class="dhsitem dhartcard" data-muart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
-          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
-          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
-      });
-      const samples = (api && api.SWIRL_SAMPLES) || [];
-      const sampleCards = samples.map(s => {
-        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
-        return '<button type="button" class="dhsitem dhartcard" data-musample="' + s.id + '" data-gp>'
-          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
-          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
-      }).join('');
-      const empty = !(saved && saved.length)
-        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
-          + '<p class="dhartactions"><a class="big" id="muArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
-        : '';
-      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div>'
-        + '<div class="dhsbody">' + empty
-        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
-        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
-        + '</div></div>';
-      const first = box.querySelector('[data-muart],[data-musample],#muArtOpenSwirl,#muArtX');
-      if (first && first.focus) first.focus();
+      mu._hangSwirl = saved || [];
+      mu._hangTab = tab || mu._hangTab || 'swirl';
+      if (hang && hang.renderPicker){
+        hang.renderPicker(box, {ns:'mu', tab: mu._hangTab, swirl: mu._hangSwirl});
+        return;
+      }
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="muArtX" type="button" data-gp>Close</button></div></div>';
     };
-    render([]);
-    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
-    else render([]);
+    render([], 'swirl');
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(list => render(list, mu._hangTab || 'swirl')).catch(() => render([], mu._hangTab || 'swirl'));
+    else render([], 'swirl');
     return true;
   }
   function muPickArt(ref){
@@ -58825,6 +59936,32 @@ function start(m = 'obby', d = null){
       pick.addEventListener('click', ev => {
         const x = ev.target.closest && ev.target.closest('#muArtX');
         if (x){ ev.preventDefault(); ev.stopPropagation(); muCloseArtPicker(); return; }
+        const tabBtn = ev.target.closest && ev.target.closest('[data-hangtab]');
+        if (tabBtn){
+          ev.preventDefault(); ev.stopPropagation();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const box = document.getElementById('muArtPick');
+          if (hang && hang.renderPicker && mu) hang.renderPicker(box, {ns:'mu', tab: tabBtn.getAttribute('data-hangtab'), swirl: mu._hangSwirl || []});
+          if (mu) mu._hangTab = tabBtn.getAttribute('data-hangtab');
+          return;
+        }
+        const hangCard = ev.target.closest && ev.target.closest('[data-hangkind]');
+        if (hangCard){
+          ev.preventDefault(); ev.stopPropagation();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const kind = hangCard.getAttribute('data-hangkind');
+          if (kind === 'swirl'){
+            const sid = hangCard.getAttribute('data-hangid') || hangCard.getAttribute('data-muart');
+            const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+            const go = rec => { muPickArt((api && rec && api.artRefFromDrawing(rec)) || {sid: sid, name:'My Swirl Art', thumb: rec && (rec.thumb || rec.full), kind:'swirl'}); };
+            if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go).catch(() => go(null));
+            else go(null);
+            return;
+          }
+          const ref = hang && hang.refFromCard ? hang.refFromCard(hangCard) : null;
+          if (ref) muPickArt(ref);
+          return;
+        }
         const sample = ev.target.closest && ev.target.closest('[data-musample]');
         if (sample){
           ev.preventDefault(); ev.stopPropagation();

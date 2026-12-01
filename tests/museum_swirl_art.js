@@ -59,7 +59,7 @@ test('walking up to a gallery frame offers hang or change, and samples are avail
   const near = M.muNear(f.x, f.z, M.muFresh(), run);
   assert.equal(near.kind, 'gallery');
   assert.equal(near.hung, false);
-  assert.match(near.act, /Hang Swirl Art/);
+  assert.match(near.act, /Hang Art/);
 
   const hung = M.muHangArt(null, f.id, Art.artRefFromSample('sample-sunny'));
   const near2 = M.muNear(f.x, f.z, hung.state, run);

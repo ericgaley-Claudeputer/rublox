@@ -1169,40 +1169,23 @@
     const el = typeof $ === 'function' ? $('#dhArtPick') : null;
     if (el){ el.style.display = ''; el.classList.add('show'); }
     const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
-    const render = (saved) => {
+    const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+    if (hang && hang.install) hang.install();
+    const render = (saved, tab) => {
       if (!dh || !dh.artOpen) return;
       const box = typeof $ === 'function' ? $('#dhArtPick') : null;
       if (!box) return;
-      const cards = [];
-      (saved || []).forEach((d, i) => {
-        const src = d.thumb || d.full || d.img || '';
-        const when = d.when ? new Date(d.when).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
-        cards.push('<button type="button" class="dhsitem dhartcard" data-dhart="' + String(d.id).replace(/"/g,'') + '" data-gp>'
-          + (src ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">🎨</span>')
-          + '<b>My Swirl Art</b><small>' + when + '</small></button>');
-      });
-      const samples = (api && api.SWIRL_SAMPLES) || [];
-      const sampleCards = samples.map(s => {
-        const src = api && api.sampleDataURL ? api.sampleDataURL(s.id) : '';
-        return '<button type="button" class="dhsitem dhartcard" data-dhsample="' + s.id + '" data-gp>'
-          + (src && src.indexOf('data:image') === 0 ? '<img alt="" src="' + src + '">' : '<span class="dhe">' + s.emoji + '</span>')
-          + '<b>' + s.name + '</b><small>Sample painting</small></button>';
-      }).join('');
-      const empty = !(saved && saved.length)
-        ? '<p class="dhartempty">You have not saved a Swirl Paint drawing yet — hang a sample now, or open Swirl Paint to make one!</p>'
-          + '<p class="dhartactions"><a class="big" id="dhArtOpenSwirl" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>'
-        : '';
-      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Swirl Art</h3><button class="dhb" id="dhArtX" type="button" data-gp>Close</button></div>'
-        + '<div class="dhsbody">' + empty
-        + (saved && saved.length ? '<h4>Your drawings</h4><div class="dhsgrid dhartgrid">' + cards.join('') + '</div>' : '')
-        + '<h4>Sample paintings</h4><div class="dhsgrid dhartgrid">' + sampleCards + '</div>'
-        + '</div></div>';
-      const first = box.querySelector('[data-dhart],[data-dhsample],#dhArtOpenSwirl,#dhArtX');
-      if (first && first.focus) first.focus();
+      dh._hangSwirl = saved || [];
+      dh._hangTab = tab || dh._hangTab || 'swirl';
+      if (hang && hang.renderPicker){
+        hang.renderPicker(box, {ns:'dh', tab: dh._hangTab, swirl: dh._hangSwirl});
+        return;
+      }
+      box.innerHTML = '<div class="dhsbox dhartbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="dhArtX" type="button" data-gp>Close</button></div></div>';
     };
-    render([]);
-    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(render).catch(() => render([]));
-    else render([]);
+    render([], 'swirl');
+    if (api && api.listSwirlDrawings) api.listSwirlDrawings().then(list => render(list, dh._hangTab || 'swirl')).catch(() => render([], dh._hangTab || 'swirl'));
+    else render([], 'swirl');
     if (typeof updateDhChrome === 'function') updateDhChrome();
     return true;
   }
@@ -4026,7 +4009,7 @@
     if ((typeof dhAimArtRec === 'function') && dhAimArtRec() && onLot && !holdingFloorP) return '🖼️ ' + key + ': Change this painting';
     const hangHere = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
     if (typeof dhNearJukebox === 'function' && dhNearJukebox()) return '🎵 ' + key + ': Play Bossa Jukebox';
-    if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Swirl Art';
+    if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Art';
     if (dhNearUp() && !dhNearMixer() && !dhNearPile()) return key + ': Talk to the builder';
     if (mxn && dh.carry && (dh.carry.id === 'cement' || dh.carry.id === 'sand')) return '🪨 Load the mixer';
     if (mxn && mxn.phase === 'mixing') return '🌀 Mixing…';
@@ -5499,6 +5482,31 @@
         if (!dh) return;
         const x = ev.target.closest('#dhArtX');
         if (x || ev.target === artPick){ dhCloseArtPicker(); return; }
+        const tabBtn = ev.target.closest('[data-hangtab]');
+        if (tabBtn){
+          ev.preventDefault();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const box = typeof $ === 'function' ? $('#dhArtPick') : artPick;
+          if (hang && hang.renderPicker) hang.renderPicker(box, {ns:'dh', tab: tabBtn.getAttribute('data-hangtab'), swirl: dh._hangSwirl || []});
+          dh._hangTab = tabBtn.getAttribute('data-hangtab');
+          return;
+        }
+        const hangCard = ev.target.closest('[data-hangkind]');
+        if (hangCard){
+          ev.preventDefault();
+          const hang = (typeof DH_HANG_ART !== 'undefined') ? DH_HANG_ART : null;
+          const kind = hangCard.getAttribute('data-hangkind');
+          if (kind === 'swirl'){
+            const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
+            const sid = hangCard.getAttribute('data-hangid') || hangCard.getAttribute('data-dhart');
+            const go = rec => { if (rec) dhPickArt((api && api.artRefFromDrawing(rec)) || {sid: sid, thumb: rec && (rec.thumb || rec.full), name: 'My Swirl Art', kind:'swirl'}); };
+            if (api && api.getSwirlDrawing) api.getSwirlDrawing(sid).then(go); else go({id: sid});
+            return;
+          }
+          const ref = hang && hang.refFromCard ? hang.refFromCard(hangCard) : null;
+          if (ref) dhPickArt(ref);
+          return;
+        }
         const sample = ev.target.closest('[data-dhsample]');
         if (sample){
           const api = (typeof DH_SWIRL_ART !== 'undefined') ? DH_SWIRL_ART : null;
