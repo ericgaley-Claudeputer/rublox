@@ -23,3 +23,8 @@
 .wnmode #wnFortBtn.near{display:block}
 #obby:has(#wnFortBtn.near) #wnTopBtn{display:none}
 @media (max-width:700px){ #wnFortBtn{right:12px;bottom:328px} }
+
+/* GB-22: during a Snowslide run, hide throw / topping / fort so the Hop button stays clear */
+#obby.wnsled #wnSnowBtn{display:block;bottom:200px;background:#ffe8c8}
+#obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn{display:none}
+@media (max-width:700px){ #obby.wnsled #wnSnowBtn{right:12px;bottom:268px} }

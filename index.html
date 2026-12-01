@@ -1812,6 +1812,20 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 #psVoteBox .psvotes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 #psVoteBox .psvotes button{width:44px;height:44px;border:3px solid #1d2340;border-radius:12px;background:#ffd23f;font-weight:800}
 @media (max-width:700px){ .t297overlay{padding-top:max(84px,calc(env(safe-area-inset-top) + 68px))} #t297Act{bottom:120px} #cafeBoardBtn,#fishIndexBtn,#huntMapBtn,#psVoteOpen{bottom:184px} .cafemode #cafeDecorBtn{bottom:240px} }
+
+#ptcPrompt{position:absolute;left:50%;transform:translateX(-50%);bottom:200px;z-index:8;display:none;background:rgba(40,20,70,.9);color:#fff;border:3px solid #1d2340;border-radius:16px;padding:8px 14px 12px;font-weight:800;font-size:16px;text-align:center;min-width:220px;max-width:min(420px,calc(100vw - 220px));box-shadow:3px 3px 0 #1d2340;pointer-events:none}
+#ptcPrompt.show{display:block}
+#ptcPrompt i{display:block;height:8px;margin:8px auto 0;border-radius:99px;background:#ffd23f;box-shadow:0 0 8px #ffd23f}
+#ptcPad{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;z-index:8;display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(480px,calc(100vw - 220px));pointer-events:auto}
+#obby.ptcon #ptcPad, #ptcPad.show{display:flex}
+#obby.ptcon #t297Act, #obby.ptcon #oTip{display:none!important}
+#ptcPad button{border:3px solid #1d2340;border-radius:14px;background:#ffe8ff;font-weight:800;padding:8px 10px;font-size:14px;box-shadow:2px 2px 0 #1d2340}
+@media (max-width:700px){
+  #ptcPrompt{bottom:236px;max-width:calc(100vw - 24px);font-size:14px}
+  #ptcPad{bottom:148px;max-width:calc(100vw - 24px)}
+  #ptcPad button{padding:8px 10px;font-size:14px}
+}
+
 </style>
 <style id="t302Css">
 #t302Box{position:absolute;left:12px;right:12px;top:64px;z-index:6;pointer-events:none;text-align:center;display:none}
@@ -2085,6 +2099,11 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 .wnwrap-ch button{border:2px solid #1d2340;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer}
 #wnWrapX{margin-top:6px;font-weight:800;border:2px solid #1d2340;border-radius:12px;padding:6px 12px;background:#ffd23f}
 
+
+/* GB-22: during a Snowslide run, hide throw / topping / fort so the Hop button stays clear */
+#obby.wnsled #wnSnowBtn{display:block;bottom:200px;background:#ffe8c8}
+#obby.wnsled #wnTopBtn, #obby.wnsled #wnFortBtn{display:none}
+@media (max-width:700px){ #obby.wnsled #wnSnowBtn{right:12px;bottom:268px} }
 </style>
 <style id="vtCss">
 #vtBox{position:absolute;left:12px;right:12px;top:58px;z-index:6;pointer-events:none;display:none}
@@ -2686,6 +2705,15 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
 
   <div id="t297Box" style="display:none"><span id="t297Hint"></span></div>
   <button type="button" id="t297Act">✨ Do it</button>
+  <div id="ptcPrompt" aria-live="polite"></div>
+  <div id="ptcPad" role="group" aria-label="Trick Contest buttons">
+    <button type="button" data-ptc="spin">💫 Spin</button>
+    <button type="button" data-ptc="backflip">🔄 Backflip</button>
+    <button type="button" data-ptc="highjump">⬆️ High Jump</button>
+    <button type="button" data-ptc="bow">🙇 Bow</button>
+    <button type="button" data-ptc="sparkle">✨ Sparkle</button>
+    <button type="button" data-ptc="zoomies">💨 Zoomies</button>
+  </div>
   <div id="elevBox" style="display:none"><span id="elevHint"></span></div>
   <button type="button" id="elevAct">✨ Do it</button>
   <button type="button" id="elevHelpBtn">❓ Help</button>
@@ -3483,7 +3511,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-12';
+const BUILD = '2026.11.30-13';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -5846,6 +5874,214 @@ try { evBootChrome(); } catch (e){}
   return {
     FB_KEY, FB_VER, FB_DAILY_PAID, FB_KINDS, FB_SIG, FB_GROOM, FB_JUDGES, FB_RIBBON,
     fbFresh, fbLoad, fbDay, fbIsBaby, fbBabies, fbPetId, fbSig, fbNewRun, fbPick, fbGroom, fbRoutine, fbStart, fbPoseOf, fbTrickName, fbJudge, fbRecord
+  };
+});
+
+/* GB-22: 🌟 Pet Trick Contest — a rhythm/combo spotlight show for Hazel, Otto and Juniper.
+   Pick a pal (or cute Stage Pal), hit the prompted tricks in time, and collect a ribbon.
+   Coins pay once per contest, and only the first PTC_DAILY_PAID contests each day pay coins.
+   Save key: rubloxPetTrick (optional; existing Pet Talent Show saves are left alone). */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.TrickContestRules = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const PTC_KEY = 'rubloxPetTrick';
+  const PTC_VER = 1;
+  const PTC_DAILY_PAID = 3;
+  const PTC_BEAT = 1.2;
+  const PTC_STEPS = 5;
+  const PTC_TRICKS = [
+    {id:'spin',     name:'Spin',         emoji:'💫', key:'Digit1', likes:'hazel'},
+    {id:'backflip', name:'Backflip',     emoji:'🔄', key:'Digit2', likes:'juniper'},
+    {id:'highjump', name:'High Jump',    emoji:'⬆️', key:'Digit3', likes:'otto'},
+    {id:'bow',      name:'Bow',          emoji:'🙇', key:'Digit4', likes:'juniper'},
+    {id:'sparkle',  name:'Sparkle Pose', emoji:'✨', key:'Digit5', likes:'hazel'},
+    {id:'zoomies',  name:'Zoomies',      emoji:'💨', key:'Digit6', likes:'otto'}
+  ];
+  const PTC_JUDGES = [
+    {id:'hazel',    name:'Judge Hazel',    emoji:'🦉', likes:['spin', 'sparkle'],   style:'sparkle'},
+    {id:'otto',     name:'Judge Otto',     emoji:'🐧', likes:['highjump', 'zoomies'], style:'zoom'},
+    {id:'juniper',  name:'Judge Juniper',  emoji:'🦌', likes:['bow', 'backflip'],  style:'grace'}
+  ];
+  const PTC_RIBBON = [
+    {id:'part',   min:0,   name:'Participant Ribbon', emoji:'🎀'},
+    {id:'bronze', min:6,   name:'Bronze Ribbon',      emoji:'🥉'},
+    {id:'silver', min:7.5, name:'Silver Ribbon',      emoji:'🥈'},
+    {id:'gold',   min:9,   name:'Gold Trophy',        emoji:'🥇'}
+  ];
+  const PTC_LINES = {
+    hazel: {
+      high: 'Hazel hoots, "What a sparkly show!"',
+      mid:  'Hazel smiles, "Lovely timing, little pal."',
+      low:  'Hazel nods kindly, "Keep practicing those sparkles!"'
+    },
+    otto: {
+      high: 'Otto flaps, "Those zoomies made me giggle!"',
+      mid:  'Otto claps, "Bouncy and brave!"',
+      low:  'Otto cheers, "Almost! I believe in your next try."'
+    },
+    juniper: {
+      high: 'Juniper beams, "Such graceful tricks!"',
+      mid:  'Juniper whispers, "A sweet and careful routine."',
+      low:  'Juniper smiles, "Take a bow and try again soon."'
+    }
+  };
+
+  function ptcFresh(){ return {ver: PTC_VER, shows: 0, earned: 0, best: 0, ribbons: {}, day: '', paidToday: 0}; }
+  function ptcLoad(raw){
+    const s = ptcFresh();
+    const o = raw && typeof raw === 'object' ? raw : {};
+    s.shows = Math.max(0, o.shows | 0);
+    s.earned = Math.max(0, o.earned | 0);
+    s.best = Math.max(0, Math.min(10, +o.best || 0));
+    if (o.ribbons && typeof o.ribbons === 'object') PTC_RIBBON.forEach(r => { if ((o.ribbons[r.id] | 0) > 0) s.ribbons[r.id] = o.ribbons[r.id] | 0; });
+    s.day = typeof o.day === 'string' ? o.day.slice(0, 10) : '';
+    s.paidToday = Math.max(0, Math.min(PTC_DAILY_PAID, o.paidToday | 0));
+    return s;
+  }
+  function ptcDay(t){
+    const d = new Date(+t || Date.now());
+    const z = n => ('0' + n).slice(-2);
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  function ptcTrick(id){ return PTC_TRICKS.find(t => t.id === id) || null; }
+  function ptcStarter(){ return {id:'stage-pal', n:'Stage Pal', name:'Stage Pal', k:'bunny', kind:'bunny', emoji:'🐰', pal:true}; }
+  function ptcPetId(pet){
+    if (!pet || typeof pet !== 'object') return 'stage-pal';
+    return String(pet.id || pet.key || pet.n || pet.name || 'stage-pal').slice(0, 40);
+  }
+  function ptcPetName(pet){ return String((pet && (pet.n || pet.name)) || 'Stage Pal').slice(0, 24); }
+  function ptcPickPets(pets){
+    const list = (Array.isArray(pets) ? pets : []).filter(p => p && typeof p === 'object').slice(0, 16);
+    return list.length ? list : [ptcStarter()];
+  }
+  function ptcNewRun(){ return {on:false, paid:false, pet:null, seq:[], step:0, beat:0, hits:[], combo:0, bestCombo:0, done:false}; }
+  function ptcSeq(seed){
+    const ids = PTC_TRICKS.map(t => t.id);
+    const out = [];
+    let n = (seed == null ? (Date.now() % 997) : (seed | 0)) >>> 0;
+    const rand = () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
+    // Always open with Spin so the first prompt is easy to read, then a mix of the rest.
+    out.push('spin');
+    const rest = ids.filter(id => id !== 'spin');
+    while (out.length < PTC_STEPS && rest.length){
+      const i = Math.floor(rand() * rest.length);
+      out.push(rest.splice(i, 1)[0]);
+    }
+    return out.slice(0, PTC_STEPS);
+  }
+  function ptcStart(run, pet, seed){
+    if (!run) return {ok:false, why:'run'};
+    if (run.on && !run.done) return {ok:false, why:'show'};
+    const pal = pet && typeof pet === 'object' ? pet : ptcStarter();
+    run.on = true; run.paid = false; run.done = false;
+    run.pet = ptcPetId(pal); run.petName = ptcPetName(pal);
+    run.seq = ptcSeq(seed); run.step = 0; run.beat = 0;
+    run.hits = []; run.combo = 0; run.bestCombo = 0;
+    return {ok:true, seq: run.seq.slice(), pet: pal, trick: ptcTrick(run.seq[0])};
+  }
+  function ptcPrompt(run){
+    if (!run || !run.on || run.done) return null;
+    const id = run.seq[run.step];
+    const trick = ptcTrick(id);
+    if (!trick) return null;
+    const u = Math.max(0, Math.min(1, (run.beat || 0) / PTC_BEAT));
+    return {trick, step: run.step, total: run.seq.length, u, combo: run.combo | 0};
+  }
+  function ptcGrade(u){
+    const err = Math.abs((+u || 0) - 0.5);
+    if (err <= 0.08) return {tag:'perfect', quality:1,   pts:3};
+    if (err <= 0.18) return {tag:'great',    quality:0.85, pts:2};
+    if (err <= 0.35) return {tag:'good',     quality:0.6,  pts:1};
+    return {tag:'early', quality:0.3, pts:0};
+  }
+  function ptcAdvance(run, hit){
+    run.hits = (run.hits || []).concat([hit]);
+    run.step = (run.step | 0) + 1;
+    run.beat = 0;
+    if (run.step >= (run.seq || []).length){
+      run.done = true;
+      run.on = false;
+    }
+    return hit;
+  }
+  function ptcHit(run, trickId){
+    if (!run || !run.on || run.done) return {ok:false, why:'show'};
+    const expect = run.seq[run.step];
+    if (!expect) return {ok:false, why:'done'};
+    const trick = ptcTrick(expect);
+    const g = ptcGrade((run.beat || 0) / PTC_BEAT);
+    const match = !trickId || trickId === expect;
+    const quality = match ? g.quality : Math.min(0.3, g.quality * 0.4);
+    const tag = match ? g.tag : 'oops';
+    if (tag === 'perfect' || tag === 'great') run.combo = (run.combo | 0) + 1;
+    else run.combo = 0;
+    run.bestCombo = Math.max(run.bestCombo | 0, run.combo | 0);
+    const hit = {id: expect, tried: trickId || expect, quality, tag, match: !!match, combo: run.combo | 0};
+    ptcAdvance(run, hit);
+    return {ok:true, why:'ok', hit, trick, next: run.done ? null : ptcTrick(run.seq[run.step]), done: !!run.done, combo: run.combo | 0};
+  }
+  function ptcTick(run, dt){
+    if (!run || !run.on || run.done) return run;
+    dt = Math.max(0, Math.min(0.12, +dt || 0));
+    run.beat = (run.beat || 0) + dt;
+    if (run.beat >= PTC_BEAT){
+      run.combo = 0;
+      ptcAdvance(run, {id: run.seq[run.step], tried: null, quality:0, tag:'miss', match:false, combo:0});
+    }
+    return run;
+  }
+  const half = v => Math.round(Math.max(1, Math.min(10, v)) * 2) / 2;
+  function ptcJudge(run){
+    const hits = (run && run.hits) || [];
+    if (!hits.length) return {ok:false, why:'empty', score:0, judges:[], ribbon: PTC_RIBBON[0]};
+    const avg = hits.reduce((a, h) => a + (+h.quality || 0), 0) / hits.length;
+    const combo = Math.min(5, run.bestCombo | 0);
+    const variety = new Set(hits.map(h => h.id)).size;
+    const judges = PTC_JUDGES.map(j => {
+      const liked = hits.filter(h => j.likes.indexOf(h.id) >= 0);
+      const likeQ = liked.length ? liked.reduce((a, h) => a + h.quality, 0) / liked.length : avg;
+      const score = half(3.6 + avg * 4.2 + likeQ * 1.1 + combo * 0.25 + (variety >= 4 ? 0.4 : 0));
+      const band = score >= 9 ? 'high' : score >= 7 ? 'mid' : 'low';
+      return Object.assign({}, j, {score, line: PTC_LINES[j.id][band]});
+    });
+    const score = Math.round(judges.reduce((a, j) => a + j.score, 0) / judges.length * 10) / 10;
+    let ribbon = PTC_RIBBON[0];
+    PTC_RIBBON.forEach(r => { if (score >= r.min) ribbon = r; });
+    return {ok:true, score, judges, ribbon, combo: run.bestCombo | 0, hits: hits.length};
+  }
+  function ptcRecord(state, run, judged, now){
+    state = ptcLoad(state);
+    if (!run || run.paid) return {ok:false, why:'paid', state, coins:0};
+    if (!run.done && !(run.hits && run.hits.length >= PTC_STEPS)) return {ok:false, why:'show', state, coins:0};
+    if (!judged || !judged.ok) return {ok:false, why:'score', state, coins:0};
+    run.paid = true; run.on = false; run.done = true;
+    const day = ptcDay(now);
+    if (state.day !== day){ state.day = day; state.paidToday = 0; }
+    const coins = state.paidToday < PTC_DAILY_PAID ? 5 + Math.round(judged.score) : 0;
+    if (coins) state.paidToday += 1;
+    state.shows += 1; state.earned += coins;
+    state.best = Math.max(state.best, judged.score);
+    state.ribbons[judged.ribbon.id] = (state.ribbons[judged.ribbon.id] | 0) + 1;
+    return {ok:true, state, coins, capped: !coins, ribbon: judged.ribbon, score: judged.score, left: PTC_DAILY_PAID - state.paidToday};
+  }
+  function ptcPose(id, t, dur){
+    const d = dur > 0 ? dur : 1.1;
+    const u = Math.max(0, Math.min(1, (+t || 0) / d));
+    if (id === 'spin')     return {act:4, yaw: u * Math.PI * 2, roll:0, pitch:0, hop:0};
+    if (id === 'backflip') return {act:4, yaw:0, roll:0, pitch: u * Math.PI * 2, hop: Math.sin(u * Math.PI) * 0.85};
+    if (id === 'highjump') return {act:4, yaw:0, roll:0, pitch:0, hop: Math.sin(u * Math.PI) * 1.15};
+    if (id === 'bow')      return {act:3, yaw:0, roll:0, pitch: Math.sin(u * Math.PI) * 0.7, hop:0};
+    if (id === 'sparkle')  return {act:5, yaw: Math.sin(u * Math.PI * 4) * 0.2, roll:0, pitch:0, hop: Math.sin(u * Math.PI) * 0.25};
+    if (id === 'zoomies')  return {act:4, yaw: u * Math.PI * 4, roll: Math.sin(u * Math.PI * 6) * 0.15, pitch:0, hop: Math.abs(Math.sin(u * Math.PI * 4)) * 0.35};
+    return {act:4, yaw:0, roll:0, pitch:0, hop:0};
+  }
+
+  return {
+    PTC_KEY, PTC_VER, PTC_DAILY_PAID, PTC_BEAT, PTC_STEPS, PTC_TRICKS, PTC_JUDGES, PTC_RIBBON,
+    ptcFresh, ptcLoad, ptcDay, ptcTrick, ptcStarter, ptcPetId, ptcPetName, ptcPickPets,
+    ptcNewRun, ptcSeq, ptcStart, ptcPrompt, ptcGrade, ptcHit, ptcTick, ptcJudge, ptcRecord, ptcPose
   };
 });
 
@@ -11125,6 +11361,35 @@ function drawElevator(ctx){
     id:c.id, a:'outside', b:c.id, x:c.x, z:c.z + c.d/2, w:WN_DOOR_W, h:WN_DOOR_H, axis:'z', thick:0.42
   }));
   const WN_HILL = {x:0, w:18, startZ:-82, finishZ:-16, finishW:20, finishD:12, steps:8, stepD:8, startY:13, stepDrop:1.5, platH:1.2, bumpZs:[-58, -36]};
+  // GB-22: Snowslide Sledding Race — boost arches, slalom flags, ramps, finish banner, Gold/Silver/Bronze medals.
+  // Course props live on the hill (not in wnLayoutBoxes) so village overlap checks stay the same.
+  const WN_SLED_ARCHES = [
+    {id:'arch-1', x:0, z:-74, w:5.4},
+    {id:'arch-2', x:0, z:-48, w:5.4},
+    {id:'arch-3', x:0, z:-22, w:5.4}
+  ];
+  const WN_SLED_GATES = [
+    {id:'gate-1', x:-2.6, z:-66, w:5.0},
+    {id:'gate-2', x:2.6, z:-54, w:5.0},
+    {id:'gate-3', x:-2.6, z:-40, w:5.0},
+    {id:'gate-4', x:2.6, z:-26, w:5.0}
+  ];
+  const WN_SLED_RAMPS = [
+    {id:'ramp-1', z:-58},
+    {id:'ramp-2', z:-36}
+  ];
+  const WN_SLED_TREES = [
+    {id:'pine-l1', x:-11.2, z:-76}, {id:'pine-r1', x:11.2, z:-76},
+    {id:'pine-l2', x:-11.6, z:-60}, {id:'pine-r2', x:11.6, z:-62},
+    {id:'pine-l3', x:-11.2, z:-46}, {id:'pine-r3', x:11.2, z:-48},
+    {id:'pine-l4', x:-11.6, z:-32}, {id:'pine-r4', x:11.6, z:-30}
+  ];
+  const WN_SLED_GATE_PENALTY = 0.85;
+  const WN_SLED_MEDALS = [
+    {id:'gold',   name:'Gold Medal',   emoji:'🥇', maxAdj:5.6, bonus:12, jar:5},
+    {id:'silver', name:'Silver Medal', emoji:'🥈', maxAdj:7.6, bonus:8,  jar:3},
+    {id:'bronze', name:'Bronze Medal', emoji:'🥉', maxAdj:99,  bonus:5,  jar:2}
+  ];
   const WN_POND = {id:'pond', name:'Frostlane Rink', x:20, z:4, r:7.5, w:15, d:15};
   const WN_YARD = {id:'yard', name:'Snow pal yard', x:2, z:30, w:4, d:4};
   const WN_POSTS = [
@@ -11254,6 +11519,10 @@ function drawElevator(ctx){
       coinsEarned: 0,
       sledBest: 0,
       sledRuns: 0,
+      sledGold: 0,
+      sledSilver: 0,
+      sledBronze: 0,
+      sledGatesBest: 0,
       snowmen: 0,
       skateLaps: 0,
       skateTricks: 0,
@@ -11284,7 +11553,7 @@ function drawElevator(ctx){
   function wnLoad(raw){
     const o = raw && typeof raw === 'object' ? raw : {};
     const d = wnFresh();
-    ['coinsEarned','sledRuns','snowmen','skateLaps','skateTricks','cocoaServed','cocoaBought','snugBought','snugServed','snowHits','races','snowballs','lights','nightShows','wraps','forts','fortHits','shows','showPaid','freeCoins'].forEach(k => {
+    ['coinsEarned','sledRuns','snowmen','skateLaps','skateTricks','cocoaServed','cocoaBought','snugBought','snugServed','snowHits','races','snowballs','lights','nightShows','wraps','forts','fortHits','shows','showPaid','freeCoins','sledGold','sledSilver','sledBronze','sledGatesBest'].forEach(k => {
       d[k] = Math.max(0, o[k] | 0);
     });
     d.sledBest = Math.max(0, +o.sledBest || 0);
@@ -11330,10 +11599,17 @@ function drawElevator(ctx){
     return {ok:true, area};
   }
 
+  function wnSledBlank(now){
+    return {
+      on:true, x:0, y:1.2, z:WN_HILL.startZ, vx:0, vz:10, yaw:0, air:0, t:0,
+      started: now || 0, jumps:0, done:false, time:0, claimed:false,
+      boost:0, boostCool:0, arches:[], gates:[], missed:0, hops:0
+    };
+  }
   function wnSledStart(run, now){
     if (!run) return {ok:false, why:'no'};
     run.area = 'hill';
-    run.sled = {on:true, x:0, y:1.2, z:WN_HILL.startZ, vx:0, vz:10, yaw:0, air:0, t:0, started: now || 0, jumps:0, done:false, time:0};
+    run.sled = wnSledBlank(now);
     return {ok:true, why:'ok'};
   }
 
@@ -11341,58 +11617,132 @@ function drawElevator(ctx){
     if (!run || !run.sled || !run.sled.on || run.sled.done) return run;
     const a = Math.max(-1, Math.min(1, +ax || 0));
     dt = Math.max(0, Math.min(0.12, +dt || 0));
-    run.sled.yaw = Math.max(-0.7, Math.min(0.7, (run.sled.yaw || 0) + a * 1.8 * dt));
+    run.sled.yaw = Math.max(-0.9, Math.min(0.9, (run.sled.yaw || 0) + a * 2.3 * dt));
     return run;
   }
 
   function wnSledJump(run){
     if (!run || !run.sled || !run.sled.on || run.sled.done) return {ok:false, why:'sled'};
-    if ((run.sled.air || 0) > 0) return {ok:false, why:'air'};
-    run.sled.air = 0.7;
-    run.sled.jumps = (run.sled.jumps | 0) + 1;
-    return {ok:true, why:'ok'};
+    const s = run.sled;
+    // Boost/Hop: a hop if you are on the snow, plus a short speed burst with a cooldown.
+    let hopped = false;
+    if ((s.air || 0) <= 0){
+      s.air = 0.7;
+      s.jumps = (s.jumps | 0) + 1;
+      s.hops = (s.hops | 0) + 1;
+      hopped = true;
+    }
+    if ((s.boostCool || 0) <= 0){
+      s.boost = Math.max(s.boost || 0, 0.55);
+      s.boostCool = 1.15;
+      return {ok:true, why: hopped ? 'hop' : 'boost', boost:true, hopped};
+    }
+    if (hopped) return {ok:true, why:'ok', boost:false, hopped:true};
+    return {ok:false, why:'air'};
   }
 
+  function wnSledCrossed(prevZ, z, at){
+    return prevZ < at && z >= at;
+  }
+  function wnSledMedalFor(time, gates, missed){
+    const t = Math.max(0, +time || 0);
+    const miss = Math.max(0, missed == null ? (WN_SLED_GATES.length - (gates | 0)) : (missed | 0));
+    const adj = t + miss * WN_SLED_GATE_PENALTY;
+    let medal = WN_SLED_MEDALS[WN_SLED_MEDALS.length - 1];
+    for (let i = 0; i < WN_SLED_MEDALS.length; i++){
+      if (adj <= WN_SLED_MEDALS[i].maxAdj){ medal = WN_SLED_MEDALS[i]; break; }
+    }
+    return {medal, adj, missed: miss, time: t, gates: gates | 0};
+  }
   function wnSledTick(run, dt){
     if (!run || !run.sled || !run.sled.on || run.sled.done) return run;
     dt = Math.max(0, Math.min(0.12, +dt || 0));
     const s = run.sled;
+    const prevZ = s.z || 0;
     s.t = (s.t || 0) + dt;
     s.air = Math.max(0, (s.air || 0) - dt);
-    const speed = 14 + (s.air > 0 ? 3 : 0);
+    s.boost = Math.max(0, (s.boost || 0) - dt);
+    s.boostCool = Math.max(0, (s.boostCool || 0) - dt);
+    const speed = 14 + (s.air > 0 ? 2 : 0) + (s.boost > 0 ? 5 : 0);
     s.vz = speed;
-    s.vx = Math.sin(s.yaw || 0) * 9;
+    s.vx = Math.sin(s.yaw || 0) * 11;
     s.x = Math.max(-8, Math.min(8, (s.x || 0) + s.vx * dt));
     s.z = (s.z || 0) + s.vz * dt;
     s.y = s.air > 0 ? 1.2 + Math.sin((0.7 - s.air) / 0.7 * Math.PI) * 1.6 : 1.2;
     // bumps / jump ramps along the hill (not in the village)
-    const bumps = WN_HILL.bumpZs || [];
+    const bumps = (WN_SLED_RAMPS || []).map(r => r.z).concat(WN_HILL.bumpZs || []);
     if (s.air <= 0 && bumps.some(bz => Math.abs(s.z - bz) < 1.2)){
       s.air = 0.55;
       s.jumps = (s.jumps | 0) + 1;
     }
+    s.arches = s.arches || [];
+    (WN_SLED_ARCHES || []).forEach(a => {
+      if (s.arches.indexOf(a.id) >= 0) return;
+      if (wnSledCrossed(prevZ, s.z, a.z) && Math.abs((s.x || 0) - a.x) <= (a.w || 5) / 2){
+        s.arches.push(a.id);
+        s.boost = Math.max(s.boost || 0, 0.9);
+      }
+    });
+    s.gates = s.gates || [];
+    (WN_SLED_GATES || []).forEach(g => {
+      if (s.gates.indexOf(g.id) >= 0 || (s._missedIds && s._missedIds.indexOf(g.id) >= 0)) return;
+      if (!wnSledCrossed(prevZ, s.z, g.z)) return;
+      if (Math.abs((s.x || 0) - g.x) <= (g.w || 3.4) / 2){
+        s.gates.push(g.id);
+      } else {
+        s._missedIds = s._missedIds || [];
+        s._missedIds.push(g.id);
+        s.missed = (s.missed | 0) + 1;
+      }
+    });
     if (s.x <= -8 || s.x >= 8) s.yaw = (s.yaw || 0) * 0.4;
     if (s.z >= WN_HILL.finishZ){
       s.z = WN_HILL.finishZ;
       s.on = false;
       s.done = true;
       s.time = Math.max(0.1, (s.t || 0));
+      const look = wnSledMedalFor(s.time, (s.gates || []).length, s.missed | 0);
+      s.medal = look.medal;
+      s.adj = look.adj;
     }
     return run;
   }
 
   function wnSledFinish(run, state){
     if (!run || !run.sled || !run.sled.done || !run.sled.time) return {ok:false, why:'race'};
-    if (run.sled.claimed) return {ok:true, why:'have', coins:0, already:true, time:+run.sled.time, jumps:run.sled.jumps|0, state: wnLoad(state)};
-    run.sled.claimed = true;
-    const time = +run.sled.time;
-    const jumps = run.sled.jumps | 0;
+    const s = run.sled;
+    const time = +s.time;
+    const jumps = s.jumps | 0;
+    const gates = (s.gates || []).length;
+    const missed = s.missed | 0;
+    const look = s.medal ? {medal:s.medal, adj:s.adj, missed, time, gates} : wnSledMedalFor(time, gates, missed);
+    const medal = look.medal;
+    if (s.claimed) return {ok:true, why:'have', coins:0, already:true, time, jumps, gates, missed, medal, best: wnLoad(state).sledBest, state: wnLoad(state)};
+    s.claimed = true;
     const st = wnLoad(state);
     st.sledRuns = (st.sledRuns | 0) + 1;
     if (!st.sledBest || time < st.sledBest) st.sledBest = time;
-    const coins = 6 + (time < 8 ? 8 : time < 10 ? 5 : 2) + Math.min(4, jumps);
+    st.sledGatesBest = Math.max(st.sledGatesBest | 0, gates);
+    let firstMedal = false, medalBonus = 0;
+    const mk = medal.id === 'gold' ? 'sledGold' : medal.id === 'silver' ? 'sledSilver' : 'sledBronze';
+    if (!(st[mk] | 0)){
+      st[mk] = 1;
+      firstMedal = true;
+      medalBonus = medal.bonus | 0;
+    }
+    const want = (medal.jar | 0) + Math.min(2, gates);
+    const jar = wnFreePay(st, run, want);
+    const coins = medalBonus + jar;
     st.coinsEarned += coins;
-    return {ok:true, why:'ok', time, jumps, coins, best: st.sledBest, state: st, message:'You zoomed down Sledwhistle Hill!'};
+    const parts = ['You zoomed down the Snowslide Sledding Race!', medal.emoji + ' ' + medal.name + '!'];
+    if (firstMedal) parts.push('First ' + medal.name.toLowerCase() + ' bonus!');
+    if (gates) parts.push(gates + ' slalom gate' + (gates === 1 ? '' : 's') + '!');
+    if (!coins) parts.push("Pinebell's coin jar is empty for today.");
+    return {
+      ok:true, why:'ok', time, jumps, gates, missed, coins, jar, medalBonus, firstMedal,
+      medal, best: st.sledBest, capped: jar === 0 && medalBonus === 0, state: st,
+      message: parts.join(' ')
+    };
   }
 
   function wnRealPlayers(roster){
@@ -11647,6 +11997,7 @@ function drawElevator(ctx){
     }
     add('hill', 'Sledwhistle Hill', WN_HILL.x, WN_HILL.startZ, WN_HILL.startY + 2, 'hill-0');
     add('finish', 'Finish', WN_HILL.x, WN_HILL.finishZ, 2.2, 'hill-finish');
+    add('sledsign', 'Snowslide Sledding Race', 0, -8, 3.4, 'plaza');
     add('village', 'Pinebell Village', 0, -2, 3.6, 'plaza');
     WN_COTTAGES.forEach(c => add(c.id, c.name, c.x, c.z + c.d/2 + 0.8, 3.4, c.id));
     add('pond', WN_POND.name, WN_POND.x, WN_POND.z - 4.2, 2.4, 'pond');
@@ -12000,7 +12351,8 @@ function drawElevator(ctx){
   return {
     WN_KEY, WN_VER, WN_COCOA_COST, WN_SNOWMAN, WN_DOOR_H, WN_DOOR_W, WN_WALL_H, WN_COTTAGES, WN_DOORS,
     wnFresh, wnLoad, wnNewVisit, wnGo,
-    wnSledStart, wnSledSteer, wnSledJump, wnSledTick, wnSledFinish, wnSledRace,
+    WN_SLED_ARCHES, WN_SLED_GATES, WN_SLED_RAMPS, WN_SLED_TREES, WN_SLED_MEDALS, WN_SLED_GATE_PENALTY,
+    wnSledBlank, wnSledStart, wnSledSteer, wnSledJump, wnSledTick, wnSledFinish, wnSledRace, wnSledMedalFor, wnSledCrossed,
     wnRealPlayers, wnCanPelt, wnThrowSnowball, wnSnowballTick,
     wnAddSnowmanPart, wnFinishSnowman,
     wnSkateStart, wnSkateTick, wnSkateBank, wnOnRink, wnSkateTrick,
@@ -13892,7 +14244,7 @@ const GAMES = [
   {id:'elevator', name:'Wobblevator', emoji:'🛗', tag:'Ride Bingle the Bellhop’s wobbly lift to surprise floors. Clear quirky mini-events, keep your streak, and hop back in — if a floor gets too wobbly, everyone is okay!', draw: drawElevator, playable: true, isNew: true},
   {id:'mansion', name:'Mallowmist Manor', emoji:'🕯️', tag:'A cute haunted house with new rooms and a hidden Secret Attic! Solve simple puzzles, follow a clue chain to a special reward, and tip-toe past Nimble. Getting caught means everyone is okay.', draw: drawMansion, playable: true, isNew: true},
   {id:'shelter', name:'Wagwell Shelter', emoji:'🐾', tag:'Rescue town strays, cheer them up in the grooming salon, match them with visiting families, and enter pet contests judged by Judge Bramble!', draw: drawShelter, playable: true, isNew: true},
-  {id:'winter', name:'Pinebell Village', emoji:'🎄', tag:'A cozy original winter village: hang holiday lights, wrap gifts for Ribbon Rue, sled, skate, build a snow pal, sip cocoa, and toss snowballs with real friends only.', draw: drawWinter, playable: true, isNew: true},
+  {id:'winter', name:'Pinebell Village', emoji:'🎄', tag:'A cozy original winter village: race the Snowslide Sledding Race, hang holiday lights, wrap gifts, skate, build a snow pal, sip cocoa, and toss snowballs with real friends only.', draw: drawWinter, playable: true, isNew: true},
   {id:'vet', name:'Pawsley Vet Clinic', emoji:'🩺', tag:'First-person clinic with many rooms, plus cute ambulance trips around town to rescue pals and bring them in for care. Everyone gets better!', draw: drawVet, playable: true, isNew: true},
   {id:'mermaid', name:'Glimmergill Cove', emoji:'🧜', tag:'A cozy original undersea town! Pick a merfolk tail, swim up and down, collect shells, decorate a coral home, and make sea-pet friends. No scary monsters.', draw: drawMermaid, playable: true, isNew: true},
   {id:'garden', name:'Sunny Patch Garden', emoji:'🌱', tag:'Buy silly original seeds, plant them, and watch them grow in real time — even while you are away!', draw: drawGarden, playable: true, isNew: true},
@@ -13902,7 +14254,7 @@ const GAMES = [
   {id:'camp', name:'Campfire Grove', emoji:'🔥', tag:'Hunt logs by day and keep the fire bright through 5 nights. The really scary Gloam hunts the dark — or flip on Less scary for the milder Gloam. Light still keeps you safe!', draw: drawCamp, playable: true, isNew: true},
   {id:'cafe', name:'Cozy Corner Café', emoji:'☕', tag:'Make drinks and treats, serve ticket orders, and decorate the café!', draw: drawCafe, playable: true, isNew: true},
   {id:'fish', name:'Ripple Lake Fishing', emoji:'🎣', tag:'Cast, time the bite, and fill your fish index — ice fishing during the Snow Festival!', draw: drawFish, playable: true, isNew: true},
-  {id:'petshow', name:'Pet Talent Show', emoji:'🎭', tag:'Teach your pets tricks and perform for the judges — friends can score the show!', draw: drawPetShow, playable: true, isNew: true},
+  {id:'petshow', name:'Pet Talent Show', emoji:'🎭', tag:'Teach your pets tricks, perform for the judges, and try the new Trick Contest with Hazel, Otto and Juniper!', draw: drawPetShow, playable: true, isNew: true},
   {id:'hunt', name:'Treasure Trail', emoji:'🗺️', tag:'A new clue map every day. Dig up chests around Compass Cove!', draw: drawHunt, playable: true, isNew: true},
   {id:'snowfest', name:'Snow Festival', emoji:'❄️', tag:'A winter fair: snowball toss, sled hill, snowman building, and ice skating!', draw: drawSnowFest, playable: true, isNew: true},
   {id:'party', name:'Party Pad', emoji:'🎉', tag:'A cozy hangout for friends: dance, sit, snap a photo, kick the ball!', draw: drawParty, playable: true, isNew: true},
@@ -13949,8 +14301,8 @@ const MODE_CONTROLS = {
     pad: ['Ⓧ: act / shop', 'Ⓨ: floor list', 'Ⓑ: close pop-ups', 'Voting: ✚ d-pad to pick, Ⓐ to vote'], touch: ['Tap the big buttons to act and vote'], walk: true},
   mansion: {kb: ['E or F: read / flip / unlock', 'L: Less scary'], pad: ['Ⓧ: read / flip / unlock', 'Ⓨ: Less scary'], touch: ['Tap the big action button'], walk: true},
   shelter: {kb: ['E or F: rescue / care / desk', 'H: send a happy pal home', 'U: bigger kennels'], pad: ['Ⓧ: rescue / care / desk', 'Ⓨ: send a happy pal home'], touch: ['Tap the big buttons to act'], walk: true},
-  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one', 'Star Show: E spin, Space hop, Q or F swan spiral'],
-    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops', 'Fort Field: big button places a block, 🧹 scoops', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
+  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop / boost', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one', 'Star Show: E spin, Space hop, Q or F swan spiral'],
+    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops / boosts, Ⓑ hops off', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops / boosts, 📴 hops off', 'Fort Field: big button places a block, 🧹 scoops', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
   museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
@@ -13962,7 +14314,7 @@ const MODE_CONTROLS = {
   camp: {kb: ['Hold E or F: pick up / add logs', 'L: shine your light', 'J: journal'], pad: ['Hold Ⓧ: pick up / add logs', 'Ⓨ or RT: act', 'RB: shine your light'], touch: ['Hold the big button to pick up / add logs', 'Tap the big buttons to act'], walk: true},
   cafe: {kb: ['E or F: make / serve', 'B: decorate'], pad: ['Ⓧ or Ⓨ: make / serve'], touch: ['Tap the big action button'], walk: true},
   fish: {kb: ['E or F: cast / reel', 'I: fish index'], pad: ['Ⓧ or Ⓨ: cast / reel'], touch: ['Tap the big button to cast and reel', 'Tap 📖 for the fish index'], walk: true},
-  petshow: {kb: ['E or F: teach / perform', 'E or F in the 🌾 Little Ones Ring: pick a farm baby / groom / show'], pad: ['Ⓧ or Ⓨ: teach / perform', 'Ⓧ or Ⓨ in the 🌾 Little Ones Ring: pick a farm baby / groom / show'], touch: ['Tap the big action button', 'In the 🌾 Little Ones Ring, tap it to pick, groom and show a farm baby'], walk: true},
+  petshow: {kb: ['E or F: teach / perform', 'E or F in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: E or Space hits the beat, 1–6 pick a trick'], pad: ['Ⓧ or Ⓨ: teach / perform', 'Ⓧ or Ⓨ in the 🌾 Little Ones Ring: pick a farm baby / groom / show', 'Trick Contest: Ⓐ or Ⓧ hits the beat'], touch: ['Tap the big action button', 'In the 🌾 Little Ones Ring, tap it to pick, groom and show a farm baby', 'In the Trick Contest, tap the glowing trick in time'], walk: true},
   hunt: {kb: ['E or F: dig', 'M: map'], pad: ['Ⓧ or Ⓨ: dig'], touch: ['Tap the big button to dig'], walk: true},
   snowfest: {kb: ['E or F: play / use'], pad: ['Ⓧ or Ⓨ: play / use'], touch: ['Tap the big action button'], walk: true},
   party: {kb: ['E or F: dance / sit / use'], pad: ['Ⓧ or Ⓨ: dance / sit / use'], touch: ['Tap the big action button'], walk: true},
@@ -16724,7 +17076,7 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
     {id:'camp', name:'Campfire Grove', emoji:'🔥', keys:['rubloxCamp']},
     {id:'cafe', name:'Cozy Corner Café', emoji:'☕', keys:['rubloxCafe']},
     {id:'fish', name:'Ripple Lake Fishing', emoji:'🎣', keys:['rubloxFish']},
-    {id:'petshow', name:'Pet Talent Show', emoji:'🎭', keys:['rubloxPetShow', 'rubloxFarmShow']},
+    {id:'petshow', name:'Pet Talent Show', emoji:'🎭', keys:['rubloxPetShow', 'rubloxFarmShow', 'rubloxPetTrick']},
     {id:'hunt', name:'Treasure Trail', emoji:'🗺️', keys:['rubloxHunt']},
     {id:'snowfest', name:'Snow Festival', emoji:'❄️', keys:['rubloxSeason']},
     {id:'lantern', name:'Lantern Big Top', emoji:'🏮', keys:['rubloxLantern']},
@@ -25904,7 +26256,7 @@ const Obby = (() => {
     plat(-8, 4, 58.4, 12, .8, wallC, 4); plat(8, 4, 58.4, 12, .8, wallC, 4);        // front wall, door gap in the middle
     plat(0, 4, 85.6, 28, .8, wallC, 4); plat(-13.6, 4, 72, .8, 28, wallC, 4); plat(13.6, 4, 72, .8, 28, wallC, 4);
     const glass = new THREE.MeshLambertMaterial({color: '#bfe6ff', transparent: true, opacity: .32, depthWrite: false});
-    [plat(-7.7, 4, 70, 11.4, .6, wallC, 4), plat(7.7, 4, 70, 11.4, .6, wallC, 4)].forEach(w => { w.mesh.material = glass; w.mesh.renderOrder = 1; });   // glass wall: lobby | adoption room (peek at today's pets!)
+    [plat(-7.7, 4, 70, 11.4, .6, wallC, 4), plat(7.7, 4, 70, 11.4, .6, wallC, 4)].forEach(w => { w.mesh.material = glass; w.mesh.renderOrder = 1; });   // glass wall: lobby | adoption room (peek at today’s pets!)
     [-7.7, 7.7].forEach(x => dbox(x, 8.05, 70, 11.4, .1, .7, '#2ec2b0'));
     [[0, 4.1, 58.4, 28.4, .2, 1], [0, 4.1, 85.6, 28.4, .2, 1], [-13.6, 4.1, 72, 1, .2, 28.4], [13.6, 4.1, 72, 1, .2, 28.4]].forEach(([x, y, z, w, h, d]) => dbox(x, y, z, w, h, d, trim));
     const sign = new THREE.Mesh(new THREE.BoxGeometry(12, 2.2, .3), [fmat(trim), fmat(trim), fmat(trim), fmat(trim), fmat(trim), signTex('🐾 Pet Shelter', '#2ec2b0', '#ffffff')]); sign.position.set(0, 6, 58.1); deco(sign);
@@ -25970,7 +26322,7 @@ const Obby = (() => {
     if (!s.roll) s.roll = newRoll();
     setPens(); spawnPet(); plotSigns(true); petsSave();
   }
-  /* --- today's shelter pets (rolled by rarity; kept until you leave and come back) --- */
+  /* --- today’s shelter pets (rolled by rarity; kept until you leave and come back) --- */
   function newRoll(force){
     const st = !force && !pt.s.pets.length, k = force || (st ? STARTERS.slice() : rollPets());
     if (!force && !st && new Date().getMonth() === 10 && !k.includes('pie')) k[2] = 'pie';   // 🦃 Thanksgiving special
@@ -46348,6 +46700,7 @@ function start(m = 'obby', d = null){
     // Real pet mesh (every species, including dogs) — attached in psEnter/psUpdate.
     psg.mesh = null; psg.ownMesh = false; psg.useFollow = false; psg.busy = null; psg.lastMat = null; psg.holdFollow = false;
     try { psFarmBuild(); } catch (e){ psg.farm = null; }
+    try { ptcBuild(); } catch (e){ psg.trick = null; }
     checkpoints[0] = {idx:0, spawn:{x:0,y:0.5,z:4}, flag:new THREE.Object3D()};
     Object.assign(P, {x:0,y:0.5,z:4, vx:0,vy:0,vz:0, face:Math.PI});
   }
@@ -46376,6 +46729,7 @@ function start(m = 'obby', d = null){
     if (!psg) return;
     if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
     try { psFarmStop(); } catch (e){}
+    try { ptcStop(); } catch (e){}
     try { psg.trash.forEach(m => { if (m && m.parent) m.parent.remove(m); }); } catch (e){}
     const el = document.getElementById('psVoteBox'); if (el) el.classList.remove('show');
     psg = null;
@@ -46396,6 +46750,8 @@ function start(m = 'obby', d = null){
     if (psg.show) return true;
     if (psg.farm && psg.farm.run.show) return true;
     if (psFarmAct()) return true;
+    if (psg.trick && psg.trick.run && psg.trick.run.on){ ptcHitCurrent(); return true; }
+    if (ptcAct()) return true;
     const mat = psMatNear();
     if (mat){
       if (psg.busy) psg.busy = null;
@@ -46451,6 +46807,7 @@ function start(m = 'obby', d = null){
   }
   function psUpdate(dt){
     if (!psg) return;
+    if (ptcUpdate(dt)) return;
     if (psFarmUpdate(dt)){ if (psg.busy){ psg.busy.t += dt; if (psg.busy.t >= psg.busy.dur) psg.busy = null; } if (!psg.busy){ psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false; } psDrivePet(dt); return; }
     if (psg.show){
       psg.holdFollow = true; if (typeof pf !== 'undefined' && pf) pf.holdFollow = true;
@@ -46691,14 +47048,234 @@ function start(m = 'obby', d = null){
     fast(){ const F = psg && psg.farm; if (F && F.run.show) F.st = 99; }
   };
 
+  /* ===== GB-22: 🌟 Pet Trick Contest — Hazel, Otto and Juniper score a rhythm routine ===== */
+  const PTC_STAGE = {x:-22.2, z:0}, PTC_GATE = {x:-16.2, z:6.2};
+  function ptcBuild(){
+    if (!psg || typeof TrickContestRules === 'undefined') return;
+    const TR = TrickContestRules;
+    const sv = TR.ptcLoad(typeof load === 'function' ? load(TR.PTC_KEY, null) : null);
+    const pets = TR.ptcPickPets(psg.pets);
+    psg.trick = {sv, pets, pick: 0, run: TR.ptcNewRun(), judges: [], scoreLabs: [], pose: null, poseT: 0, flash: 0};
+    const keep = m => t297Keep(psg, m);
+    const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c})); m.position.set(x, y, z); scene.add(m); return keep(m); };
+    const cyl = (r1, r2, h, c, x, y, z, seg) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 12), new THREE.MeshLambertMaterial({color: c})); m.position.set(x, y, z); scene.add(m); return keep(m); };
+    plat(-22, 0, 0, 16, 18, '#f3e6ff', 0.2);
+    // spotlight stage
+    cyl(3.1, 3.1, 0.16, '#f7e27a', PTC_STAGE.x, 0.12, PTC_STAGE.z, 28);
+    cyl(0.6, 1.6, 0.04, '#fff6c2', PTC_STAGE.x, 0.22, PTC_STAGE.z, 16);
+    box(0.2, 4.4, 0.2, '#6b4aa0', PTC_STAGE.x, 2.4, PTC_STAGE.z - 3.4);
+    cyl(0.7, 0.9, 0.16, '#ffe566', PTC_STAGE.x, 4.7, PTC_STAGE.z - 3.4, 12);
+    keep(t297Lab('🌟 Trick Contest', PTC_STAGE.x, 5.5, PTC_STAGE.z, 'rgba(80,40,120,.92)'));
+    { const ar = t297Lab('🌟 Trick Contest ←', -12.4, 3.0, -1.6, 'rgba(80,40,120,.92)'); if (ar) ar.scale.multiplyScalar(0.6); keep(ar); }
+    box(2.2, 0.9, 0.12, '#c9a0e8', PTC_GATE.x + 1.0, 0.45, PTC_GATE.z - 1.1);
+    box(0.12, 0.9, 2.0, '#c9a0e8', PTC_GATE.x + 0.0, 0.45, PTC_GATE.z);
+    psg.trick.gateLab = keep(t297Lab('🐾 Pick a pal', PTC_GATE.x, 2.3, PTC_GATE.z - 0.5));
+    box(1.2, 0.8, 6.6, '#3d2a62', -27.6, 0.4, 0);
+    const looks = [
+      {body:'girl', head:'#f1c27d', shirt:'#c0762b', pants:'#5b3a1a', pantsPat:'skirt', hair:'bun', hairColor:'#5a2e0c', face:'smile', hat:'none'},
+      {body:'boy', head:'#e0ac69', shirt:'#1d2340', pants:'#f4fbff', hair:'short', hairColor:'#1d2340', face:'smile', hat:'none'},
+      {body:'girl', head:'#f1c27d', shirt:'#2f8f4a', pants:'#3a5a2a', pantsPat:'skirt', hair:'pigtails', hairColor:'#7a3d14', face:'smile', hat:'flower'}
+    ];
+    TR.PTC_JUDGES.forEach((j, i) => {
+      const z = -2.4 + i * 2.4, x = -28.6;
+      let m = null;
+      try { m = buildPlayer(Object.assign({}, typeof DEF !== 'undefined' ? DEF : {}, looks[i] || looks[0])); m.g.position.set(x, 0.05, z); m.g.rotation.y = Math.atan2(PTC_STAGE.x - x, PTC_STAGE.z - z); scene.add(m.g); keep(m.g); } catch (e){ box(0.6, 1.6, 0.5, '#f6d2b0', x, 0.8, z); }
+      { const jl = t297Lab(j.emoji + ' ' + j.name.replace('Judge ', ''), x, 3.5 + (i % 2) * 0.45, z, 'rgba(40,20,70,.92)'); if (jl) jl.scale.multiplyScalar(0.55); keep(jl); }
+      psg.trick.judges.push({id: j.id, x, z, m});
+    });
+    ptcBind();
+  }
+  function ptcStop(){
+    ptcPad(false);
+    ptcScores(null);
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.remove('ptcon'); } catch (e){}
+  }
+  function ptcBind(){
+    const pad = document.getElementById('ptcPad');
+    if (pad && !pad.__ptc){
+      pad.__ptc = true;
+      pad.addEventListener('click', ev => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('[data-ptc]') : null;
+        if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        ptcHitCurrent(b.getAttribute('data-ptc'));
+      });
+    }
+  }
+  function ptcZone(){ return !!(psg && psg.trick && P && P.x < -14.2); }
+  function ptcPet(){
+    const T = psg && psg.trick; if (!T) return TrickContestRules.ptcStarter();
+    const list = T.pets || [];
+    return list.length ? list[(T.pick | 0) % list.length] : TrickContestRules.ptcStarter();
+  }
+  function ptcPad(on){
+    const el = document.getElementById('ptcPad');
+    if (el){ if (on) el.classList.add('show'); else el.classList.remove('show'); }
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.toggle('ptcon', !!on); } catch (e){}
+    const T = psg && psg.trick;
+    if (T && T.gateLab) T.gateLab.visible = !on;
+  }
+  function ptcPaint(){
+    const T = psg && psg.trick, TR = TrickContestRules;
+    if (!T || !TR) return;
+    const prompt = document.getElementById('ptcPrompt');
+    const p = TR.ptcPrompt(T.run);
+    if (prompt){
+      if (p){
+        const hit = Math.round((0.5 - Math.abs(p.u - 0.5)) * 200);
+        prompt.innerHTML = '<b>' + p.trick.emoji + ' ' + p.trick.name + '</b>  ·  ' + (p.step + 1) + '/' + p.total + (p.combo ? ('  ·  🔥 ' + p.combo) : '') + '<i style="width:' + Math.max(8, hit) + '%"></i>';
+        prompt.classList.add('show');
+      } else prompt.classList.remove('show');
+    }
+  }
+  function ptcScores(judged){
+    const T = psg && psg.trick; if (!T) return;
+    (T.scoreLabs || []).forEach(l => { try { if (l && l.parent) l.parent.remove(l); } catch (e){} });
+    T.scoreLabs = [];
+    if (!judged) return;
+    judged.judges.forEach((j, i) => {
+      const J = T.judges[i]; if (!J) return;
+      const l = t297Lab('⭐ ' + j.score, J.x + 1.0, 2.6, J.z, 'rgba(255,170,40,.95)');
+      if (l){ l.scale.multiplyScalar(0.55); t297Keep(psg, l); T.scoreLabs.push(l); }
+    });
+    const rl = t297Lab(judged.ribbon.emoji + ' ' + judged.ribbon.name, PTC_STAGE.x, 2.4, PTC_STAGE.z, 'rgba(255,111,181,.95)');
+    if (rl){ rl.scale.multiplyScalar(0.7); t297Keep(psg, rl); T.scoreLabs.push(rl); }
+  }
+  function ptcAct(){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    if (T.run && T.run.on){ ptcHitCurrent(); return true; }
+    if (!ptcZone()) return false;
+    const TR = TrickContestRules;
+    if (t297Near(PTC_GATE.x, PTC_GATE.z, 2.1)){
+      if (!T.pets.length){ banner('🐰 Stage Pal will perform with you today — bring a pal from Adopt a Pet next time!'); return true; }
+      T.pick = ((T.pick | 0) + 1) % T.pets.length;
+      const pet = ptcPet();
+      psg.pet = pet;
+      try { psAttachPet(); } catch (e){}
+      banner('🐾 ' + TR.ptcPetName(pet) + ' is ready for the Trick Contest!');
+      return true;
+    }
+    if (t297Near(PTC_STAGE.x, PTC_STAGE.z, 3.2)){
+      const pet = ptcPet();
+      const r = TR.ptcStart(T.run, pet, Date.now());
+      if (!r.ok){ banner('The judges are getting ready…'); return true; }
+      psg.pet = pet;
+      T.pose = null; T.poseT = 0; T.flash = 0;
+      ptcScores(null);
+      ptcPad(true);
+      ptcPaint();
+      banner('🌟 Showtime! ' + TR.ptcPetName(pet) + ' — hit ' + r.trick.emoji + ' ' + r.trick.name + ' when the beat is in the middle!');
+      t297Hud('Hit ' + r.trick.emoji + ' ' + r.trick.name + ' in time!', r.trick.emoji + ' ' + r.trick.name);
+      return true;
+    }
+    banner('🌟 Pick a pal at the gate, then walk onto the spotlight to start the Trick Contest!');
+    return true;
+  }
+  function ptcHitCurrent(id){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    if (!T.run || !T.run.on) return false;
+    const TR = TrickContestRules;
+    const r = TR.ptcHit(T.run, id);
+    if (!r.ok) return false;
+    T.pose = r.hit.id; T.poseT = 0; T.flash = 0.35;
+    const word = r.hit.tag === 'perfect' ? 'Perfect!' : r.hit.tag === 'great' ? 'Great!' : r.hit.tag === 'good' ? 'Nice!' : r.hit.tag === 'oops' ? 'Almost — that was a different trick!' : 'A little early!';
+    if (r.done){
+      ptcFinish();
+    } else {
+      banner((r.trick ? r.trick.emoji : '✨') + ' ' + word + (r.combo > 1 ? ('  🔥 combo ' + r.combo) : '') + (r.next ? ('  ·  Next: ' + r.next.emoji + ' ' + r.next.name) : ''));
+      t297Hud('Next: ' + (r.next ? (r.next.emoji + ' ' + r.next.name) : 'Judges!'), r.next ? (r.next.emoji + ' ' + r.next.name) : '🌟');
+    }
+    ptcPaint();
+    return true;
+  }
+  function ptcFinish(){
+    const T = psg && psg.trick, TR = TrickContestRules; if (!T || !TR) return;
+    const judged = TR.ptcJudge(T.run);
+    const rec = TR.ptcRecord(T.sv, T.run, judged, Date.now());
+    ptcPad(false);
+    if (judged.ok) ptcScores(judged);
+    if (rec.ok){
+      T.sv = rec.state; t297Save(TR.PTC_KEY, T.sv);
+      const head = rec.ribbon.emoji + ' ' + rec.ribbon.name + ' · ' + rec.score + '/10';
+      if (rec.coins) t297Pay(rec.coins, head);
+      else banner(head + (rec.capped ? '  The judges have handed out the contest coins for today — come back tomorrow!' : ''));
+    } else if (judged.ok){
+      banner(judged.ribbon.emoji + ' ' + judged.ribbon.name + ' · ' + judged.score + '/10');
+    }
+    judged.judges.forEach(j => { try { banner(j.line); } catch (e){} });
+    if (judged.judges[0]) banner(judged.judges.map(j => j.emoji + ' ' + j.score).join('   ') + '  ·  ' + (judged.ribbon ? judged.ribbon.emoji : ''));
+    t297Hud('Walk back onto the spotlight to try again!', '🌟 Again');
+  }
+  function ptcDrive(dt){
+    const T = psg && psg.trick; if (!T) return;
+    psAttachPet();
+    const M = psPetMesh();
+    if (!M || !M.g) return;
+    const pet = ptcPet();
+    const onStage = !!(T.run && (T.run.on || T.pose));
+    const x = onStage ? PTC_STAGE.x : (P.x - 1.2), z = onStage ? PTC_STAGE.z : (P.z + 0.2);
+    if (T.pose && TrickContestRules.ptcPose){
+      T.poseT = (T.poseT || 0) + dt;
+      const pose = TrickContestRules.ptcPose(T.pose, T.poseT, 1.05);
+      M.g.position.set(x, pose.hop || 0, z);
+      M.g.rotation.y = pose.yaw || 0;
+      if (typeof animPet === 'function') animPet(M, pose.act, 0, dt, T.poseT);
+      if (pose.roll){ if (M.inner) M.inner.rotation.z = pose.roll; else M.g.rotation.z = pose.roll; }
+      if (pose.pitch){ if (M.inner) M.inner.rotation.x = pose.pitch; else M.g.rotation.x = pose.pitch; }
+      if (T.poseT > 1.05) T.pose = null;
+      psg.holdFollow = true; if (typeof pf !== 'undefined' && pf) pf.holdFollow = true;
+      return;
+    }
+    psg.holdFollow = false; if (typeof pf !== 'undefined' && pf) pf.holdFollow = false;
+    if (psg.useFollow) return;
+    M.g.position.set(x, 0, z);
+    if (typeof animPet === 'function') animPet(M, 0, 0, dt, (typeof worldT !== 'undefined' ? worldT : 0));
+  }
+  function ptcUpdate(dt){
+    const T = psg && psg.trick; if (!T || typeof TrickContestRules === 'undefined') return false;
+    const running = !!(T.run && T.run.on);
+    if (!running && !ptcZone()) { ptcPad(false); return false; }
+    if (running){
+      const before = T.run.step;
+      TrickContestRules.ptcTick(T.run, dt);
+      if (T.run.done){ ptcFinish(); }
+      else if ((T.run.step | 0) !== before){
+        const p = TrickContestRules.ptcPrompt(T.run);
+        if (p){ banner('Next: ' + p.trick.emoji + ' ' + p.trick.name); t297Hud('Hit ' + p.trick.emoji + ' ' + p.trick.name + ' in time!', p.trick.emoji + ' ' + p.trick.name); }
+      }
+      ptcPaint();
+      ptcPad(true);
+    } else {
+      const pet = ptcPet();
+      if (t297Near(PTC_GATE.x, PTC_GATE.z, 2.1)) t297Hud('Pick who will perform: ' + TrickContestRules.ptcPetName(pet), '🐾 Next pal');
+      else if (t297Near(PTC_STAGE.x, PTC_STAGE.z, 3.2)) t297Hud('Start the Trick Contest with ' + TrickContestRules.ptcPetName(pet) + '!', '🌟 Start');
+      else t297Hud('🌟 Trick Contest: pick a pal, then walk onto the spotlight.', '');
+    }
+    ptcDrive(dt);
+    return true;
+  }
+  if (typeof window !== 'undefined') window.ptcDebug = {
+    state(){ const T = psg && psg.trick; return T ? {pick:T.pick, pets:(T.pets||[]).map(p => p.n || p.name), on:!!(T.run&&T.run.on), step:T.run&&T.run.step, done:!!(T.run&&T.run.done), sv:T.sv} : null; },
+    go(where){ const t = {gate: PTC_GATE, stage: PTC_STAGE}[where] || PTC_STAGE; if (P){ P.x = t.x; P.z = t.z + (where === 'gate' ? 1.1 : 0); P.y = 0.5; P.vx = P.vz = 0; } if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI / 2; cam.pitch = 0.28; cam.dist = 11; } },
+    start(){ if (P){ P.x = PTC_STAGE.x; P.z = PTC_STAGE.z; P.y = 0.5; } ptcAct(); },
+    hit(id){ ptcHitCurrent(id); },
+    arm(){ const T = psg && psg.trick; if (T && T.run && T.run.on) T.run.beat = TrickContestRules.PTC_BEAT * 0.5; },
+    perfect(){ const T = psg && psg.trick; if (!T || !T.run || !T.run.on) return; T.run.beat = TrickContestRules.PTC_BEAT * 0.5; ptcHitCurrent(TrickContestRules.ptcPrompt(T.run).trick.id); },
+    finish(){ const T = psg && psg.trick; if (!T) return; while (T.run && T.run.on && !T.run.done){ T.run.beat = TrickContestRules.PTC_BEAT * 0.5; ptcHitCurrent(TrickContestRules.ptcPrompt(T.run).trick.id); } return T.sv; }
+  };
+
   function pshowKey(e){
     if (!psg || e.repeat) return false;
     if (t297EatOverlayKey(e)) return true;
+    if (psg.trick && psg.trick.run && psg.trick.run.on){
+      if (e.code && /^Digit[1-6]$/.test(e.code)){ const t = TrickContestRules.PTC_TRICKS[+e.code.slice(-1) - 1]; if (t) ptcHitCurrent(t.id); return true; }
+      if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ ptcHitCurrent(); return true; }
+    }
     if (e.code === 'KeyE' || e.code === 'KeyF' || e.key === 'e' || e.key === 'f'){ pshowAct(); return true; }
     if (e.code && /^Digit[1-9]$/.test(e.code) && psg.show && mp.on){ psCastVote(+e.code.slice(-1)); return true; }
     return false;
   }
-  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
+  function pshowPad(jp){ if (!psg) return false; if (t297EatOverlayPad(jp)) return true; if (psg.trick && psg.trick.run && psg.trick.run.on && jp && (jp[0] || jp[2])){ if (!psg.trick._pad){ psg.trick._pad = true; ptcHitCurrent(); } return true; } if (psg.trick) psg.trick._pad = !!(jp && (jp[0] || jp[2])); if (jp && (jp[2] || jp[3])){ pshowAct(); return true; } return false; }
 
   /* ===== Treasure Trail ===== */
   function buildHunt(){
@@ -52134,6 +52711,7 @@ function start(m = 'obby', d = null){
   function wnCapNote(r){ if (r && r.capped && !wn._capNote){ wn._capNote = true; banner('🫙 Pinebell\'s coin jar is empty for today — the fun keeps going!'); } }
   function wnThrowNow(){
     if (!wn) return;
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){ wnHopOff(); return; }
     if (wn.run.show && wn.run.show.on){ wnShowDo('spiral'); return; }
     const yaw = (typeof cam !== 'undefined' && cam) ? cam.yaw : 0;
     const dir = {x: -Math.sin(yaw), z: -Math.cos(yaw)};
@@ -52394,6 +52972,84 @@ function start(m = 'obby', d = null){
     wnCapNote(r);
     wnHud();
   }
+
+  function wnHillY(z){
+    const H = WinterRules.WN_HILL;
+    const t = (Math.max(H.startZ, Math.min(H.finishZ, +z || 0)) - H.startZ) / (H.finishZ - H.startZ);
+    return Math.max(0.2, (H.startY || 13) - t * ((H.startY || 13) - 0.2));
+  }
+  function wnPine(x, z){
+    const y = 0.2;
+    wnMesh(new THREE.CylinderGeometry(0.16, 0.22, 1.1, 6), '#6b3f1d', x, y + 0.55, z);
+    wnMesh(new THREE.ConeGeometry(1.05, 1.8, 8), '#1f7a4c', x, y + 1.7, z);
+    wnMesh(new THREE.ConeGeometry(0.8, 1.3, 8), '#2f9a5c', x, y + 2.6, z);
+  }
+  function wnBuildSledCourse(){
+    if (!wn || typeof WinterRules === 'undefined') return;
+    const H = WinterRules.WN_HILL;
+    (WinterRules.WN_SLED_TREES || []).forEach(t => wnPine(t.x, t.z));
+    (WinterRules.WN_SLED_RAMPS || []).forEach(r => {
+      const y = wnHillY(r.z);
+      const m = wnMesh(new THREE.BoxGeometry(6.2, 0.7, 2.4), '#e8f6ff', r.x || 0, y + 0.55, r.z);
+      if (m) m.rotation.x = -0.38;
+    });
+    (WinterRules.WN_SLED_ARCHES || []).forEach(a => {
+      const y = wnHillY(a.z);
+      const half = (a.w || 5.4) / 2;
+      [['#ff6fb5', -half], ['#5ad0ff', half]].forEach(([c, dx]) => {
+        wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 3.2, 8), c, a.x + dx, y + 1.7, a.z);
+      });
+      const bar = wnMesh(new THREE.BoxGeometry((a.w || 5.4) + 0.4, 0.28, 0.28), '#ffd23f', a.x, y + 3.3, a.z);
+      if (bar) bar.material = wnMat('#ffd23f', {emissive:'#ff9f1c', emissiveIntensity:0.35});
+
+    });
+    (WinterRules.WN_SLED_GATES || []).forEach((g, i) => {
+      const y = wnHillY(g.z);
+      const half = (g.w || 5) / 2;
+      const col = i % 2 ? '#3a86ff' : '#e63946';
+      [-half, half].forEach((dx, k) => {
+        wnMesh(new THREE.CylinderGeometry(0.08, 0.08, 2.1, 8), '#f4fbff', g.x + dx, y + 1.15, g.z);
+        const flag = wnMesh(new THREE.BoxGeometry(0.7, 0.45, 0.06), col, g.x + dx + (k ? -0.25 : 0.25), y + 2.0, g.z);
+        if (flag) flag.rotation.y = k ? 0.2 : -0.2;
+      });
+    });
+    // finish banner
+    const fy = wnHillY(H.finishZ);
+    wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 4.2, 8), '#f4d35e', H.x - 5.5, fy + 2.2, H.finishZ);
+    wnMesh(new THREE.CylinderGeometry(0.14, 0.16, 4.2, 8), '#f4d35e', H.x + 5.5, fy + 2.2, H.finishZ);
+    wnMesh(new THREE.BoxGeometry(11.4, 1.3, 0.16), '#c44536', H.x, fy + 4.3, H.finishZ);
+    // plaza sign pointing toward the hill (the place-label system already names the race and finish)
+    wnMesh(new THREE.BoxGeometry(0.16, 1.6, 0.16), '#6b3f1d', 0, 0.8, -8);
+    wnMesh(new THREE.BoxGeometry(2.6, 1.1, 0.14), '#fff6d8', 0, 1.85, -8);
+  }
+  function wnMakeSled(){
+    if (!wn) return null;
+    const g = new THREE.Group();
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 2.1), wnMat('#c45c1a'));
+    deck.position.y = 0.28; g.add(deck);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 0.5), wnMat('#e76f51'));
+    nose.position.set(0, 0.32, -1.15); g.add(nose);
+    [-0.42, 0.42].forEach(x => {
+      const run = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 2.3), wnMat('#9aa3b5'));
+      run.position.set(x, 0.1, -0.05); g.add(run);
+    });
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 6, 10), wnMat('#f2c14e'));
+    rope.position.set(0, 0.55, -0.9); rope.rotation.x = Math.PI / 2; g.add(rope);
+    g.visible = false;
+    scene.add(g); wnKeep(g);
+    wn.sledMesh = g;
+    return g;
+  }
+  function wnPaintSled(){
+    if (!wn || !wn.sledMesh) return;
+    const s = wn.run && wn.run.sled;
+    const on = !!(s && (s.on || s.done) && (s.z || 0) < -12);
+    wn.sledMesh.visible = !!(s && (s.on || (s.done && !s.claimed)));
+    if (!s) return;
+    wn.sledMesh.position.set(s.x || 0, (s.y || 1.2) - 0.85, s.z || 0);
+    wn.sledMesh.rotation.y = s.yaw || 0;
+  }
+
   function buildWinter(){
     const started = WinterRules.wnNewVisit(wnState(), Date.now());
     wn = {trash:[], solids:[], labels:[], sv: started.state, run: started.run, sledMesh:null, snowmanMesh:null, lights:[], lamp:null};
@@ -52406,6 +53062,8 @@ function start(m = 'obby', d = null){
     });
     wn.lift = {x:H.x, z:H.startZ};
     wn.finish = {x:H.x, z:H.finishZ};
+    wnBuildSledCourse();
+    wnMakeSled();
     (WinterRules.WN_COTTAGES || []).forEach(c => {
       wnCottage(c.x, c.z, c.color, c.roof, {w:c.w, d:c.d});
     });
@@ -52443,7 +53101,7 @@ function start(m = 'obby', d = null){
     wnBuildFestive();
     wnBind();
     wnHud();
-    banner('🎄 Welcome to Pinebell Village! Build a snow fort at Snowdrift Fort Field, put on a Star Show for the judges at Frostlane Rink, and toss snowballs (Q / RB / ❄️) at mitten flags or real friends. Hits go poof with a giggle.');
+    banner('🎄 Welcome to Pinebell Village! Hop a sled at the 🛷 Snowslide Sledding Race, build a snow fort at Snowdrift Fort Field, put on a Star Show at Frostlane Rink, and toss snowballs (Q / RB / ❄️) with real friends.');
   }
 
   function wnBuildFestive(){
@@ -52588,7 +53246,7 @@ function start(m = 'obby', d = null){
   function wnNear(x,z,r){ return Math.hypot(P.x-x, P.z-z) < (r||2.4); }
   function wnPrompt(){
     if (!wn) return null;
-    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) return {lab:'Steer with the stick · Ⓐ jump · Ⓑ hop off', act:() => wnHopOff()};
+    if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) return {lab:'⬆️ Hop / Boost', act:() => WinterRules.wnSledJump(wn.run)};
     if (wn.run.show && wn.run.show.on){
       const s = wn.run.show;
       return {lab:'🌀 Spin (E / Ⓧ)  ·  ' + (s.moves || []).length + '/' + WinterRules.WN_SHOW_MOVES + ' moves  ·  ' + Math.max(0, Math.ceil(WinterRules.WN_SHOW_T - (s.t || 0))) + 's', act:() => wnShowDo('spin')};
@@ -52596,8 +53254,8 @@ function start(m = 'obby', d = null){
     const J = WinterRules.WN_JUDGES;
     if (J && wnNear(J.x, J.z, 3.4)) return {lab:'⭐ Start the Star Show for the judges (E / Ⓧ)', act:() => wnStartShow()};
     if (wnInFortNow()) return {lab:'🧱 Place a snow block (E / Ⓧ)  ·  F / Ⓨ scoop', act:() => wnFortDo(true)};
-    if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'Start a timed sled run (E / Ⓧ)', act:() => wnStartSled()};
-    if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 4) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'Collect your sled coins (E / Ⓧ)', act:() => wnCashSled()};
+    if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'🛷 Start the Snowslide Sledding Race (E / Ⓧ)', act:() => wnStartSled()};
+    if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 5) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'🏁 Collect your medal (E / Ⓧ)', act:() => wnCashSled()};
     if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)) return {lab:'☕ Buy cocoa (E) or serve a mug (F / hold Ⓧ)', act:() => wnCocoa(false)};
     if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){
       const top = (typeof WinterRules.wnTopping === 'function') ? WinterRules.wnTopping(wn.snugTop) : {name:'Whipped cloud', emoji:'☁️'};
@@ -52619,20 +53277,27 @@ function start(m = 'obby', d = null){
   function wnStartSled(){
     WinterRules.wnSledStart(wn.run, Date.now());
     P.x = wn.run.sled.x; P.y = wn.run.sled.y; P.z = wn.run.sled.z;
+    if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI; cam.pitch = 0.28; cam.dist = 12; }
+    banner('🛷 Snowslide Sledding Race! Steer with A / D, hop and boost with Space, zip through rainbow arches and slalom flags!');
+    wnPaintSled();
     banner('🛷 Whoosh! Steer with A/D or the left stick, jump the bumps, and beat the clock.');
     wnHud();
   }
   function wnHopOff(){
     if (wn.run.sled){ wn.run.sled.on = false; }
     banner('You hopped off the sled.');
+    wnPaintSled();
     wnHud();
   }
   function wnCashSled(){
     const r = WinterRules.wnSledFinish(wn.run, wn.sv);
     if (!r.ok){ banner('Finish a run first!'); return; }
-    if (r.already || !(r.coins > 0)){ banner('You already collected those sled coins.'); return; }
-    wn.sv = r.state; wnSave(wn.sv); wnPay(r.coins);
-    banner('🏁 ' + r.message + ' ' + r.time.toFixed(1) + 's, ' + r.jumps + ' jumps. +' + r.coins + ' 🪙');
+    if (r.already){ banner('You already collected those sled coins.'); return; }
+    wn.sv = r.state; wnSave(wn.sv); if (r.coins) wnPay(r.coins);
+    const medal = r.medal ? (r.medal.emoji + ' ' + r.medal.name + ' · ') : '';
+    banner('🏁 ' + medal + (r.message || 'Nice run!') + ' ' + Number(r.time).toFixed(1) + 's' + (r.best ? (', best ' + Number(r.best).toFixed(1) + 's') : '') + (r.coins ? ('  +' + r.coins + ' 🪙') : ''));
+    wnCapNote(r);
+    wnPaintSled();
     wnHud(); wnNet();
   }
   function wnStartSkate(){
@@ -52689,7 +53354,10 @@ function start(m = 'obby', d = null){
     const hint = document.getElementById('wnHint');
     if (hint && wn){
       const s = wn.sv, run = wn.run;
-      const sled = run.sled && run.sled.on ? ('  ·  🛷 ' + (run.sled.t||0).toFixed(1) + 's') : (s.sledBest ? ('  ·  best ' + Number(s.sledBest).toFixed(1) + 's') : '');
+      const sledOn = run.sled && run.sled.on && !run.sled.done;
+      const sled = sledOn
+        ? ('  ·  🛷 ' + (run.sled.t||0).toFixed(1) + 's  ·  flags ' + ((run.sled.gates||[]).length) + '/' + ((WinterRules.WN_SLED_GATES||[]).length) + ((run.sled.boost||0) > 0 ? '  ·  🚀' : ''))
+        : (s.sledBest ? ('  ·  🛷 best ' + Number(s.sledBest).toFixed(1) + 's' + (s.sledGold ? ' 🥇' : '') + (s.sledSilver ? ' 🥈' : '') + (s.sledBronze ? ' 🥉' : '')) : '');
       const warm = (run.cocoa && run.cocoa.warm > 0) ? ('  ·  ☕ warm ' + Math.ceil(run.cocoa.warm) + 's') : '';
       const fight = (run.fight && (run.fight.hits || run.fight.got)) ? ('  ·  ❄️ ' + (run.fight.hits|0) + ' hits / ' + (run.fight.got|0) + ' poofed') : '';
       const fort = wnInFortNow() ? ('  ·  🧱 ' + ((run.fort && run.fort.n)|0) + ' blocks') : '';
@@ -52700,12 +53368,17 @@ function start(m = 'obby', d = null){
     const p = wnPrompt();
     if (btn){ if (p){ btn.textContent = p.lab; btn.classList.add('show'); } else btn.classList.remove('show'); }
     const showOn = !!(wn && wn.run.show && wn.run.show.on);
+    const sledOn = !!(wn && wn.run.sled && wn.run.sled.on && !wn.run.sled.done);
+    try {
+      const root = document.getElementById('obby') || document.body;
+      if (root && root.classList) root.classList.toggle('wnsled', sledOn);
+    } catch (e){}
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
-      fortBtn.classList.toggle('near', !!(wn && wnInFortNow() && !showOn));
+      fortBtn.classList.toggle('near', !!(wn && wnInFortNow() && !showOn && !sledOn));
     }
     const snowBtn = document.getElementById('wnSnowBtn');
-    if (snowBtn) snowBtn.textContent = showOn ? '🦢 Spiral' : '❄️ Throw';
+    if (snowBtn) snowBtn.textContent = sledOn ? '📴 Hop off' : (showOn ? '🦢 Spiral' : '❄️ Throw');
     const topBtn = document.getElementById('wnTopBtn');
     if (topBtn){
       const near = !!(wn && wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8));
@@ -52785,7 +53458,11 @@ function start(m = 'obby', d = null){
     if (wn.run.sled && wn.run.sled.on && !wn.run.sled.done){
       WinterRules.wnSledTick(wn.run, dt);
       P.x = wn.run.sled.x; P.y = wn.run.sled.y; P.z = wn.run.sled.z; P.vx = P.vz = 0;
-      if (wn.run.sled.done) banner('🏁 You reached the finish! Collect your coins.');
+      if (wn.run.sled.done) banner('🏁 Finish! Walk to the banner and collect your medal.');
+      wnPaintSled();
+      if (typeof cam !== 'undefined' && cam){ cam.yaw = Math.PI + (wn.run.sled.yaw || 0) * 0.35; }
+    } else if (wn && wn.sledMesh && wn.run && wn.run.sled && wn.run.sled.done){
+      wnPaintSled();
     }
     if (wn.pond && WinterRules.wnOnRink && WinterRules.wnOnRink(P.x, P.z)){
       if (!wn.run.skate || !wn.run.skate.on) WinterRules.wnSkateStart(wn.run);
@@ -52848,6 +53525,7 @@ function start(m = 'obby', d = null){
     (wn.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
     (wn.trash||[]).forEach(m => { try{ scene.remove(m);}catch(e){} });
     wn=null;
+    try { const root = document.getElementById('obby') || document.body; if (root && root.classList) root.classList.remove('wnsled'); } catch(e){}
     const box=document.getElementById('wnBox'); if(box) box.style.display='none';
     const b=document.getElementById('wnAct'); if(b) b.classList.remove('show');
   }
@@ -52856,7 +53534,11 @@ function start(m = 'obby', d = null){
     layout(){ if (!wn) return; P.x=0; P.y=0.5; P.z=42; if (cam){ cam.yaw=0; cam.pitch=0.52; cam.dist=42; } (wn.labels||[]).forEach(lab => { if (lab) lab.visible = true; }); },
     lights(){ if (!wn) return; (WinterRules.WN_LIGHT_SLOTS||[]).forEach(s => WinterRules.wnPlaceLight(wn.sv, wn.run, s.id)); WinterRules.wnShowLights(wn.sv, wn.run); wnPaintLights(); const s=WinterRules.WN_SPAWN||{x:0,z:8}; P.x=s.x; P.y=0.5; P.z=s.z+2; if (cam){ cam.yaw=0.2; cam.pitch=0.4; cam.dist=30; } wnPaintLabels(); },
     wrap(){ if (!wn) return; const w=WinterRules.WN_WRAP; P.x=w.x; P.y=0.5; P.z=w.z+2; wnOpenWrap(); if (cam){ cam.yaw=0; cam.pitch=0.4; cam.dist=10; } },
-    sled(){ if (!wn) return; wnStartSled(); for (let i=0;i<20;i++) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; if (cam){ cam.yaw=Math.PI; cam.pitch=0.28; cam.dist=12; } },
+    sled(){ if (!wn) return; wnStartSled(); for (let i=0;i<20;i++) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.28; cam.dist=12; } },
+    sledStart(){ if (!wn) return; wnStartSled(); wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.32; cam.dist=14; } },
+    sledFinish(){ if (!wn) return; const H=WinterRules.WN_HILL; if (!(wn.run.sled && wn.run.sled.on)) wnStartSled(); while (wn.run.sled && wn.run.sled.on && !wn.run.sled.done) WinterRules.wnSledTick(wn.run, 0.08); P.x=wn.run.sled.x; P.y=wn.run.sled.y; P.z=wn.run.sled.z; wnPaintSled(); if (cam){ cam.yaw=Math.PI; cam.pitch=0.3; cam.dist=13; } return wn.run.sled ? {done:!!wn.run.sled.done, time:wn.run.sled.time, gates:(wn.run.sled.gates||[]).length, medal:wn.run.sled.medal&&wn.run.sled.medal.id} : null; },
+    sledCash(){ if (!wn) return; wnCashSled(); return wn.sv; },
+    lift(){ if (!wn) return; const H=WinterRules.WN_HILL; P.x=H.x; P.y=wnHillY(H.startZ)+0.5; P.z=H.startZ; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.35; cam.dist=16; } wnHud(); },
     pond(){ if (!wn) return; const p=WinterRules.WN_POND; P.x=p.x; P.y=0.5; P.z=p.z; },
     fort(demo){ if (!wn) return; const F=WinterRules.WN_FORT; P.x=F.x; P.y=0.5; P.z=F.z-6.5; P.vx=P.vz=0; if (cam){ cam.yaw=Math.PI; cam.pitch=0.4; cam.dist=14; }
       if (demo){ const D=WinterRules.wnFortDims(); for (let i=3;i<D.cols-3;i++){ WinterRules.wnFortSet(wn.run.fort, i, 4, (i%3===0)?2:3); wnPaintFortCell(i, 4); } [[3,3],[3,2],[D.cols-4,3],[D.cols-4,2]].forEach(c => { WinterRules.wnFortSet(wn.run.fort, c[0], c[1], 2); wnPaintFortCell(c[0], c[1]); }); } wnHud(); },
@@ -52870,7 +53552,7 @@ function start(m = 'obby', d = null){
     at(x, z, y){ if (!wn) return; P.x = x; P.z = z; P.y = y == null ? 0.6 : y; P.vx = P.vz = 0; },
     aim(x, z, pitch, dist){ if (!wn || !cam) return; cam.yaw = Math.atan2(-(x - P.x), -(z - P.z)); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; },
     fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0} : null; },
-    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length} : null; }
+    probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), done:!!(wn.run.sled&&wn.run.sled.done), time:(wn.run.sled&&wn.run.sled.time)||0, gates:((wn.run.sled&&wn.run.sled.gates)||[]).length, snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length, best:wn.sv.sledBest||0} : null; }
   };
 
   /* ---------- Pawsley Vet Clinic ---------- */
