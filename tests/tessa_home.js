@@ -10,6 +10,8 @@ const ogSrc = fs.readFileSync(path.join(ROOT, 'dev/othergames/othergames.js'), '
 const OG = require(path.join(ROOT, 'dev/othergames/othergames.js'));
 const paint = fs.readFileSync(path.join(ROOT, 'swirl-paint/index.html'), 'utf8');
 const bossa = fs.readFileSync(path.join(ROOT, 'bossa-beat-box/index.html'), 'utf8');
+const sticker = fs.readFileSync(path.join(ROOT, 'sticker-studio/index.html'), 'utf8');
+const pixel = fs.readFileSync(path.join(ROOT, 'pixel-art-maker/index.html'), 'utf8');
 
 test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up automatically", () => {
   const list = OG.tessaCreations();
@@ -20,7 +22,7 @@ test("tessaCreations prepends Rublox and reuses OTHER_GAMES so new games show up
   assert.match(list[0].tag, /Dream House|Museum|multiplayer/i);
   assert.ok(!OG.OTHER_GAMES.some(g => g.id === 'rublox'), 'Rublox stays out of the in-hub Other Games list');
   const ids = list.map(g => g.id);
-  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box'));
+  assert.ok(ids.includes('swirl-paint') && ids.includes('bossa-beat-box') && ids.includes('pixel-art-maker') && ids.includes('sticker-studio'));
   const extra = OG.OTHER_GAMES.concat([{id:'future-game', name:'Future Game', emoji:'🎲', tag:'A placeholder.', href:'future-game/'}]);
   // the helper always reads OTHER_GAMES live, so adding an entry is enough
   const before = OG.OTHER_GAMES.length;
@@ -77,6 +79,16 @@ test('badge helpers read existing saves and fall back gracefully when empty', ()
   assert.match(bossaEmpty, /Make a beat/);
   const bossaSome = OG.tessaBadgeHtml({ id: 'bossa-beat-box' }, { bossa: 1 });
   assert.match(bossaSome, /1 loop/);
+  assert.equal(OG.tessaStickerSceneCount({}), 0);
+  assert.equal(OG.tessaStickerSceneCount({ stickerStudioV1: 'nope' }), 0);
+  assert.equal(OG.tessaStickerSceneCount({ stickerStudioV1: { v: 1, scenes: [{ id: 'a' }, { id: 'b' }] } }), 2);
+  assert.equal(OG.tessaStickerSceneCount({ stickerStudioV1: { id: 'solo', bg: 'meadow', items: [] } }), 1);
+  const stickerEmpty = OG.tessaBadgeHtml({ id: 'sticker-studio' }, { sticker: 0 });
+  assert.match(stickerEmpty, /Make a scene/);
+  const stickerSome = OG.tessaBadgeHtml({ id: 'sticker-studio' }, { sticker: 2 });
+  assert.match(stickerSome, /2 scenes/);
+  const counts = OG.tessaCountsFromStore({ stickerStudioV1: { v: 1, scenes: [{ id: 'a' }] } });
+  assert.equal(counts.sticker, 1);
   assert.equal(OG.tessaPixelArtCount({}), 0);
   const pixelArt = { id: 'p1', name: 'Star', size: 16, frames: [new Array(256).fill(null)], fps: 8 };
   assert.equal(OG.tessaPixelArtCount({ pixelArtMakerV1: { v: 1, arts: [pixelArt] } }), 1);
@@ -84,6 +96,7 @@ test('badge helpers read existing saves and fall back gracefully when empty', ()
   assert.match(pixelEmpty, /Draw pixel art/);
   const pixelSome = OG.tessaBadgeHtml({ id: 'pixel-art-maker' }, { pixel: 3 });
   assert.match(pixelSome, /3 pixel arts/);
+  assert.equal(OG.tessaCountsFromStore({ pixelArtMakerV1: { v: 1, arts: [pixelArt] } }).pixel, 1);
 });
 
 test('the Rublox thumbnail drawer runs without a DOM', () => {
@@ -118,11 +131,17 @@ test("index.html wires Tessa's Creations at the root, with a way back from the R
   assert.ok(html.includes(snippet), 'dev/othergames/othergames.js appears verbatim in index.html');
 });
 
-test("Swirl Paint and Bossa Beat Box link back to Tessa's Home", () => {
+test("Swirl Paint, Bossa Beat Box, Pixel Art Maker, and Sticker Studio link back to Tessa's Home", () => {
   assert.equal((paint.match(/Tessa's Home/g) || []).length, 2);
   assert.match(paint, /href="\.\.\/"/);
   assert.doesNotMatch(paint, /Back to Rublox/);
   assert.equal((bossa.match(/Tessa's Home/g) || []).length, 1);
   assert.match(bossa, /href="\.\.\/"/);
   assert.doesNotMatch(bossa, /Back to Rublox/);
+  assert.equal((sticker.match(/Tessa's Home/g) || []).length, 1);
+  assert.match(sticker, /href="\.\.\/"/);
+  assert.doesNotMatch(sticker, /Back to Rublox/);
+  assert.ok((pixel.match(/Tessa's Home/g) || []).length >= 1);
+  assert.match(pixel, /href="\.\.\/"/);
+  assert.doesNotMatch(pixel, /Back to Rublox/);
 });
