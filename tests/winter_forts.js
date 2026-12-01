@@ -124,6 +124,31 @@ test('fort and fight save keys are new and optional; old saves still load', () =
   assert.equal(W.wnLoad({freeCoins: 9999}).freeCoins, W.WN_FREE_CAP);
   assert.equal(W.wnFortBank(old, 7).forts, 7);
   assert.equal(W.wnFortBank(old, -5).forts, 0);
+  assert.equal(old.fortLayout || '', '');
+});
+
+test('GB-21: a built snow fort is saved and restored with zero coins', () => {
+  const fort = W.wnFortFresh();
+  W.wnFortSet(fort, 2, 3, 2); W.wnFortSet(fort, 5, 1, 1);
+  const st0 = W.wnLoad({coinsEarned: 11, freeCoins: 40, freeDay: '2026-11-30'});
+  const saved = W.wnFortPersist(st0, fort);
+  assert.ok(saved.fortLayout);
+  assert.equal(saved.freeCoins, W.WN_FREE_CAP);
+  assert.equal(saved.coinsEarned, 11);
+  const visit = W.wnNewVisit(saved, 0);
+  assert.equal(visit.run.fort.n, 3);
+  assert.deepEqual(visit.run.fort.cells, fort.cells);
+  assert.equal(visit.state.freeCoins, W.WN_FREE_CAP);
+  assert.equal(visit.state.coinsEarned, 11);
+  const cleared = W.wnFortClearSaved(saved);
+  assert.equal(cleared.fortLayout, '');
+  assert.equal(W.wnFortRestore(cleared).n, 0);
+  assert.equal(cleared.freeCoins, W.WN_FREE_CAP);
+  const emptyVisit = W.wnNewVisit({coinsEarned: 4}, 0);
+  assert.equal(emptyVisit.run.fort.n, 0);
+  // junk layout is sanitized, not required
+  const junk = W.wnLoad({fortLayout: 'nope;99,99,9;3,3,2'});
+  assert.equal(W.wnFortRestore(junk).n, 2);
 });
 
 test('fort and snowball controls are listed for keyboard, Xbox pad and touch', () => {
@@ -137,7 +162,12 @@ test('fort and snowball controls are listed for keyboard, Xbox pad and touch', (
   assert.match(s, /Ⓨ|\bY\b/);
   assert.match(s, /scoop/i);
   assert.match(html, /id="wnFortBtn"/);
+  assert.match(html, /id="wnFortClear"/);
+  assert.match(html, /id="wnFortAsk"/);
+  assert.match(s, /Clear Fort|rebuild/i);
   assert.match(html, /wnFortDo\(/);
+  assert.match(html, /wnFortPersist\(/);
+  assert.match(html, /wnFortClearDo\(/);
   assert.match(html, /ev:'poof'/);
   assert.match(html, /mpBroadcast\(d, g\.conn\)/);
   for (const f of ['dev/winter/winter_logic.js', 'dev/winter/runtime.js']){

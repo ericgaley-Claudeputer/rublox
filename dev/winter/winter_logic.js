@@ -190,12 +190,14 @@
     d.freeCoins = Math.min(WN_FREE_CAP, d.freeCoins);
     d.ribbons = Array.isArray(o.ribbons) ? o.ribbons.filter(id => typeof id === 'string').slice(0, 12) : [];
     d.snugToppings = Array.isArray(o.snugToppings) ? o.snugToppings.filter(id => typeof id === 'string').slice(0, 8) : [];
+    d.fortLayout = wnFortSanitizeLayout(o.fortLayout);
     return d;
   }
 
   function wnNewVisit(state, now){
+    const loaded = wnLoad(state);
     return {
-      state: wnLoad(state),
+      state: loaded,
       run: {
         area: 'village',
         sled: {on:false, x:0, y:0, z:0, vx:0, vz:0, yaw:0, air:0, t:0, started:0, jumps:0, done:false, time:0, claimed:false},
@@ -206,7 +208,7 @@
         lights: [],
         wrap: {open:false, step:0, paper:'', ribbon:'', bow:'', tag:'', score:0, coop:false, entries:{}},
         snowball: {cool:0, hits:0},
-        fort: wnFortFresh(),
+        fort: wnFortRestore(loaded),
         fight: {hits:0, got:0, walls:0},
         show: null,
         day: wnDayKey(now),
@@ -892,6 +894,34 @@
     };
   }
 
+
+  // GB-21: optional saved snow-fort layout on the winter save (never required; old saves still load).
+  function wnFortSanitizeLayout(raw){
+    if (raw == null || raw === '') return '';
+    if (typeof raw === 'object'){
+      const wire = wnFortWire(raw);
+      const back = wnFortUnwire(wire);
+      return back && back.n ? wnFortWire(back) : '';
+    }
+    const back = wnFortUnwire(raw);
+    return back && back.n ? wnFortWire(back) : '';
+  }
+  function wnFortRestore(state){
+    const wire = state && state.fortLayout;
+    if (!wire) return wnFortFresh();
+    return wnFortUnwire(wire);
+  }
+  function wnFortPersist(state, fort){
+    const st = wnLoad(state);
+    st.fortLayout = (fort && fort.n) ? (wnFortSanitizeLayout(wnFortWire(fort)) || wnFortWire(fort)) : '';
+    return st;
+  }
+  function wnFortClearSaved(state){
+    const st = wnLoad(state);
+    st.fortLayout = '';
+    return st;
+  }
+
   return {
     WN_KEY, WN_VER, WN_COCOA_COST, WN_SNOWMAN, WN_DOOR_H, WN_DOOR_W, WN_WALL_H, WN_COTTAGES, WN_DOORS,
     wnFresh, wnLoad, wnNewVisit, wnGo,
@@ -907,7 +937,7 @@
     wnInDoorway, wnHitWall, wnWalkableAt, wnPlaceLabels, wnVisibleLabels,
     wnLightSlot, wnSetNight, wnPlaceLight, wnShowLights, wnWrapOpen, wnWrapPick, wnWrapScoreLook, wnWrapJudge, wnWrapCompete,
     WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay,
-    wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnGotHit,
+    wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnFortSanitizeLayout, wnFortRestore, wnFortPersist, wnFortClearSaved, wnGotHit,
     WN_JUDGES, WN_JUDGE_LIST, WN_SHOW_MOVES, WN_SHOW_T, WN_SHOW_PAID_PER_DAY, WN_SHOW_KINDS,
     wnShowStart, wnShowMove, wnShowTick, wnShowScores, wnShowJudge, wnShowQuit
   };

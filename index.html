@@ -847,6 +847,51 @@ body.dhreset-open #dhCut, body.dhreset-open #dhSkip, body.dhreset-open .dhbubble
 #obby:has(#dhArtPick.show) #oTip,
 #obby:has(#dhArtPick.show) #dhGuide,
 #obby:has(#dhArtPick.show) #dhTip {display:none!important}
+#dhJukeBtn{position:absolute;left:auto;right:max(12px,env(safe-area-inset-right));top:108px;z-index:41;display:none;padding:8px 12px;font-size:15px;font-weight:800;border:3px solid #1d2340;border-radius:14px;background:#fff3a8;box-shadow:3px 3px 0 #1d2340;cursor:pointer}
+#obby.dhmode #dhJukeBtn{display:block}
+#obby:not(.dhmode) #dhJukeBtn,#obby:not(.dhmode) #dhJukePick{display:none!important}
+
+#obby.paused #dhJukeBtn,#obby.dh-paused #dhJukeBtn,#obby.dh-intro #dhJukeBtn,#obby.dh-justcut #dhJukeBtn,#obby:has(#dhJukePick.show) #dhJukeBtn{display:none!important}
+#obby:has(#dhJukePick.show) #dhAct,
+#obby:has(#dhJukePick.show) #dhBar,
+#obby:has(#dhJukePick.show) #dhHand,
+#obby:has(#dhJukePick.show) #oTip,
+#obby:has(#dhJukePick.show) #dhGuide,
+#obby:has(#dhJukePick.show) #dhTip,
+#obby:has(#dhJukePick.show) #oJump,
+#obby:has(#dhJukePick.show) #oRun,
+#obby:has(#dhJukePick.show) #oEmoBtn,
+#obby:has(#dhJukePick.show) #oQuestBtn,
+#obby:has(#dhJukePick.show) #oTradeBtn,
+#obby:has(#dhJukePick.show) #oExit,
+#obby:has(#dhJukePick.show) #oGear,
+#obby:has(#dhJukePick.show) #oMute,
+#obby:has(#dhJukePick.show) #oPause,
+#obby:has(#dhJukePick.show) #oFP,
+#obby:has(#dhJukePick.show) .ojump,
+#obby:has(#dhJukePick.show) .orun,
+#obby:has(#dhJukePick.show) .oemo{display:none!important}
+#dhJukePick{z-index:260}
+#obby:has(#dhJukePick.show) #oTip,
+#obby:has(#dhJukePick.show) #dhGuide,
+#obby:has(#dhJukePick.show) #dhTip {display:none!important}
+#dhJukePick.show{display:flex!important;align-items:center;justify-content:center}
+.dhjukeCard{background:#fff8ef;border:3px solid #1d2340;border-radius:18px;padding:14px 16px;max-width:440px;width:min(92vw,440px);max-height:min(86vh,640px);overflow:auto;box-shadow:4px 4px 0 #1d2340;position:relative}
+.dhjukeH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.dhjukeH h2{margin:0 36px 0 0;font-size:22px}
+#dhJukeX{position:absolute;top:8px;right:8px;width:40px;height:40px;border:3px solid #1d2340;border-radius:14px;background:#fff3a8;font-weight:900;font-size:20px;cursor:pointer}
+.dhjukeLead{margin:0 0 10px;font-weight:700}
+.dhjukeList{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.dhjukeSong{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:3px solid #1d2340;border-radius:14px;padding:8px 10px;background:#fff;font-weight:800;cursor:pointer;text-align:left}
+.dhjukeSong span{font-weight:700;font-size:12px;opacity:.8}
+.dhjukeSong.on{background:#c8f2ff;outline:3px solid #3a86ff;outline-offset:1px}
+.dhjukeCtrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.dhjukeCtrls button,.dhjukeMake{border:3px solid #1d2340;border-radius:14px;padding:8px 12px;font-weight:800;background:#9fd4ff;cursor:pointer;text-decoration:none;color:#1d2340;display:inline-block}
+.dhjukeMake{background:#ffd23f}
+.dhjukeVol{display:flex;align-items:center;gap:6px;font-weight:800}
+.dhjukeVol input{width:110px}
+@media (max-width:700px){ #dhJukeBtn{top:102px;right:max(10px,env(safe-area-inset-right));left:auto;padding:7px 10px;font-size:14px} }
+@media (max-height:520px){ #dhJukeBtn{top:54px;left:max(12px,env(safe-area-inset-left));right:auto;transform:none} }
 #muArtPick{z-index:24}
 #obby:has(#muArtPick.show) #oTip,
 #obby:has(#muArtPick.show) #muBox,
@@ -1976,6 +2021,19 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 .wnmode #wnFortBtn.near{display:block}
 #obby:has(#wnFortBtn.near) #wnTopBtn{display:none}
 @media (max-width:700px){ #wnFortBtn{right:12px;bottom:328px} }
+#wnFortClear{position:absolute;right:16px;bottom:304px;z-index:8;padding:10px 14px;font-size:16px;border:3px solid #1d2340;border-radius:16px;background:#fff3a8;font-weight:800;box-shadow:3px 3px 0 #1d2340;display:none}
+.wnmode #wnFortClear.near{display:block}
+#obby:has(#wnFortClear.near) #wnTopBtn,#obby:has(#wnFortBtn.near) #wnTopBtn{display:none}
+@media (max-width:700px){ #wnFortClear{right:12px;bottom:388px} }
+@media (max-height:520px){ #wnFortClear{right:150px;bottom:252px} }
+@media (max-width:700px) and (max-height:520px){ #wnFortClear{right:140px;bottom:328px} }
+#wnFortAsk{z-index:270}
+#wnFortAskGo{background:#9fd4ff}
+#wnFortAskX{background:#ffd23f}
+
+#obby:has(#wnFortBtn.near) #wnAct.show{left:max(12px,env(safe-area-inset-left));right:auto;bottom:120px;max-width:min(220px,46vw);font-size:16px;padding:8px 12px}
+@media (max-width:700px){ #obby:has(#wnFortBtn.near) #wnAct.show{bottom:max(150px,calc(env(safe-area-inset-bottom) + 128px))} }
+@media (max-height:520px){ #obby:has(#wnFortBtn.near) #wnAct.show{left:max(12px,env(safe-area-inset-left));right:auto;bottom:max(16px,env(safe-area-inset-bottom));max-width:180px} }
 /* QA t330u: long action labels stretched left over the thumb stick on phones; wrap them instead. */
 #pyAct,#t297Act,#t302Act,#elevAct,#mnAct,#shAct,#wnAct,#mmAct,#vtAct{max-width:min(320px,calc(100vw - 200px));white-space:normal;text-align:center;line-height:1.2}
 @media (max-width:700px){ #wnAct{bottom:120px} }
@@ -2764,6 +2822,18 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   <button type="button" id="wnSnowBtn">❄️ Throw</button>
   <button type="button" id="wnTopBtn">🍭 Topping</button>
   <button type="button" id="wnFortBtn">🧹 Scoop</button>
+  <button type="button" id="wnFortClear">🔄 Clear Fort</button>
+
+  <div id="wnFortAsk" class="wnwrap" hidden>
+    <div class="wnwrap-card">
+      <div class="wnwrap-h">🔄 Rebuild your snow fort?</div>
+      <p class="wnwrap-s">This clears the blocks you saved in Snowdrift Fort Field. You can build a new one any time. Restoring a saved fort never adds coins.</p>
+      <div class="wnwrap-ch">
+        <button type="button" id="wnFortAskGo">Clear &amp; rebuild</button>
+        <button type="button" id="wnFortAskX">Keep my fort</button>
+      </div>
+    </div>
+  </div>
 
   <div id="wnWrap" class="wnwrap" hidden>
     <div class="wnwrap-card">
@@ -3079,6 +3149,8 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   </div>
   <div class="dhshop" id="dhShop" style="display:none"></div>
   <div class="dhshop" id="dhArtPick" style="display:none"></div>
+  <button type="button" id="dhJukeBtn" style="display:none">🎵 Jukebox</button>
+  <div class="dhshop" id="dhJukePick" style="display:none"></div>
   <div class="dhshop" id="muArtPick" style="display:none"></div>
   <div class="dhshop" id="dhYard" style="display:none"></div>
   <div class="dhshop" id="dhUp" style="display:none"></div>
@@ -11295,12 +11367,14 @@ function drawElevator(ctx){
     d.freeCoins = Math.min(WN_FREE_CAP, d.freeCoins);
     d.ribbons = Array.isArray(o.ribbons) ? o.ribbons.filter(id => typeof id === 'string').slice(0, 12) : [];
     d.snugToppings = Array.isArray(o.snugToppings) ? o.snugToppings.filter(id => typeof id === 'string').slice(0, 8) : [];
+    d.fortLayout = wnFortSanitizeLayout(o.fortLayout);
     return d;
   }
 
   function wnNewVisit(state, now){
+    const loaded = wnLoad(state);
     return {
-      state: wnLoad(state),
+      state: loaded,
       run: {
         area: 'village',
         sled: {on:false, x:0, y:0, z:0, vx:0, vz:0, yaw:0, air:0, t:0, started:0, jumps:0, done:false, time:0, claimed:false},
@@ -11311,7 +11385,7 @@ function drawElevator(ctx){
         lights: [],
         wrap: {open:false, step:0, paper:'', ribbon:'', bow:'', tag:'', score:0, coop:false, entries:{}},
         snowball: {cool:0, hits:0},
-        fort: wnFortFresh(),
+        fort: wnFortRestore(loaded),
         fight: {hits:0, got:0, walls:0},
         show: null,
         day: wnDayKey(now),
@@ -11997,6 +12071,34 @@ function drawElevator(ctx){
     };
   }
 
+
+  // GB-21: optional saved snow-fort layout on the winter save (never required; old saves still load).
+  function wnFortSanitizeLayout(raw){
+    if (raw == null || raw === '') return '';
+    if (typeof raw === 'object'){
+      const wire = wnFortWire(raw);
+      const back = wnFortUnwire(wire);
+      return back && back.n ? wnFortWire(back) : '';
+    }
+    const back = wnFortUnwire(raw);
+    return back && back.n ? wnFortWire(back) : '';
+  }
+  function wnFortRestore(state){
+    const wire = state && state.fortLayout;
+    if (!wire) return wnFortFresh();
+    return wnFortUnwire(wire);
+  }
+  function wnFortPersist(state, fort){
+    const st = wnLoad(state);
+    st.fortLayout = (fort && fort.n) ? (wnFortSanitizeLayout(wnFortWire(fort)) || wnFortWire(fort)) : '';
+    return st;
+  }
+  function wnFortClearSaved(state){
+    const st = wnLoad(state);
+    st.fortLayout = '';
+    return st;
+  }
+
   return {
     WN_KEY, WN_VER, WN_COCOA_COST, WN_SNOWMAN, WN_DOOR_H, WN_DOOR_W, WN_WALL_H, WN_COTTAGES, WN_DOORS,
     wnFresh, wnLoad, wnNewVisit, wnGo,
@@ -12012,7 +12114,7 @@ function drawElevator(ctx){
     wnInDoorway, wnHitWall, wnWalkableAt, wnPlaceLabels, wnVisibleLabels,
     wnLightSlot, wnSetNight, wnPlaceLight, wnShowLights, wnWrapOpen, wnWrapPick, wnWrapScoreLook, wnWrapJudge, wnWrapCompete,
     WN_FORT, WN_FORT_TARGETS, WN_FREE_CAP, wnDayKey, wnFreePay,
-    wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnGotHit,
+    wnFortDims, wnFortFresh, wnInFort, wnFortCell, wnFortCenter, wnFortH, wnFortAim, wnFortPlace, wnFortScoop, wnFortSet, wnFortRay, wnFortWire, wnFortUnwire, wnFortBank, wnFortSanitizeLayout, wnFortRestore, wnFortPersist, wnFortClearSaved, wnGotHit,
     WN_JUDGES, WN_JUDGE_LIST, WN_SHOW_MOVES, WN_SHOW_T, WN_SHOW_PAID_PER_DAY, WN_SHOW_KINDS,
     wnShowStart, wnShowMove, wnShowTick, wnShowScores, wnShowJudge, wnShowQuit
   };
@@ -13949,8 +14051,8 @@ const MODE_CONTROLS = {
     pad: ['Ⓧ: act / shop', 'Ⓨ: floor list', 'Ⓑ: close pop-ups', 'Voting: ✚ d-pad to pick, Ⓐ to vote'], touch: ['Tap the big buttons to act and vote'], walk: true},
   mansion: {kb: ['E or F: read / flip / unlock', 'L: Less scary'], pad: ['Ⓧ: read / flip / unlock', 'Ⓨ: Less scary'], touch: ['Tap the big action button'], walk: true},
   shelter: {kb: ['E or F: rescue / care / desk', 'H: send a happy pal home', 'U: bigger kennels'], pad: ['Ⓧ: rescue / care / desk', 'Ⓨ: send a happy pal home'], touch: ['Tap the big buttons to act'], walk: true},
-  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one', 'Star Show: E spin, Space hop, Q or F swan spiral'],
-    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops', 'Fort Field: big button places a block, 🧹 scoops', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
+  winter: {kb: ['E: act', 'F: cocoa (Mugsy or Snugmug)', 'Q: throw a snowball, or cycle Snugmug toppings', 'On a sled: A / D steer, Space hop', 'On the rink: Space does a trick', 'Fort Field: E places a snow block, F scoops one, C clears your saved fort (confirm first)', 'Star Show: E spin, Space hop, Q or F swan spiral'],
+    pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings, or open Clear Fort in the field', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one, LB opens Clear Fort (confirm)', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops', 'Fort Field: big button places a block, 🧹 scoops, 🔄 Clear Fort starts over (confirm)', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals'], walk: true},
   museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
@@ -13968,8 +14070,8 @@ const MODE_CONTROLS = {
   party: {kb: ['E or F: dance / sit / use'], pad: ['Ⓧ or Ⓨ: dance / sit / use'], touch: ['Tap the big action button'], walk: true},
   lantern: {kb: ['E: use (doorbell, lights, door, bed, doodles)', 'G: write on a wall', 'T: decorate', 'M: map', 'Arcade / prize booth: arrows pick, Space or Enter go, Esc close'],
     pad: ['Ⓧ: use', 'Ⓨ: map', 'LB: write on a wall', 'RB: decorate', 'Ⓑ: back / close', 'Arcade / prize booth: ✚ d-pad pick, Ⓐ or Ⓧ go'], touch: ['The yellow button rings the doorbell, flips lights or uses a thing', '🎩 Call Maestro Gleam when a friend is fizzled'], walk: true},
-  dreamhouse: {kb: ['E: buy / carry / build', 'E on a wall: hang or change Swirl Paint art', 'Q: show spots (empty hands) / drop', 'Tab: show spots', 'R: rotate', '1–9: pick a job', 'Esc: menu'],
-    pad: ['Ⓧ, Ⓐ or RT: buy / carry / build', 'Ⓧ on a wall: hang or change Swirl Paint art', 'Ⓑ: rotate (or close the art picker)', 'Ⓨ: invite friends', 'LB / RB: pick a job', '✚▼: show spots'], touch: ['Left thumb: move', 'Tap 🏡 to buy, carry, mix and lay bricks', 'Tap 🖼️ on a wall to hang or change your painting'], walk: false},
+  dreamhouse: {kb: ['E: buy / carry / build', 'E on a wall: hang or change Swirl Paint art', 'M or 🎵 Jukebox: play a Bossa Beat Box song', 'Q: show spots (empty hands) / drop', 'Tab: show spots', 'R: rotate', '1–9: pick a job', 'Esc: menu'],
+    pad: ['Ⓧ, Ⓐ or RT: buy / carry / build', 'Ⓧ on a wall: hang or change Swirl Paint art', 'Ⓑ: rotate (or close the art picker or jukebox)', 'Ⓨ: invite friends', 'LB / RB: pick a job', '✚▼: show spots'], touch: ['Left thumb: move', 'Tap 🏡 to buy, carry, mix and lay bricks', 'Tap 🖼️ on a wall to hang or change your painting', 'Tap 🎵 Jukebox to play your Bossa Beat Box songs'], walk: false},
   pethotel: {kb: ['E: check in / care / check out'], pad: ['Ⓧ: check in / care / check out'], touch: ['Tap 🛎️ to check in, care or check out'], walk: true},
   dance: {kb: ['← ↓ ↑ → or A S W D: hit the notes', 'Esc: pause'], pad: ['✚ d-pad: hit the notes', '☰ Start: pause'], touch: ['Tap the ← ↓ ↑ → pads in time'], walk: false},
   haunt: {kb: ['E: use / solve a puzzle', 'Esc: home when you lose'], pad: ['Ⓧ: use / solve a puzzle'], touch: ['Tap 👻 actions'], walk: true},
@@ -35918,6 +36020,571 @@ const Obby = (() => {
     {lL: -.2, lR: .4, aL: -1.6, aR: .3, lean: .05}, {lL: .5, lR: -.3, aL: .2, aR: -1.5, lean: -.05},
     {lL: -.4, lR: -.4, aL: -2.0, aR: -2.0, lean: 0}, {lL: .3, lR: .3, aL: -1.2, aR: 1.0, lean: .1}];
     return Object.assign({lLo: 0, lRo: 0, aLo: 0, aRo: 0}, poses[db.pose % 4]); }
+/* GB-21: Dream House Bossa Jukebox — optional song prefs + a lightweight Web Audio player matching Bossa Beat Box voices. */
+(function (root) {
+  const KEY = 'rubloxDhJukebox';
+  const BOSSA_KEY = 'bossaBeatBoxV1';
+  const AUTO_KEY = 'bossaBeatBoxAuto';
+  const STEPS = 8;
+  const TEMPO_MIN = 60;
+  const TEMPO_MAX = 160;
+  const DEFAULT_BPM = 108;
+  const PRESET_IDS = ['bossa-breeze', 'cozy-cafe', 'starry-lullaby'];
+  const TRACKS = [
+    { id: 'drums' }, { id: 'shaker' }, { id: 'guitar' }, { id: 'piano' }, { id: 'marimba' },
+    { id: 'sparkle' }, { id: 'kalimba' }, { id: 'bass' }, { id: 'steel' }, { id: 'flute' }
+  ];
+  const PITCHES = {
+    drums:   [[], [], [], [], [], [], [], []],
+    shaker:  [[], [], [], [], [], [], [], []],
+    guitar:  [[48, 55], [52, 59], [50, 57], [53, 60], [43, 50], [47, 53], [48, 55], [52, 59]],
+    piano:   [[72], [71], [69], [67], [69], [71], [72], [76]],
+    marimba: [[64], [67], [69], [72], [67], [64], [62], [60]],
+    sparkle: [[79], [81], [83], [84], [83], [81], [79], [76]],
+    kalimba: [[76], [79], [81], [84], [83], [79], [76], [72]],
+    bass:    [[36], [36], [38], [38], [31], [31], [36], [43]],
+    steel:   [[72], [67], [64], [60], [67], [72], [76], [67]],
+    flute:   [[84], [83], [81], [79], [81], [83], [84], [88]]
+  };
+  const PRESETS = {
+    'bossa-breeze': {
+      name: 'Bossa Breeze', bpm: 108,
+      grid: [
+        [1, 0, 0, 1, 1, 0, 0, 1],
+        [1, 0, 1, 1, 1, 0, 1, 1],
+        [1, 0, 1, 0, 1, 0, 0, 1],
+        [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 1, 0, 0, 0, 1],
+        [0, 0, 0, 1, 0, 0, 1, 0],
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 0, 1],
+        [0, 1, 0, 0, 0, 0, 0, 0]
+      ]
+    },
+    'cozy-cafe': {
+      name: 'Cozy Cafe', bpm: 92,
+      grid: [
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [1, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 0, 0, 1, 0],
+        [0, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 1],
+        [1, 0, 0, 1, 0, 0, 0, 0],
+        [1, 0, 0, 1, 1, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 1, 0, 1]
+      ]
+    },
+    'starry-lullaby': {
+      name: 'Starry Lullaby', bpm: 76,
+      grid: [
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 0],
+        [1, 0, 0, 0, 0, 1, 0, 0],
+        [0, 1, 0, 1, 0, 0, 1, 0],
+        [0, 0, 0, 0, 1, 0, 0, 1],
+        [1, 0, 0, 1, 0, 0, 1, 0],
+        [0, 1, 0, 0, 0, 1, 0, 0],
+        [1, 0, 0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 0, 1]
+      ]
+    }
+  };
+
+  function emptyGrid(){ return TRACKS.map(() => Array(STEPS).fill(0)); }
+  function clampTempo(bpm){
+    const n = +bpm;
+    if (!isFinite(n)) return DEFAULT_BPM;
+    return Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, Math.round(n)));
+  }
+  function normalizeGrid(grid){
+    const next = emptyGrid();
+    if (!Array.isArray(grid)) return next;
+    const n = Math.min(grid.length, TRACKS.length);
+    for (let t = 0; t < n; t++){
+      const row = grid[t];
+      if (!Array.isArray(row)) continue;
+      for (let s = 0; s < STEPS; s++) next[t][s] = row[s] ? 1 : 0;
+    }
+    return next;
+  }
+  function parseSave(raw){
+    if (raw == null || raw === '') return null;
+    let data = raw;
+    if (typeof raw === 'string'){
+      try { data = JSON.parse(raw); } catch (e){ return null; }
+    }
+    if (!data || data.v !== 1 || !Array.isArray(data.grid) || data.grid.length < 1) return null;
+    const limit = Math.min(data.grid.length, TRACKS.length);
+    for (let t = 0; t < limit; t++){
+      const row = data.grid[t];
+      if (!Array.isArray(row) || row.length !== STEPS) return null;
+    }
+    return { v: 1, name: String(data.name || 'My Beat').slice(0, 40), bpm: clampTempo(data.bpm), grid: normalizeGrid(data.grid) };
+  }
+  function noteFreq(midi){ return 440 * Math.pow(2, (Number(midi) - 69) / 12); }
+  function pitchesFor(trackId, step){
+    const row = PITCHES[trackId];
+    if (!row) return [];
+    const s = ((Number(step) || 0) % STEPS + STEPS) % STEPS;
+    return (row[s] || []).slice();
+  }
+  function freqsFor(trackId, step){ return pitchesFor(trackId, step).map(noteFreq); }
+  function stepDuration(bpm){ return 60 / clampTempo(bpm) / 2; }
+  function storageGet(store, key){
+    if (!store) return null;
+    if (typeof store.getItem === 'function'){
+      try { return store.getItem(key); } catch (e){ return null; }
+    }
+    if (typeof store === 'object') return store[key];
+    return null;
+  }
+  function storageSet(store, key, val){
+    if (!store) return false;
+    if (typeof store.setItem === 'function'){
+      try { store.setItem(key, val); return true; } catch (e){ return false; }
+    }
+    if (typeof store === 'object'){ store[key] = val; return true; }
+    return false;
+  }
+  function storageRemove(store, key){
+    if (!store) return;
+    if (typeof store.removeItem === 'function'){ try { store.removeItem(key); } catch (e){} return; }
+    if (typeof store === 'object') delete store[key];
+  }
+  function defaultStore(){
+    try { if (typeof localStorage !== 'undefined') return localStorage; } catch (e){}
+    return null;
+  }
+  function gridsEqual(a, b){
+    if (!a || !b) return false;
+    return JSON.stringify(normalizeGrid(a)) === JSON.stringify(normalizeGrid(b));
+  }
+  function listSongs(store){
+    store = store || defaultStore();
+    const out = [];
+    const saved = parseSave(storageGet(store, BOSSA_KEY));
+    if (saved) out.push({ id: 'saved:main', kind: 'saved', name: saved.name || 'My Beat', bpm: saved.bpm, grid: saved.grid });
+    const auto = parseSave(storageGet(store, AUTO_KEY));
+    if (auto && (!saved || !gridsEqual(auto.grid, saved.grid))){
+      const nm = (auto.name && auto.name !== 'Auto') ? auto.name : 'Autosave';
+      out.push({ id: 'saved:auto', kind: 'saved', name: nm, bpm: auto.bpm, grid: auto.grid });
+    }
+    PRESET_IDS.forEach(id => {
+      const p = PRESETS[id];
+      out.push({ id: 'preset:' + id, kind: 'preset', name: p.name, bpm: p.bpm, grid: normalizeGrid(p.grid) });
+    });
+    return out;
+  }
+  function findSong(id, store){
+    const list = listSongs(store);
+    return list.find(s => s.id === id) || list.find(s => s.id === 'preset:bossa-breeze') || list[0] || null;
+  }
+  function clampVol(v){
+    const n = +v;
+    if (!isFinite(n)) return 0.85;
+    return Math.max(0, Math.min(1, n));
+  }
+  function parsePrefs(raw){
+    let data = raw;
+    if (typeof raw === 'string'){
+      try { data = JSON.parse(raw); } catch (e){ data = null; }
+    }
+    if (!data || typeof data !== 'object' || (data.v !== 1 && data.v != null && data.v !== 1)) {
+      if (!data || typeof data !== 'object') data = {};
+    }
+    const song = typeof data.song === 'string' ? String(data.song).slice(0, 48) : 'preset:bossa-breeze';
+    return { v: 1, song, vol: clampVol(data.vol == null ? 0.85 : data.vol), muted: !!data.muted };
+  }
+  function loadPrefs(store){
+    store = store || defaultStore();
+    return parsePrefs(storageGet(store, KEY));
+  }
+  function savePrefs(prefs, store){
+    store = store || defaultStore();
+    const next = parsePrefs(prefs);
+    try { storageSet(store, KEY, JSON.stringify(next)); } catch (e){}
+    return next;
+  }
+
+  function hitsAt(song, step){
+    if (!song || !song.grid) return [];
+    const s = ((Number(step) || 0) % STEPS + STEPS) % STEPS;
+    const out = [];
+    TRACKS.forEach((tr, t) => { if (song.grid[t] && song.grid[t][s]) out.push(tr.id); });
+    return out;
+  }
+
+  function createPlayer(){
+    let audio = null, master = null, delay = null, noiseBuf = null;
+    let playing = false, timerID = 0, nextNoteTime = 0, playhead = 0;
+    let song = findSong('preset:bossa-breeze', null);
+    let vol = 0.85, muted = false;
+
+    function setupAudio(){
+      const AC = (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext));
+      if (!AC) return false;
+      if (!audio){
+        audio = new AC();
+        master = audio.createGain();
+        master.gain.value = muted ? 0 : vol;
+        const comp = audio.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3;
+        master.connect(comp); comp.connect(audio.destination);
+        delay = audio.createDelay(0.5);
+        delay.delayTime.value = 0.22;
+        const fb = audio.createGain(); fb.gain.value = 0.22;
+        const wet = audio.createGain(); wet.gain.value = 0.18;
+        delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+        noiseBuf = audio.createBuffer(1, audio.sampleRate * 0.2, audio.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (audio.state === 'suspended' && audio.resume) audio.resume();
+      applyGain();
+      return true;
+    }
+    function applyGain(){
+      if (master && audio){
+        const g = muted ? 0 : vol * 0.85;
+        try { master.gain.setTargetAtTime(g, audio.currentTime, 0.03); } catch (e){ master.gain.value = g; }
+      }
+    }
+    function playKick(t){
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.3);
+    }
+    function playShaker(t){
+      const src = audio.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = audio.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 6200; bp.Q.value = 0.85;
+      const g = audio.createGain();
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t); src.stop(t + 0.1);
+    }
+    function playPitched(t, freqs, kind){
+      freqs.forEach((freq, i) => {
+        const o1 = audio.createOscillator();
+        const o2 = audio.createOscillator();
+        const f = audio.createBiquadFilter();
+        const g = audio.createGain();
+        let dur = 0.6, peak = 0.22;
+        if (kind === 'guitar'){
+          o1.type = 'triangle'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 1.004;
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(1900, t);
+          f.frequency.exponentialRampToValueAtTime(520, t + 0.45);
+          peak = 0.18; dur = 0.75;
+        } else if (kind === 'piano'){
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'lowpass'; f.frequency.value = 2400;
+          peak = 0.24; dur = 1.05;
+        } else if (kind === 'marimba'){
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 3.05;
+          f.type = 'lowpass'; f.frequency.value = 3200;
+          peak = 0.26; dur = 0.55;
+        } else if (kind === 'kalimba'){
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 4.02;
+          f.type = 'lowpass'; f.frequency.value = 4200;
+          peak = 0.2; dur = 0.7;
+        } else if (kind === 'bass'){
+          o1.type = 'sine'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(520, t);
+          f.frequency.exponentialRampToValueAtTime(180, t + 0.4);
+          peak = 0.34; dur = 0.55;
+        } else if (kind === 'steel'){
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2.99;
+          f.type = 'lowpass'; f.frequency.value = 3800;
+          peak = 0.22; dur = 0.68;
+        } else if (kind === 'flute'){
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          const lfo = audio.createOscillator();
+          const lfoG = audio.createGain();
+          lfo.frequency.value = 5;
+          lfoG.gain.value = freq * 0.012;
+          lfo.connect(lfoG); lfoG.connect(o1.frequency);
+          lfo.start(t); lfo.stop(t + 1);
+          f.type = 'lowpass'; f.frequency.value = 2200;
+          peak = 0.16; dur = 0.9;
+        } else {
+          o1.type = 'sine'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'highpass'; f.frequency.value = 400;
+          peak = 0.14; dur = 0.9;
+        }
+        if (kind === 'flute'){
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(peak / (i + 1), t + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        } else {
+          g.gain.setValueAtTime(peak / (i + 1), t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        }
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+        if (kind === 'sparkle' || kind === 'flute' || kind === 'kalimba') g.connect(delay);
+        o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+      });
+    }
+    function voice(trackId, step, time){
+      if (trackId === 'drums') playKick(time);
+      else if (trackId === 'shaker') playShaker(time);
+      else playPitched(time, freqsFor(trackId, step), trackId);
+    }
+    function scheduleStep(step, time){
+      if (!song || !song.grid) return;
+      TRACKS.forEach((tr, t) => {
+        if (song.grid[t] && song.grid[t][step]) voice(tr.id, step, time);
+      });
+    }
+    function scheduler(){
+      if (!playing || !audio) return;
+      const ahead = 0.12;
+      while (nextNoteTime < audio.currentTime + ahead){
+        scheduleStep(playhead, nextNoteTime);
+        nextNoteTime += stepDuration(song && song.bpm);
+        playhead = (playhead + 1) % STEPS;
+      }
+      timerID = setTimeout(scheduler, 25);
+    }
+    function load(next){ if (next) song = next; }
+    function play(){
+      if (!setupAudio() || !audio || !song) return false;
+      if (playing) return true;
+      playing = true;
+      playhead = 0;
+      nextNoteTime = audio.currentTime + 0.06;
+      scheduler();
+      return true;
+    }
+    function stop(){
+      playing = false;
+      if (timerID){ try { clearTimeout(timerID); } catch (e){} timerID = 0; }
+      playhead = 0;
+      return true;
+    }
+    function setVolume(v){ vol = clampVol(v); applyGain(); return vol; }
+    function setMuted(on){ muted = !!on; applyGain(); return muted; }
+    function status(){
+      return {
+        playing: !!playing,
+        song: song ? song.id : null,
+        name: song ? song.name : '',
+        bpm: song ? song.bpm : DEFAULT_BPM,
+        vol, muted,
+        step: playhead
+      };
+    }
+    return { load, play, stop, setVolume, setMuted, status, hitsAt: (step) => hitsAt(song, step) };
+  }
+
+  const player = createPlayer();
+  let open = false;
+  let bound = false;
+  let liveStore = null;
+
+  function isOpen(){ return !!open; }
+  function currentPrefs(){
+    const st = player.status();
+    return { v: 1, song: st.song || 'preset:bossa-breeze', vol: st.vol, muted: st.muted };
+  }
+  function persist(store){
+    savePrefs(currentPrefs(), store || liveStore || defaultStore());
+  }
+  function applySong(id, store, andPlay){
+    store = store || liveStore || defaultStore();
+    const song = findSong(id, store);
+    if (!song) return null;
+    player.load(song);
+    const prefs = loadPrefs(store);
+    prefs.song = song.id;
+    savePrefs(prefs, store);
+    if (andPlay) player.play();
+    paint();
+    return song;
+  }
+  function paint(){
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('dhJukePick');
+    if (!el || !open) {
+      const btn = document.getElementById('dhJukeBtn');
+      const st = player.status();
+      if (btn) btn.textContent = st.playing ? '🎵 Playing' : '🎵 Jukebox';
+      return;
+    }
+    const store = liveStore || defaultStore();
+    const songs = listSongs(store);
+    const st = player.status();
+    const prefs = loadPrefs(store);
+    const cur = st.song || prefs.song;
+    const list = songs.map(s => {
+      const on = s.id === cur ? ' on' : '';
+      const tag = s.kind === 'saved' ? 'Saved' : 'Preset';
+      return '<button type="button" class="dhjukeSong' + on + '" data-dhjuke="' + s.id + '"><b>' + escapeHtml(s.name) + '</b><span>' + tag + ' · ' + s.bpm + ' BPM</span></button>';
+    }).join('');
+    el.innerHTML = '<div class="dhjukeCard" role="dialog" aria-label="Bossa Jukebox">'
+      + '<div class="dhjukeH"><h2 id="dhJukeTitle">🎵 Bossa Jukebox</h2><button type="button" id="dhJukeX" aria-label="Close">✕</button></div>'
+      + '<p class="dhjukeLead">Play a saved Bossa Beat Box loop while you hang out in your Dream House.</p>'
+      + '<div class="dhjukeList" id="dhJukeList">' + (list || '<p>No songs yet.</p>') + '</div>'
+      + '<div class="dhjukeCtrls">'
+      + '<button type="button" id="dhJukePlay">' + (st.playing ? '⏹ Stop' : '▶ Play') + '</button>'
+      + '<button type="button" id="dhJukeMute">' + (st.muted ? '🔇 Muted' : '🔊 Volume') + '</button>'
+      + '<label class="dhjukeVol">Vol <input id="dhJukeVol" type="range" min="0" max="100" value="' + Math.round((st.muted ? 0 : st.vol) * 100) + '"></label>'
+      + '</div>'
+      + '<a class="dhjukeMake" id="dhJukeMake" href="bossa-beat-box/">🎹 Make a new beat in Bossa Beat Box</a>'
+      + '</div>';
+    const btn = document.getElementById('dhJukeBtn');
+    if (btn) btn.textContent = st.playing ? '🎵 Playing' : '🎵 Jukebox';
+  }
+  function escapeHtml(s){
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function openPicker(store){
+    if (typeof document === 'undefined') { open = true; return true; }
+    const el = document.getElementById('dhJukePick');
+    if (!el) return false;
+    liveStore = store || defaultStore();
+    const prefs = loadPrefs(liveStore);
+    const song = findSong(prefs.song, liveStore);
+    if (song) player.load(song);
+    player.setVolume(prefs.vol);
+    player.setMuted(prefs.muted);
+    open = true;
+    el.classList.add('show');
+    el.style.display = '';
+    el.removeAttribute('hidden');
+    paint();
+    const first = el.querySelector('.dhjukeSong.on, .dhjukeSong, #dhJukePlay');
+    if (first && first.focus) try { first.focus({ preventScroll: true }); } catch (e){ try { first.focus(); } catch (e2){} }
+    return true;
+  }
+  function closePicker(){
+    open = false;
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('dhJukePick');
+    if (el){
+      el.classList.remove('show');
+      el.style.display = 'none';
+    }
+    paint();
+  }
+  function togglePicker(force, store){
+    if (force === false || (force == null && open)) { closePicker(); return false; }
+    openPicker(store);
+    return true;
+  }
+  function stopAll(){
+    player.stop();
+    closePicker();
+    paint();
+  }
+  function onClick(ev){
+    const t = ev.target && ev.target.closest && ev.target.closest('#dhJukeX, #dhJukePlay, #dhJukeMute, #dhJukeMake, [data-dhjuke], #dhJukeBtn');
+    if (!t){
+      const pick = document.getElementById('dhJukePick');
+      if (open && pick && ev.target === pick) closePicker();
+      return;
+    }
+    if (t.id === 'dhJukeBtn'){ ev.preventDefault(); togglePicker(); return; }
+    if (t.id === 'dhJukeX'){ ev.preventDefault(); closePicker(); return; }
+    if (t.id === 'dhJukePlay'){
+      ev.preventDefault();
+      if (player.status().playing) player.stop();
+      else {
+        const store = liveStore || defaultStore();
+        const prefs = loadPrefs(store);
+        applySong(prefs.song, store, true);
+      }
+      persist();
+      paint();
+      return;
+    }
+    if (t.id === 'dhJukeMute'){
+      ev.preventDefault();
+      player.setMuted(!player.status().muted);
+      persist();
+      paint();
+      return;
+    }
+    if (t.id === 'dhJukeMake'){ player.stop(); return; }
+    const id = t.getAttribute && t.getAttribute('data-dhjuke');
+    if (id){
+      ev.preventDefault();
+      applySong(id, liveStore || defaultStore(), true);
+      persist();
+      paint();
+    }
+  }
+  function onInput(ev){
+    if (!ev.target || ev.target.id !== 'dhJukeVol') return;
+    const v = clampVol((+ev.target.value || 0) / 100);
+    player.setVolume(v);
+    if (v > 0) player.setMuted(false);
+    persist();
+  }
+  function onKey(ev){
+    if (!open) return;
+    const k = ev.code || ev.key;
+    if (k === 'Escape' || k === 'Esc' || ev.key === 'Escape'){
+      ev.preventDefault();
+      ev.stopPropagation();
+      closePicker();
+    }
+  }
+  function bind(){
+    if (bound || typeof document === 'undefined') return;
+    bound = true;
+    document.addEventListener('click', onClick);
+    document.addEventListener('input', onInput);
+    document.addEventListener('keydown', onKey, true);
+    const btn = document.getElementById('dhJukeBtn');
+    if (btn && !btn.__dhjuke){ btn.__dhjuke = true; btn.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); togglePicker(); }); }
+  }
+  function bootFromSave(store){
+    liveStore = store || defaultStore();
+    const prefs = loadPrefs(liveStore);
+    const song = findSong(prefs.song, liveStore);
+    if (song) player.load(song);
+    player.setVolume(prefs.vol);
+    player.setMuted(prefs.muted);
+    player.stop();
+    const btn = (typeof document !== 'undefined') ? document.getElementById('dhJukeBtn') : null;
+    if (btn) btn.style.display = '';
+    paint();
+    bind();
+  }
+
+  const api = {
+    KEY, BOSSA_KEY, AUTO_KEY, PRESET_IDS, PRESETS, TRACKS, STEPS,
+    parseSave, normalizeGrid, listSongs, findSong, parsePrefs, loadPrefs, savePrefs,
+    hitsAt, createPlayer, player,
+    openPicker, closePicker, togglePicker, isOpen, stopAll, applySong, persist, paint, bind, bootFromSave,
+    bossaHref: 'bossa-beat-box/'
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.DhJukebox = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 /* GB-12: Hang Swirl Paint art in the Dream House.
    Read-only access to Swirl Paint's IndexedDB (same Pages origin).
    Database: swirlPaintLibrary, store: drawings, keyPath: id.
@@ -36122,7 +36789,8 @@ const Obby = (() => {
     {id: 'rug',     e: '🧶', name: 'Rug',       cost: 5,  stack: 1,  carry: 1, furn: true},
     {id: 'tv',      e: '📺', name: 'TV',        cost: 14, stack: 1,  carry: 1, furn: true},
     {id: 'shelf',   e: '📚', name: 'Bookshelf', cost: 10, stack: 1,  carry: 1, furn: true},
-    {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true}
+    {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true},
+    {id: 'jukebox', e: '🎵', name: 'Bossa Jukebox', cost: 0, stack: 1, carry: 1, furn: true, free: true}
   ];
   // Kept so older debug hooks / tests can still see a parts list (construction kinds, not prefab walls)
   const DH_PARTS = [
@@ -36131,7 +36799,7 @@ const Obby = (() => {
     {id: 'rafter', e: '🪜', name: 'Rafter'}, {id: 'shingle', e: '🏠', name: 'Shingle'}, {id: 'doorframe', e: '🚪', name: 'Door frame'},
     {id: 'winframe', e: '🪟', name: 'Window frame'}, {id: 'door', e: '🚪', name: 'Door'}, {id: 'pane', e: '🪟', name: 'Glass pane'},
     {id: 'paint', e: '🎨', name: 'Paint'}, {id: 'sofa', e: '🛋️', name: 'Sofa'}, {id: 'bed', e: '🛏️', name: 'Bed'},
-    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}, {id: 'swirlart', e: '🖼️', name: 'Framed Painting'}
+    {id: 'table', e: '🪑', name: 'Table'}, {id: 'lamp', e: '💡', name: 'Lamp'}, {id: 'plant', e: '🪴', name: 'Plant'}, {id: 'rug', e: '🧶', name: 'Rug'}, {id: 'tv', e: '📺', name: 'TV'}, {id: 'shelf', e: '📚', name: 'Bookshelf'}, {id: 'swirlart', e: '🖼️', name: 'Framed Painting'}, {id: 'jukebox', e: '🎵', name: 'Bossa Jukebox'}
   ];
   const DH_JOBS = ['mark', 'dig', 'mix', 'pour', 'brick', 'stud', 'rafter', 'shingle', 'frame', 'glass', 'paint', 'furn'];
   const DH_GOALS = [
@@ -36199,7 +36867,8 @@ const Obby = (() => {
       rug: {w: 1.70, h: 0.04, d: 1.15},
       tv: {w: 1.12, h: 1.42, d: 0.36},
       shelf: {w: 0.90, h: 1.80, d: 0.36},
-      swirlart: {w: 1.04, h: 0.82, d: 0.08}
+      swirlart: {w: 1.04, h: 0.82, d: 0.08},
+      jukebox: {w: 0.76, h: 1.02, d: 0.50}
     };
     return boxes[id] || {w: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92, h: 0.4, d: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92};
   }
@@ -36989,6 +37658,20 @@ const Obby = (() => {
       solid(.90, 1.80, .32, 0, 0.90, 0, M.wood);
       ['#ff6fb5','#3a86ff','#ffd23f','#2ec27e','#ff9f1c'].forEach((c, i) => add(box(.12, .24, .22, dhMat(c)), -0.28 + (i % 3) * .26, (i < 3 ? 1.35 : 0.70), .04));
     }
+    else if (id === 'jukebox'){
+      const wood = M.wood || dhMat('#6b4226');
+      const dark = M.dark || dhMat('#2a1a12');
+      const gold = dhMat('#ffd23f');
+      const pink = dhMat('#ff8fab', {emissive: '#ff6fb5', emissiveIntensity: .35});
+      add(box(.72, .14, .46, dark), 0, 0.07, 0);
+      add(box(.68, .70, .42, wood), 0, 0.49, 0);
+      add(box(.72, .10, .46, gold), 0, 0.88, 0);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .04, 16), pink), 0, 0.96, .04);
+      add(box(.18, .18, .08, dhMat('#1d2340')), -0.18, 0.58, .18);
+      add(box(.18, .18, .08, dhMat('#1d2340')), 0.18, 0.58, .18);
+      add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), dhMat('#7ad3ff', {emissive: '#3a86ff', emissiveIntensity: .4})), -0.18, 0.58, .23);
+      add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), dhMat('#ffd23f', {emissive: '#ffd23f', emissiveIntensity: .4})), 0.18, 0.58, .23);
+    }
     else if (id === 'swirlart'){
       const artW = 0.96, artH = 0.72, frame = 0.05, depth = 0.05;
       const wood = M.wood || dhMat('#6b4226');
@@ -37043,7 +37726,7 @@ const Obby = (() => {
     if (id === 'swirlart'){
       return (typeof dhArtWorld === 'function') ? dhArtWorld(plot, rec[4]|0, rec[1]|0) : {x:0,y:1.6,z:0,ry:0};
     }
-    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf'].indexOf(id) >= 0;
+    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf','jukebox'].indexOf(id) >= 0;
     const baseY = (id === 'slab' || id === 'wet' || id === 'trench') ? (DH_SLAB_H / 2) : id === 'mark' ? .02 : furn ? DH_SLAB_H : .35;
     const w = dhCellWorld(plot, ix, iz, baseY);
     w.ry = (face || 0) * Math.PI / 2;
@@ -39208,11 +39891,16 @@ const Obby = (() => {
     if (!dh) return;
     if (dh.intro || dh.celebrate) return dhSkipCut();
     if (dh.inviteOpen){ dhToggleInvite(false); return true; }
-    if (dhIsVisitor()){ return dhVisitLike(); }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen()){ DhJukebox.closePicker(); return true; }
+    if (dhIsVisitor()){
+      if (typeof dhNearJukebox === 'function' && dhNearJukebox()){ dhOpenJukebox(); return true; }
+      return dhVisitLike();
+    }
     if (dh.yardOpen){ dhToggleYard(false); return; }
     if (dh.shopOpen){ dhToggleShop(false); return; }
     if (dh.upOpen){ dhToggleUp(false); return; }
     if (dh.artOpen){ dhCloseArtPicker(); return true; }
+    if (typeof dhNearJukebox === 'function' && dhNearJukebox() && !(typeof dhHeldFurn === 'function' && dhHeldFurn())){ dhOpenJukebox(); return true; }
     const plot = dhPlotAt(P.x, P.z);
     if (plot >= 0 && plot !== dh.mine) return dhLike();
     const mx = dhNearMixer();
@@ -39331,6 +40019,25 @@ const Obby = (() => {
   }
 
 
+
+  function dhNearJukebox(){
+    if (!dh || typeof P === 'undefined' || !P) return false;
+    const plot = (typeof dhOnLot === 'function' ? (dh.mine|0) : (dh.mine|0));
+    const list = (dh.pieces && dh.pieces[plot]) || [];
+    for (let i = 0; i < list.length; i++){
+      const rec = list[i];
+      if (!rec || rec[0] !== 'jukebox') continue;
+      const w = (typeof dhWorldRec === 'function') ? dhWorldRec(plot, rec) : null;
+      if (!w) continue;
+      if (Math.hypot((P.x||0) - w.x, (P.z||0) - w.z) < 2.2) return true;
+    }
+    return false;
+  }
+  function dhOpenJukebox(){
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.togglePicker){ DhJukebox.togglePicker(true); return true; }
+    return false;
+  }
+
   function dhShopBuyFurn(id){
     if (!dh) return false;
     if (dhBlockVisitor()) return false;
@@ -39339,6 +40046,7 @@ const Obby = (() => {
     dh.stock[id] = (dh.stock[id] || 0) + 1;
     if (typeof dhEnsureHeld === 'function') dhEnsureHeld(id, 1);
     if (id === 'swirlart') banner('🖼️ Framed Painting is free — go inside, look at a wall, and press E to hang your Swirl Paint art');
+    else if (id === 'jukebox') banner('🎵 Bossa Jukebox is free — place it in your house, or tap 🎵 Jukebox to play right now!');
     else banner(m.e + ' Bought a ' + m.name + ' — go into your house and press E to place it');
     dhSave(); dhHud(); dhBar(); dhRenderShop();
     return true;
@@ -39361,6 +40069,7 @@ const Obby = (() => {
     if (dh.shopOpen) dhToggleShop(false);
     if (dh.upOpen) dhToggleUp(false);
     if (dh.artOpen) dhCloseArtPicker();
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen()) DhJukebox.closePicker();
   }
   function dhAnyMenuOpen(){ return !!(dh && (dh.yardOpen || dh.shopOpen || dh.upOpen || dh.artOpen || dh.artOpen)); }
   function dhToggleYard(on){
@@ -39400,7 +40109,7 @@ const Obby = (() => {
     const furn = DH_MATS.filter(m => m.furn).map(m => {
       const n = dh.stock[m.id] | 0;
       const price = (m.cost > 0) ? (m.cost + '🪙') : 'Free';
-      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : '';
+      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : (m.id === 'jukebox' ? ' · play your Bossa Beat Box songs' : '');
       return '<button class="dhsitem" data-dhbuy="' + m.id + '" data-gp><span class="dhe">' + m.e + '</span><b>' + m.name + '</b><small>' + price + extra + (n ? ' · have ' + n : '') + '</small></button>';
     }).join('');
     el.innerHTML = '<div class="dhsbox"><div class="dhshead"><h3>🛋️ Furniture Store</h3><button class="dhb" id="dhShopX">Close</button></div><div class="dhsbody"><p class="dhsbank">🪙 ' + Math.floor(dh.bank) + ' coins · earned from build milestones</p><div class="dhsgrid">' + furn + '</div></div></div>';
@@ -39942,6 +40651,7 @@ const Obby = (() => {
     choosing = false; over = false;
     if (typeof dhClosePauseMenus === 'function') dhClosePauseMenus();
     dhBindUI();
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.bootFromSave) try { DhJukebox.bootFromSave(); const b = (typeof $ === 'function' ? $('#dhJukeBtn') : (typeof document !== 'undefined' ? document.getElementById('dhJukeBtn') : null)); if (b) b.style.display = ''; } catch (e){}
     if (dh.visiting) dh.introSeen = true;
     if (!dh.introSeen){
       dhStartIntro(false);
@@ -40021,6 +40731,7 @@ const Obby = (() => {
     if (typeof dhCloseReset === 'function') try { dhCloseReset(); } catch (e){}
     if (typeof dhHideLookHint === 'function') try { dhHideLookHint(); } catch (e){}
     if (!dh) return;
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.stopAll) try { DhJukebox.stopAll(); } catch (e){}
     if (!dh._skipSave) dhSave();
     if (dh.intro){ dh.intro = null; }
     if (dh.celebrate){ dh.celebrate = null; }
@@ -40043,7 +40754,7 @@ const Obby = (() => {
     (dh.trees || []).forEach(t => t.mesh && scene.remove(t.mesh));
     if (typeof model !== 'undefined' && model && model.g) model.g.visible = true;
     if (typeof dhHideTestNote === 'function') dhHideTestNote();
-    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhArtPick', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
+    ['#dhBar', '#dhAct', '#dhCut', '#dhShop', '#dhYard', '#dhUp', '#dhArtPick', '#dhJukePick', '#dhJukeBtn', '#dhGuide', '#dhGoal', '#dhSteps', '#dhTip', '#dhTestNote'].forEach(id => { const el = $(id); if (el){ el.classList.remove('show'); el.style.display = 'none'; } });
     const replay = $('#dhReplay'); if (replay) replay.style.display = 'none';
     const resetBtn = $('#dhResetBtn'); if (resetBtn) resetBtn.style.display = 'none';
     if (typeof document !== 'undefined' && document.getElementById){ const root = document.getElementById('obby'); if (root && root.classList) root.classList.remove('dhouse'); }
@@ -40076,6 +40787,7 @@ const Obby = (() => {
     const floorStockP = (typeof dhFloorFurnIds === 'function' ? dhFloorFurnIds() : []).some(id => (dh.stock[id]|0) > 0);
     if ((typeof dhAimArtRec === 'function') && dhAimArtRec() && onLot && !holdingFloorP) return '🖼️ ' + key + ': Change this painting';
     const hangHere = (typeof dhCanHangArtHere === 'function') ? dhCanHangArtHere() : null;
+    if (typeof dhNearJukebox === 'function' && dhNearJukebox()) return '🎵 ' + key + ': Play Bossa Jukebox';
     if (hangHere && !hangHere.full && onLot && ((dhHeldFurn() === 'swirlart') || (dh.job === 'furn' && !holdingFloorP && !floorStockP))) return '🖼️ ' + key + ': Hang Swirl Art';
     if (dhNearUp() && !dhNearMixer() && !dhNearPile()) return key + ': Talk to the builder';
     if (mxn && dh.carry && (dh.carry.id === 'cement' || dh.carry.id === 'sand')) return '🪨 Load the mixer';
@@ -41611,6 +42323,7 @@ const Obby = (() => {
     if (jp.y || jp[3]){ dhToggleInvite(true); return true; }
     if (dh.yardOpen && (jp.b || jp[1])){ dhToggleYard(false); return true; }
     if (dh.shopOpen && (jp.b || jp[1])){ dhToggleShop(false); return true; }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen() && (jp.b || jp[1])){ DhJukebox.closePicker(); return true; }
     if (dh.artOpen && (jp.b || jp[1])){ dhCloseArtPicker(); return true; }
     if (dh.artOpen && (jp.a || jp[0] || jp.x || jp[2])){
       const el = typeof document !== 'undefined' ? document.activeElement : null;
@@ -41631,7 +42344,7 @@ const Obby = (() => {
   }
   function dhNodeOpenMenu(n){
     if (!n) return null;
-    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick, #muArtPick') : null;
+    const root = (n.closest) ? n.closest('dialog, .modal, .opanel, #dhResetModal, #oPausePanel, #setModal, #dhShop, #dhYard, #dhUp, #dhVisit, #dhArtPick, #dhJukePick, #muArtPick') : null;
     if (!root) return null;
     if (root.id === 'dhResetModal' && typeof dhResetModalIsOpen === 'function' && !dhResetModalIsOpen()) return null;
     if (root.classList && root.classList.contains('opanel') && !root.classList.contains('show') && !root.open) return null;
@@ -41650,7 +42363,7 @@ const Obby = (() => {
       return !!dhNodeOpenMenu(t);
     }
     if (typeof t.closest === 'function'){
-      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick, #muArtPick, #lhRoot, #lhSet, #lhDraw, #lhCut, #lhCalm, #chPanel, #chWheel, #chRoot');
+      return !!t.closest('dialog, .modal, .menu, .opanel, .mbox, .dhbar, .dhhand, .obtns, .ohud, button, a, input, label, select, textarea, #dhResetModal, #dhBar, #dhTip, #dhSkip, #dhCut, #dhLookHint, #dhVisit, #oPausePanel, #setModal, #dhArtPick, #dhJukePick, #muArtPick, #lhRoot, #lhSet, #lhDraw, #lhCut, #lhCalm, #chPanel, #chWheel, #chRoot');
     }
     let n = t;
     while (n){
@@ -41739,6 +42452,8 @@ const Obby = (() => {
     }
     if (dhTipOpen() && (k === 'KeyE' || k === 'Enter' || k === 'Space' || k === 'KeyA' || k === 'Escape')){ dhDismissTip(); return true; }
     if (dh.inviteOpen && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ dhToggleInvite(false); return true; }
+    if (typeof DhJukebox !== 'undefined' && DhJukebox.isOpen && DhJukebox.isOpen() && (k === 'Escape' || k === 'KeyB' || k === 'KeyQ')){ DhJukebox.closePicker(); return true; }
+    if (k === 'KeyM'){ if (typeof DhJukebox !== 'undefined' && DhJukebox.togglePicker){ DhJukebox.togglePicker(true); return true; } }
     if (k === 'KeyV'){ if (dhIsVisitor()) return true; dhToggleInvite(true); return true; }
     if (dhIsVisitor()){
       if (k === 'KeyE' || k === 'KeyL'){ dhVisitLike(); return true; }
@@ -52073,7 +52788,9 @@ function start(m = 'obby', d = null){
       return;
     }
     wnPaintFortCell(r.i, r.j);
-    if (add){ wn.sv = WinterRules.wnFortBank(wn.sv, 1); wnSave(wn.sv); }
+    if (add){ wn.sv = WinterRules.wnFortBank(wn.sv, 1); }
+    if (!wnIsGuest() && WinterRules.wnFortPersist){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); }
+    wnSave(wn.sv);
     try { beep(add ? [392, 523] : [523, 392], .05, 'triangle', .05); } catch(e){}
     wnSendEv({ev:'fort', i:r.i, j:r.j, h:r.h});
     wnHud();
@@ -52457,7 +53174,7 @@ function start(m = 'obby', d = null){
     }
     const J = WinterRules.WN_JUDGES;
     if (J && wnNear(J.x, J.z, 3.4)) return {lab:'⭐ Start the Star Show for the judges (E / Ⓧ)', act:() => wnStartShow()};
-    if (wnInFortNow()) return {lab:'🧱 Place a snow block (E / Ⓧ)  ·  F / Ⓨ scoop', act:() => wnFortDo(true)};
+    if (wnInFortNow()) return {lab:'🧱 Place block', act:() => wnFortDo(true)};
     if (wn.lift && wnNear(wn.lift.x, wn.lift.z, 4)) return {lab:'Start a timed sled run (E / Ⓧ)', act:() => wnStartSled()};
     if (wn.finish && wnNear(wn.finish.x, wn.finish.z, 4) && wn.run.sled && wn.run.sled.done && !wn.run.sled.claimed) return {lab:'Collect your sled coins (E / Ⓧ)', act:() => wnCashSled()};
     if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)) return {lab:'☕ Buy cocoa (E) or serve a mug (F / hold Ⓧ)', act:() => wnCocoa(false)};
@@ -52562,10 +53279,13 @@ function start(m = 'obby', d = null){
     const p = wnPrompt();
     if (btn){ if (p){ btn.textContent = p.lab; btn.classList.add('show'); } else btn.classList.remove('show'); }
     const showOn = !!(wn && wn.run.show && wn.run.show.on);
+    const nearFort = !!(wn && wnInFortNow() && !showOn);
     const fortBtn = document.getElementById('wnFortBtn');
     if (fortBtn){
-      fortBtn.classList.toggle('near', !!(wn && wnInFortNow() && !showOn));
+      fortBtn.classList.toggle('near', nearFort);
     }
+    const clearBtn = document.getElementById('wnFortClear');
+    if (clearBtn) clearBtn.classList.toggle('near', nearFort);
     const snowBtn = document.getElementById('wnSnowBtn');
     if (snowBtn) snowBtn.textContent = showOn ? '🦢 Spiral' : '❄️ Throw';
     const topBtn = document.getElementById('wnTopBtn');
@@ -52587,6 +53307,7 @@ function start(m = 'obby', d = null){
       if (c === 'KeyQ' || c === 'KeyF'){ wnShowDo('spiral'); return true; }
       if (c === 'Space' && wnOnIce()){ wnShowDo('hop'); return false; }
     }
+    if (c === 'KeyC' && wnInFortNow()){ wnFortAskOpen(); return true; }
     if (c === 'KeyF' && wnInFortNow()){ wnFortDo(false); return true; }
     if (c === 'KeyF'){ if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){ wnSnugDo(true); return true; } if (wn.cocoa && wnNear(wn.cocoa.x, wn.cocoa.z, 2.6)){ wnCocoa(true); return true; } wnAct(); return true; }
     if (c === 'KeyQ'){ if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)){ wnSnugCycle(); return true; } wnThrowNow(); return true; }
@@ -52619,7 +53340,7 @@ function start(m = 'obby', d = null){
     if (jp && !jp[1]) wn._b = false;
     if (!wn._rb && jp && jp[5]){ wn._rb = true; wnThrowNow(); return true; }
     if (jp && !jp[5]) wn._rb = false;
-    if (!wn._lb && jp && jp[4]){ wn._lb = true; if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)) wnSnugCycle(); return true; }
+    if (!wn._lb && jp && jp[4]){ wn._lb = true; if (wnInFortNow()){ wnFortAskOpen(); return true; } if (wn.snug && wnNear(wn.snug.x, wn.snug.z, 2.8)) wnSnugCycle(); return true; }
     if (jp && !jp[4]) wn._lb = false;
     return false;
   }
@@ -52704,9 +53425,47 @@ function start(m = 'obby', d = null){
     if (scoop && !scoop.__wn){ scoop.__wn=true; scoop.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortDo(false); }); }
     const cycle=document.getElementById('wnTopBtn');
     if (cycle && !cycle.__wn){ cycle.__wn=true; cycle.addEventListener('click', ev => { ev.preventDefault(); wnSnugCycle(); }); }
+    const clear=document.getElementById('wnFortClear');
+    if (clear && !clear.__wn){ clear.__wn=true; clear.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); wnFortAskOpen(); }); }
+    const askX=document.getElementById('wnFortAskX');
+    if (askX && !askX.__wn){ askX.__wn=true; askX.addEventListener('click', ev => { ev.preventDefault(); wnFortAskClose(); }); }
+    const askGo=document.getElementById('wnFortAskGo');
+    if (askGo && !askGo.__wn){ askGo.__wn=true; askGo.addEventListener('click', ev => { ev.preventDefault(); wnFortClearDo(); }); }
+    const ask=document.getElementById('wnFortAsk');
+    if (ask && !ask.__wn){ ask.__wn=true; ask.addEventListener('click', ev => { if (ev.target === ask) wnFortAskClose(); }); }
+  }
+  function wnFortAskOpen(){
+    if (!wn || wnIsGuest()) return;
+    const ask=document.getElementById('wnFortAsk');
+    if (!ask){ wnFortClearDo(); return; }
+    ask.hidden = false;
+    ask.removeAttribute('hidden');
+    const keep=document.getElementById('wnFortAskX');
+    if (keep && keep.focus) try { keep.focus(); } catch(e){}
+  }
+  function wnFortAskClose(){
+    const ask=document.getElementById('wnFortAsk');
+    if (ask){ ask.hidden = true; ask.setAttribute('hidden',''); }
+  }
+  function wnFortClearDo(){
+    if (!wn || wnIsGuest()) return;
+    wnFortAskClose();
+    const n = (wn.run.fort && wn.run.fort.n) | 0;
+    wn.run.fort = WinterRules.wnFortFresh();
+    if (WinterRules.wnFortClearSaved) wn.sv = WinterRules.wnFortClearSaved(wn.sv);
+    wnSave(wn.sv);
+    wnPaintFortAll();
+    try { beep([523, 392, 330], .06, 'triangle', .05); } catch(e){}
+    banner(n ? '❄️ Fort cleared — ready to rebuild!' : '❄️ Fort field is clear — start stacking!');
+    wnHud();
+    if (!wnIsGuest()) wnSendEv({fort: WinterRules.wnFortWire(wn.run.fort)});
   }
   function winterStop(){
     if (!wn) return;
+    try { if (!wnIsGuest() && WinterRules.wnFortPersist && wn.run && wn.run.fort){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); } } catch(e){}
+    try { wnFortAskClose(); } catch(e){}
+    const clr=document.getElementById('wnFortClear'); if (clr) clr.classList.remove('near');
+    const scoop=document.getElementById('wnFortBtn'); if (scoop) scoop.classList.remove('near');
     (wn.solids||[]).forEach(b => { try{ b.active=false; if (typeof solids!=='undefined'){ const i=solids.indexOf(b); if(i>=0) solids.splice(i,1);} }catch(e){} });
     (wn.trash||[]).forEach(m => { try{ scene.remove(m);}catch(e){} });
     wn=null;
@@ -52731,7 +53490,17 @@ function start(m = 'obby', d = null){
     showProbe(){ return wn && wn.run.show ? {on:!!wn.run.show.on, moves:(wn.run.show.moves||[]).length, claimed:!!wn.run.show.claimed, sum:wn.run.show.sum|0, shows:wn.sv.shows|0, showPaid:wn.sv.showPaid|0} : null; },
     at(x, z, y){ if (!wn) return; P.x = x; P.z = z; P.y = y == null ? 0.6 : y; P.vx = P.vz = 0; },
     aim(x, z, pitch, dist){ if (!wn || !cam) return; cam.yaw = Math.atan2(-(x - P.x), -(z - P.z)); if (pitch != null) cam.pitch = pitch; if (dist != null) cam.dist = dist; },
-    fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0} : null; },
+    stampFort(){
+      if (!wn) return null;
+      WinterRules.wnFortSet(wn.run.fort, 4, 6, 2);
+      WinterRules.wnFortSet(wn.run.fort, 7, 6, 2);
+      wnPaintFortAll();
+      if (!wnIsGuest() && WinterRules.wnFortPersist){ wn.sv = WinterRules.wnFortPersist(wn.sv, wn.run.fort); wnSave(wn.sv); }
+      wnHud();
+      return (typeof window !== 'undefined' && window.wnDebug && window.wnDebug.fortProbe) ? window.wnDebug.fortProbe() : {n:(wn.run.fort.n)|0};
+    },
+    fortProbe(){ return wn ? {n:(wn.run.fort&&wn.run.fort.n)|0, forts:wn.sv.forts|0, inFort: wnInFortNow(), hits:(wn.run.fight&&wn.run.fight.hits)|0, walls:(wn.run.fight&&wn.run.fight.walls)|0, layout:(wn.sv&&wn.sv.fortLayout)||'', cells: (wn.run.fort&&wn.run.fort.cells)||{}} : null; },
+    clearFort(){ if (wn) wnFortClearDo(); },
     probe(){ return wn ? {area:wn.run.area, sled:!!(wn.run.sled&&wn.run.sled.on), snowman:(wn.run.snowman.parts||[]).length, labels:(wn.labels||[]).length} : null; }
   };
 
@@ -57865,11 +58634,14 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (booth && !booth.hidden && shown(booth)) return {kind: 'modal', root: booth};
     const wrap = document.getElementById('wnWrap');
     if (wrap && !wrap.hidden && shown(wrap)) return {kind: 'panel', root: wrap};
+    const fortAsk = document.getElementById('wnFortAsk');
+    if (fortAsk && !fortAsk.hidden && shown(fortAsk)) return {kind: 'panel', root: fortAsk};
     const ms = [...document.querySelectorAll('.modal.show')].filter(shown);
     if (ms.length) return {kind: 'modal', root: ms[ms.length - 1]};
     const chp0 = document.getElementById('chPanel'); if (chp0 && chp0.classList.contains('show')) return {kind: 'panel', root: chp0};
     const chw0 = document.getElementById('chWheel'); if (chw0 && chw0.classList.contains('show')) return {kind: 'panel', root: chw0};
     const muPick = document.getElementById('muArtPick'); if (muPick && muPick.classList.contains('show') && shown(muPick)) return {kind: 'panel', root: muPick};
+    const dhJuke = document.getElementById('dhJukePick'); if (dhJuke && dhJuke.classList.contains('show') && shown(dhJuke)) return {kind: 'panel', root: dhJuke};
     const dhPick = document.getElementById('dhArtPick'); if (dhPick && dhPick.classList.contains('show') && shown(dhPick)) return {kind: 'panel', root: dhPick};
     const tcTheme = document.getElementById('tcTheme'); if (tcTheme && tcTheme.classList.contains('show') && !tcTheme.hidden && shown(tcTheme)) return {kind: 'panel', root: tcTheme};
     const tessaHome = document.getElementById('tessaHome'); if (tessaHome && tessaHome.classList.contains('show') && !tessaHome.hidden && shown(tessaHome)) return {kind: 'panel', root: tessaHome};
@@ -57897,6 +58669,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (c.root.id === 'lvlModal'){ const open = list.filter(e => e.classList.contains('lvbtn')); const nd = open.filter(e => !e.classList.contains('done')); return nd[nd.length - 1] || open[open.length - 1] || list[0]; }
     if (c.root && c.root.id === 'tcTheme'){ const on = list.find(e => e.classList.contains('on')) || list.find(e => e.classList.contains('tcPreset')); return on || list[0]; }
     if (c.root && c.root.id === 'tessaHome'){ const cards = list.filter(e => e.classList.contains('tccard')); return cards[0] || list[0]; }
+    if (c.root && c.root.id === 'dhJukePick'){ return list.find(e => e.classList.contains('on')) || list.find(e => e.id === 'dhJukePlay') || list[0]; }
     if (c.kind === 'page'){ const main = list.filter(e => e.closest('main') && inView(e.getBoundingClientRect())); return main[0] || list.find(e => e.matches('nav button.active')) || list[0]; }
     if (c.root && c.root.id === 'resetModal'){ const no = list.find(e => e.id === 'resetCancel'); if (no) return no; }
     return list.find(e => e.matches('.big.green') && e.style.display !== 'none') || list[0];
@@ -57944,7 +58717,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
   }
   function closeOf(c){
     const id = c.root.id;
-    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
+    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhJukePick: '#dhJukeX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', wnFortAsk: '#wnFortAskX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
     if (id === 'rcPick'){ const b = document.querySelector('#rcBack'); if (b && !b.hidden) return b; }   // B in the ride list = back to the modes
     if (map[id]) return document.querySelector(map[id]);
     return null;
