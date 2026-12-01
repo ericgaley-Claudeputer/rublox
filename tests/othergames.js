@@ -184,3 +184,33 @@ test('the Sticker Studio thumbnail drawer runs without a DOM', () => {
   OG.drawOtherGameThumb({id:'sticker-studio'}, ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+test('the list includes Pixel Art Maker hosted under pixel-art-maker/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'pixel-art-maker');
+  assert.ok(g);
+  assert.equal(g.name, 'Pixel Art Maker');
+  assert.equal(OG.otherGameHref(g), 'pixel-art-maker/');
+  const game = fs.readFileSync(path.join(ROOT, 'pixel-art-maker/index.html'), 'utf8');
+  assert.match(game, /<title>Pixel Art Maker<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /pixelArtMakerV1/);
+  assert.match(game, /getGamepads/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+});
+
+test('the Pixel Art Maker thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, arc(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}
+  };
+  OG.drawPixelArtThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'pixel-art-maker'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
+

@@ -15,6 +15,13 @@
       href: 'bossa-beat-box/'
     },
     {
+      id: 'pixel-art-maker',
+      name: 'Pixel Art Maker',
+      emoji: '🟪',
+      tag: 'Draw tiny pictures and flip-book animations, one colorful pixel at a time!',
+      href: 'pixel-art-maker/'
+    },
+    {
       id: 'sticker-studio',
       name: 'Sticker Studio',
       emoji: '🎀',
@@ -143,6 +150,48 @@
     ctx.fillRect(230, h * 0.66, 16, 28);
     ctx.beginPath(); ctx.arc(238, h * 0.64, 10, 0, 7); ctx.fill();
   }
+
+  function drawPixelArtThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const sky = ctx.createLinearGradient(0, 0, w, h);
+    sky.addColorStop(0, '#7ad7ff'); sky.addColorStop(1, '#ffc2e0');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // pixel canvas card
+    const gx = 46, gy = 22, gw = w - 92, gh = h - 44;
+    ctx.fillStyle = '#fffef8';
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = '#7b2ff7'; ctx.lineWidth = 3;
+    ctx.strokeRect(gx, gy, gw, gh);
+    const cols = 12, rows = 8, cw = gw / cols, ch = gh / rows;
+    const pix = [
+      [0,0,0,0,1,1,1,1,0,0,0,0],
+      [0,0,1,1,1,2,2,1,1,1,0,0],
+      [0,1,1,2,2,2,2,2,2,1,1,0],
+      [1,1,2,2,3,2,2,3,2,2,1,1],
+      [1,2,2,2,2,2,2,2,2,2,2,1],
+      [0,1,4,2,2,2,2,2,2,4,1,0],
+      [0,0,1,1,4,4,4,4,1,1,0,0],
+      [0,0,0,1,1,1,1,1,1,0,0,0]
+    ];
+    const pal = [null, '#7b2ff7', '#ff8fab', '#22223b', '#70e000'];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
+      const c = pal[pix[y][x]];
+      if (!c) continue;
+      ctx.fillStyle = c;
+      ctx.fillRect(gx + x * cw, gy + y * ch, cw, ch);
+    }
+    // faint grid
+    ctx.strokeStyle = 'rgba(40,40,60,0.15)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= cols; i++){ ctx.moveTo(gx + i * cw, gy); ctx.lineTo(gx + i * cw, gy + gh); }
+    for (let i = 0; i <= rows; i++){ ctx.moveTo(gx, gy + i * ch); ctx.lineTo(gx + gw, gy + i * ch); }
+    ctx.stroke();
+    // little pencil
+    ctx.fillStyle = '#ff9f1c';
+    ctx.fillRect(w - 58, 36, 8, 28);
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); ctx.moveTo(w - 58, 64); ctx.lineTo(w - 50, 64); ctx.lineTo(w - 54, 78); ctx.closePath(); ctx.fill();
+  }
   function drawStickerStudioThumb(ctx, w, h){
     w = w || 320; h = h || 200;
     const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -196,8 +245,9 @@
     ctx.beginPath(); ctx.arc(w * 0.34, 34, 10, 0, 7); ctx.arc(w * 0.34 + 10, 36, 8, 0, 7); ctx.fill();
   }
   function drawOtherGameThumb(g, ctx, w, h){
-    if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
+    if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
+    if (g && g.id === 'pixel-art-maker') return drawPixelArtThumb(ctx, w, h);
     if (g && g.id === 'rublox') return drawRubloxThumb(ctx, w, h);
     return drawSwirlPaintThumb(ctx, w, h);
   }
@@ -324,6 +374,15 @@
     } catch (e){}
     return 0;
   }
+  function tessaPixelArtCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'pixelArtMakerV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !Array.isArray(raw.arts)) return 0;
+      return raw.arts.length;
+    } catch (e){}
+    return 0;
+  }
   function tessaStickerSceneCount(store){
     try {
       let raw = tessaStorageGet(store, 'stickerStudioV1');
@@ -340,6 +399,7 @@
       coins: tessaCoinCount(store),
       pets: tessaPetCount(store),
       bossa: tessaBossaLoopCount(store),
+      pixel: tessaPixelArtCount(store),
       sticker: tessaStickerSceneCount(store),
       swirl: null
     };
@@ -388,6 +448,9 @@
     } else if (g && g.id === 'bossa-beat-box'){
       if (counts.bossa > 0) bits.push('<span class="tcbadge">🎶 ' + counts.bossa + ' loop' + (counts.bossa === 1 ? '' : 's') + ' saved</span>');
       else if (counts.bossa === 0) bits.push('<span class="tcbadge tcbadge-empty">🎶 Make a beat!</span>');
+    } else if (g && g.id === 'pixel-art-maker'){
+      if (counts.pixel > 0) bits.push('<span class="tcbadge">🟪 ' + counts.pixel + ' pixel art' + (counts.pixel === 1 ? '' : 's') + '</span>');
+      else if (counts.pixel === 0) bits.push('<span class="tcbadge tcbadge-empty">🟪 Draw pixel art!</span>');
     } else if (g && g.id === 'sticker-studio'){
       if (counts.sticker > 0) bits.push('<span class="tcbadge">🎀 ' + counts.sticker + ' scene' + (counts.sticker === 1 ? '' : 's') + '</span>');
       else if (counts.sticker === 0) bits.push('<span class="tcbadge tcbadge-empty">🎀 Make a scene!</span>');
@@ -767,8 +830,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawStickerStudioThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaStickerSceneCount, tessaBadgeHtml, tessaCountsFromStore,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaBadgeHtml, tessaCountsFromStore,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild
