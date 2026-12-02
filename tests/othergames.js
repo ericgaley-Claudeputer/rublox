@@ -307,3 +307,37 @@ test('the Slime & Potion Lab thumbnail drawer runs without a DOM', () => {
   OG.drawOtherGameThumb({id:'slime-lab'}, ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+test('the list includes Flower Shop hosted under flower-shop/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'flower-shop');
+  assert.ok(g);
+  assert.equal(g.name, 'Flower Shop');
+  assert.equal(g.emoji, '🌸');
+  assert.match(g.tag, /flower|bouquet|garden| pal/i);
+  assert.equal(OG.otherGameHref(g), 'flower-shop/');
+  const game = fs.readFileSync(path.join(ROOT, 'flower-shop/index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(ROOT, 'flower-shop/engine.js'), 'utf8');
+  assert.ok(game.includes(engine.replace(/\n$/, '')), 'engine.js is inlined in the game page');
+  assert.match(game, /<title>Flower Shop<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /Sunbeam Daisy/);
+  assert.match(game, /flowerShopV1/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+  assert.doesNotMatch(html.slice(html.indexOf('const GAMES = ['), html.indexOf('\n];', html.indexOf('const GAMES = ['))), /flower-shop/);
+});
+
+test('the Flower Shop thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, quadraticCurveTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawFlowerShopThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'flower-shop'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
