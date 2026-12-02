@@ -26,7 +26,7 @@
     color: #fff; flex-shrink: 0; z-index: 20;
   }
   header h1 { margin: 0; font-size: 22px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; }
-  a.rubloxBack, header button, #dock button, #tabs button, #tray button, #shop button, #modes button {
+  a.rubloxBack, header button, #dock button, #tabs button, #tray button, #shop button, #modes button, #cafeRadioTray button, #cafeRadioTray a {
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     white-space: nowrap; background: #fff; color: #333;
     font: inherit; font-size: 14px; font-weight: 800;
@@ -36,7 +36,8 @@
   a.rubloxBack:hover, header button:hover, #dock button:hover { transform: translateY(-1px); }
   header button.active, #tabs button.active, #modes button.active { background: #ffd60a; }
   header button.navfocus, a.rubloxBack.navfocus, #dock button.navfocus,
-  #tabs button.navfocus, #tray button.navfocus, #shop button.navfocus, #modes button.navfocus {
+  #tabs button.navfocus, #tray button.navfocus, #shop button.navfocus, #modes button.navfocus,
+  #cafeRadioTray button.navfocus, #cafeRadioTray a.navfocus {
     outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #c77dff;
   }
   #modes { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -127,6 +128,30 @@
     #dock button { padding: 5px 8px; font-size: 12px; }
     #tray, #shop { max-height: none; }
   }
+
+  /* Cafe Radio: always in the top bar, even before Music Box decor is unlocked. */
+  @media (max-width: 800px) {
+    header { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    header h1, a.rubloxBack, header button, #modes, .stats { flex-shrink: 0; }
+  }
+  #cafeRadioScrim {
+    display: none; position: fixed; inset: 0; z-index: 28; background: #0000; border: 0; padding: 0; margin: 0;
+  }
+  #cafeRadioScrim.open { display: block; }
+  #cafeRadioTray {
+    display: none; position: fixed; left: 8px; right: 8px; z-index: 30;
+    background: #fffef8ee; color: #3d2a1f; border-radius: 16px;
+    padding: 8px; gap: 8px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; box-shadow: 0 6px 18px #0004;
+    max-width: calc(100% - 16px); margin: 0 auto;
+  }
+  #cafeRadioTray.open { display: flex; }
+  #cafeRadioTray button, #cafeRadioTray a {
+    flex-shrink: 0; min-height: 44px; min-width: 44px; white-space: nowrap;
+    text-decoration: none; color: #333;
+  }
+  #cafeRadioTray button.active { background: #ffd60a; }
+  #radioBtn.active { background: #ffd60a; }
 </style>
 </head>
 <body>
@@ -137,6 +162,7 @@
       <button type="button" id="cozyBtn" data-nav class="active">Cozy</button>
       <button type="button" id="rushBtn" data-nav>Rush</button>
       <button type="button" id="muteBtn" data-nav>🔊 Sound</button>
+      <button type="button" id="radioBtn" data-nav aria-label="Cafe Radio">🎵 Radio</button>
     </div>
     <div class="stats">
       <span id="starStat">⭐ 0</span>
@@ -145,6 +171,8 @@
       <span id="timeStat" hidden>⏱️ 60</span>
     </div>
   </header>
+  <div id="cafeRadioScrim"></div>
+  <div id="cafeRadioTray" role="listbox" aria-label="Cafe Radio"></div>
   <main>
     <div id="stageWrap"><canvas id="stage" width="800" height="420"></canvas><div id="toast" role="status"></div></div>
     <div id="panel">
@@ -814,6 +842,222 @@
   if (typeof module === 'object' && module.exports) module.exports = BB;
   root.BB = BB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+// ----- BEGIN CAFE_RADIO -----
+const CAFE_MUSIC_DEFAULT = 'cozy-cafe';
+const BOSSA_STORAGE_KEY = 'bossaBeatBoxV1';
+const BOSSA_STEPS = 8;
+const BOSSA_TEMPO_MIN = 60;
+const BOSSA_TEMPO_MAX = 160;
+const BOSSA_DEFAULT_BPM = 108;
+const BOSSA_TRACKS = [
+  { id: 'drums',   name: 'Soft Drums' },
+  { id: 'shaker',  name: 'Shaker' },
+  { id: 'guitar',  name: 'Chill Bossa Guitar' },
+  { id: 'piano',   name: 'Cozy Piano' },
+  { id: 'marimba', name: 'Marimba' },
+  { id: 'sparkle', name: 'Sparkle Synth' },
+  { id: 'kalimba', name: 'Kalimba' },
+  { id: 'bass',    name: 'Warm Bass' },
+  { id: 'steel',   name: 'Steel Drum' },
+  { id: 'flute',   name: 'Bell Flute' }
+];
+const BOSSA_PITCHES = {
+  drums:   [[], [], [], [], [], [], [], []],
+  shaker:  [[], [], [], [], [], [], [], []],
+  guitar:  [[48, 55], [52, 59], [50, 57], [53, 60], [43, 50], [47, 53], [48, 55], [52, 59]],
+  piano:   [[72], [71], [69], [67], [69], [71], [72], [76]],
+  marimba: [[64], [67], [69], [72], [67], [64], [62], [60]],
+  sparkle: [[79], [81], [83], [84], [83], [81], [79], [76]],
+  kalimba: [[76], [79], [81], [84], [83], [79], [76], [72]],
+  bass:    [[36], [36], [38], [38], [31], [31], [36], [43]],
+  steel:   [[72], [67], [64], [60], [67], [72], [76], [67]],
+  flute:   [[84], [83], [81], [79], [81], [83], [84], [88]]
+};
+const CAFE_TRACKS = [
+  { id: 'off', emoji: '🔇', name: 'Off' },
+  { id: 'cozy-cafe', emoji: '☕', name: 'Cozy Cafe' },
+  { id: 'bossa-breeze', emoji: '🌴', name: 'Bossa Breeze' },
+  { id: 'starry-lullaby', emoji: '🌙', name: 'Starry Lullaby' }
+];
+const CAFE_PRESETS = {
+  'bossa-breeze': {
+    name: 'Bossa Breeze',
+    bpm: 108,
+    grid: [
+      [1, 0, 0, 1, 1, 0, 0, 1],
+      [1, 0, 1, 1, 1, 0, 1, 1],
+      [1, 0, 1, 0, 1, 0, 0, 1],
+      [0, 0, 1, 0, 0, 1, 0, 0],
+      [0, 1, 0, 0, 0, 0, 1, 0],
+      [0, 0, 0, 1, 0, 0, 0, 1],
+      [0, 0, 0, 1, 0, 0, 1, 0],
+      [1, 0, 0, 0, 1, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 1],
+      [0, 1, 0, 0, 0, 0, 0, 0]
+    ]
+  },
+  'starry-lullaby': {
+    name: 'Starry Lullaby',
+    bpm: 76,
+    grid: [
+      [1, 0, 0, 0, 1, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 1, 0],
+      [1, 0, 0, 0, 0, 1, 0, 0],
+      [0, 1, 0, 1, 0, 0, 1, 0],
+      [0, 0, 0, 0, 1, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 1, 0],
+      [0, 1, 0, 0, 0, 1, 0, 0],
+      [1, 0, 0, 0, 0, 0, 1, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 0, 1]
+    ]
+  },
+  'cozy-cafe': {
+    name: 'Cozy Cafe',
+    bpm: 92,
+    grid: [
+      [1, 0, 0, 0, 1, 0, 0, 0],
+      [0, 0, 1, 0, 0, 0, 1, 0],
+      [1, 0, 1, 0, 0, 1, 0, 0],
+      [0, 1, 0, 1, 0, 0, 1, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 1, 0, 0, 0, 0],
+      [1, 0, 0, 1, 1, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 1, 0, 1]
+    ]
+  }
+};
+function cafeBossaEmptyGrid() {
+  return BOSSA_TRACKS.map(() => Array(BOSSA_STEPS).fill(0));
+}
+function cafeBossaNormalizeGrid(grid) {
+  const next = cafeBossaEmptyGrid();
+  if (!Array.isArray(grid)) return next;
+  const n = Math.min(grid.length, BOSSA_TRACKS.length);
+  for (let t = 0; t < n; t++) {
+    const row = grid[t];
+    if (!Array.isArray(row)) continue;
+    for (let s = 0; s < BOSSA_STEPS; s++) next[t][s] = row[s] ? 1 : 0;
+  }
+  return next;
+}
+function cafeBossaClampTempo(bpm) {
+  const n = Number(bpm);
+  if (!Number.isFinite(n)) return BOSSA_DEFAULT_BPM;
+  return Math.max(BOSSA_TEMPO_MIN, Math.min(BOSSA_TEMPO_MAX, Math.round(n)));
+}
+function cafeBossaStepDuration(bpm) {
+  return 60 / cafeBossaClampTempo(bpm) / 2;
+}
+function cafeBossaNoteFreq(midi) {
+  return 440 * Math.pow(2, (Number(midi) - 69) / 12);
+}
+function cafeBossaFreqsFor(trackId, step) {
+  const row = BOSSA_PITCHES[trackId];
+  if (!row) return [];
+  const s = ((Number(step) || 0) % BOSSA_STEPS + BOSSA_STEPS) % BOSSA_STEPS;
+  return (row[s] || []).map(cafeBossaNoteFreq);
+}
+function cafeIsBossaMusicId(id) {
+  const s = String(id || '');
+  return s === 'mybossa' || s.indexOf('mybossa:') === 0;
+}
+function cafeBossaParseOne(raw) {
+  if (raw == null || raw === '') return null;
+  let data = raw;
+  if (typeof raw === 'string') {
+    try { data = JSON.parse(raw); } catch (e) { return null; }
+  }
+  if (!data || data.v !== 1 || !Array.isArray(data.grid) || data.grid.length < 1) return null;
+  const limit = Math.min(data.grid.length, BOSSA_TRACKS.length);
+  for (let t = 0; t < limit; t++) {
+    const row = data.grid[t];
+    if (!Array.isArray(row) || row.length !== BOSSA_STEPS) return null;
+  }
+  return { v: 1, name: String(data.name || 'My Beat').slice(0, 40), bpm: cafeBossaClampTempo(data.bpm), grid: cafeBossaNormalizeGrid(data.grid) };
+}
+function cafeBossaListSaves(raw) {
+  if (raw == null || raw === '') return [];
+  let data = raw;
+  if (typeof raw === 'string') {
+    try { data = JSON.parse(raw); } catch (e) { return []; }
+  }
+  const bag = [];
+  const push = (item) => { const p = cafeBossaParseOne(item); if (p) bag.push(p); };
+  if (Array.isArray(data)) data.forEach(push);
+  else if (data && Array.isArray(data.beats || data.loops || data.songs || data.saves)) {
+    (data.beats || data.loops || data.songs || data.saves).forEach(push);
+  } else {
+    push(data);
+  }
+  return bag.map((s, i) => ({
+    id: bag.length === 1 ? 'mybossa' : ('mybossa:' + i),
+    name: s.name,
+    bpm: s.bpm,
+    grid: s.grid
+  }));
+}
+function cafeBossaLabel(save, fallback) {
+  const n = save && save.name ? String(save.name).trim() : '';
+  if (n && n !== 'My Beat' && n !== 'Auto') return n;
+  const base = fallback || 'My Bossa Beat';
+  if (save && save.id && save.id.indexOf('mybossa:') === 0) {
+    const i = Number(save.id.slice('mybossa:'.length));
+    if (i > 0) return base + ' ' + (i + 1);
+  }
+  return base;
+}
+function cafeReadBossaSaves() {
+  let raw = null;
+  try { raw = localStorage.getItem(BOSSA_STORAGE_KEY); } catch (e) {}
+  return cafeBossaListSaves(raw);
+}
+function cafeResolveMusic(id, saves) {
+  const list = Array.isArray(saves) ? saves : [];
+  if (!id || id === 'off') return id || 'off';
+  if (cafeIsBossaMusicId(id)) {
+    if (!list.length) return CAFE_MUSIC_DEFAULT;
+    if (list.some(s => s.id === id)) return id;
+    if (id === 'mybossa' && list.length === 1) return list[0].id;
+    return CAFE_MUSIC_DEFAULT;
+  }
+  if (CAFE_TRACKS.some(tr => tr.id === id)) return id;
+  return CAFE_MUSIC_DEFAULT;
+}
+function cafeLoopFor(id, saves) {
+  const resolved = cafeResolveMusic(id, saves);
+  if (!resolved || resolved === 'off') return null;
+  const mine = (saves || []).find(s => s.id === resolved);
+  if (mine) return mine;
+  const p = CAFE_PRESETS[resolved];
+  if (!p) return null;
+  return { id: resolved, name: p.name, bpm: p.bpm, grid: cafeBossaNormalizeGrid(p.grid) };
+}
+function cafeReadMusicFromStore(raw) {
+  if (raw == null || raw === '') return '';
+  let data = raw;
+  if (typeof raw === 'string') {
+    try { data = JSON.parse(raw); } catch (e) { return ''; }
+  }
+  if (!data || typeof data !== 'object' || data.v !== 1) return '';
+  return typeof data.music === 'string' ? data.music : '';
+}
+function cafeWriteMusicToStore(raw, musicId) {
+  let data = {};
+  if (raw != null && raw !== '') {
+    if (typeof raw === 'string') {
+      try { data = JSON.parse(raw); } catch (e) { data = {}; }
+    } else if (typeof raw === 'object') data = raw;
+  }
+  if (!data || typeof data !== 'object') data = {};
+  // Keep every existing field and add optional music without dropping old keys.
+  const next = Object.assign({}, data, { v: 1, music: String(musicId || 'off') });
+  return JSON.stringify(next);
+}
+// ----- END CAFE_RADIO -----
+
 (function () {
   const BB = window.BB;
   const stage = document.getElementById('stage');
@@ -830,6 +1074,12 @@
   let padPrev = new Array(17).fill(0);
   let padRepeat = 0, padDir = 0;
   let audio = null;
+  let cafeMusicId = CAFE_MUSIC_DEFAULT;
+  let cafeMusicNodes = [], cafeMusicTimer = null, cafeMusicGen = 0;
+  let cafeMusicState = { kind: 'off', bpm: 0, playing: false, saveId: '' };
+  let cafeNoiseBuf = null;
+  let radioOpen = false;
+
 
   function toast(msg){
     if (!msg) return;
@@ -842,13 +1092,259 @@
     try { return BB.parseStore(localStorage.getItem(BB.STORAGE_KEY)); } catch (e){ return BB.emptyStore(); }
   }
   function writeStore(){
-    try { localStorage.setItem(BB.STORAGE_KEY, BB.serializeStore(BB.snapshotSave(state))); } catch (e){}
+    try {
+      const snap = BB.snapshotSave(state);
+      localStorage.setItem(BB.STORAGE_KEY, cafeWriteMusicToStore(JSON.stringify(snap), cafeMusicId));
+    } catch (e){}
+  }
+  function loadCafeMusic(){
+    let raw = '';
+    try { raw = localStorage.getItem(BB.STORAGE_KEY) || ''; } catch (e){}
+    const saved = cafeReadMusicFromStore(raw);
+    cafeMusicId = cafeResolveMusic(saved || CAFE_MUSIC_DEFAULT, cafeReadBossaSaves());
   }
   function loadStore(){
     state = BB.applySave(state, readStore());
+    loadCafeMusic();
   }
 
+  function stopCafeMusic(){
+    cafeMusicGen++;
+    clearTimeout(cafeMusicTimer); cafeMusicTimer = null;
+    cafeMusicNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+    cafeMusicNodes = [];
+    cafeMusicState = { kind: 'off', bpm: 0, playing: false, saveId: '' };
+  }
+  function startCafeLoop(save){
+    const ac = ensureAudio();
+    if (!ac || !save) return;
+    if (!cafeNoiseBuf || cafeNoiseBuf.sampleRate !== ac.sampleRate) {
+      cafeNoiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.2), ac.sampleRate);
+      const d = cafeNoiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const master = ac.createGain();
+    master.gain.value = 0.2;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3;
+    master.connect(comp); comp.connect(ac.destination);
+    const delay = ac.createDelay(0.5);
+    delay.delayTime.value = 0.22;
+    const fb = ac.createGain(); fb.gain.value = 0.22;
+    const wet = ac.createGain(); wet.gain.value = 0.18;
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+    const keep = (node) => { cafeMusicNodes.push(node); return node; };
+    const playKick = (t0) => {
+      const o = keep(ac.createOscillator()), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(150, t0);
+      o.frequency.exponentialRampToValueAtTime(42, t0 + 0.12);
+      g.gain.setValueAtTime(0.9, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + 0.3);
+    };
+    const playShaker = (t0) => {
+      const src = keep(ac.createBufferSource());
+      src.buffer = cafeNoiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 6200; bp.Q.value = 0.85;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.28, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t0); src.stop(t0 + 0.1);
+    };
+    const playPitched = (t0, freqs, kind) => {
+      freqs.forEach((freq, i) => {
+        const o1 = keep(ac.createOscillator()), o2 = keep(ac.createOscillator());
+        const f = ac.createBiquadFilter(), g = ac.createGain();
+        let dur = 0.6, peak = 0.22;
+        if (kind === 'guitar') {
+          o1.type = 'triangle'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 1.004;
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(1900, t0);
+          f.frequency.exponentialRampToValueAtTime(520, t0 + 0.45);
+          peak = 0.18; dur = 0.75;
+        } else if (kind === 'piano') {
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'lowpass'; f.frequency.value = 2400;
+          peak = 0.24; dur = 1.05;
+        } else if (kind === 'marimba') {
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 3.05;
+          f.type = 'lowpass'; f.frequency.value = 3200;
+          peak = 0.26; dur = 0.55;
+        } else if (kind === 'kalimba') {
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 4.02;
+          f.type = 'lowpass'; f.frequency.value = 4200;
+          peak = 0.2; dur = 0.7;
+        } else if (kind === 'bass') {
+          o1.type = 'sine'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'lowpass';
+          f.frequency.setValueAtTime(520, t0);
+          f.frequency.exponentialRampToValueAtTime(180, t0 + 0.4);
+          peak = 0.34; dur = 0.55;
+        } else if (kind === 'steel') {
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2.99;
+          f.type = 'lowpass'; f.frequency.value = 3800;
+          peak = 0.22; dur = 0.68;
+        } else if (kind === 'flute') {
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          const lfo = keep(ac.createOscillator()), lfoG = ac.createGain();
+          lfo.frequency.value = 5; lfoG.gain.value = freq * 0.012;
+          lfo.connect(lfoG); lfoG.connect(o1.frequency);
+          lfo.start(t0); lfo.stop(t0 + 1);
+          f.type = 'lowpass'; f.frequency.value = 2200;
+          peak = 0.16; dur = 0.9;
+        } else {
+          o1.type = 'sine'; o2.type = 'triangle';
+          o1.frequency.value = freq; o2.frequency.value = freq * 2;
+          f.type = 'highpass'; f.frequency.value = 400;
+          peak = 0.14; dur = 0.9;
+        }
+        if (kind === 'flute') {
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(peak / (i + 1), t0 + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        } else {
+          g.gain.setValueAtTime(peak / (i + 1), t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        }
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+        if (kind === 'sparkle' || kind === 'flute' || kind === 'kalimba') g.connect(delay);
+        o1.start(t0); o2.start(t0); o1.stop(t0 + dur + 0.02); o2.stop(t0 + dur + 0.02);
+      });
+    };
+    const voice = (trackId, step, time) => {
+      if (trackId === 'drums') playKick(time);
+      else if (trackId === 'shaker') playShaker(time);
+      else playPitched(time, cafeBossaFreqsFor(trackId, step), trackId);
+    };
+    const gen = cafeMusicGen;
+    let playhead = 0;
+    let nextNoteTime = ac.currentTime + 0.06;
+    const stepDur = cafeBossaStepDuration(save.bpm);
+    const scheduler = () => {
+      if (gen !== cafeMusicGen) return;
+      const ahead = 0.12;
+      while (nextNoteTime < ac.currentTime + ahead) {
+        BOSSA_TRACKS.forEach((tr, ti) => {
+          if (save.grid[ti] && save.grid[ti][playhead]) voice(tr.id, playhead, nextNoteTime);
+        });
+        nextNoteTime += stepDur;
+        playhead = (playhead + 1) % BOSSA_STEPS;
+      }
+      cafeMusicTimer = setTimeout(scheduler, 25);
+    };
+    cafeMusicState = { kind: cafeIsBossaMusicId(save.id) ? 'mybossa' : save.id, bpm: save.bpm, playing: true, saveId: save.id };
+    scheduler();
+  }
+  function startCafeMusic(){
+    stopCafeMusic();
+    if (state.muted) return;
+    const saves = cafeReadBossaSaves();
+    const id = cafeResolveMusic(cafeMusicId, saves);
+    if (id !== cafeMusicId){ cafeMusicId = id; writeStore(); }
+    if (!id || id === 'off') return;
+    const loop = cafeLoopFor(id, saves);
+    if (!loop) return;
+    startCafeLoop(loop);
+  }
+  function syncCafeMusic(){
+    const saves = cafeReadBossaSaves();
+    const id = cafeResolveMusic(cafeMusicId, saves);
+    if (id !== cafeMusicId){ cafeMusicId = id; writeStore(); buildRadioTray(); }
+    if (state.muted || !id || id === 'off'){
+      if (cafeMusicState.playing) stopCafeMusic();
+      return;
+    }
+    if (cafeMusicState.playing && cafeMusicState.saveId === id) return;
+    startCafeMusic();
+  }
+  function placeRadioTray(){
+    const trayEl = document.getElementById('cafeRadioTray');
+    const header = document.querySelector('header');
+    const top = header ? Math.round(header.getBoundingClientRect().bottom + 6) : 56;
+    trayEl.style.top = top + 'px';
+  }
+  function closeRadioTray(){
+    radioOpen = false;
+    document.getElementById('cafeRadioTray').classList.remove('open');
+    document.getElementById('cafeRadioScrim').classList.remove('open');
+    document.getElementById('radioBtn').classList.remove('active');
+    document.getElementById('radioBtn').setAttribute('aria-expanded', 'false');
+    refreshNav();
+  }
+  function openRadioTray(){
+    radioOpen = true;
+    buildRadioTray();
+    placeRadioTray();
+    document.getElementById('cafeRadioTray').classList.add('open');
+    document.getElementById('cafeRadioScrim').classList.add('open');
+    document.getElementById('radioBtn').classList.add('active');
+    document.getElementById('radioBtn').setAttribute('aria-expanded', 'true');
+    refreshNav();
+  }
+  function toggleRadioTray(){
+    if (radioOpen) closeRadioTray(); else openRadioTray();
+  }
+  function pickCafeMusic(id){
+    const saves = cafeReadBossaSaves();
+    cafeMusicId = cafeResolveMusic(id, saves);
+    writeStore();
+    buildRadioTray();
+    startCafeMusic();
+    closeRadioTray();
+    const loop = cafeLoopFor(cafeMusicId, saves);
+    toast(cafeMusicId === 'off' ? 'Radio off.' : ('Now playing: ' + ((loop && loop.name) || 'Cafe Radio')));
+  }
+  function buildRadioTray(){
+    const box = document.getElementById('cafeRadioTray');
+    box.innerHTML = '';
+    const saves = cafeReadBossaSaves();
+    const cur = cafeResolveMusic(cafeMusicId, saves);
+    if (cur !== cafeMusicId){ cafeMusicId = cur; writeStore(); syncCafeMusic(); }
+    for (const tr of CAFE_TRACKS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = tr.id === cur ? 'active' : '';
+      b.dataset.track = tr.id;
+      b.setAttribute('data-nav', '');
+      b.appendChild(document.createTextNode(tr.emoji + ' ' + tr.name));
+      b.addEventListener('click', () => pickCafeMusic(tr.id));
+      box.appendChild(b);
+    }
+    for (const s of saves) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = s.id === cur ? 'active' : '';
+      b.dataset.track = s.id;
+      b.dataset.bossa = '1';
+      b.setAttribute('data-nav', '');
+      b.appendChild(document.createTextNode('🎵 ' + cafeBossaLabel(s, 'My Bossa Beat')));
+      b.addEventListener('click', () => pickCafeMusic(s.id));
+      box.appendChild(b);
+    }
+    if (!saves.length) {
+      const a = document.createElement('a');
+      a.className = 'tool';
+      a.id = 'cafeMakeBossa';
+      a.href = '../bossa-beat-box/';
+      a.dataset.bossaLink = '1';
+      a.setAttribute('data-nav', '');
+      a.appendChild(document.createTextNode('🎵 Make a Bossa Beat'));
+      box.appendChild(a);
+    }
+  }
   function ensureAudio(){
+
     if (state.muted) return null;
     try {
       if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -913,6 +1409,9 @@
     document.getElementById('rushBtn').classList.toggle('active', state.mode === 'rush');
     document.getElementById('muteBtn').textContent = state.muted ? '🔇 Muted' : '🔊 Sound';
     document.getElementById('shakeBtn').disabled = !BB.canShake(state);
+    const radio = document.getElementById('radioBtn');
+    if (radio) radio.setAttribute('aria-expanded', radioOpen ? 'true' : 'false');
+    syncCafeMusic();
   }
 
   function setState(next, persist, sound){
@@ -1049,6 +1548,11 @@
   document.getElementById('muteBtn').addEventListener('click', () => {
     setState(BB.toggleMute(state), true);
   });
+  document.getElementById('radioBtn').addEventListener('click', () => {
+    try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e){}
+    toggleRadioTray();
+  });
+  document.getElementById('cafeRadioScrim').addEventListener('click', closeRadioTray);
   document.getElementById('shakeBtn').addEventListener('click', () => {
     const next = BB.shake(state);
     setState(next, false, next.shaken ? 'shake' : 'miss');
@@ -1071,6 +1575,7 @@
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp'){ ev.preventDefault(); moveNav(-1); }
     else if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); activateNav(); }
     else if (ev.key === 'm' || ev.key === 'M'){ ev.preventDefault(); document.getElementById('muteBtn').click(); }
+    else if (ev.key === 'Escape'){ if (radioOpen){ ev.preventDefault(); closeRadioTray(); } }
   });
 
   function readPad(now){
@@ -1114,12 +1619,14 @@
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener('resize', fitStage);
+  window.addEventListener('resize', () => { fitStage(); if (radioOpen) placeRadioTray(); });
+  window.addEventListener('pointerdown', () => { if (!state.muted) syncCafeMusic(); }, { once: true });
   loadStore();
   if (!state.customer) state = BB.nextCustomer(state);
   buildTray();
   buildShop();
   buildTray();
+  buildRadioTray();
   syncChrome();
   fitStage();
   refreshNav();
@@ -1137,8 +1644,12 @@
     unlock(id){ const before = state.unlocked.slice(); const next = BB.unlockDecor(state, id); setState(next, next.unlocked.length > before.length, 'unlock'); },
     toggleMute(){ setState(BB.toggleMute(state), true); },
     save: writeStore,
-    load(){ loadStore(); syncChrome(); if (tab === 'decor') buildShop(); else buildTray(); draw(); return BB.snapshotSave(state); },
-    setTab(id){ tab = id; if (tab === 'decor') buildShop(); else buildTray(); }
+    load(){ loadStore(); syncChrome(); if (tab === 'decor') buildShop(); else buildTray(); buildRadioTray(); draw(); return BB.snapshotSave(state); },
+    setTab(id){ tab = id; if (tab === 'decor') buildShop(); else buildTray(); },
+    getCafeMusic(){ return { id: cafeMusicId, state: Object.assign({}, cafeMusicState), muted: !!state.muted, timer: !!cafeMusicTimer, nodes: cafeMusicNodes.length, radioOpen: radioOpen }; },
+    setCafeMusic(id){ pickCafeMusic(id); return window.BBApp.getCafeMusic(); },
+    openRadio(){ openRadioTray(); },
+    closeRadio(){ closeRadioTray(); }
   };
 })();
 </script>
