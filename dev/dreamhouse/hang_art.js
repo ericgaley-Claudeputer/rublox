@@ -1,7 +1,7 @@
-/* GB-26: Hang Pixel Art, Sticker Studio scenes, Swirl Paint, and sample art
-   in Dream House frames and Brightwhistle Museum. Reads optional saves
-   pixelArtMakerV1 and stickerStudioV1 (never required). Old swirl-only
-   hung-art refs without a kind field still resolve as Swirl Paint. */
+/* GB-26/GB-30: Hang Pixel Art, Sticker Studio scenes, Comic Strips, Swirl Paint,
+   and sample art in Dream House frames and Brightwhistle Museum. Reads optional
+   saves pixelArtMakerV1, stickerStudioV1, and comicMakerV1 (never required).
+   Old swirl-only hung-art refs without a kind field still resolve as Swirl Paint. */
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -9,12 +9,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   const PIXEL_KEY = 'pixelArtMakerV1';
   const STICKER_KEY = 'stickerStudioV1';
+  const COMIC_KEY = 'comicMakerV1';
   const PIXEL_SIZES = [16, 24, 32];
   const PIXEL_SCALE = 8;
   const TABS = [
     {id:'swirl',   name:'Swirl Paint',    emoji:'🌀'},
     {id:'pixel',   name:'Pixel Art',      emoji:'🟦'},
     {id:'sticker', name:'Sticker Studio', emoji:'🎀'},
+    {id:'comic',   name:'Comic Strips',   emoji:'📚'},
     {id:'sample',  name:'Sample Art',     emoji:'🖼️'}
   ];
   const STICKER_BG = {
@@ -195,6 +197,141 @@
     }));
   }
 
+  const COMIC_LAYOUTS = [
+    { id: '2', count: 2, cols: 2, rows: 1 },
+    { id: '3', count: 3, cols: 3, rows: 1 },
+    { id: '4', count: 4, cols: 2, rows: 2 },
+    { id: '6', count: 6, cols: 2, rows: 3 }
+  ];
+  const COMIC_PAGE = { '2': [1000, 560], '3': [1100, 500], '4': [900, 920], '6': [800, 1140] };
+  function comicLayout(id){ return COMIC_LAYOUTS.find(l => l.id === String(id)) || COMIC_LAYOUTS[1]; }
+  function comicValid(c){
+    if (!c || !comicLayout(c.layout) || !Array.isArray(c.panels)) return false;
+    if (c.panels.length !== comicLayout(c.layout).count) return false;
+    return c.panels.every(p => p && typeof p.bg === 'string' && Array.isArray(p.strokes) && Array.isArray(p.stickers) && Array.isArray(p.bubbles));
+  }
+  function comicParseStore(raw){
+    const o = parseJson(raw) || {};
+    if (o.v !== 1 || !Array.isArray(o.comics)) return {v:1, comics:[]};
+    return {v:1, comics: o.comics.filter(comicValid)};
+  }
+  function comicPageSize(id){
+    const p = COMIC_PAGE[String(id)] || COMIC_PAGE['3'];
+    return {w:p[0], h:p[1], titleH:88};
+  }
+  function comicPanelRects(id, W, H, titleH){
+    const lay = comicLayout(id), gap = 12;
+    const pw = (W - gap * (lay.cols + 1)) / lay.cols;
+    const ph = ((H - titleH) - gap * (lay.rows + 1)) / lay.rows;
+    const rects = [];
+    for (let r = 0; r < lay.rows; r++) for (let c = 0; c < lay.cols; c++){
+      rects.push({x: gap + c * (pw + gap), y: titleH + gap + r * (ph + gap), w: pw, h: ph});
+    }
+    return rects;
+  }
+  function comicDrawBg(g, id, w, h){
+    if (id === 'sky'){
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#7ad7ff'); gr.addColorStop(1, '#d6f0ff');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#ffd60a'; g.beginPath(); g.arc(w * 0.82, h * 0.2, Math.min(w, h) * 0.12, 0, 7); g.fill();
+      return;
+    }
+    if (id === 'meadow'){
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#9be7ff'); gr.addColorStop(0.55, '#b8f0a8'); gr.addColorStop(1, '#5fd068');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      return;
+    }
+    if (id === 'bedroom'){ g.fillStyle = '#ffd3e8'; g.fillRect(0, 0, w, h); g.fillStyle = '#7cc6ff'; g.fillRect(w * 0.12, h * 0.12, w * 0.32, h * 0.32); return; }
+    if (id === 'space'){ g.fillStyle = '#1a1230'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffe566'; for (let i = 0; i < 12; i++){ g.beginPath(); g.arc((i * 47) % w, (i * 73) % h, 1.6, 0, 7); g.fill(); } return; }
+    if (id === 'sunset'){ const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffb347'); gr.addColorStop(1, '#ff6fb5'); g.fillStyle = gr; g.fillRect(0, 0, w, h); return; }
+    if (id === 'halftone'){ g.fillStyle = '#fff6c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd6ea'; for (let y = 6; y < h; y += 14) for (let x = 6; x < w; x += 14){ g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } return; }
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  }
+  function comicDrawPageLite(g, comic, W, H){
+    const titleH = comicPageSize(comic.layout).titleH;
+    const rects = comicPanelRects(comic.layout, W, H, titleH);
+    g.fillStyle = '#f4efe4'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#111'; g.fillRect(12, 8, W - 24, titleH - 12);
+    g.fillStyle = '#ffd60a'; g.fillRect(16, 12, W - 32, titleH - 20);
+    g.fillStyle = '#111';
+    g.font = 'bold ' + Math.max(16, (titleH - 20) * 0.45) + 'px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(comic.title || 'My Comic').slice(0, 40), W / 2, 8 + (titleH - 12) / 2);
+    (comic.panels || []).forEach((panel, i) => {
+      const r = rects[i]; if (!r) return;
+      g.save();
+      g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip();
+      g.translate(r.x, r.y);
+      comicDrawBg(g, panel.bg || 'white', r.w, r.h);
+      g.translate(-r.x, -r.y);
+      (panel.strokes || []).forEach(s => {
+        const pts = s.points || []; if (!pts.length || s.eraser) return;
+        g.strokeStyle = s.color || '#000';
+        g.lineWidth = Math.max(1.2, (s.size || 6) * r.w / 180);
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath();
+        pts.forEach((pt, n) => { const x = r.x + pt.x * r.w, y = r.y + pt.y * r.h; n ? g.lineTo(x, y) : g.moveTo(x, y); });
+        g.stroke();
+      });
+      (panel.stickers || []).forEach(st => {
+        const x = r.x + (st.x || 0) * r.w, y = r.y + (st.y || 0) * r.h;
+        const sz = (st.s || 0.28) * Math.min(r.w, r.h);
+        g.fillStyle = ({girl:'#ff6fb5', cat:'#ff9f1c', bunny:'#ffe8f0', dog:'#e0a45a', sparkles:'#ffd60a', pow:'#ff4d5e', yay:'#70e000', whoa:'#4361ee', zap:'#ffd60a', smile:'#ff8fab'}[st.id] || '#4d96ff');
+        g.beginPath(); g.arc(x, y, Math.max(6, sz * 0.4), 0, Math.PI * 2); g.fill();
+      });
+      (panel.bubbles || []).forEach(b => {
+        const cx = r.x + b.x * r.w, cy = r.y + b.y * r.h;
+        const bw = (b.w || 0.4) * r.w, bh = (b.h || 0.24) * r.h;
+        g.fillStyle = b.type === 'caption' ? '#ffe566' : '#fff';
+        g.strokeStyle = '#222'; g.lineWidth = 2;
+        if (b.type === 'caption'){ g.fillRect(cx - bw / 2, cy - bh / 2, bw, bh); g.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); }
+        else { g.beginPath(); g.ellipse(cx, cy, bw / 2, bh / 2, 0, 0, 7); g.fill(); g.stroke(); }
+        g.fillStyle = '#111'; g.font = 'bold ' + Math.max(8, bh * 0.32) + 'px sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(String(b.text || '').slice(0, 24), cx, cy);
+      });
+      g.restore();
+      g.lineWidth = 3; g.strokeStyle = '#111'; g.strokeRect(r.x, r.y, r.w, r.h);
+    });
+  }
+  function comicThumb(comic){
+    if (!comicValid(comic)) return '';
+    if (root && root.COMIC && typeof root.COMIC.comicDrawPage === 'function'){
+      try {
+        const sz = (root.COMIC.comicPageSize && root.COMIC.comicPageSize(comic.layout)) || comicPageSize(comic.layout);
+        const scale = 320 / sz.w;
+        const canvas = makeCanvas(320, Math.max(80, Math.round(sz.h * scale)));
+        if (canvas){
+          const g = canvas.getContext('2d');
+          g.scale(scale, scale);
+          root.COMIC.comicDrawPage(g, comic, sz.w, sz.h, {});
+          return canvas.toDataURL('image/jpeg', 0.82);
+        }
+      } catch (e){}
+    }
+    const sz = comicPageSize(comic.layout);
+    const scale = 320 / sz.w;
+    const canvas = makeCanvas(320, Math.max(80, Math.round(sz.h * scale)));
+    if (!canvas || !canvas.getContext) return '';
+    const g = canvas.getContext('2d');
+    g.scale(scale, scale);
+    comicDrawPageLite(g, comic, sz.w, sz.h);
+    try { return canvas.toDataURL('image/jpeg', 0.82); } catch (e){ return ''; }
+  }
+  function listComics(raw){
+    const store = comicParseStore(raw != null ? raw : lsGet(COMIC_KEY));
+    return store.comics.map(c => ({
+      id: String(c.id || ''),
+      name: String(c.title || 'My Comic').slice(0, 80) || 'My Comic',
+      layout: c.layout,
+      when: c.when || 0,
+      thumb: comicThumb(c),
+      kind: 'comic'
+    })).filter(c => c.id);
+  }
+
   function samples(){
     const api = root && root.DH_SWIRL_ART;
     const list = (api && api.SWIRL_SAMPLES) || [];
@@ -223,7 +360,7 @@
   function artRef(kind, rec, extra){
     if (!rec || rec.id == null) return null;
     const k = kind || rec.kind || 'swirl';
-    const name = String(rec.name || (k === 'pixel' ? 'My Pixel Art' : k === 'sticker' ? 'My Sticker Scene' : k === 'sample' ? 'Sample painting' : 'My Swirl Art')).slice(0, 80);
+    const name = String(rec.name || (k === 'pixel' ? 'My Pixel Art' : k === 'sticker' ? 'My Sticker Scene' : k === 'comic' ? 'My Comic' : k === 'sample' ? 'Sample painting' : 'My Swirl Art')).slice(0, 80);
     const sid = k === 'sample' ? String(rec.id) : (k === 'swirl' ? String(rec.id) : (k + ':' + rec.id));
     const ref = {sid, name, kind: k === 'sample' ? 'sample' : k};
     if (k === 'sample') ref.sample = true;
@@ -238,11 +375,12 @@
 
   function kindOf(ref){
     if (!ref || typeof ref !== 'object') return '';
-    if (ref.kind === 'pixel' || ref.kind === 'sticker' || ref.kind === 'sample' || ref.kind === 'swirl') return ref.kind;
+    if (ref.kind === 'pixel' || ref.kind === 'sticker' || ref.kind === 'comic' || ref.kind === 'sample' || ref.kind === 'swirl') return ref.kind;
     if (ref.sample) return 'sample';
     const sid = String(ref.sid || '');
     if (sid.indexOf('pixel:') === 0) return 'pixel';
     if (sid.indexOf('sticker:') === 0) return 'sticker';
+    if (sid.indexOf('comic:') === 0) return 'comic';
     if (sid.indexOf('sample-') === 0) return 'sample';
     return 'swirl';
   }
@@ -269,6 +407,13 @@
       if (hit && hit.thumb) return Promise.resolve(hit.thumb);
       return Promise.resolve(ref.thumb || '');
     }
+    if (kind === 'comic'){
+      if (ref.thumb && ref.thumb.indexOf('data:image') === 0) return Promise.resolve(ref.thumb);
+      const comics = listComics();
+      const hit = comics.find(c => c.id === rawId(ref) || ('comic:' + c.id) === String(ref.sid));
+      if (hit && hit.thumb) return Promise.resolve(hit.thumb);
+      return Promise.resolve(ref.thumb || '');
+    }
     const swirl = root && root.DH_SWIRL_ART;
     if (swirl && swirl.resolveArtSrc) return swirl.resolveArtSrc(ref);
     return Promise.resolve(ref.thumb || '');
@@ -282,7 +427,7 @@
     const sampleAttr = kind === 'sample' ? (' data-' + ns + 'sample="' + escapeAttr(id) + '"') : '';
     const artAttr = kind === 'swirl' ? (' data-' + ns + 'art="' + escapeAttr(id) + '"') : '';
     return '<button type="button" class="dhsitem dhartcard" data-hangkind="' + kind + '" data-hangid="' + escapeAttr(id) + '"' + sampleAttr + artAttr + ' data-gp>'
-      + (src && String(src).indexOf('data:image') === 0 ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">' + (rec.emoji || (kind === 'pixel' ? '🟦' : kind === 'sticker' ? '🎀' : '🎨')) + '</span>')
+      + (src && String(src).indexOf('data:image') === 0 ? '<img alt="" src="' + src.replace(/"/g, '') + '">' : '<span class="dhe">' + (rec.emoji || (kind === 'pixel' ? '🟦' : kind === 'sticker' ? '🎀' : kind === 'comic' ? '📚' : '🎨')) + '</span>')
       + '<b>' + escapeAttr(rec.name || 'Art') + '</b><small>' + escapeAttr(when) + '</small></button>';
   }
 
@@ -294,23 +439,26 @@
     const swirl = opts.swirl || [];
     const pixel = opts.pixel || listPixelArts();
     const sticker = opts.sticker || listStickerScenes();
+    const comic = opts.comic || listComics();
     const sample = opts.sample || samples();
-    const groups = {swirl, pixel, sticker, sample};
+    const groups = {swirl, pixel, sticker, comic, sample};
     const emptyHint = {
       swirl: 'You have not saved a Swirl Paint drawing yet — hang a sample, or open Swirl Paint to make one!',
       pixel: 'No Pixel Art saved yet — open Pixel Art Maker, paint a scene, and it will show up here!',
       sticker: 'No Sticker Studio scenes saved yet — dress a scene and it will show up here!',
+      comic: 'No Comic Strips saved yet — open Comic Strip Maker, save a comic, and it will show up here!',
       sample: 'Sample paintings are always ready to hang.'
     };
     const openLink = {
       swirl: '<p class="dhartactions"><a class="big" id="' + (ns === 'mu' ? 'muArtOpenSwirl' : 'dhArtOpenSwirl') + '" href="swirl-paint/" data-gp>🌀 Open Swirl Paint</a></p>',
       pixel: '<p class="dhartactions"><a class="big" href="pixel-art-maker/" data-gp>🟦 Open Pixel Art Maker</a></p>',
       sticker: '<p class="dhartactions"><a class="big" href="sticker-studio/" data-gp>🎀 Open Sticker Studio</a></p>',
+      comic: '<p class="dhartactions"><a class="big" href="comic-maker/" data-gp>📚 Open Comic Strip Maker</a></p>',
       sample: ''
     };
     const tabs = TABS.map(t => '<button type="button" class="hangtab' + (t.id === tab ? ' on' : '') + '" data-hangtab="' + t.id + '" data-gp>' + t.emoji + ' ' + t.name + '</button>').join('');
     const list = groups[tab] || [];
-    const heading = tab === 'swirl' ? 'Hang Swirl Art' : tab === 'pixel' ? 'Your Pixel Art' : tab === 'sticker' ? 'Your Sticker Studio scenes' : 'Sample Art';
+    const heading = tab === 'swirl' ? 'Hang Swirl Art' : tab === 'pixel' ? 'Your Pixel Art' : tab === 'sticker' ? 'Your Sticker Studio scenes' : tab === 'comic' ? 'Your Comic Strips' : 'Sample Art';
     const cards = list.map(rec => cardHtml(ns, tab === 'sample' ? 'sample' : tab, rec)).join('');
     const empty = !list.length ? ('<p class="dhartempty">' + emptyHint[tab] + '</p>' + (openLink[tab] || '')) : '';
     box.innerHTML = '<div class="dhsbox dhartbox hangbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="' + closeId + '" type="button" data-gp>Close</button></div>'
@@ -339,6 +487,10 @@
       const rec = listStickerScenes().find(s => s.id === id);
       return artRef('sticker', rec || {id, name:'My Sticker Scene'});
     }
+    if (kind === 'comic'){
+      const rec = listComics().find(c => c.id === id);
+      return artRef('comic', rec || {id, name:'My Comic'});
+    }
     if (kind === 'swirl'){
       const api = root && root.DH_SWIRL_ART;
       // caller may pass the drawing via a lookup
@@ -354,19 +506,21 @@
     const orig = swirl.resolveArtSrc;
     swirl.resolveArtSrc = function (ref){
       const k = kindOf(ref);
-      if (k === 'pixel' || k === 'sticker') return resolveArtSrc(ref);
+      if (k === 'pixel' || k === 'sticker' || k === 'comic') return resolveArtSrc(ref);
       return orig ? orig(ref) : Promise.resolve(ref && ref.thumb || '');
     };
     swirl._hangPatched = true;
     swirl.listPixelArts = listPixelArts;
     swirl.listStickerScenes = listStickerScenes;
+    swirl.listComics = listComics;
   }
   try { install(); } catch (e){}
 
   return {
-    PIXEL_KEY, STICKER_KEY, TABS, PIXEL_SIZES,
+    PIXEL_KEY, STICKER_KEY, COMIC_KEY, TABS, PIXEL_SIZES,
     pixelParseStore, pixelValidArt, pixelThumb, pixelDrawPixels, listPixelArts,
     stickerParseStore, stickerThumb, listStickerScenes,
+    comicParseStore, comicValid, comicThumb, listComics,
     samples, artRef, kindOf, rawId, resolveArtSrc, renderPicker, refFromCard, cardHtml, install
   };
 });

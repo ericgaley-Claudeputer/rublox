@@ -82,3 +82,70 @@ test('Brightwhistle Museum hangs Pixel Art and Sticker Studio refs (and still lo
   assert.equal(hung3.ok, true);
   assert.equal(M.muGalleryArt(hung3.state, frame).sid, 'old-swirl');
 });
+
+function sampleComic(){
+  const panel = (bg, text) => ({
+    bg,
+    strokes: [{color:'#111111', size:8, eraser:false, points:[{x:0.2,y:0.4},{x:0.8,y:0.55}]}],
+    stickers: [{id:'cat', x:0.5, y:0.55, s:0.3}],
+    bubbles: [{type:'speech', x:0.5, y:0.22, w:0.5, h:0.22, text}]
+  });
+  return {
+    id: 'seed-comic-1',
+    title: 'Paws on Parade',
+    layout: '3',
+    panels: [panel('sky', 'Hi!'), panel('meadow', 'Wow!'), panel('sunset', 'Yay!')],
+    when: 1
+  };
+}
+
+test('lists Comic Strips from comicMakerV1 and hangs them for 0 coins', () => {
+  const store = {v:1, comics:[sampleComic()]};
+  const list = Hang.listComics(store);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, 'seed-comic-1');
+  assert.equal(list[0].name, 'Paws on Parade');
+  assert.equal(list[0].kind, 'comic');
+  assert.equal(Hang.comicValid(store.comics[0]), true);
+  assert.equal(Hang.comicValid({id:'x', layout:'9', panels:[]}), false);
+
+  const ref = Hang.artRef('comic', list[0]);
+  assert.equal(ref.kind, 'comic');
+  assert.equal(ref.sid, 'comic:seed-comic-1');
+  assert.equal(Hang.kindOf(ref), 'comic');
+  assert.equal(Hang.kindOf({sid:'comic:seed-comic-1'}), 'comic');
+
+  const frames = M.MU_GALLERY;
+  assert.ok(frames.length >= 2);
+  const a = frames[0].id, b = frames[1].id;
+  const pixel = Hang.artRef('pixel', {id:'seed-pixel-1', name:'Starry Face', thumb:'data:image/png;base64,AAA'});
+  const first = M.muHangArt(M.muFresh(), a, pixel);
+  assert.equal(first.ok, true);
+  assert.equal(first.coins, 0);
+  const hung = M.muHangArt(first.state, b, ref);
+  assert.equal(hung.ok, true);
+  assert.equal(hung.coins, 0);
+  const got = M.muGalleryArt(hung.state, b);
+  assert.equal(got.kind, 'comic');
+  assert.equal(got.name, 'Paws on Parade');
+  assert.equal(got.sid, 'comic:seed-comic-1');
+  // Older hung pixel ref is still there.
+  assert.equal(M.muGalleryArt(hung.state, a).kind, 'pixel');
+  assert.equal(M.muGalleryArt(hung.state, a).sid, 'pixel:seed-pixel-1');
+  // Old swirl-only refs without a kind still load.
+  const swirl = M.muArtRef({sid:'old-swirl', name:'My Swirl Art', thumb:'data:image/png;base64,CCC'});
+  assert.equal(swirl.kind, undefined);
+  const hung3 = M.muHangArt(hung.state, a, swirl);
+  assert.equal(hung3.ok, true);
+  assert.equal(M.muGalleryArt(hung3.state, a).sid, 'old-swirl');
+  assert.equal(M.muGalleryArt(hung3.state, b).kind, 'comic');
+});
+
+test('Hang Art picker includes a Comic Strips tab and an empty-state link', () => {
+  assert.ok(Hang.TABS.some(t => t.id === 'comic' && t.name === 'Comic Strips'));
+  assert.match(html, /comic-maker\//);
+  assert.match(html, /Your Comic Strips/);
+  assert.match(html, /No Comic Strips saved yet/);
+  assert.match(html, /Open Comic Strip Maker/);
+  assert.match(Hang.TABS.find(t => t.id === 'comic').emoji, /📚/);
+});
