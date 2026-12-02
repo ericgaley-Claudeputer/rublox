@@ -69,7 +69,7 @@ const overlapFn = (screen) => {
     if (el.closest && el.closest('#tessaHome')) return true;
     if (el.id === 'mpHost' || el.id === 'mpJoin') return true;
     if (el.classList && el.classList.contains('rubloxBack')) return true;
-    if (el.closest && (el.closest('#dock') || el.closest('#presets') || el.closest('#board') || el.closest('#tray') || el.closest('#tabs') || el.closest('#shop') || el.closest('#modes') || el.closest('#panel')) && el.matches('button, a')) return true;
+    if (el.closest && (el.closest('#dock') || el.closest('#presets') || el.closest('#board') || el.closest('#tray') || el.closest('#tabs') || el.closest('#shop') || el.closest('#modes') || el.closest('#panel') || el.closest('#garden') || el.closest('#tools')) && el.matches('button, a')) return true;
     if (el.id === 'cotdPop' || (el.closest && el.closest('#cotdPop'))) return true;
     if (el.closest && el.closest('#home') && el.matches('button, a')) return true;
     if (el.closest && el.closest('header') && !el.closest('header.top') && el.matches('button, a, .tool, .sw')) return true;
@@ -215,6 +215,13 @@ function fail(msg, extra) {
         const cafe = url.replace(/\/index\.html.*/, '/boba-bakery/');
         await p.goto(cafe);
         await p.waitForSelector('#stage, #dock, #tray', { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'flower-shop', setup: async () => {
+        const shop = url.replace(/\/index\.html.*/, '/flower-shop/');
+        await p.goto(shop);
+        await p.waitForSelector('#stage, #dock, #garden, #tray', { timeout: 20000 });
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
       } }
