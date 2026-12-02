@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Flower Shop</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    color: #3d2a1f;
+    background: linear-gradient(160deg, #d8f3dc 0%, #fff0c9 50%, #ffd6e8 100%);
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    background: linear-gradient(90deg, #8ac926, #ff8fab);
+    color: #fff; flex-shrink: 0; z-index: 20;
+  }
+  header h1 { margin: 0; font-size: 22px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; }
+  a.rubloxBack, header button, #dock button, #tabs button, #tray button, #shop button, #tools button, #beds button {
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; background: #fff; color: #333;
+    font: inherit; font-size: 14px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; border: none;
+    box-shadow: 0 3px 0 #0003; cursor: pointer; flex: 0 0 auto;
+  }
+  a.rubloxBack:hover, header button:hover, #dock button:hover { transform: translateY(-1px); }
+  header button.active, #tabs button.active, #tools button.active, #tray button.picked { background: #ffd60a; }
+  .navfocus {
+    outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #c77dff;
+  }
+  #tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .stats { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 14px; }
+  .stats span { background: #0003; padding: 4px 8px; border-radius: 999px; }
+  main {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr minmax(210px, 280px);
+    grid-template-rows: minmax(120px, 1fr) auto auto;
+    gap: 8px;
+    padding: 8px 10px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: 0;
+  }
+  #stageWrap {
+    grid-column: 1; grid-row: 1;
+    min-height: 0; min-width: 0;
+    background: #e8f8ee; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 4px 0 #0002; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #stage { display: block; width: 100%; height: 100%; touch-action: none; }
+  #garden {
+    grid-column: 1; grid-row: 2;
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px; align-items: stretch;
+    background: #fffef8; border-radius: 18px; padding: 6px 8px;
+    box-shadow: 0 4px 0 #0002; min-height: 0;
+  }
+  #beds { display: contents; }
+  #garden button {
+    flex-direction: column; gap: 0; padding: 2px 2px 4px;
+    min-width: 0; min-height: 72px; font-size: 10px; line-height: 1.1; text-align: center;
+  }
+  #garden button canvas { width: 100%; height: 54px; display: block; border-radius: 8px; background: #eaf8e6; }
+  #garden button.sel { background: #c9f0ff; }
+  #panel {
+    grid-column: 2; grid-row: 1 / span 3;
+    min-height: 0; display: flex; flex-direction: column; gap: 6px;
+    background: #fffef8; border-radius: 18px; padding: 8px;
+    box-shadow: 0 4px 0 #0002;
+  }
+  #ticket {
+    background: #fff3c4; border-radius: 12px; padding: 8px 10px;
+    font-weight: 800; font-size: 14px; min-height: 44px;
+    box-shadow: inset 0 0 0 2px #e8d39b;
+  }
+  #tabs, #tools {
+    display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; flex-shrink: 0;
+  }
+  #tray, #shop {
+    flex: 1; min-height: 0; overflow: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 8px; align-content: start;
+  }
+  #shop { display: none; }
+  #panel.show-shop #tray { display: none; }
+  #panel.show-shop #shop { display: grid; }
+  #tray button, #shop button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px; min-height: 78px; font-size: 11px; text-align: center; line-height: 1.15;
+    white-space: normal;
+  }
+  #tray button canvas, #shop button canvas { width: 64px; height: 44px; display: block; border-radius: 8px; background: #fff; }
+  #shop button.owned { background: #d8f3dc; }
+  #dock {
+    grid-column: 1; grid-row: 3;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: #fffef8; border-radius: 18px; padding: 8px 10px;
+    box-shadow: 0 4px 0 #0002; position: relative; z-index: 3;
+    margin-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #dock button.primary { background: #80ed99; }
+  #toast {
+    position: absolute; left: 50%; top: 12px;
+    transform: translateX(-50%); background: #333; color: #fff;
+    padding: 10px 18px; border-radius: 18px; font-size: 16px; z-index: 8;
+    display: none; pointer-events: none; max-width: min(90%, 420px); text-align: center;
+  }
+  #toast.show { display: block; }
+  @media (max-width: 800px), (max-height: 560px) {
+    header h1 { font-size: 18px; }
+    a.rubloxBack, header button, #dock button { padding: 6px 9px; font-size: 13px; }
+  }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(110px, 1fr) auto auto auto; }
+    #stageWrap { grid-column: 1; grid-row: 1; }
+    #garden { grid-column: 1; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #panel { grid-column: 1; grid-row: 3; max-height: 260px; }
+    #dock { grid-column: 1; grid-row: 4; }
+    #ticket { font-size: 11px; min-height: 0; padding: 5px 8px; }
+    #tray, #shop { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); max-height: none; gap: 6px; }
+    #tray button, #shop button { min-height: 0; padding: 3px; font-size: 10px; }
+    #tray button canvas, #shop button canvas { width: 48px; height: 32px; }
+  }
+  @media (max-width: 420px) {
+    #garden button { min-height: 64px; font-size: 9px; }
+    #garden button canvas { height: 44px; }
+    header h1 { font-size: 16px; }
+  }
+  @media (max-height: 480px) {
+    header { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+    main { grid-template-columns: 1fr minmax(180px, 40%); grid-template-rows: 1fr auto auto; }
+    #stageWrap { grid-column: 1; grid-row: 1; }
+    #garden { grid-column: 1; grid-row: 2; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    #panel { grid-column: 2; grid-row: 1 / span 3; max-height: none; }
+    #dock { grid-column: 1; grid-row: 3; }
+    #dock button { padding: 5px 8px; font-size: 12px; }
+    #garden button { min-height: 58px; }
+    #garden button canvas { height: 40px; }
+    #tray, #shop { max-height: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <a class="rubloxBack" href="../" data-nav>🏠 Tessa's Home</a>
+    <h1>🌸 Flower Shop</h1>
+    <button type="button" id="muteBtn" data-nav>🔊 Sound</button>
+    <div class="stats">
+      <span id="starStat">⭐ 0</span>
+      <span id="bouquetStat">💐 0</span>
+      <span id="basketStat">🧺 0</span>
+    </div>
+  </header>
+  <main>
+    <div id="stageWrap"><canvas id="stage" width="800" height="320"></canvas><div id="toast" role="status"></div></div>
+    <div id="garden" aria-label="Garden beds">
+      <div id="beds"></div>
+    </div>
+    <div id="panel">
+      <div id="ticket">Grow flowers!</div>
+      <div id="tabs">
+        <button type="button" data-tab="seeds" class="active" data-nav>Seeds</button>
+        <button type="button" data-tab="bouquet" data-nav>Bouquet</button>
+        <button type="button" data-tab="decor" data-nav>Decor</button>
+      </div>
+      <div id="tray"></div>
+      <div id="shop"></div>
+    </div>
+    <div id="dock">
+      <div id="tools">
+        <button type="button" id="plantBtn" data-nav class="active">Plant</button>
+        <button type="button" id="waterBtn" data-nav>Water</button>
+        <button type="button" id="harvestBtn" data-nav>Harvest</button>
+      </div>
+      <button type="button" id="serveBtn" class="primary" data-nav>Serve</button>
+      <button type="button" id="nextBtn" data-nav>Next pal</button>
+      <button type="button" id="clearBtn" data-nav>Clear</button>
+    </div>
+  </main>
+<script>
+/* Flower Shop — original garden & bouquet logic (also inlined in index.html). */
+(function (root) {
+  const STORAGE_KEY = 'flowerShopV1';
+  const BED_COUNT = 8;
+  const STAGES = ['empty', 'seed', 'sprout', 'bud', 'bloom'];
+  const STARS_PER_BOUQUET = 2;
+
+  const FLOWERS = [
+    { id: 'sunbeam', name: 'Sunbeam Daisy', color: '#ffd60a', leaf: '#7dcf6b' },
+    { id: 'berry', name: 'Berry Tulip', color: '#ff6b9d', leaf: '#2ec27e' },
+    { id: 'starlight', name: 'Starlight Lily', color: '#c77dff', leaf: '#5fd068' },
+    { id: 'cloud', name: 'Cloud Hydrangea', color: '#7ad7ff', leaf: '#49b85a' },
+    { id: 'cotton', name: 'Cotton Rose', color: '#ffc2d1', leaf: '#8ac926' },
+    { id: 'moonbell', name: 'Moonbell Lavender', color: '#9b7ebd', leaf: '#6bcb77' }
+  ];
+  const WRAPS = [
+    { id: 'blush', name: 'Blush Wrap', color: '#ffc2d1' },
+    { id: 'sunshine', name: 'Sunshine Wrap', color: '#ffe066' },
+    { id: 'mint', name: 'Mint Wrap', color: '#b7efc5' },
+    { id: 'sky', name: 'Sky Wrap', color: '#bde0fe' },
+    { id: 'lilac', name: 'Lilac Wrap', color: '#e0b1cb' }
+  ];
+  const CHARMS = [
+    { id: 'ribbon', name: 'Ribbon Charm' },
+    { id: 'butterfly', name: 'Butterfly Charm' }
+  ];
+  const CUSTOMERS = [
+    { id: 'pip', name: 'Pip', kind: 'chick', color: '#ffd93d' },
+    { id: 'mochi', name: 'Mochi', kind: 'hamster', color: '#ffc2d1' },
+    { id: 'boba', name: 'Boba', kind: 'bear', color: '#c0894f' },
+    { id: 'sunny', name: 'Sunny', kind: 'fox', color: '#ff9f1c' },
+    { id: 'zuzu', name: 'Zuzu', kind: 'otter', color: '#7ec8e3' },
+    { id: 'coco', name: 'Coco', kind: 'bird', color: '#2ec4b6' },
+    { id: 'pudding', name: 'Pudding', kind: 'cat', color: '#ffc2a8' },
+    { id: 'cloudhop', name: 'Cloudhop', kind: 'bunny', color: '#f4f1de' }
+  ];
+  const DECOR = [
+    { id: 'lights', name: 'Fairy Lights', cost: 2, blurb: 'Twinkly greenhouse lights!' },
+    { id: 'ferns', name: 'Hanging Ferns', cost: 4, blurb: 'Leafy hanging baskets.' },
+    { id: 'windmill', name: 'Wooden Windmill', cost: 5, blurb: 'A tiny garden windmill.' },
+    { id: 'fountain', name: 'Butterfly Fountain', cost: 6, blurb: 'A sparkly water fountain.' },
+    { id: 'awning', name: 'Pastel Awning', cost: 8, blurb: 'A cozy shop awning.' }
+  ];
+
+  function byId(list, id){ return (list || []).find(x => x.id === id) || null; }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function flowerName(id){ const f = byId(FLOWERS, id); return f ? f.name : 'flower'; }
+  function stageIndex(s){ const i = STAGES.indexOf(s); return i < 0 ? 0 : i; }
+
+  function emptyBasket(){
+    const b = {};
+    FLOWERS.forEach(f => { b[f.id] = 0; });
+    return b;
+  }
+  function emptyBeds(){
+    return Array.from({ length: BED_COUNT }, (_, i) => ({ id: i, flower: null, stage: 'empty' }));
+  }
+  function emptyDraft(){
+    return { flowers: [], wrap: null, charm: null };
+  }
+  function emptyState(){
+    return {
+      stars: 0,
+      starsEarned: 0,
+      bouquetsServed: 0,
+      beds: emptyBeds(),
+      basket: emptyBasket(),
+      unlocked: [],
+      muted: false,
+      selectedBed: 0,
+      tool: 'plant',
+      seed: 'sunbeam',
+      customer: null,
+      draft: emptyDraft(),
+      lastResult: null,
+      message: 'Grow flowers!',
+      seedRng: 1,
+      seq: 0
+    };
+  }
+  function emptyStore(){
+    return { v: 1, stars: 0, starsEarned: 0, bouquetsServed: 0, beds: emptyBeds(), basket: emptyBasket(), unlocked: [], muted: false };
+  }
+
+  function uniqueDecor(list){
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(id => {
+      if (byId(DECOR, id) && out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+  function normalizeBeds(raw){
+    const beds = emptyBeds();
+    const src = Array.isArray(raw) ? raw : [];
+    beds.forEach((b, i) => {
+      const s = src[i] || {};
+      const flower = byId(FLOWERS, s.flower) ? s.flower : null;
+      let stage = STAGES.indexOf(s.stage) >= 0 ? s.stage : 'empty';
+      if (!flower) stage = 'empty';
+      if (flower && stage === 'empty') stage = 'seed';
+      b.flower = flower;
+      b.stage = stage;
+    });
+    return beds;
+  }
+  function normalizeBasket(raw){
+    const b = emptyBasket();
+    if (!raw || typeof raw !== 'object') return b;
+    FLOWERS.forEach(f => {
+      const n = +raw[f.id];
+      b[f.id] = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    });
+    return b;
+  }
+  function basketTotal(basket){
+    return FLOWERS.reduce((n, f) => n + (basket && basket[f.id] || 0), 0);
+  }
+
+  function snapshotSave(state){
+    const s = state || emptyState();
+    return {
+      v: 1,
+      stars: Math.max(0, +s.stars || 0),
+      starsEarned: Math.max(0, +s.starsEarned || 0),
+      bouquetsServed: Math.max(0, +s.bouquetsServed || 0),
+      beds: normalizeBeds(s.beds),
+      basket: normalizeBasket(s.basket),
+      unlocked: uniqueDecor(s.unlocked),
+      muted: !!s.muted
+    };
+  }
+  function parseStore(raw){
+    if (raw == null || raw === '') return emptyStore();
+    let data = raw;
+    if (typeof raw === 'string'){
+      try { data = JSON.parse(raw); } catch (e){ return emptyStore(); }
+    }
+    if (!data || typeof data !== 'object' || data.v !== 1) return emptyStore();
+    return {
+      v: 1,
+      stars: Math.max(0, +data.stars || 0),
+      starsEarned: Math.max(0, +data.starsEarned || +data.stars || 0),
+      bouquetsServed: Math.max(0, +data.bouquetsServed || 0),
+      beds: normalizeBeds(data.beds),
+      basket: normalizeBasket(data.basket),
+      unlocked: uniqueDecor(data.unlocked),
+      muted: !!data.muted
+    };
+  }
+  function serializeStore(store){ return JSON.stringify(parseStore(store)); }
+  function applySave(state, raw){
+    const next = clone(state || emptyState());
+    const st = parseStore(raw);
+    next.stars = st.stars;
+    next.starsEarned = st.starsEarned;
+    next.bouquetsServed = st.bouquetsServed;
+    next.beds = st.beds;
+    next.basket = st.basket;
+    next.unlocked = st.unlocked.slice();
+    next.muted = st.muted;
+    return next;
+  }
+  function statsFromStore(raw){
+    const st = parseStore(raw);
+    return { bouquets: st.bouquetsServed, stars: st.starsEarned };
+  }
+
+  function rng(state){
+    let x = (state.seedRng = (Math.imul((state.seedRng || 1), 1664525) + 1013904223) | 0);
+    return ((x >>> 0) % 10000) / 10000;
+  }
+  function pickFrom(list, state){
+    return list[Math.floor(rng(state) * list.length) % list.length];
+  }
+
+  function normalizeOrder(order){
+    if (!order || typeof order !== 'object') return null;
+    const flowers = (Array.isArray(order.flowers) ? order.flowers : []).map(id => byId(FLOWERS, id) ? id : null).filter(Boolean);
+    if (flowers.length !== 3) return null;
+    if (!byId(WRAPS, order.wrap) || !byId(CHARMS, order.charm)) return null;
+    return { flowers: flowers.slice(0, 3), wrap: order.wrap, charm: order.charm };
+  }
+  function countsOf(list){
+    const c = {};
+    (list || []).forEach(id => { c[id] = (c[id] || 0) + 1; });
+    return c;
+  }
+  function sameCounts(a, b){
+    const ca = countsOf(a), cb = countsOf(b);
+    const keys = new Set(Object.keys(ca).concat(Object.keys(cb)));
+    for (const k of keys){ if ((ca[k] || 0) !== (cb[k] || 0)) return false; }
+    return true;
+  }
+  function orderLabel(order){
+    if (!order) return '…';
+    const names = order.flowers.map(flowerName);
+    const wrap = byId(WRAPS, order.wrap);
+    const charm = byId(CHARMS, order.charm);
+    return names.join(', ') + ' in ' + (wrap ? wrap.name : 'wrap') + ' with a ' + (charm ? charm.name.toLowerCase() : 'charm') + '!';
+  }
+
+  function randomOrder(state){
+    return {
+      flowers: [pickFrom(FLOWERS, state).id, pickFrom(FLOWERS, state).id, pickFrom(FLOWERS, state).id],
+      wrap: pickFrom(WRAPS, state).id,
+      charm: pickFrom(CHARMS, state).id
+    };
+  }
+  function nextCustomer(state, opts){
+    const next = clone(state || emptyState());
+    opts = opts || {};
+    const prevId = next.customer && next.customer.id;
+    let cust = opts.customerId ? byId(CUSTOMERS, opts.customerId) : null;
+    if (!cust){
+      let i = 0, picked = pickFrom(CUSTOMERS, next);
+      while (picked.id === prevId && CUSTOMERS.length > 1 && i++ < 8) picked = pickFrom(CUSTOMERS, next);
+      cust = picked;
+    }
+    const order = opts.order ? normalizeOrder(opts.order) : randomOrder(next);
+    if (!order) return next;
+    next.customer = { id: cust.id, name: cust.name, order };
+    next.draft = emptyDraft();
+    next.lastResult = null;
+    next.seq = (next.seq || 0) + 1;
+    next.message = cust.name + ': ' + orderLabel(order);
+    return next;
+  }
+
+  function setTool(state, tool){
+    const next = clone(state || emptyState());
+    if (tool === 'plant' || tool === 'water' || tool === 'harvest') next.tool = tool;
+    return next;
+  }
+  function setSeed(state, id){
+    const next = clone(state || emptyState());
+    if (byId(FLOWERS, id)) { next.seed = id; next.tool = 'plant'; }
+    return next;
+  }
+  function selectBed(state, index){
+    const next = clone(state || emptyState());
+    const i = Math.max(0, Math.min(BED_COUNT - 1, +index));
+    next.selectedBed = i;
+    return next;
+  }
+  function bedAt(state, index){
+    const i = +index;
+    if (!state || !Array.isArray(state.beds) || i < 0 || i >= state.beds.length) return null;
+    return state.beds[i];
+  }
+
+  function plant(state, index, flowerId){
+    const next = clone(state || emptyState());
+    const i = index == null ? next.selectedBed : +index;
+    const bed = bedAt(next, i);
+    const fid = flowerId || next.seed;
+    if (!bed){ next.message = 'Pick a planter first!'; return next; }
+    if (!byId(FLOWERS, fid)){ next.message = 'Pick a seed to plant!'; return next; }
+    if (bed.stage !== 'empty'){ next.message = 'That pot is already growing!'; return next; }
+    bed.flower = fid;
+    bed.stage = 'seed';
+    next.selectedBed = i;
+    next.seed = fid;
+    next.tool = 'plant';
+    next.message = 'Planted a ' + flowerName(fid) + ' seed!';
+    return next;
+  }
+  function water(state, index){
+    const next = clone(state || emptyState());
+    const i = index == null ? next.selectedBed : +index;
+    const bed = bedAt(next, i);
+    if (!bed){ next.message = 'Pick a planter first!'; return next; }
+    next.selectedBed = i;
+    next.tool = 'water';
+    if (bed.stage === 'empty'){ next.message = 'Nothing to water here yet.'; return next; }
+    if (bed.stage === 'bloom'){ next.message = 'It is already in full bloom!'; return next; }
+    const nextStage = STAGES[stageIndex(bed.stage) + 1];
+    bed.stage = nextStage;
+    if (nextStage === 'bloom') next.message = 'Full bloom! A ' + flowerName(bed.flower) + '!';
+    else if (nextStage === 'sprout') next.message = 'A tiny sprout popped up!';
+    else next.message = 'A bud is forming!';
+    return next;
+  }
+  function harvest(state, index){
+    const next = clone(state || emptyState());
+    const i = index == null ? next.selectedBed : +index;
+    const bed = bedAt(next, i);
+    if (!bed){ next.message = 'Pick a planter first!'; return next; }
+    next.selectedBed = i;
+    next.tool = 'harvest';
+    if (bed.stage !== 'bloom'){ next.message = 'It is not ready to harvest yet.'; return next; }
+    const fid = bed.flower;
+    next.basket[fid] = (next.basket[fid] || 0) + 1;
+    bed.flower = null;
+    bed.stage = 'empty';
+    next.message = 'Harvested a ' + flowerName(fid) + '!';
+    return next;
+  }
+  function actOnBed(state, index){
+    const s = state || emptyState();
+    if (s.tool === 'water') return water(s, index);
+    if (s.tool === 'harvest') return harvest(s, index);
+    return plant(s, index, s.seed);
+  }
+
+  function pickFlower(state, flowerId){
+    const next = clone(state || emptyState());
+    if (!byId(FLOWERS, flowerId)) return next;
+    if (next.draft.flowers.length >= 3){ next.message = 'This bouquet already has 3 flowers!'; return next; }
+    const used = countsOf(next.draft.flowers)[flowerId] || 0;
+    if ((next.basket[flowerId] || 0) <= used){ next.message = 'You need more ' + flowerName(flowerId) + ' in your basket!'; return next; }
+    next.draft.flowers.push(flowerId);
+    next.message = 'Added ' + flowerName(flowerId) + ' to the bouquet.';
+    return next;
+  }
+  function pickWrap(state, id){
+    const next = clone(state || emptyState());
+    if (!byId(WRAPS, id)) return next;
+    next.draft.wrap = id;
+    next.message = 'Wrapped in ' + byId(WRAPS, id).name + '!';
+    return next;
+  }
+  function pickCharm(state, id){
+    const next = clone(state || emptyState());
+    if (!byId(CHARMS, id)) return next;
+    next.draft.charm = id;
+    next.message = 'Tied on a ' + byId(CHARMS, id).name.toLowerCase() + '!';
+    return next;
+  }
+  function clearDraft(state){
+    const next = clone(state || emptyState());
+    next.draft = emptyDraft();
+    next.lastResult = null;
+    next.message = next.customer ? next.customer.name + ': ' + orderLabel(next.customer.order) : 'Ready for a new bouquet!';
+    return next;
+  }
+  function draftReady(state){
+    const d = state && state.draft;
+    return !!(d && d.flowers && d.flowers.length === 3 && d.wrap && d.charm);
+  }
+  function draftMatches(state){
+    const order = state && state.customer && state.customer.order;
+    const d = state && state.draft;
+    if (!order || !d) return false;
+    return sameCounts(order.flowers, d.flowers) && d.wrap === order.wrap && d.charm === order.charm;
+  }
+  function serve(state){
+    const next = clone(state || emptyState());
+    if (!next.customer || !next.customer.order){
+      next.message = 'No pal is waiting at the counter!';
+      return next;
+    }
+    if (!draftReady(next)){
+      next.message = 'Pick 3 flowers, a wrap, and a charm first!';
+      return next;
+    }
+    if (!draftMatches(next)){
+      next.lastResult = 'miss';
+      next.message = 'Almost! That is not the bouquet ' + next.customer.name + ' asked for.';
+      return next;
+    }
+    next.draft.flowers.forEach(id => { next.basket[id] = Math.max(0, (next.basket[id] || 0) - 1); });
+    next.lastResult = 'ok';
+    next.bouquetsServed += 1;
+    next.stars += STARS_PER_BOUQUET;
+    next.starsEarned += STARS_PER_BOUQUET;
+    const who = next.customer.name;
+    const msg = 'Yay! ' + who + ' loved the bouquet! +' + STARS_PER_BOUQUET + ' stars';
+    const after = nextCustomer(next);
+    after.lastResult = 'ok';
+    after.message = msg;
+    return after;
+  }
+
+  function isUnlocked(state, id){
+    return !!(state && Array.isArray(state.unlocked) && state.unlocked.indexOf(id) >= 0);
+  }
+  function canUnlock(state, id){
+    const d = byId(DECOR, id);
+    if (!d || isUnlocked(state, id)) return false;
+    return (state && state.stars || 0) >= d.cost;
+  }
+  function unlockDecor(state, id){
+    const next = clone(state || emptyState());
+    const d = byId(DECOR, id);
+    if (!d){ next.message = 'That decor is not in the shop.'; return next; }
+    if (isUnlocked(next, id)){ next.message = d.name + ' is already in your shop!'; return next; }
+    if (next.stars < d.cost){
+      next.message = 'Need ' + d.cost + ' petal stars for ' + d.name + '.';
+      return next;
+    }
+    next.stars -= d.cost;
+    next.unlocked = uniqueDecor(next.unlocked.concat([id]));
+    next.message = 'Unlocked ' + d.name + '!';
+    return next;
+  }
+  function toggleMute(state){
+    const next = clone(state || emptyState());
+    next.muted = !next.muted;
+    next.message = next.muted ? 'Sound off.' : 'Sound on!';
+    return next;
+  }
+
+  function flowerColor(id){ const f = byId(FLOWERS, id); return f ? f.color : '#ffd60a'; }
+  function leafColor(id){ const f = byId(FLOWERS, id); return f ? f.leaf : '#7dcf6b'; }
+
+  function drawFlowerBloom(ctx, id, x, y, s){
+    s = s || 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const col = flowerColor(id);
+    const leaf = leafColor(id);
+    ctx.fillStyle = leaf;
+    ctx.beginPath(); ctx.ellipse(-6, 10, 5, 8, -0.5, 0, 7); ctx.ellipse(6, 10, 5, 8, 0.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = leaf; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(0, 2); ctx.stroke();
+    ctx.fillStyle = col;
+    if (id === 'berry'){
+      ctx.beginPath(); ctx.ellipse(0, -6, 7, 14, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffd6e8'; ctx.beginPath(); ctx.ellipse(0, -8, 3, 8, 0, 0, 7); ctx.fill();
+    } else if (id === 'starlight'){
+      for (let i = 0; i < 5; i++){
+        const a = -Math.PI / 2 + i * Math.PI * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a - 0.25) * 6, Math.sin(a - 0.25) * 6);
+        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        ctx.lineTo(Math.cos(a + 0.25) * 6, Math.sin(a + 0.25) * 6);
+        ctx.closePath(); ctx.fill();
+      }
+    } else if (id === 'cloud'){
+      [[-7, -2], [0, -7], [7, -2], [-4, -8], [4, -8]].forEach(p => {
+        ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill();
+      });
+    } else if (id === 'moonbell'){
+      ctx.beginPath(); ctx.ellipse(-5, -4, 5, 9, -0.3, 0, 7); ctx.ellipse(0, -6, 5, 10, 0, 0, 7); ctx.ellipse(5, -4, 5, 9, 0.3, 0, 7); ctx.fill();
+    } else if (id === 'cotton'){
+      for (let i = 0; i < 6; i++){
+        const a = i * Math.PI / 3;
+        ctx.beginPath(); ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 6 - 2, 5, 7, a, 0, 7); ctx.fill();
+      }
+    } else {
+      for (let i = 0; i < 8; i++){
+        const a = i * Math.PI / 4;
+        ctx.beginPath(); ctx.ellipse(Math.cos(a) * 7, Math.sin(a) * 7 - 1, 4, 7, a, 0, 7); ctx.fill();
+      }
+    }
+    ctx.fillStyle = id === 'sunbeam' ? '#fff' : '#ffe066';
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawStage(ctx, bed, x, y, s){
+    s = s || 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    // pot
+    ctx.fillStyle = '#d4a373';
+    ctx.beginPath(); ctx.moveTo(-16, 6); ctx.lineTo(16, 6); ctx.lineTo(12, 26); ctx.lineTo(-12, 26); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b08968';
+    ctx.beginPath(); ctx.ellipse(0, 6, 18, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#6b3f2a';
+    ctx.beginPath(); ctx.ellipse(0, 6, 14, 4.5, 0, 0, 7); ctx.fill();
+    const stage = bed && bed.stage || 'empty';
+    const fid = bed && bed.flower;
+    if (stage === 'seed' && fid){
+      ctx.fillStyle = '#5d3a1f';
+      ctx.beginPath(); ctx.ellipse(0, 4, 4, 3, 0, 0, 7); ctx.fill();
+    } else if (stage === 'sprout' && fid){
+      ctx.strokeStyle = leafColor(fid); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.quadraticCurveTo(-4, -2, -8, -8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.quadraticCurveTo(4, -2, 8, -6); ctx.stroke();
+      ctx.fillStyle = leafColor(fid);
+      ctx.beginPath(); ctx.ellipse(-9, -8, 5, 3, -0.6, 0, 7); ctx.ellipse(9, -6, 5, 3, 0.6, 0, 7); ctx.fill();
+    } else if (stage === 'bud' && fid){
+      ctx.strokeStyle = leafColor(fid); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -8); ctx.stroke();
+      ctx.fillStyle = leafColor(fid);
+      ctx.beginPath(); ctx.ellipse(-6, 0, 5, 3, -0.5, 0, 7); ctx.fill();
+      ctx.fillStyle = flowerColor(fid);
+      ctx.beginPath(); ctx.ellipse(0, -14, 6, 8, 0, 0, 7); ctx.fill();
+    } else if (stage === 'bloom' && fid){
+      ctx.restore();
+      drawFlowerBloom(ctx, fid, x, y - 10 * s, s);
+      return;
+    }
+    ctx.restore();
+  }
+
+  function drawCustomer(ctx, cust, x, y, scale){
+    scale = scale || 1;
+    const c = byId(CUSTOMERS, cust && cust.id) || CUSTOMERS[0];
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.fillStyle = c.color;
+    ctx.beginPath(); ctx.arc(0, 8, 26, 0, 7); ctx.fill();
+    if (c.kind === 'bunny'){
+      ctx.beginPath(); ctx.ellipse(-12, -22, 6, 18, -0.15, 0, 7); ctx.ellipse(12, -22, 6, 18, 0.15, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff6';
+      ctx.beginPath(); ctx.ellipse(-12, -22, 3, 10, -0.15, 0, 7); ctx.ellipse(12, -22, 3, 10, 0.15, 0, 7); ctx.fill();
+      ctx.fillStyle = c.color;
+    } else if (c.kind === 'fox' || c.kind === 'cat' || c.kind === 'hamster' || c.kind === 'bear'){
+      ctx.beginPath(); ctx.moveTo(-20, -2); ctx.lineTo(-13, -24); ctx.lineTo(-4, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(20, -2); ctx.lineTo(13, -24); ctx.lineTo(4, -6); ctx.closePath(); ctx.fill();
+    } else if (c.kind === 'chick' || c.kind === 'bird'){
+      ctx.fillStyle = '#ff9f1c';
+      ctx.beginPath(); ctx.moveTo(22, 6); ctx.lineTo(36, 10); ctx.lineTo(22, 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c.color;
+    }
+    ctx.fillStyle = '#ffb3c6';
+    ctx.beginPath(); ctx.ellipse(-14, 12, 5, 3, 0, 0, 7); ctx.ellipse(14, 12, 5, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath(); ctx.arc(-8, 4, 3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(8, 4, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-7, 3, 1.1, 0, 7); ctx.arc(9, 3, 1.1, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 12, 7, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.restore();
+  }
+  function drawBubble(ctx, x, y, text){
+    ctx.save();
+    ctx.font = '700 11px system-ui, sans-serif';
+    const words = String(text || '').split(' ');
+    const packed = [];
+    let line = '';
+    words.forEach(w => {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > 150 && line){ packed.push(line); line = w; }
+      else line = t;
+    });
+    if (line) packed.push(line);
+    const w = 170, h = 16 + packed.length * 14;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#5d3a4a'; ctx.lineWidth = 2;
+    const bx = x - w / 2, by = y - h;
+    ctx.beginPath();
+    const r = 10;
+    ctx.moveTo(bx + r, by);
+    ctx.arcTo(bx + w, by, bx + w, by + h, r);
+    ctx.arcTo(bx + w, by + h, bx, by + h, r);
+    ctx.arcTo(bx, by + h, bx, by, r);
+    ctx.arcTo(bx, by, bx + w, by, r);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 8, y - 2); ctx.lineTo(x, y + 8); ctx.lineTo(x + 8, y - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3d2a1f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    packed.forEach((ln, i) => ctx.fillText(ln, x, by + 12 + i * 14));
+    ctx.restore();
+  }
+  function drawDecorItem(ctx, id, w, h){
+    ctx.save();
+    if (id === 'lights'){
+      ctx.strokeStyle = '#5d3a4a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(6, 10); ctx.quadraticCurveTo(w / 2, 26, w - 6, 10); ctx.stroke();
+      ['#ff6b6b', '#ffd60a', '#6bcb77', '#4d96ff', '#c77dff'].forEach((c, i) => {
+        const t = (i + 0.5) / 5, x = 8 + t * (w - 16), y = 10 + Math.sin(t * Math.PI) * 12;
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
+      });
+    } else if (id === 'ferns'){
+      ctx.fillStyle = '#8d5524'; ctx.fillRect(w * 0.3, 8, w * 0.4, 6);
+      ctx.strokeStyle = '#2ec27e'; ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++){
+        ctx.beginPath(); ctx.moveTo(w * 0.5, 14); ctx.quadraticCurveTo(w * 0.3 + i * 10, 30, w * 0.2 + i * 14, h - 8); ctx.stroke();
+      }
+    } else if (id === 'windmill'){
+      ctx.fillStyle = '#c0894f'; ctx.fillRect(w * 0.46, h * 0.4, 8, h * 0.5);
+      ctx.fillStyle = '#ffd6e8';
+      ctx.translate(w * 0.5, h * 0.4);
+      for (let i = 0; i < 4; i++){
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(6, -22); ctx.lineTo(-6, -22); ctx.closePath(); ctx.fill();
+      }
+    } else if (id === 'fountain'){
+      ctx.fillStyle = '#90e0ef';
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.7, w * 0.28, 8, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4d96ff';
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.45, 8, 0, 7); ctx.fill();
+      ctx.fillStyle = '#c77dff';
+      ctx.beginPath(); ctx.ellipse(w * 0.35, h * 0.3, 8, 5, -0.4, 0, 7); ctx.ellipse(w * 0.65, h * 0.28, 8, 5, 0.4, 0, 7); ctx.fill();
+    } else if (id === 'awning'){
+      const cols = ['#ff8fab', '#fff0c9', '#bde0fe', '#ff8fab', '#fff0c9'];
+      cols.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(4 + i * ((w - 8) / 5), 10, (w - 8) / 5, h * 0.4);
+      });
+      ctx.fillStyle = '#c0894f'; ctx.fillRect(6, h * 0.5, 4, h * 0.4); ctx.fillRect(w - 10, h * 0.5, 4, h * 0.4);
+    }
+    ctx.restore();
+  }
+  function drawBouquet(ctx, draft, x, y, s){
+    s = s || 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    if (draft && draft.wrap){
+      ctx.fillStyle = (byId(WRAPS, draft.wrap) || {}).color || '#ffc2d1';
+      ctx.beginPath(); ctx.moveTo(-18, 8); ctx.lineTo(18, 8); ctx.lineTo(8, 28); ctx.lineTo(-8, 28); ctx.closePath(); ctx.fill();
+    }
+    (draft && draft.flowers || []).forEach((id, i) => {
+      drawFlowerBloom(ctx, id, -12 + i * 12, -4, 0.7);
+    });
+    if (draft && draft.charm === 'ribbon'){
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath(); ctx.arc(-6, 18, 5, 0, 7); ctx.arc(6, 18, 5, 0, 7); ctx.fill();
+    } else if (draft && draft.charm === 'butterfly'){
+      ctx.fillStyle = '#c77dff';
+      ctx.beginPath(); ctx.ellipse(-6, 16, 6, 4, -0.4, 0, 7); ctx.ellipse(6, 16, 6, 4, 0.4, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawShop(ctx, state, w, h){
+    w = w || 800; h = h || 320;
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+    sky.addColorStop(0, '#bde0fe'); sky.addColorStop(1, '#fff0c9');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // back wall
+    ctx.fillStyle = '#ffe5d9'; ctx.fillRect(0, h * 0.18, w, h * 0.62);
+    ctx.fillStyle = '#f7d6c8'; ctx.fillRect(0, h * 0.18, w, 8);
+    // window
+    const wx = w * 0.62, wy = h * 0.26, ww = w * 0.28, wh = h * 0.32;
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(wx - 6, wy - 6, ww + 12, wh + 12);
+    const glass = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+    glass.addColorStop(0, '#c9f0ff'); glass.addColorStop(1, '#90e0ef');
+    ctx.fillStyle = glass; ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = '#fff8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh);
+    ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    // shelf with display blooms
+    ctx.fillStyle = '#c0894f'; ctx.fillRect(w * 0.06, h * 0.42, w * 0.22, 8);
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(w * 0.06, h * 0.5, w * 0.22, 6);
+    drawFlowerBloom(ctx, 'sunbeam', w * 0.1, h * 0.36, 0.7);
+    drawFlowerBloom(ctx, 'berry', w * 0.17, h * 0.36, 0.7);
+    drawFlowerBloom(ctx, 'starlight', w * 0.24, h * 0.36, 0.7);
+    const unlocked = (state && state.unlocked) || [];
+    if (unlocked.indexOf('awning') >= 0){
+      ctx.save(); ctx.translate(w * 0.08, 0); drawDecorItem(ctx, 'awning', w * 0.5, Math.max(60, h * 0.22)); ctx.restore();
+    }
+    if (unlocked.indexOf('lights') >= 0){
+      ctx.save(); ctx.translate(0, h * 0.16); drawDecorItem(ctx, 'lights', w, 50); ctx.restore();
+    }
+    if (unlocked.indexOf('ferns') >= 0){
+      ctx.save(); ctx.translate(w * 0.48, h * 0.2); drawDecorItem(ctx, 'ferns', 80, 80); ctx.restore();
+    }
+    if (unlocked.indexOf('windmill') >= 0){
+      ctx.save(); ctx.translate(w * 0.86, h * 0.22); drawDecorItem(ctx, 'windmill', 70, 90); ctx.restore();
+    }
+    if (unlocked.indexOf('fountain') >= 0){
+      ctx.save(); ctx.translate(w * 0.02, h * 0.48); drawDecorItem(ctx, 'fountain', 90, 80); ctx.restore();
+    }
+    // counter
+    ctx.fillStyle = '#d4a373'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    ctx.fillStyle = '#b08968'; ctx.fillRect(0, h * 0.72, w, 14);
+    ctx.fillStyle = '#e6ccb2'; ctx.fillRect(0, h * 0.72, w, 4);
+    if (state && state.customer){
+      drawCustomer(ctx, state.customer, w * 0.32, h * 0.58, 1.85);
+      drawBubble(ctx, w * 0.32, h * 0.34, orderLabel(state.customer.order));
+    }
+    if (state && state.draft && (state.draft.flowers.length || state.draft.wrap || state.draft.charm)){
+      drawBouquet(ctx, state.draft, w * 0.7, h * 0.62, 1.35);
+    }
+  }
+  function drawTrayIcon(ctx, kind, id, w, h){
+    w = w || 72; h = h || 56;
+    ctx.fillStyle = '#fffef8'; ctx.fillRect(0, 0, w, h);
+    if (kind === 'flower' || kind === 'seed'){
+      if (kind === 'seed'){
+        ctx.fillStyle = '#d4a373'; ctx.beginPath(); ctx.ellipse(w / 2, h * 0.7, 18, 8, 0, 0, 7); ctx.fill();
+        drawFlowerBloom(ctx, id, w / 2, h * 0.42, 0.85);
+      } else drawFlowerBloom(ctx, id, w / 2, h * 0.55, 0.9);
+    } else if (kind === 'wrap'){
+      ctx.fillStyle = (byId(WRAPS, id) || {}).color || '#ffc2d1';
+      ctx.beginPath(); ctx.moveTo(w * 0.2, h * 0.3); ctx.lineTo(w * 0.8, h * 0.3); ctx.lineTo(w * 0.65, h * 0.8); ctx.lineTo(w * 0.35, h * 0.8); ctx.closePath(); ctx.fill();
+    } else if (kind === 'charm'){
+      if (id === 'ribbon'){
+        ctx.fillStyle = '#ff4d6d';
+        ctx.beginPath(); ctx.arc(w * 0.35, h * 0.5, 10, 0, 7); ctx.arc(w * 0.65, h * 0.5, 10, 0, 7); ctx.fill();
+        ctx.fillRect(w * 0.45, h * 0.45, 8, 18);
+      } else {
+        ctx.fillStyle = '#c77dff';
+        ctx.beginPath(); ctx.ellipse(w * 0.32, h * 0.45, 12, 8, -0.4, 0, 7); ctx.ellipse(w * 0.68, h * 0.45, 12, 8, 0.4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#333'; ctx.fillRect(w * 0.48, h * 0.35, 4, 16);
+      }
+    } else if (kind === 'decor') drawDecorItem(ctx, id, w, h);
+  }
+
+  const FS = {
+    STORAGE_KEY, BED_COUNT, STAGES, STARS_PER_BOUQUET,
+    FLOWERS, WRAPS, CHARMS, CUSTOMERS, DECOR,
+    byId, flowerName, orderLabel, emptyState, emptyStore, emptyBasket, emptyBeds, emptyDraft,
+    parseStore, serializeStore, snapshotSave, applySave, statsFromStore, basketTotal,
+    normalizeOrder, nextCustomer, setTool, setSeed, selectBed, bedAt,
+    plant, water, harvest, actOnBed, pickFlower, pickWrap, pickCharm, clearDraft,
+    draftReady, draftMatches, serve, isUnlocked, canUnlock, unlockDecor, toggleMute,
+    drawShop, drawStage, drawFlowerBloom, drawCustomer, drawBouquet, drawDecorItem, drawTrayIcon, drawBubble
+  };
+  if (typeof module === 'object' && module.exports) module.exports = FS;
+  root.FS = FS;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+(function () {
+  const FS = window.FS;
+  const stage = document.getElementById('stage');
+  const sctx = stage.getContext('2d');
+  const ticket = document.getElementById('ticket');
+  const tray = document.getElementById('tray');
+  const shop = document.getElementById('shop');
+  const panel = document.getElementById('panel');
+  const bedsEl = document.getElementById('beds');
+  const toastEl = document.getElementById('toast');
+  let state = FS.emptyState();
+  let tab = 'seeds';
+  let toastTimer = 0;
+  let navIndex = 0;
+  let padPrev = new Array(17).fill(0);
+  let padRepeat = 0, padDir = 0;
+  let audio = null;
+
+  function toast(msg){
+    if (!msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+  function readStore(){
+    try { return FS.parseStore(localStorage.getItem(FS.STORAGE_KEY)); } catch (e){ return FS.emptyStore(); }
+  }
+  function writeStore(){
+    try { localStorage.setItem(FS.STORAGE_KEY, FS.serializeStore(FS.snapshotSave(state))); } catch (e){}
+  }
+  function loadStore(){ state = FS.applySave(state, readStore()); }
+
+  function ensureAudio(){
+    if (state.muted) return null;
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      return audio;
+    } catch (e){ return null; }
+  }
+  function tone(freq, dur, type, gain){
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.value = gain || 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.16));
+    o.stop(ctx.currentTime + (dur || 0.16) + 0.02);
+  }
+  function sfx(kind){
+    if (state.muted) return;
+    if (kind === 'pop') tone(540, 0.08, 'triangle', 0.06);
+    else if (kind === 'water') { tone(420, 0.08, 'sine', 0.05); setTimeout(() => tone(320, 0.12, 'sine', 0.05), 70); }
+    else if (kind === 'harvest') { tone(659, 0.12, 'sine', 0.07); setTimeout(() => tone(784, 0.16, 'sine', 0.07), 90); }
+    else if (kind === 'ok') { tone(523, 0.12, 'sine', 0.08); setTimeout(() => tone(659, 0.12, 'sine', 0.08), 90); setTimeout(() => tone(784, 0.18, 'sine', 0.08), 180); }
+    else if (kind === 'miss') tone(180, 0.2, 'sawtooth', 0.05);
+    else if (kind === 'unlock') { tone(440, 0.12, 'sine', 0.08); setTimeout(() => tone(880, 0.2, 'sine', 0.08), 120); }
+  }
+
+  function fitStage(){
+    const wrap = document.getElementById('stageWrap');
+    const r = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const aspect = 800 / 320;
+    let w = r.width, h = r.height;
+    if (w / h > aspect) w = h * aspect; else h = w / aspect;
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
+    stage.width = Math.max(200, Math.floor(w * dpr));
+    stage.height = Math.max(100, Math.floor(h * dpr));
+    draw();
+  }
+  function draw(){
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, stage.width, stage.height);
+    sctx.save();
+    sctx.scale(stage.width / 800, stage.height / 320);
+    FS.drawShop(sctx, state, 800, 320);
+    sctx.restore();
+  }
+
+  function syncChrome(){
+    ticket.textContent = state.message || 'Grow flowers!';
+    document.getElementById('starStat').textContent = '⭐ ' + state.stars;
+    document.getElementById('bouquetStat').textContent = '💐 ' + state.bouquetsServed;
+    document.getElementById('basketStat').textContent = '🧺 ' + FS.basketTotal(state.basket);
+    document.getElementById('muteBtn').textContent = state.muted ? '🔇 Muted' : '🔊 Sound';
+    document.getElementById('plantBtn').classList.toggle('active', state.tool === 'plant');
+    document.getElementById('waterBtn').classList.toggle('active', state.tool === 'water');
+    document.getElementById('harvestBtn').classList.toggle('active', state.tool === 'harvest');
+  }
+
+  function setState(next, persist, sound){
+    state = next;
+    if (sound) sfx(sound);
+    if (persist) writeStore();
+    syncChrome();
+    buildBeds();
+    if (tab === 'decor') buildShop(); else buildTray();
+    draw();
+    if (state.lastResult === 'ok' || state.lastResult === 'miss' || /Unlocked|Planted|sprout|bloom|Harvested|Time|Need |Almost|Added |Wrapped|Tied/.test(state.message || '')) toast(state.message);
+  }
+
+  function buildBeds(){
+    bedsEl.innerHTML = '';
+    state.beds.forEach((bed, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.nav = '';
+      b.dataset.bed = String(i);
+      b.setAttribute('aria-label', 'Planter ' + (i + 1));
+      if (i === state.selectedBed) b.classList.add('sel');
+      const c = document.createElement('canvas');
+      c.width = 120; c.height = 108;
+      try { FS.drawStage(c.getContext('2d'), bed, 60, 58, 1.5); } catch (e){}
+      const lab = document.createElement('span');
+      lab.textContent = bed.stage === 'empty' ? 'Empty' : (bed.stage === 'bloom' ? 'Bloom' : bed.stage[0].toUpperCase() + bed.stage.slice(1));
+      b.appendChild(c); b.appendChild(lab);
+      b.addEventListener('click', () => {
+        const before = JSON.stringify(state.beds);
+        const basketBefore = FS.basketTotal(state.basket);
+        let next = FS.selectBed(state, i);
+        next = FS.actOnBed(next, i);
+        let sound = 'pop';
+        if (next.tool === 'water' && JSON.stringify(next.beds) !== before) sound = 'water';
+        if (FS.basketTotal(next.basket) > basketBefore) sound = 'harvest';
+        setState(next, next.beds.some((bed, j) => JSON.stringify(bed) !== JSON.stringify(state.beds[j])) || FS.basketTotal(next.basket) !== basketBefore, sound);
+      });
+      bedsEl.appendChild(b);
+    });
+    refreshNav();
+  }
+
+  function buildTabs(){
+    document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    panel.classList.toggle('show-shop', tab === 'decor');
+  }
+
+  function buildTray(){
+    buildTabs();
+    tray.innerHTML = '';
+    if (tab === 'seeds'){
+      FS.FLOWERS.forEach(item => {
+        const b = chip('flower', 'seed', item.id, item.name, state.seed === item.id);
+        b.addEventListener('click', () => setState(FS.setSeed(state, item.id), false, 'pop'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'bouquet'){
+      FS.FLOWERS.forEach(item => {
+        const n = state.basket[item.id] || 0;
+        const used = (state.draft.flowers || []).filter(id => id === item.id).length;
+        const b = chip('flower', 'flower', item.id, item.name + ' ×' + Math.max(0, n - used), state.draft.flowers.indexOf(item.id) >= 0);
+        b.addEventListener('click', () => setState(FS.pickFlower(state, item.id), false, 'pop'));
+        tray.appendChild(b);
+      });
+      FS.WRAPS.forEach(item => {
+        const b = chip('wrap', 'wrap', item.id, item.name, state.draft.wrap === item.id);
+        b.addEventListener('click', () => setState(FS.pickWrap(state, item.id), false, 'pop'));
+        tray.appendChild(b);
+      });
+      FS.CHARMS.forEach(item => {
+        const b = chip('charm', 'charm', item.id, item.name, state.draft.charm === item.id);
+        b.addEventListener('click', () => setState(FS.pickCharm(state, item.id), false, 'pop'));
+        tray.appendChild(b);
+      });
+    }
+    refreshNav();
+  }
+  function chip(kind, drawKind, id, label, picked){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.nav = '';
+    b.dataset.id = id;
+    if (picked) b.classList.add('picked');
+    b.setAttribute('aria-label', label);
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 88;
+    try { FS.drawTrayIcon(c.getContext('2d'), drawKind, id, 128, 88); } catch (e){}
+    const lab = document.createElement('span');
+    lab.textContent = label;
+    b.appendChild(c); b.appendChild(lab);
+    return b;
+  }
+  function buildShop(){
+    buildTabs();
+    shop.innerHTML = '';
+    FS.DECOR.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.nav = '';
+      b.dataset.id = d.id;
+      const owned = FS.isUnlocked(state, d.id);
+      if (owned) b.classList.add('owned');
+      b.setAttribute('aria-label', d.name);
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 88;
+      try { FS.drawTrayIcon(c.getContext('2d'), 'decor', d.id, 128, 88); } catch (e){}
+      const lab = document.createElement('span');
+      lab.textContent = owned ? d.name + ' ✓' : d.name + ' · ' + d.cost + '⭐';
+      b.appendChild(c); b.appendChild(lab);
+      b.addEventListener('click', () => {
+        const before = state.unlocked.slice();
+        const next = FS.unlockDecor(state, d.id);
+        const got = next.unlocked.length > before.length;
+        setState(next, got, got ? 'unlock' : 'miss');
+      });
+      shop.appendChild(b);
+    });
+    refreshNav();
+  }
+
+  function navButtons(){
+    return [...document.querySelectorAll('[data-nav]')].filter(el => {
+      if (!el.isConnected) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      let p = el;
+      while (p && p !== document.documentElement) {
+        const ps = getComputedStyle(p);
+        if (ps.display === 'none' || ps.visibility === 'hidden') return false;
+        p = p.parentElement;
+      }
+      return true;
+    });
+  }
+  function refreshNav(){
+    const btns = navButtons();
+    if (!btns.length) return;
+    if (navIndex >= btns.length) navIndex = 0;
+    btns.forEach((b, i) => b.classList.toggle('navfocus', i === navIndex));
+  }
+  function moveNav(dir){
+    const btns = navButtons();
+    if (!btns.length) return;
+    navIndex = (navIndex + dir + btns.length) % btns.length;
+    try { btns[navIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e){}
+    refreshNav();
+  }
+  function activateNav(){
+    const btns = navButtons();
+    const el = btns[navIndex];
+    if (el) el.click();
+  }
+
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => {
+    b.addEventListener('click', () => {
+      tab = b.dataset.tab;
+      if (tab === 'decor') buildShop(); else buildTray();
+      refreshNav();
+    });
+  });
+  document.getElementById('plantBtn').addEventListener('click', () => setState(FS.setTool(state, 'plant'), false));
+  document.getElementById('waterBtn').addEventListener('click', () => setState(FS.setTool(state, 'water'), false));
+  document.getElementById('harvestBtn').addEventListener('click', () => setState(FS.setTool(state, 'harvest'), false));
+  document.getElementById('muteBtn').addEventListener('click', () => setState(FS.toggleMute(state), true));
+  document.getElementById('serveBtn').addEventListener('click', () => {
+    const next = FS.serve(state);
+    setState(next, next.lastResult === 'ok', next.lastResult === 'ok' ? 'ok' : 'miss');
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => setState(FS.nextCustomer(state), false, 'pop'));
+  document.getElementById('clearBtn').addEventListener('click', () => setState(FS.clearDraft(state), false));
+
+  window.addEventListener('keydown', ev => {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown'){ ev.preventDefault(); moveNav(1); }
+    else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp'){ ev.preventDefault(); moveNav(-1); }
+    else if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); activateNav(); }
+    else if (ev.key === 'm' || ev.key === 'M'){ ev.preventDefault(); document.getElementById('muteBtn').click(); }
+  });
+
+  function readPad(now){
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0];
+    if (!gp) return;
+    const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const edge = i => pressed(i) && !padPrev[i];
+    let dir = 0;
+    if (pressed(15) || gp.axes[0] > 0.55 || pressed(13) || gp.axes[1] > 0.55) dir = 1;
+    else if (pressed(14) || gp.axes[0] < -0.55 || pressed(12) || gp.axes[1] < -0.55) dir = -1;
+    if (dir){
+      if (padDir !== dir){ moveNav(dir); padRepeat = now + 220; }
+      else if (now >= padRepeat){ moveNav(dir); padRepeat = now + 80; }
+    }
+    padDir = dir;
+    if (edge(0)) activateNav();
+    if (edge(3)) document.getElementById('muteBtn').click();
+    if (edge(1)){ location.href = '../'; }
+    for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+  }
+
+  function loop(now){
+    readPad(now);
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', fitStage);
+  loadStore();
+  if (!state.customer) state = FS.nextCustomer(state);
+  buildBeds();
+  buildTray();
+  syncChrome();
+  fitStage();
+  refreshNav();
+  requestAnimationFrame(loop);
+
+  window.FSApp = {
+    getState(){ return JSON.parse(JSON.stringify(state)); },
+    setTool(tool){ setState(FS.setTool(state, tool), false); },
+    setSeed(id){ setState(FS.setSeed(state, id), false); },
+    selectBed(i){ setState(FS.selectBed(state, i), false); },
+    plant(i, id){ setState(FS.plant(state, i, id), true, 'pop'); },
+    water(i){ const before = state.beds[i] && state.beds[i].stage; const next = FS.water(state, i); setState(next, next.beds[i] && next.beds[i].stage !== before, 'water'); },
+    harvest(i){ const before = FS.basketTotal(state.basket); const next = FS.harvest(state, i); setState(next, FS.basketTotal(next.basket) !== before, 'harvest'); },
+    nextCustomer(opts){ setState(FS.nextCustomer(state, opts || {}), false); },
+    setOrder(order, customerId){ setState(FS.nextCustomer(state, { order, customerId }), false); },
+    pickFlower(id){ setState(FS.pickFlower(state, id), false, 'pop'); },
+    pickWrap(id){ setState(FS.pickWrap(state, id), false, 'pop'); },
+    pickCharm(id){ setState(FS.pickCharm(state, id), false, 'pop'); },
+    serve(){ const next = FS.serve(state); setState(next, next.lastResult === 'ok', next.lastResult === 'ok' ? 'ok' : 'miss'); },
+    clear(){ setState(FS.clearDraft(state), false); },
+    unlock(id){ const before = state.unlocked.slice(); const next = FS.unlockDecor(state, id); setState(next, next.unlocked.length > before.length, 'unlock'); },
+    toggleMute(){ setState(FS.toggleMute(state), true); },
+    save: writeStore,
+    load(){ loadStore(); syncChrome(); buildBeds(); if (tab === 'decor') buildShop(); else buildTray(); draw(); return FS.snapshotSave(state); },
+    setTab(id){ tab = id; if (tab === 'decor') buildShop(); else buildTray(); }
+  };
+})();
+</script>
+</body>
+</html>
