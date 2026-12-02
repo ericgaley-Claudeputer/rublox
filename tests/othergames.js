@@ -279,6 +279,35 @@ test('the Boba & Bakery thumbnail drawer runs without a DOM', () => {
 });
 
 
+test('the list includes Slime & Potion Lab hosted under slime-lab/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'slime-lab');
+  assert.ok(g);
+  assert.equal(g.name, 'Slime & Potion Lab');
+  assert.equal(OG.otherGameHref(g), 'slime-lab/');
+  const game = fs.readFileSync(path.join(ROOT, 'slime-lab/index.html'), 'utf8');
+  assert.match(game, /<title>Slime &amp; Potion Mixing Lab<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /slimeLabV1/);
+  assert.match(game, /getGamepads/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+});
+
+test('the Slime & Potion Lab thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, quadraticCurveTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawSlimeLabThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'slime-lab'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
+
 test('the list includes Flower Shop hosted under flower-shop/', () => {
   const g = OG.OTHER_GAMES.find(x => x.id === 'flower-shop');
   assert.ok(g);
