@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Slime &amp; Potion Mixing Lab</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(165deg, #d4f8e8, #c9b6ff 45%, #ffc2e2);
+    color: #222;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    height: 100vh; height: 100dvh;
+  }
+  header, #tools, #potionTools, #status {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  }
+  header {
+    background: linear-gradient(90deg, #5b2a86, #7b2ff7 40%, #ff6b9d);
+    color: #fff;
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    position: relative; z-index: 20;
+  }
+  header h1 { margin: 0 6px 0 0; font-size: 20px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; flex-shrink: 0; }
+  .hint { margin: 0; font-size: 12px; opacity: .95; white-space: nowrap; }
+  a.rubloxBack {
+    text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    background: #fff; color: #333; font: inherit; font-size: 15px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; box-shadow: 0 3px 0 #0003;
+    min-height: 44px; flex-shrink: 0;
+  }
+  a.rubloxBack:hover { transform: translateY(-2px); }
+  #tools, #potionTools, #status {
+    background: #fff8;
+    padding: 8px 10px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  #status { padding-bottom: max(8px, env(safe-area-inset-bottom)); background: #fff9; }
+  .tool, button, #modes button {
+    border: none; border-radius: 14px; padding: 7px 10px; font-size: 15px;
+    font-family: inherit; cursor: pointer; background: #fff; color: #333;
+    box-shadow: 0 3px 0 #0003; min-height: 44px; min-width: 44px; flex-shrink: 0; white-space: nowrap;
+  }
+  .tool.active, #modes button.active, .baseBtn.active, .sw.active, .mixBtn.active, .ingBtn.active { background: #ffe066; transform: translateY(2px); box-shadow: 0 1px 0 #0003; }
+  .tool.padFocus, button.padFocus, a.padFocus, .sw.padFocus, .baseBtn.padFocus, .mixBtn.padFocus, .ingBtn.padFocus {
+    outline: 3px solid #fff; box-shadow: 0 0 0 5px #7b2ff7, 0 3px 0 #0003;
+  }
+  .sep { width: 2px; align-self: stretch; background: #0002; border-radius: 2px; flex-shrink: 0; }
+  #modes { display: flex; gap: 6px; flex-shrink: 0; }
+  .sw, .baseBtn, .mixBtn, .ingBtn {
+    min-width: 44px; min-height: 44px; border-radius: 14px;
+    border: 3px solid #fff; cursor: pointer; box-shadow: 0 2px 0 #0003; flex-shrink: 0; padding: 0 8px;
+    font-family: inherit; font-size: 13px; font-weight: 800; background: #fff;
+  }
+  .sw { width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50%; padding: 0; }
+  .sw[data-c="#ffffff"] { box-shadow: inset 0 0 0 1px #bbb, 0 2px 0 #0003; }
+  #status input {
+    font-family: inherit; font-size: 16px; border: 3px solid #7b2ff7; border-radius: 12px;
+    padding: 8px 10px; min-width: 140px; min-height: 44px; flex: 1;
+  }
+  #statusMsg { font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+  #stage { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+  #page { touch-action: none; cursor: grab; background: transparent; max-width: 100%; max-height: 100%; border-radius: 16px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #333; color: #fff;
+    padding: 10px 18px; border-radius: 18px; font-size: 16px; z-index: 50; display: none; }
+  .modal { display: none; position: fixed; inset: 0; background: #0007; z-index: 40; align-items: center; justify-content: center;
+    padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; color: #333; border-radius: 22px; padding: 16px 18px; max-width: min(640px, 100%);
+    width: 100%; max-height: min(80vh, 80dvh); overflow: auto; box-shadow: 0 8px 24px #0005; }
+  .modal h3 { margin: 0 0 10px; }
+  #galleryList, #bookList { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  #galleryList .card, #bookList .card { width: 140px; text-align: center; background: #f6f0ff; border-radius: 14px; padding: 8px; }
+  #galleryList canvas, #bookList canvas { width: 128px; height: 96px; display: block; margin: 0 auto 6px; border-radius: 8px; box-shadow: 0 2px 0 #0002; background: #fff; }
+  @media (max-width: 700px), (max-height: 700px) {
+    header h1 { font-size: 16px; }
+    a.rubloxBack { padding: 6px 9px; font-size: 13px; }
+    .hint { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    header, #tools, #potionTools, #status { padding-top: 4px; padding-bottom: 4px; }
+    .tool, button, #modes button, .baseBtn, .mixBtn, .ingBtn { min-height: 36px; padding: 5px 8px; font-size: 13px; }
+    a.rubloxBack { min-height: 36px; }
+    #status input { min-height: 36px; }
+    .sw { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="rubloxBack" href="../" id="homeLink">🏠 Tessa's Home</a>
+  <h1>🧪 Slime &amp; Potion Lab</h1>
+  <div id="modes">
+    <button type="button" class="tool active" data-mode="slime" id="modeSlime">🫧 Slime Studio</button>
+    <button type="button" class="tool" data-mode="potion" id="modePotion">🔮 Potion Cauldron</button>
+  </div>
+  <button type="button" class="tool" id="muteBtn">🔊 Sound</button>
+  <button type="button" class="tool" id="saveBtn">💾 Save</button>
+  <button type="button" class="tool" id="galleryBtn">🏺 Shelf</button>
+  <button type="button" class="tool" id="bookBtn">📖 Recipes</button>
+  <button type="button" class="tool" id="downloadBtn">⬇️ PNG</button>
+  <p class="hint">X switches mode · A adds/pokes/brews · Y mutes · B goes home</p>
+</header>
+<div id="tools">
+  <div id="bases" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+  <span class="sep"></span>
+  <div id="colors" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+  <span class="sep"></span>
+  <div id="mixins" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+</div>
+<div id="potionTools" hidden>
+  <div id="ings" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
+  <span class="sep"></span>
+  <button type="button" class="tool" id="stirBtn">🥄 Stir</button>
+  <button type="button" class="tool" id="brewBtn">🔥 Brew</button>
+  <button type="button" class="tool" id="clearPotBtn">🧹 Empty</button>
+</div>
+<div id="stage"><canvas id="page" width="720" height="720"></canvas></div>
+<div id="status">
+  <label class="hint" for="nameInput" id="nameLabel">Name</label>
+  <input id="nameInput" type="text" maxlength="40" placeholder="Name your mix!" aria-label="Name your slime or potion">
+  <span id="statusMsg">Pick a slime base, then mix 2+ colors!</span>
+</div>
+<div id="gallery" class="modal"><div class="box">
+  <h3>🏺 Shelf Gallery</h3>
+  <p>Name and save your favorite slimes and discovered potions. They stay on this device.</p>
+  <div id="galleryList"></div>
+  <button type="button" class="tool" id="galleryClose">Close</button>
+</div></div>
+<div id="book" class="modal"><div class="box">
+  <h3>📖 Potion Recipe Book</h3>
+  <p>Brew with 2 or more ingredients to discover silly potions. Mystery pages stay hidden until you find them!</p>
+  <div id="bookList"></div>
+  <button type="button" class="tool" id="bookClose">Close</button>
+</div></div>
+<div id="toast"></div>
+<script>
+// ----- BEGIN SLIME_LAB -----
+const SLIME_STORAGE_KEY = 'slimeLabV1';
+const SLIME_EXPORT_SCALE = 2;
+const SLIME_BASES = [
+  { id: 'glossy', name: 'Glossy' },
+  { id: 'fluffy', name: 'Fluffy Cloud' },
+  { id: 'crystal', name: 'Clear Crystal' },
+  { id: 'butter', name: 'Butter' },
+  { id: 'galaxy', name: 'Galaxy Metallic' }
+];
+const SLIME_COLORS = [
+  { id: 'pink', name: 'Pink', hex: '#ff6b9d' },
+  { id: 'peach', name: 'Peach', hex: '#ff9f6b' },
+  { id: 'lemon', name: 'Lemon', hex: '#ffe066' },
+  { id: 'mint', name: 'Mint', hex: '#7ae582' },
+  { id: 'sky', name: 'Sky', hex: '#6ec6ff' },
+  { id: 'lilac', name: 'Lilac', hex: '#b388ff' },
+  { id: 'white', name: 'Cloud White', hex: '#ffffff' },
+  { id: 'grape', name: 'Grape', hex: '#5b2a86' }
+];
+const SLIME_MIXINS = [
+  { id: 'glitter', name: 'Rainbow Glitter', kind: 'glitter' },
+  { id: 'confetti', name: 'Star Confetti', kind: 'confetti' },
+  { id: 'beads', name: 'Foam Beads', kind: 'beads' },
+  { id: 'hearts', name: 'Heart Charms', kind: 'charm' },
+  { id: 'stars', name: 'Star Charms', kind: 'charm' },
+  { id: 'boba', name: 'Boba Pearls', kind: 'charm' },
+  { id: 'unicorns', name: 'Unicorn Charms', kind: 'charm' },
+  { id: 'flowers', name: 'Flower Charms', kind: 'charm' }
+];
+const POTION_INGREDIENTS = [
+  { id: 'moon', name: 'Moonbeam Dew', color: '#c0d6ff', emoji: '🌙' },
+  { id: 'berry', name: 'Berry Sparkle', color: '#ff4d8d', emoji: '🍓' },
+  { id: 'cloud', name: 'Cloud Puff', color: '#fff6fb', emoji: '☁️' },
+  { id: 'crystal', name: 'Rainbow Crystal', color: '#7b2ff7', emoji: '💎' },
+  { id: 'honey', name: 'Starlight Honey', color: '#ffd166', emoji: '🍯' },
+  { id: 'mint', name: 'Mint Fizz', color: '#7ae582', emoji: '🍃' }
+];
+const POTION_BOOK = [
+  { id: 'giggle', name: 'Giggle Fizz', needs: ['berry', 'mint'], blurb: 'Tiny giggles bubble up with every sip!' },
+  { id: 'floatcloud', name: 'Floating Cloud Brew', needs: ['cloud', 'moon'], blurb: 'You feel lighter than a sleepy cloud.' },
+  { id: 'rainbowglow', name: 'Rainbow Glow Elixir', needs: ['berry', 'crystal'], blurb: 'A soft rainbow shines under your cheeks.' },
+  { id: 'catnap', name: 'Cozy Catnap Tea', needs: ['honey', 'moon'], blurb: 'Warm, purr-y, and perfect for a nap.' },
+  { id: 'starburst', name: 'Glitter Starburst', needs: ['crystal', 'honey'], blurb: 'Stars pop like confetti in the cup.' },
+  { id: 'sundae', name: 'Berry Cloud Sundae', needs: ['berry', 'cloud'], blurb: 'A fizzy dessert that floats in the air.' },
+  { id: 'moonmist', name: 'Minty Moon Mist', needs: ['mint', 'moon'], blurb: 'Cool moonlight that smells like mint leaves.' },
+  { id: 'honeyfizz', name: 'Honey Bubble Fizz', needs: ['honey', 'mint'], blurb: 'Sweet bubbles that hop like frogs.' },
+  { id: 'prism', name: 'Crystal Cloud Prism', needs: ['crystal', 'cloud'], blurb: 'Clouds split into little rainbow shards.' },
+  { id: 'midnight', name: 'Midnight Rainbow', needs: ['moon', 'crystal'], blurb: 'Night-sky colors swirl in slow ribbons.' },
+  { id: 'meadow', name: 'Sparkle Meadow Tea', needs: ['mint', 'crystal'], blurb: 'A grassy sip that sparkles like dew.' },
+  { id: 'moonjam', name: 'Berry Moon Jam', needs: ['berry', 'moon'], blurb: 'Jam so cosmic it tastes like starberries.' },
+  { id: 'sweethug', name: 'Sweet Cloud Hug', needs: ['honey', 'cloud'], blurb: 'A warm hug in a cup, extra fluffy.' },
+  { id: 'starjam', name: 'Berry Starlight Jam', needs: ['berry', 'honey'], blurb: 'Sticky, sparkly, and very proud of itself.' },
+  { id: 'mintcloud', name: 'Mint Cloud Fizz', needs: ['mint', 'cloud'], blurb: 'A breezy mint puff that tickles your nose.' },
+  { id: 'supersparkle', name: 'Super Secret Sparkle', needs: ['triple'], blurb: 'A wild mix of three or more ingredients!' }
+];
+function slimeBase(id){ return SLIME_BASES.find(b => b.id === id) || SLIME_BASES[0]; }
+function slimeColor(id){ return SLIME_COLORS.find(c => c.id === id || c.hex === id); }
+function slimeMixin(id){ return SLIME_MIXINS.find(m => m.id === id); }
+function potionIng(id){ return POTION_INGREDIENTS.find(i => i.id === id); }
+function slimeHexToRgb(hex){
+  const h = String(hex || '').replace('#','');
+  if (h.length !== 6) return { r: 255, g: 107, b: 157 };
+  return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
+}
+function slimeRgbToHex(c){
+  const n = x => ('0' + Math.max(0, Math.min(255, Math.round(x))).toString(16)).slice(-2);
+  return '#' + n(c.r) + n(c.g) + n(c.b);
+}
+function slimeColorHexes(colors){
+  const out = [];
+  (colors || []).forEach(c => {
+    const rec = slimeColor(c);
+    const hex = rec ? rec.hex : (/^#[0-9a-fA-F]{6}$/.test(c) ? c : null);
+    if (hex) out.push(hex.toLowerCase());
+  });
+  return out;
+}
+function slimeBlendHex(hexes){
+  const list = (hexes || []).map(slimeHexToRgb);
+  if (!list.length) return '#ff6b9d';
+  const s = list.reduce((a,c) => ({ r:a.r+c.r, g:a.g+c.g, b:a.b+c.b }), { r:0,g:0,b:0 });
+  return slimeRgbToHex({ r:s.r/list.length, g:s.g/list.length, b:s.b/list.length });
+}
+function slimeSwirl(colors){
+  const hexes = slimeColorHexes(colors);
+  return { hexes, blended: slimeBlendHex(hexes.length ? hexes : ['#ff6b9d']), swirl: hexes.length >= 2 };
+}
+function slimeNew(){
+  return { name: 'My Slime', base: 'glossy', colors: [], mixins: [], poked: 0, squish: 0, stretch: 0 };
+}
+function slimeAddColor(slime, colorId){
+  const rec = slimeColor(colorId);
+  const hex = rec ? rec.hex : (/^#[0-9a-fA-F]{6}$/.test(colorId) ? colorId : null);
+  if (!hex) return slime;
+  const next = hex.toLowerCase();
+  if (!(slime.colors || []).some(c => String(c).toLowerCase() === next || (slimeColor(c) && slimeColor(c).hex === next))) {
+    slime.colors = (slime.colors || []).concat([rec ? rec.id : next]);
+  }
+  return slime;
+}
+function slimeAddMixin(slime, mixinId){
+  if (!slimeMixin(mixinId)) return slime;
+  if (!(slime.mixins || []).includes(mixinId)) slime.mixins = (slime.mixins || []).concat([mixinId]);
+  return slime;
+}
+function slimeSetBase(slime, baseId){
+  if (slimeBase(baseId)) slime.base = baseId;
+  return slime;
+}
+function slimePoke(slime, power){
+  slime.poked = (slime.poked || 0) + 1;
+  slime.squish = Math.min(1, (slime.squish || 0) + (power == null ? 0.45 : power));
+  return slime;
+}
+function slimeStretch(slime, amount){
+  slime.stretch = Math.max(0, Math.min(1.5, (slime.stretch || 0) + (amount == null ? 0.4 : amount)));
+  slime.poked = (slime.poked || 0) + 1;
+  return slime;
+}
+function potionNew(){ return { ingredients: [], stirred: 0, lastBrew: null }; }
+function potionUnique(ids){
+  const seen = {};
+  const out = [];
+  (ids || []).forEach(id => {
+    if (potionIng(id) && !seen[id]) { seen[id] = 1; out.push(id); }
+  });
+  return out;
+}
+function potionKey(ids){ return potionUnique(ids).slice().sort().join('+'); }
+function potionAddIngredient(pot, id){
+  if (!potionIng(id)) return pot;
+  pot.ingredients = (pot.ingredients || []).concat([id]);
+  return pot;
+}
+function potionCanBrew(pot){ return potionUnique(pot && pot.ingredients).length >= 2; }
+function potionFind(ids){
+  const uniq = potionUnique(ids);
+  if (uniq.length >= 3) return POTION_BOOK.find(p => p.id === 'supersparkle');
+  if (uniq.length < 2) return null;
+  const key = potionKey(uniq);
+  return POTION_BOOK.find(p => p.id !== 'supersparkle' && potionKey(p.needs) === key) || null;
+}
+function potionBrew(pot){
+  if (!potionCanBrew(pot)) return null;
+  const found = potionFind(pot.ingredients);
+  if (found) pot.lastBrew = { id: found.id, name: found.name, blurb: found.blurb, ingredients: potionUnique(pot.ingredients) };
+  pot.stirred = (pot.stirred || 0) + 1;
+  return pot.lastBrew;
+}
+function potionStir(pot){
+  pot.stirred = (pot.stirred || 0) + 1;
+  return pot;
+}
+function slimeEmptyStore(){ return { v: 1, slimes: [], potions: [], discovered: [], muted: false }; }
+function slimeParseStore(raw){
+  const empty = slimeEmptyStore();
+  if (raw == null || raw === '') return empty;
+  try {
+    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!data || data.v !== 1) return empty;
+    const slimes = Array.isArray(data.slimes) ? data.slimes.filter(slimeValidSaved) : [];
+    const potions = Array.isArray(data.potions) ? data.potions.filter(slimeValidPotionSaved) : [];
+    const discovered = Array.isArray(data.discovered) ? data.discovered.filter(id => POTION_BOOK.some(p => p.id === id)) : [];
+    return { v: 1, slimes, potions, discovered, muted: !!data.muted };
+  } catch (e) { return empty; }
+}
+function slimeValidSaved(s){
+  return !!(s && typeof s === 'object' && slimeBase(s.base) && Array.isArray(s.colors) && Array.isArray(s.mixins));
+}
+function slimeValidPotionSaved(p){
+  return !!(p && p.potionId && POTION_BOOK.some(x => x.id === p.potionId) && Array.isArray(p.ingredients));
+}
+function slimeCount(store){ return (slimeParseStore(store).slimes || []).length; }
+function slimeDiscoveredCount(store){ return (slimeParseStore(store).discovered || []).length; }
+function slimeLabCount(store){
+  const s = slimeParseStore(store);
+  return (s.slimes || []).length + (s.discovered || []).length;
+}
+function slimeDiscover(store, potionId){
+  const s = slimeParseStore(store);
+  if (potionId && POTION_BOOK.some(p => p.id === potionId) && s.discovered.indexOf(potionId) < 0) s.discovered.push(potionId);
+  return s;
+}
+function slimeNewId(){ return Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
+function slimeShelfSave(store, slime){
+  const s = slimeParseStore(store);
+  const rec = {
+    id: slime.id || slimeNewId(),
+    name: String(slime.name || 'My Slime').slice(0, 40),
+    base: slime.base,
+    colors: (slime.colors || []).slice(),
+    mixins: (slime.mixins || []).slice(),
+    when: Date.now()
+  };
+  if (!slimeValidSaved(rec)) return s;
+  s.slimes.push(rec);
+  return s;
+}
+function slimePotionSave(store, brew, name){
+  if (!brew || !brew.id) return slimeParseStore(store);
+  const s = slimeDiscover(store, brew.id);
+  s.potions.push({
+    id: slimeNewId(),
+    name: String(name || brew.name || 'My Potion').slice(0, 40),
+    potionId: brew.id,
+    ingredients: (brew.ingredients || []).slice(),
+    when: Date.now()
+  });
+  return s;
+}
+function slimeExportSize(){ return { w: 720, h: 720 }; }
+function slimeDrawMixinIcon(ctx, id, x, y, s){
+  s = s || 8;
+  if (id === 'glitter') {
+    ['#ff4d6d','#ffe066','#7ae582','#6ec6ff','#b388ff'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(x + (i-2)*s*0.45, y + ((i%2)?-1:1)*s*0.2, s*0.22, 0, 7); ctx.fill();
+    });
+  } else if (id === 'confetti' || id === 'stars') {
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI/2 + i * Math.PI*2/5;
+      const r = i%2 ? s*0.4 : s;
+      ctx[i?'lineTo':'moveTo'](x + Math.cos(a)*r, y + Math.sin(a)*r);
+    }
+    ctx.closePath(); ctx.fill();
+  } else if (id === 'beads') {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, s*0.7, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffc2e2'; ctx.lineWidth = 1; ctx.stroke();
+  } else if (id === 'hearts') {
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath(); ctx.arc(x - s*0.35, y - s*0.1, s*0.4, 0, 7); ctx.arc(x + s*0.35, y - s*0.1, s*0.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - s*0.7, y); ctx.lineTo(x, y + s*0.8); ctx.lineTo(x + s*0.7, y); ctx.closePath(); ctx.fill();
+  } else if (id === 'boba') {
+    ctx.fillStyle = '#3d2a1f'; ctx.beginPath(); ctx.arc(x, y, s*0.7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.arc(x - s*0.25, y - s*0.25, s*0.2, 0, 7); ctx.fill();
+  } else if (id === 'unicorns') {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y+s*0.15, s*0.7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffb3d9';
+    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x - s*0.2, y); ctx.lineTo(x + s*0.2, y); ctx.closePath(); ctx.fill();
+  } else if (id === 'flowers') {
+    ctx.fillStyle = '#ff9f1c';
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI*2/5;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a)*s*0.5, y + Math.sin(a)*s*0.5, s*0.35, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(x, y, s*0.3, 0, 7); ctx.fill();
+  }
+}
+function slimeDrawBlob(ctx, slime, cx, cy, r, wobble){
+  wobble = wobble || { sx: 1, sy: 1, ox: 0, oy: 0 };
+  const look = slimeSwirl(slime && slime.colors);
+  const base = slimeBase(slime && slime.base);
+  const sx = (wobble.sx || 1) * (1 + ((slime && slime.stretch) || 0) * 0.35);
+  const sy = (wobble.sy || 1) * (1 - ((slime && slime.squish) || 0) * 0.35);
+  ctx.save();
+  ctx.translate(cx + (wobble.ox || 0), cy + (wobble.oy || 0));
+  ctx.scale(sx, sy);
+  if (look.swirl && look.hexes.length >= 2) {
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    look.hexes.forEach((h, i) => g.addColorStop(i / (look.hexes.length - 1), h));
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = look.blended;
+  }
+  if (base.id === 'crystal') ctx.globalAlpha = 0.72;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r, r * 0.86, 0, 0, 7);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  if (base.id === 'glossy' || base.id === 'crystal') {
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.beginPath(); ctx.ellipse(-r*0.3, -r*0.35, r*0.28, r*0.16, -0.5, 0, 7); ctx.fill();
+  }
+  if (base.id === 'fluffy') {
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI*2/6;
+      ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.75, Math.sin(a)*r*0.62, r*0.28, 0, 7); ctx.fill();
+    }
+  }
+  if (base.id === 'butter') {
+    ctx.fillStyle = 'rgba(255,255,255,.2)';
+    ctx.fillRect(-r*0.7, -r*0.15, r*1.4, r*0.22);
+  }
+  if (base.id === 'galaxy') {
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath(); ctx.arc(Math.cos(i*1.7)*r*0.5, Math.sin(i*2.1)*r*0.4, 1.4, 0, 7); ctx.fill();
+    }
+  }
+  (slime && slime.mixins || []).forEach((id, i) => {
+    const a = i * 1.7;
+    slimeDrawMixinIcon(ctx, id, Math.cos(a)*r*0.45, Math.sin(a)*r*0.35, 8);
+  });
+  ctx.restore();
+}
+function slimeDrawJar(ctx, w, h, slime, wobble){
+  ctx.fillStyle = '#e8f8ff';
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#e8fff6'); bg.addColorStop(1, '#e0d4ff');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  const cx = w/2, jarW = Math.min(w, h) * 0.42, jarH = Math.min(w, h) * 0.5;
+  const top = h * 0.28, bot = top + jarH;
+  ctx.fillStyle = 'rgba(180,230,255,.35)';
+  ctx.beginPath();
+  ctx.moveTo(cx - jarW, top);
+  ctx.lineTo(cx + jarW, top);
+  ctx.lineTo(cx + jarW*0.82, bot);
+  ctx.quadraticCurveTo(cx, bot + 18, cx - jarW*0.82, bot);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(80,120,160,.45)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#ffd6ef';
+  ctx.fillRect(cx - jarW - 8, top - 18, jarW*2 + 16, 18);
+  ctx.fillStyle = '#ff9f1c';
+  ctx.fillRect(cx - jarW + 10, top - 28, jarW*2 - 20, 12);
+  slimeDrawBlob(ctx, slime, cx, top + jarH * 0.28, jarW * 0.85, wobble);
+  ctx.fillStyle = '#3d2a4a';
+  ctx.font = 'bold 28px "Comic Sans MS", system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(String((slime && slime.name) || 'My Slime').slice(0, 22), cx, 16);
+}
+function potionDrawCauldron(ctx, w, h, pot, bubbles){
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#2a1848'); bg.addColorStop(1, '#5b2a86');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  const cx = w/2, cy = h*0.62, rw = Math.min(w,h)*0.34, rh = rw*0.7;
+  ctx.fillStyle = '#3d2a1f';
+  ctx.fillRect(cx - 16, cy + rh - 10, 12, h*0.22);
+  ctx.fillRect(cx + 4, cy + rh - 10, 12, h*0.22);
+  ctx.fillStyle = '#1b1b22';
+  ctx.beginPath(); ctx.ellipse(cx, cy, rw, rh, 0, 0, 7); ctx.fill();
+  const brew = pot && pot.lastBrew;
+  const ings = potionUnique(pot && pot.ingredients);
+  let fill = '#7ae582';
+  if (brew) fill = slimeBlendHex((brew.ingredients || []).map(id => (potionIng(id) || {}).color).filter(Boolean));
+  else if (ings.length) fill = slimeBlendHex(ings.map(id => potionIng(id).color));
+  ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.ellipse(cx, cy - rh*0.35, rw*0.78, rh*0.38, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2a2a33';
+  ctx.beginPath(); ctx.ellipse(cx, cy - rh*0.42, rw*0.9, rh*0.22, 0, 0, 7); ctx.strokeStyle = '#111'; ctx.lineWidth = 8; ctx.stroke();
+  (bubbles || []).forEach(b => {
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+  });
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 26px "Comic Sans MS", system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const title = brew ? brew.name : (ings.length ? 'Stir and brew!' : 'Potion Cauldron');
+  ctx.fillText(title, cx, 16);
+  if (brew) {
+    ctx.font = '16px "Comic Sans MS", system-ui, sans-serif';
+    ctx.fillText(brew.blurb, cx, 50);
+  }
+}
+// ----- END SLIME_LAB -----
+
+(function () {
+  const canvas = document.getElementById('page');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+  const tools = document.getElementById('tools');
+  const potionTools = document.getElementById('potionTools');
+  const nameInput = document.getElementById('nameInput');
+  const statusMsg = document.getElementById('statusMsg');
+  const muteBtn = document.getElementById('muteBtn');
+  const toastEl = document.getElementById('toast');
+
+  let mode = 'slime';
+  let slime = slimeNew();
+  let pot = potionNew();
+  let store = slimeParseStore(typeof localStorage !== 'undefined' ? localStorage.getItem(SLIME_STORAGE_KEY) : null);
+  let muted = !!store.muted;
+  let cursor = { x: 0.5, y: 0.45 };
+  let dragging = false, dragStart = null, dragMoved = 0;
+  let wobble = { sx: 1, sy: 1, ox: 0, oy: 0, vx: 0, vy: 0 };
+  let particles = [];
+  let bubbles = [];
+  let audioCtx = null;
+  let focus = 0;
+  let toastTimer = 0;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1400);
+  }
+  function persist(next){
+    store = next;
+    try { localStorage.setItem(SLIME_STORAGE_KEY, JSON.stringify(store)); } catch (e){}
+  }
+  function ensureAudio(){
+    if (muted || typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function beep(kind){
+    const ac = ensureAudio();
+    if (!ac) return;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = kind === 'brew' ? 'triangle' : kind === 'squish' ? 'sine' : 'square';
+    o.frequency.value = kind === 'brew' ? 220 : kind === 'squish' ? 140 : kind === 'pop' ? 420 : 280;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(ac.destination);
+    const now = ac.currentTime;
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'brew' ? 0.35 : 0.12));
+    if (kind === 'pop') o.frequency.exponentialRampToValueAtTime(180, now + 0.1);
+    o.start(now); o.stop(now + 0.4);
+  }
+
+  function setMuted(on){
+    muted = !!on;
+    store.muted = muted;
+    try {
+      const raw = slimeParseStore(localStorage.getItem(SLIME_STORAGE_KEY));
+      raw.muted = muted;
+      persist(raw);
+    } catch (e) { store.muted = muted; }
+    syncUI();
+  }
+  function setMode(next){
+    mode = next === 'potion' ? 'potion' : 'slime';
+    tools.hidden = mode !== 'slime';
+    potionTools.hidden = mode !== 'slime' ? false : true;
+    potionTools.hidden = mode !== 'potion';
+    nameInput.value = mode === 'slime' ? slime.name : ((pot.lastBrew && pot.lastBrew.name) || 'My Potion');
+    syncUI(); draw();
+  }
+  function setBase(id){ slimeSetBase(slime, id); syncUI(); draw(); }
+  function addColor(id){ slimeAddColor(slime, id); status(); syncUI(); draw(); }
+  function addMixin(id){ slimeAddMixin(slime, id); status(); syncUI(); draw(); beep('pop'); }
+  function addIngredient(id){
+    potionAddIngredient(pot, id);
+    spawnBubbles(8);
+    beep('pop');
+    status(); syncUI(); draw();
+  }
+  function stir(){
+    potionStir(pot);
+    spawnBubbles(16);
+    wobble.vx += 8;
+    beep('squish');
+    status(); draw();
+  }
+  function brew(){
+    const rec = potionBrew(pot);
+    if (!rec) { toast('Drop 2 or more ingredients, then brew!'); return null; }
+    persist(slimeDiscover(store, rec.id));
+    nameInput.value = rec.name;
+    spawnBubbles(28);
+    beep('brew');
+    toast('Discovered ' + rec.name + '!');
+    status(); syncUI(); draw();
+    return rec;
+  }
+  function clearPot(){ pot = potionNew(); status(); syncUI(); draw(); }
+  function pokeAt(nx, ny){
+    slimePoke(slime, 0.5);
+    wobble.vx += (nx - 0.5) * 18;
+    wobble.vy += (ny - 0.45) * 18;
+    wobble.sy = 0.78; wobble.sx = 1.18;
+    spawnPuff(nx, ny);
+    beep('pop');
+    status(); draw();
+  }
+  function stretchBy(amount){
+    slimeStretch(slime, amount);
+    wobble.sx = 1.25 + (amount || 0);
+    wobble.sy = 0.8;
+    beep('squish');
+    status(); draw();
+  }
+  function spawnPuff(nx, ny){
+    const r = canvas.getBoundingClientRect();
+    const x = nx * canvas.width, y = ny * canvas.height;
+    for (let i = 0; i < 8; i++) particles.push({ x, y, vx: (Math.random()-0.5)*6, vy: -Math.random()*5, life: 1, r: 3+Math.random()*3, c: slimeSwirl(slime.colors).blended });
+  }
+  function spawnBubbles(n){
+    const cx = canvas.width/2, cy = canvas.height*0.58;
+    for (let i = 0; i < n; i++) bubbles.push({ x: cx + (Math.random()-0.5)*160, y: cy + Math.random()*20, r: 3+Math.random()*6, vy: -(1+Math.random()*2), life: 1 });
+  }
+  function status(){
+    if (mode === 'slime') {
+      const swirl = slimeSwirl(slime.colors);
+      const bits = [slimeBase(slime.base).name];
+      if (swirl.swirl) bits.push('swirled colors');
+      else if (slime.colors.length === 1) bits.push('add another color to swirl');
+      else bits.push('mix 2+ colors');
+      if (slime.mixins.length) bits.push(slime.mixins.length + ' mix-in' + (slime.mixins.length===1?'':'s'));
+      if (slime.poked) bits.push('poked ' + slime.poked + 'x');
+      statusMsg.textContent = bits.join(' · ');
+    } else {
+      const names = potionUnique(pot.ingredients).map(id => potionIng(id).name);
+      if (pot.lastBrew) statusMsg.textContent = pot.lastBrew.name + ' — ' + pot.lastBrew.blurb;
+      else if (names.length >= 2) statusMsg.textContent = 'Ready to brew: ' + names.join(' + ');
+      else if (names.length) statusMsg.textContent = 'In the cauldron: ' + names.join(', ') + '. Add one more!';
+      else statusMsg.textContent = 'Drop 2+ ingredients, stir, and brew!';
+    }
+  }
+  function syncUI(){
+    document.querySelectorAll('#modes [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.querySelectorAll('#bases .baseBtn').forEach(b => b.classList.toggle('active', b.dataset.base === slime.base));
+    document.querySelectorAll('#mixins .mixBtn').forEach(b => b.classList.toggle('active', slime.mixins.includes(b.dataset.mix)));
+    document.querySelectorAll('#colors .sw').forEach(b => b.classList.toggle('active', slime.colors.includes(b.dataset.color) || slime.colors.includes(b.dataset.c)));
+    document.querySelectorAll('#ings .ingBtn').forEach(b => b.classList.toggle('active', pot.ingredients.includes(b.dataset.ing)));
+    muteBtn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    muteBtn.classList.toggle('active', muted);
+    status();
+    paintFocus();
+  }
+  function focusables(){
+    const mods = document.getElementById('gallery').classList.contains('open') ? document.querySelectorAll('#gallery button, #gallery .loadBtn')
+      : document.getElementById('book').classList.contains('open') ? document.querySelectorAll('#book button')
+      : document.querySelectorAll('header a.rubloxBack, header button, header #modes button, #tools button:not([hidden]), #potionTools button:not([hidden]), #tools .baseBtn, #tools .sw, #tools .mixBtn, #potionTools .ingBtn, #status input, #saveBtn');
+    const all = [];
+    const seen = new Set();
+    (mods || []).forEach(el => {
+      if (!el || seen.has(el)) return;
+      if (el.closest && el.closest('[hidden]')) return;
+      if (el.offsetParent === null && el !== document.activeElement) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+      }
+      seen.add(el); all.push(el);
+    });
+    return all;
+  }
+  function paintFocus(){
+    document.querySelectorAll('.padFocus').forEach(el => el.classList.remove('padFocus'));
+    const list = focusables();
+    if (!list.length) return;
+    focus = (focus + list.length) % list.length;
+    list[focus].classList.add('padFocus');
+  }
+  function moveFocus(dx, dy){
+    const list = focusables();
+    if (!list.length) return;
+    if (Math.abs(dx) >= Math.abs(dy)) focus = (focus + (dx > 0 ? 1 : -1) + list.length) % list.length;
+    else focus = (focus + (dy > 0 ? 1 : -1) + list.length) % list.length;
+    paintFocus();
+    try { list[focus].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e){}
+  }
+  function padA(){
+    if (document.getElementById('gallery').classList.contains('open') || document.getElementById('book').classList.contains('open')) {
+      const list = focusables();
+      if (list[focus]) list[focus].click();
+      return;
+    }
+    const list = focusables();
+    const el = list[focus];
+    if (el && el !== canvas && el.tagName !== 'CANVAS') {
+      if (el.tagName === 'INPUT') { el.focus(); return; }
+      if (el.tagName === 'A' && el.href) { /* don't follow home with A */ }
+      el.click();
+      return;
+    }
+    if (mode === 'slime') pokeAt(cursor.x, cursor.y);
+    else brew();
+  }
+
+  function fit(){
+    const r = stage.getBoundingClientRect();
+    const size = Math.max(200, Math.floor(Math.min(r.width, r.height)));
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+  }
+  function draw(){
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (mode === 'slime') slimeDrawJar(ctx, w, h, slime, wobble);
+    else potionDrawCauldron(ctx, w, h, pot, bubbles);
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c || '#fff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    if (mode === 'slime') {
+      ctx.strokeStyle = 'rgba(123,47,247,.7)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cursor.x * w, cursor.y * h, 8, 0, 7); ctx.stroke();
+    }
+  }
+  function tick(){
+    wobble.sx += (1 - wobble.sx) * 0.12;
+    wobble.sy += (1 - wobble.sy) * 0.12;
+    wobble.ox += wobble.vx;
+    wobble.oy += wobble.vy;
+    wobble.vx = wobble.vx * 0.86 - wobble.ox * 0.08;
+    wobble.vy = wobble.vy * 0.86 - wobble.oy * 0.08;
+    slime.squish *= 0.92;
+    slime.stretch *= 0.94;
+    particles = particles.filter(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= 0.03; return p.life > 0; });
+    bubbles = bubbles.filter(b => { b.y += b.vy; b.life -= 0.012; b.x += Math.sin(b.y/8)*0.4; return b.life > 0 && b.y > 20; });
+    if (mode === 'potion' && (pot.ingredients.length || pot.lastBrew) && Math.random() < 0.2) spawnBubbles(1);
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  function buildTools(){
+    const bases = document.getElementById('bases');
+    SLIME_BASES.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'baseBtn'; btn.dataset.base = b.id;
+      btn.textContent = b.name; btn.title = b.name;
+      btn.addEventListener('click', () => setBase(b.id));
+      bases.appendChild(btn);
+    });
+    const colors = document.getElementById('colors');
+    SLIME_COLORS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sw'; btn.dataset.color = c.id; btn.dataset.c = c.hex;
+      btn.style.background = c.hex; btn.title = c.name; btn.setAttribute('aria-label', c.name);
+      btn.addEventListener('click', () => addColor(c.id));
+      colors.appendChild(btn);
+    });
+    const mix = document.getElementById('mixins');
+    SLIME_MIXINS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mixBtn'; btn.dataset.mix = m.id;
+      btn.textContent = m.name; btn.title = m.name;
+      btn.addEventListener('click', () => addMixin(m.id));
+      mix.appendChild(btn);
+    });
+    const ings = document.getElementById('ings');
+    POTION_INGREDIENTS.forEach(i => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'ingBtn'; btn.dataset.ing = i.id;
+      btn.textContent = i.emoji + ' ' + i.name; btn.title = i.name;
+      btn.addEventListener('click', () => addIngredient(i.id));
+      ings.appendChild(btn);
+    });
+  }
+
+  function canvasPos(ev){
+    const r = canvas.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+  }
+  canvas.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    canvas.setPointerCapture(ev.pointerId);
+    const p = canvasPos(ev);
+    cursor = p; dragging = true; dragStart = p; dragMoved = 0;
+    if (mode === 'potion') { stir(); return; }
+  });
+  canvas.addEventListener('pointermove', ev => {
+    if (!dragging) return;
+    const p = canvasPos(ev);
+    const dx = p.x - cursor.x, dy = p.y - cursor.y;
+    cursor = p;
+    dragMoved += Math.hypot(dx, dy);
+    if (mode === 'slime') {
+      wobble.vx += dx * 20;
+      wobble.vy += dy * 20;
+      if (dragMoved > 0.12) {
+        slime.stretch = Math.min(1.4, dragMoved);
+        wobble.sx = 1 + Math.min(0.5, Math.abs(dx)*4);
+        wobble.sy = 1 + Math.min(0.5, Math.abs(dy)*4);
+      }
+      draw();
+    }
+  });
+  function endDrag(ev){
+    if (!dragging) return;
+    dragging = false;
+    if (mode !== 'slime') return;
+    const p = ev ? canvasPos(ev) : cursor;
+    if (dragMoved < 0.05) pokeAt(p.x, p.y);
+    else { slimeStretch(slime, Math.min(1, dragMoved)); beep('squish'); status(); draw(); }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  function saveCurrent(){
+    const name = String(nameInput.value || '').trim();
+    if (mode === 'slime') {
+      slime.name = name || 'My Slime';
+      persist(slimeShelfSave(store, slime));
+      toast('Saved ' + slime.name + ' to the shelf!');
+    } else {
+      if (!pot.lastBrew) { toast('Brew a potion first!'); return; }
+      persist(slimePotionSave(store, pot.lastBrew, name || pot.lastBrew.name));
+      toast('Saved ' + (name || pot.lastBrew.name) + ' to the shelf!');
+    }
+    renderGallery();
+  }
+  function exportCanvas(){
+    const { w, h } = slimeExportSize();
+    const off = document.createElement('canvas');
+    off.width = w * SLIME_EXPORT_SCALE; off.height = h * SLIME_EXPORT_SCALE;
+    const c = off.getContext('2d');
+    c.scale(SLIME_EXPORT_SCALE, SLIME_EXPORT_SCALE);
+    if (mode === 'slime') slimeDrawJar(c, w, h, slime, { sx:1,sy:1,ox:0,oy:0 });
+    else potionDrawCauldron(c, w, h, pot, []);
+    return off;
+  }
+  function download(){
+    const a = document.createElement('a');
+    a.href = exportCanvas().toDataURL('image/png');
+    a.download = (mode === 'slime' ? (slime.name || 'slime') : ((pot.lastBrew && pot.lastBrew.name) || 'potion')) + '.png';
+    a.click();
+    toast('PNG ready!');
+  }
+  function renderGallery(){
+    const list = document.getElementById('galleryList');
+    list.innerHTML = '';
+    const items = [];
+    store.slimes.forEach(s => items.push({ kind: 'slime', rec: s }));
+    store.potions.forEach(p => items.push({ kind: 'potion', rec: p }));
+    if (!items.length) {
+      list.innerHTML = '<p>Nothing on the shelf yet — mix a slime or brew a potion, then hit Save!</p>';
+      return;
+    }
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const thumb = document.createElement('canvas');
+      thumb.width = 128; thumb.height = 96;
+      const tctx = thumb.getContext('2d');
+      if (item.kind === 'slime') slimeDrawJar(tctx, 128, 96, item.rec, { sx:1,sy:1,ox:0,oy:0 });
+      else {
+        const fake = potionNew();
+        const book = POTION_BOOK.find(p => p.id === item.rec.potionId);
+        fake.ingredients = item.rec.ingredients.slice();
+        fake.lastBrew = book && { id: book.id, name: item.rec.name || book.name, blurb: book.blurb, ingredients: item.rec.ingredients };
+        potionDrawCauldron(tctx, 128, 96, fake, []);
+      }
+      const cap = document.createElement('div');
+      cap.textContent = (item.kind === 'slime' ? '🫧 ' : '✨ ') + (item.rec.name || 'Untitled');
+      const load = document.createElement('button');
+      load.type = 'button'; load.className = 'tool loadBtn'; load.textContent = 'Load';
+      load.addEventListener('click', () => {
+        if (item.kind === 'slime') {
+          slime = slimeNew();
+          slime.name = item.rec.name; slime.base = item.rec.base;
+          slime.colors = item.rec.colors.slice(); slime.mixins = item.rec.mixins.slice();
+          setMode('slime'); nameInput.value = slime.name;
+        } else {
+          pot = potionNew();
+          pot.ingredients = item.rec.ingredients.slice();
+          const book = POTION_BOOK.find(p => p.id === item.rec.potionId);
+          pot.lastBrew = book && { id: book.id, name: item.rec.name || book.name, blurb: book.blurb, ingredients: item.rec.ingredients };
+          setMode('potion'); nameInput.value = item.rec.name || book.name;
+        }
+        closeModals(); status(); syncUI(); draw();
+        toast('Loaded ' + (item.rec.name || 'mix') + '!');
+      });
+      card.append(thumb, cap, load);
+      list.appendChild(card);
+    });
+  }
+  function renderBook(){
+    const list = document.getElementById('bookList');
+    list.innerHTML = '';
+    POTION_BOOK.forEach(p => {
+      const known = store.discovered.indexOf(p.id) >= 0;
+      const card = document.createElement('div');
+      card.className = 'card';
+      const title = document.createElement('strong');
+      title.textContent = known ? p.name : '??? Mystery Potion';
+      const blurb = document.createElement('p');
+      blurb.style.margin = '6px 0 0';
+      blurb.style.fontSize = '13px';
+      blurb.textContent = known ? (p.id === 'supersparkle' ? p.blurb : p.needs.map(id => potionIng(id).name).join(' + ') + ' — ' + p.blurb) : 'Keep brewing to discover this one!';
+      card.append(title, blurb);
+      list.appendChild(card);
+    });
+  }
+  function openGallery(){ renderGallery(); document.getElementById('gallery').classList.add('open'); document.getElementById('book').classList.remove('open'); focus = 0; paintFocus(); }
+  function openBook(){ renderBook(); document.getElementById('book').classList.add('open'); document.getElementById('gallery').classList.remove('open'); focus = 0; paintFocus(); }
+  function closeModals(){ document.getElementById('gallery').classList.remove('open'); document.getElementById('book').classList.remove('open'); focus = 0; paintFocus(); }
+
+  nameInput.addEventListener('input', () => {
+    const v = nameInput.value;
+    if (mode === 'slime') slime.name = v;
+    else if (pot.lastBrew) pot.lastBrew.name = v;
+    draw();
+  });
+  document.getElementById('modeSlime').addEventListener('click', () => setMode('slime'));
+  document.getElementById('modePotion').addEventListener('click', () => setMode('potion'));
+  muteBtn.addEventListener('click', () => setMuted(!muted));
+  document.getElementById('saveBtn').addEventListener('click', saveCurrent);
+  document.getElementById('galleryBtn').addEventListener('click', openGallery);
+  document.getElementById('bookBtn').addEventListener('click', openBook);
+  document.getElementById('downloadBtn').addEventListener('click', download);
+  document.getElementById('galleryClose').addEventListener('click', closeModals);
+  document.getElementById('bookClose').addEventListener('click', closeModals);
+  document.getElementById('stirBtn').addEventListener('click', stir);
+  document.getElementById('brewBtn').addEventListener('click', brew);
+  document.getElementById('clearPotBtn').addEventListener('click', clearPot);
+
+  let padPrev = new Array(17).fill(0), padRepeat = 0, padDir = { x: 0, y: 0 };
+  function readPad(now){
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0];
+    if (!gp) return;
+    const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const edge = i => pressed(i) && !padPrev[i];
+    let dx = 0, dy = 0;
+    if (pressed(12) || gp.axes[1] < -0.55) dy = -1;
+    else if (pressed(13) || gp.axes[1] > 0.55) dy = 1;
+    if (pressed(14) || gp.axes[0] < -0.55) dx = -1;
+    else if (pressed(15) || gp.axes[0] > 0.55) dx = 1;
+    if (dx || dy) {
+      if (padDir.x !== dx || padDir.y !== dy) { moveFocus(dx, dy); cursor.x = Math.max(0.15, Math.min(0.85, cursor.x + dx*0.08)); cursor.y = Math.max(0.2, Math.min(0.8, cursor.y + dy*0.08)); padRepeat = now + 280; draw(); }
+      else if (now >= padRepeat) { moveFocus(dx, dy); cursor.x = Math.max(0.15, Math.min(0.85, cursor.x + dx*0.08)); cursor.y = Math.max(0.2, Math.min(0.8, cursor.y + dy*0.08)); padRepeat = now + 110; draw(); }
+    }
+    padDir = { x: dx, y: dy };
+    if (edge(0)) padA();
+    if (edge(1)) location.href = '../';
+    if (edge(2)) setMode(mode === 'slime' ? 'potion' : 'slime');
+    if (edge(3)) setMuted(!muted);
+    for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+  }
+  setInterval(() => readPad(performance.now()), 50);
+
+  window.addEventListener('keydown', ev => {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) {
+      if (ev.key === 'Escape') ev.target.blur();
+      return;
+    }
+    if (ev.key === 'Escape') closeModals();
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); moveFocus(0, -1); }
+    else if (ev.key === 'ArrowDown') { ev.preventDefault(); moveFocus(0, 1); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); moveFocus(-1, 0); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); moveFocus(1, 0); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); padA(); }
+    else if (ev.key === 'm' || ev.key === 'M') setMuted(!muted);
+    else if (ev.key === 'Tab' && ev.shiftKey === false && ev.altKey) { ev.preventDefault(); setMode(mode === 'slime' ? 'potion' : 'slime'); }
+  });
+
+  buildTools();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(stage);
+  window.addEventListener('resize', fit);
+  fit(); setMode('slime'); syncUI(); draw();
+  requestAnimationFrame(tick);
+
+  window.SLIMEApp = {
+    getState() {
+      return {
+        mode, muted, cursor, focus,
+        slime: { name: slime.name, base: slime.base, colors: slime.colors.slice(), mixins: slime.mixins.slice(), poked: slime.poked, squish: slime.squish, stretch: slime.stretch },
+        pot: { ingredients: pot.ingredients.slice(), stirred: pot.stirred, lastBrew: pot.lastBrew && { id: pot.lastBrew.id, name: pot.lastBrew.name, blurb: pot.lastBrew.blurb, ingredients: (pot.lastBrew.ingredients||[]).slice() } },
+        store: { slimes: store.slimes.length, potions: store.potions.length, discovered: store.discovered.slice() }
+      };
+    },
+    setMode, setBase, addColor, addMixin, addIngredient, stir, brew, clearPot,
+    poke: pokeAt, stretch: stretchBy, setMuted,
+    save: saveCurrent, openGallery, openBook, closeModals, renderBook, renderGallery,
+    downloadDataURL(){ return exportCanvas().toDataURL('image/png'); },
+    setCursor(x,y){ cursor = { x, y }; draw(); },
+    setName(n){ nameInput.value = n; if (mode==='slime') slime.name = n; else if (pot.lastBrew) pot.lastBrew.name = n; draw(); },
+    loadStore(){ store = slimeParseStore(localStorage.getItem(SLIME_STORAGE_KEY)); return store; },
+    fit, draw, padA, syncUI
+  };
+  window.SLIME = { SLIME_STORAGE_KEY, SLIME_BASES, SLIME_COLORS, SLIME_MIXINS, POTION_INGREDIENTS, POTION_BOOK };
+})();
+</script>
+</body>
+</html>
