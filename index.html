@@ -647,6 +647,25 @@ section#home{padding-bottom:120px}
 .invrow small{display:block;color:var(--muted);font-size:13px;font-weight:700}
 .invset{margin:4px 0 14px}
 @media (max-width:430px){.top{gap:6px} .top .iconbtn{width:36px;height:36px;font-size:16px}}
+/* GB-35 round 2: on 360-412px phones the header (logo, coins, snowflakes, settings, theme, avatar) was
+   ~454px wide, so the whole page zoomed out and could slide sideways. Slim it so it fits the screen. */
+@media (max-width:430px){
+  .top{gap:4px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .logo .b{width:15px;height:21px;font-size:12px;border-radius:4px}
+  .logo .cube{width:15px;height:21px} .logo .cube svg{width:15px;height:15px}
+  .top .coinchip{padding:5px 8px;font-size:14px;gap:4px}
+  #evChip{margin-left:0}
+  nav{gap:1px;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+  nav button{flex:1 1 auto;min-width:0;font-size:10px;padding:5px 1px;letter-spacing:-.2px}
+  nav button i{font-size:21px}
+  .top .chip canvas{width:30px;height:30px}
+}
+@media (max-width:375px){
+  .top{gap:3px}
+  .top .iconbtn{width:31px;height:34px;font-size:15px}
+  .top .coinchip{padding:5px 7px;font-size:13px}
+  .top .chip canvas{width:28px;height:28px}
+}
 @media (min-width:761px) and (max-width:1200px) and (min-height:501px){.top{gap:6px;flex-wrap:nowrap;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))} nav{gap:2px;flex-wrap:nowrap;flex:1;min-width:0} nav button{padding:8px 8px;font-size:15px} nav button span{display:none} #chipName{display:none} .chip{padding-right:6px}}
 /* game controller */
 .gpmode .gpf{outline:4px solid #ffd23f!important;outline-offset:3px;box-shadow:0 0 0 9px rgba(255,210,63,.4)!important}
@@ -3696,7 +3715,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-29';
+const BUILD = '2026.11.30-30';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
