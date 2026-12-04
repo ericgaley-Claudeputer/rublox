@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Fails if visible, clickable controls overlap on the hub hero, Other Games,
+// Fails if visible, clickable controls overlap on the hub hero, the Play together
+// Host/Join bar vs the bottom dock (all 6 sizes, with and without the greeting toast), Other Games,
 // or Swirl Paint home / paint screens at the phone, landscape, tablet, and
 // desktop sizes Tessa hits. Run:
 //   node tests/playtest/button_overlap.js [--out=/workspace/rublox-shots/othergames-fix]
@@ -67,7 +68,7 @@ const overlapFn = (screen) => {
     if (el.closest && (el.closest('.hero-actions') || el.closest('#hero') && el.matches('button, a'))) return true;
     if (el.closest && el.closest('#othergames')) return true;
     if (el.closest && el.closest('#tessaHome')) return true;
-    if (el.id === 'mpHost' || el.id === 'mpJoin') return true;
+    if (el.id === 'mpHost' || el.id === 'mpJoin' || el.id === 'mpCode' || (el.closest && el.closest('#mpIdle, #mp, .mprow, .mpj') && el.matches('button, a, input'))) return true;
     if (el.classList && el.classList.contains('rubloxBack')) return true;
     if (el.closest && (el.closest('#dock') || el.closest('#presets') || el.closest('#board') || el.closest('#tray') || el.closest('#tabs') || el.closest('#shop') || el.closest('#modes') || el.closest('#panel') || el.closest('#garden') || el.closest('#tools')) && el.matches('button, a')) return true;
     if (el.id === 'cotdPop' || (el.closest && el.closest('#cotdPop'))) return true;
@@ -174,6 +175,34 @@ function fail(msg, extra) {
         await p.waitForTimeout(500);
         await p.evaluate(() => window.scrollTo(0, 0));
         await p.waitForTimeout(200);
+      } },
+      { name: 'hub-playtogether', setup: async () => {
+        await p.evaluate(() => {
+          const t = document.getElementById('toast');
+          if (t) t.classList.remove('show');
+          const mp = document.getElementById('mp') || document.getElementById('games');
+          if (!mp) return;
+          const headerBottom = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0;
+          const top = headerBottom + 16;
+          window.scrollTo(0, Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top));
+        });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'hub-playtogether-toast', setup: async () => {
+        await p.evaluate(() => {
+          const t = document.getElementById('toast');
+          if (t) t.classList.remove('show');
+          if (typeof toast === 'function') toast('Hi Tessa! 👋');
+          else if (t) { t.textContent = 'Hi Tessa! 👋'; t.classList.add('show', 'toast-top'); }
+          const mp = document.getElementById('mp') || document.getElementById('games');
+          if (!mp) return;
+          const headerBottom = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0;
+          const toastEl = document.querySelector('#toast.show');
+          const toastBottom = toastEl ? toastEl.getBoundingClientRect().bottom : 0;
+          const top = Math.max(headerBottom, toastBottom) + 16;
+          window.scrollTo(0, Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top));
+        });
+        await p.waitForTimeout(300);
       } },
       { name: 'hub-othergames', setup: async () => {
         await p.evaluate(() => {

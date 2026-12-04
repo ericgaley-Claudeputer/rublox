@@ -487,10 +487,16 @@ button,.card,.sw,.tab{touch-action:manipulation}
   .hero-actions .big{width:100%;margin:0!important;font-size:14px;padding:10px 8px;box-sizing:border-box}
   #evNextNote{margin:6px 4px}
   section#games{margin-top:16px}
+  /* GB-33: on tall phones the Play together Host/Join row sat in the fixed
+     bottom nav at scroll 0. End the home screen above the dock so the bar
+     starts on the next screen, and keep scroll-margin so Host, Join, and the
+     code box stay tappable above the nav. */
+  section#home{padding-bottom:calc(24px + 96px + 96px + env(safe-area-inset-bottom))}
   .mp{padding:10px 12px;margin:0 0 14px}
   .mpt b{font-size:18px}
   .mpt small{font-size:13px}
-  #othergames,.ogcard,#mp{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}
+  #othergames,.ogcard,#mp,section#games{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom))}
+  #mp,section#games{scroll-margin-top:max(66px, calc(env(safe-area-inset-top) + 72px))}
   .grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
   .toast{bottom:calc(86px + env(safe-area-inset-bottom));max-width:92vw;text-align:center}
   .avbox{padding:14px;gap:14px}
@@ -517,6 +523,8 @@ button,.card,.sw,.tab{touch-action:manipulation}
   main{padding-right:calc(90px + env(safe-area-inset-right));padding-bottom:40px}
   .top{padding-right:calc(90px + env(safe-area-inset-right))}
   .toast{bottom:20px}
+  .toast.toast-top{left:max(16px, env(safe-area-inset-left));right:auto;transform:translateY(-140%);max-width:min(280px, 42vw)}
+  .toast.toast-top.show{transform:translateY(0)}
 }
 /* ===== game: touch controls, emotes, phone layout ===== */
 .obby{touch-action:none;overscroll-behavior:none}
@@ -595,6 +603,10 @@ html.ingame,html.ingame body{overflow:hidden;overscroll-behavior:none;height:100
 .trow em{font-style:normal;font-size:11px;color:#ff4d5e;display:block}
 #oTagEnd .mbox{max-width:460px}
 @media (max-height:500px){.obuild button{height:40px;min-width:40px;font-size:17px}.opal button{width:44px}.bmode .otip{bottom:80px}}
+/* GB-33: leave a gap after the hero/festival so Games/Play together can sit
+   under the two-row desktop header without covering festival CTAs. */
+section#home{padding-bottom:120px}
+#mp,section#games{scroll-margin-top:max(140px, calc(env(safe-area-inset-top) + 72px))}
 .mp{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:14px 18px;margin:0 0 20px}
 .mprow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .mprow[hidden]{display:none}
