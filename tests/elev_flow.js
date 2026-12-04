@@ -115,7 +115,14 @@ function driveFromLobby(W, seconds){
       var start = elevDebug.probe();
       if (start && start.phase !== 'lobby') throw new Error('cab() should return to lobby, got ' + start.phase);
       elevDebug.to(0, 0.5, 0.4);
-      for (let i = 0; i < ` + frames + `; i++) elevDebug.step(1/60);
+      // GB-35: stop shortly after the first arrival so a random floor that ends on its own
+      // (e.g. a lit floor while standing still) cannot roll the run into the next ride.
+      let landed = -1;
+      for (let i = 0; i < ` + frames + `; i++){
+        const q = elevDebug.step(1/60);
+        if (landed < 0 && q && q.phase === 'floor') landed = i;
+        if (landed >= 0 && i - landed >= 20) break;
+      }
     })()
   `);
   return probe(W);

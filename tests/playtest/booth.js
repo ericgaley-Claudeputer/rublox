@@ -26,7 +26,7 @@ const OUT = process.argv.find(a => a.startsWith('--out=')) ? process.argv.find(a
       await p.waitForTimeout(120);
       const on = await p.locator('#avBooth .avbooth-row button').nth(id).evaluate(x => x.classList.contains('on') || x.getAttribute('aria-pressed') === 'true' || x.classList.contains('sel') || x.classList.contains('active'));
       const after = await sig();
-      if (after === before && !on && !/Up to 4 stickers/.test(await p.locator("#avBooth .avbooth-h").textContent())) fails.push(id + ' "' + (await p.locator('#avBooth .avbooth-row button').nth(id).textContent()).trim() + '" changed nothing');
+      if (after === before && !on && !/Up to 4 (stickers|props)/.test(await p.locator("#avBooth .avbooth-h").textContent())) fails.push(id + ' "' + (await p.locator('#avBooth .avbooth-row button').nth(id).textContent()).trim() + '" changed nothing');
       void 0;
     }
     await p.screenshot({ path: path.join(OUT, (mobile ? 'm' : 'd') + '-booth-1.png') });
