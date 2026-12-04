@@ -341,3 +341,67 @@ test('the Flower Shop thumbnail drawer runs without a DOM', () => {
   OG.drawOtherGameThumb({id:'flower-shop'}, ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+
+test('the list includes Star Maker hosted under star-maker/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'star-maker');
+  assert.ok(g);
+  assert.equal(g.name, 'Star Maker');
+  assert.equal(OG.otherGameHref(g), 'star-maker/');
+  const game = fs.readFileSync(path.join(ROOT, 'star-maker/index.html'), 'utf8');
+  assert.match(game, /<title>Stargazing &amp; Constellation Maker<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /starMakerV1/);
+  assert.match(game, /getGamepads/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+});
+
+test('the Star Maker thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    beginPath(){}, moveTo(){}, lineTo(){}, quadraticCurveTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}, set font(v){}, set textAlign(v){}
+  };
+  OG.drawStarMakerThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'star-maker'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
+
+test('the list includes Nail & Jewelry Studio hosted under nail-jewelry-studio/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'nail-jewelry-studio');
+  assert.ok(g);
+  assert.equal(g.name, 'Nail & Jewelry Studio');
+  assert.equal(g.emoji, '💅');
+  assert.match(g.tag, /nail|bead|jewel|glam|polish/i);
+  assert.equal(OG.otherGameHref(g), 'nail-jewelry-studio/');
+  const game = fs.readFileSync(path.join(ROOT, 'nail-jewelry-studio/index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join(ROOT, 'nail-jewelry-studio/engine.js'), 'utf8');
+  assert.ok(game.includes(engine.replace(/\n$/, '')), 'engine.js is inlined in the game page');
+  assert.match(game, /<title>Nail Art & Jewelry Studio<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /nailJewelryV1/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+  assert.doesNotMatch(html.slice(html.indexOf('const GAMES = ['), html.indexOf('\n];', html.indexOf('const GAMES = ['))), /nail-jewelry-studio/);
+});
+
+test('the Nail & Jewelry Studio thumbnail drawer runs without a DOM', () => {
+  const calls = [];
+  const ctx = {
+    createLinearGradient(){ return { addColorStop(){} }; },
+    fillRect(...a){ calls.push(['fillRect', a]); },
+    save(){}, restore(){}, translate(){}, rotate(){}, scale(){},
+    beginPath(){}, moveTo(){}, lineTo(){}, quadraticCurveTo(){}, arc(){}, ellipse(){}, closePath(){}, fill(){}, stroke(){}, strokeRect(){}, fillText(){},
+    set fillStyle(v){}, set strokeStyle(v){}, set lineWidth(v){}, set lineCap(v){}
+  };
+  OG.drawNailJewelryThumb(ctx, 320, 200);
+  OG.drawOtherGameThumb({id:'nail-jewelry-studio'}, ctx, 320, 200);
+  assert.ok(calls.length >= 1);
+});
