@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧋%3C/text%3E%3C/svg%3E">
 <title>Boba &amp; Bakery</title>
 <style>
   * { box-sizing: border-box; }
@@ -214,13 +215,15 @@
     { id: 'matcha', name: 'Matcha', color: '#8ac926' },
     { id: 'strawberry-milk', name: 'Strawberry Milk', color: '#ff8fab' },
     { id: 'taro', name: 'Taro', color: '#c77dff' },
-    { id: 'mango', name: 'Mango', color: '#ffd60a' }
+    { id: 'mango', name: 'Mango', color: '#ffd60a' },
+    { id: 'cocoa', name: 'Snowy Cocoa', color: '#8a5a3b' }
   ];
   const TOPPINGS = [
     { id: 'pearls', name: 'Tapioca Pearls', color: '#3d2a1f' },
     { id: 'jelly', name: 'Rainbow Jelly', color: '#ff6b6b' },
     { id: 'popping', name: 'Popping Boba', color: '#4d96ff' },
-    { id: 'cream', name: 'Whipped Cream', color: '#fff6e5' }
+    { id: 'cream', name: 'Whipped Cream', color: '#fff6e5' },
+    { id: 'marshmallow', name: 'Mini Marshmallows', color: '#ffffff' }
   ];
   const TREATS = [
     { id: 'cupcake', name: 'Cupcake' },
@@ -664,6 +667,12 @@
     } else if (topping === 'cream'){
       ctx.fillStyle = '#fff6e5';
       ctx.beginPath(); ctx.arc(-8, -18, 8, 0, 7); ctx.arc(0, -22, 9, 0, 7); ctx.arc(8, -18, 8, 0, 7); ctx.fill();
+    } else if (topping === 'marshmallow'){
+      // GB-37: puffy mini marshmallows floating on top
+      [[-8, -10, '#ffffff'], [-1, -12, '#ffd6e8'], [6, -10, '#ffffff'], [2, -6, '#d8f3ff']].forEach(p => {
+        ctx.fillStyle = p[2]; ctx.strokeStyle = '#e8c9d6'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], 4, 3.2, 0, 0, 7); ctx.fill(); ctx.stroke();
+      });
     }
     ctx.fillStyle = '#fff'; ctx.fillRect(6, -36, 3, 28);
     ctx.restore();
@@ -1070,7 +1079,7 @@ function cafeWriteMusicToStore(raw, musicId) {
   let state = BB.emptyState();
   let tab = 'boba';
   let toastTimer = 0;
-  let navIndex = 0;
+  let navIndex = 1; // GB-37: start past the Home link so the first A press does not leave the game
   let padPrev = new Array(17).fill(0);
   let padRepeat = 0, padDir = 0;
   let audio = null;
@@ -1088,6 +1097,7 @@ function cafeWriteMusicToStore(raw, musicId) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
+  window.addEventListener('gamepadconnected', () => { try { toast('🎮 Controller ready! Stick picks · A taps · Y sound · B home'); } catch (e){} }); // GB-37
   function readStore(){
     try { return BB.parseStore(localStorage.getItem(BB.STORAGE_KEY)); } catch (e){ return BB.emptyStore(); }
   }
@@ -1594,7 +1604,7 @@ function cafeWriteMusicToStore(raw, musicId) {
     padDir = dir;
     if (edge(0)) activateNav(); // A
     if (edge(3)) document.getElementById('muteBtn').click(); // Y sound
-    if (edge(1)){ location.href = '../'; } // B home
+    if (edge(1)){ if (radioOpen) closeRadioTray(); else location.href = '../'; } // B closes the radio first, then home (GB-37)
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }
 

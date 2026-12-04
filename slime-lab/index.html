@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧪%3C/text%3E%3C/svg%3E">
 <title>Slime &amp; Potion Mixing Lab</title>
 <style>
   * { box-sizing: border-box; }
@@ -94,6 +95,8 @@
     #status input { min-height: 36px; }
     .sw { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
   }
+  @media (max-width: 1600px) { header .hint { display: none; } } /* GB-37: no cut-off hint */
+  [hidden] { display: none !important; } /* GB-37: potion tools hid behind display:flex */
 </style>
 </head>
 <body>
@@ -173,7 +176,8 @@ const SLIME_MIXINS = [
   { id: 'stars', name: 'Star Charms', kind: 'charm' },
   { id: 'boba', name: 'Boba Pearls', kind: 'charm' },
   { id: 'unicorns', name: 'Unicorn Charms', kind: 'charm' },
-  { id: 'flowers', name: 'Flower Charms', kind: 'charm' }
+  { id: 'flowers', name: 'Flower Charms', kind: 'charm' },
+  { id: 'snowflakes', name: 'Snowflake Charms', kind: 'charm' }
 ];
 const POTION_INGREDIENTS = [
   { id: 'moon', name: 'Moonbeam Dew', color: '#c0d6ff', emoji: '🌙' },
@@ -181,7 +185,8 @@ const POTION_INGREDIENTS = [
   { id: 'cloud', name: 'Cloud Puff', color: '#fff6fb', emoji: '☁️' },
   { id: 'crystal', name: 'Rainbow Crystal', color: '#7b2ff7', emoji: '💎' },
   { id: 'honey', name: 'Starlight Honey', color: '#ffd166', emoji: '🍯' },
-  { id: 'mint', name: 'Mint Fizz', color: '#7ae582', emoji: '🍃' }
+  { id: 'mint', name: 'Mint Fizz', color: '#7ae582', emoji: '🍃' },
+  { id: 'snow', name: 'Snow Sugar', color: '#e8f6ff', emoji: '❄️' }
 ];
 const POTION_BOOK = [
   { id: 'giggle', name: 'Giggle Fizz', needs: ['berry', 'mint'], blurb: 'Tiny giggles bubble up with every sip!' },
@@ -199,6 +204,12 @@ const POTION_BOOK = [
   { id: 'sweethug', name: 'Sweet Cloud Hug', needs: ['honey', 'cloud'], blurb: 'A warm hug in a cup, extra fluffy.' },
   { id: 'starjam', name: 'Berry Starlight Jam', needs: ['berry', 'honey'], blurb: 'Sticky, sparkly, and very proud of itself.' },
   { id: 'mintcloud', name: 'Mint Cloud Fizz', needs: ['mint', 'cloud'], blurb: 'A breezy mint puff that tickles your nose.' },
+  { id: 'snowcone', name: 'Strawberry Snow Cone', needs: ['berry', 'snow'], blurb: 'Brain-freeze free and extra pink!' },
+  { id: 'snowcocoa', name: 'Cozy Snow Cocoa', needs: ['honey', 'snow'], blurb: 'Warm cocoa with tiny snowflake marshmallows.' },
+  { id: 'twinkle', name: 'Twinkle Snow Night', needs: ['moon', 'snow'], blurb: 'Snowflakes glow like little night-lights.' },
+  { id: 'frostymint', name: 'Frosty Mint Breeze', needs: ['mint', 'snow'], blurb: 'A cool winter wind that smells like candy canes.' },
+  { id: 'icewish', name: 'Ice Crystal Wish', needs: ['crystal', 'snow'], blurb: 'Make a wish and the ice sparkles back.' },
+  { id: 'snowpillow', name: 'Snow Cloud Pillow', needs: ['cloud', 'snow'], blurb: 'So soft you could nap on it.' },
   { id: 'supersparkle', name: 'Super Secret Sparkle', needs: ['triple'], blurb: 'A wild mix of three or more ingredients!' }
 ];
 function slimeBase(id){ return SLIME_BASES.find(b => b.id === id) || SLIME_BASES[0]; }
@@ -387,6 +398,13 @@ function slimeDrawMixinIcon(ctx, id, x, y, s){
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y+s*0.15, s*0.7, 0, 7); ctx.fill();
     ctx.fillStyle = '#ffb3d9';
     ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x - s*0.2, y); ctx.lineTo(x + s*0.2, y); ctx.closePath(); ctx.fill();
+  } else if (id === 'snowflakes') {
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, s * 0.22); ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath(); ctx.moveTo(x - Math.cos(a)*s*0.85, y - Math.sin(a)*s*0.85); ctx.lineTo(x + Math.cos(a)*s*0.85, y + Math.sin(a)*s*0.85); ctx.stroke();
+    }
+    ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.arc(x, y, s*0.22, 0, 7); ctx.fill();
   } else if (id === 'flowers') {
     ctx.fillStyle = '#ff9f1c';
     for (let i = 0; i < 5; i++) {
@@ -526,7 +544,7 @@ function potionDrawCauldron(ctx, w, h, pot, bubbles){
   let particles = [];
   let bubbles = [];
   let audioCtx = null;
-  let focus = 0;
+  let focus = 1; // GB-37: start past the Home link so the first A press does not leave the lab
   let toastTimer = 0;
 
   function toast(msg){
@@ -535,6 +553,7 @@ function potionDrawCauldron(ctx, w, h, pot, bubbles){
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1400);
   }
+  window.addEventListener('gamepadconnected', () => { try { toast('🎮 Controller ready! Stick picks · A adds/pokes/brews · X slime/potion · Y mute · B home'); } catch (e){} }); // GB-37
   function persist(next){
     store = next;
     try { localStorage.setItem(SLIME_STORAGE_KEY, JSON.stringify(store)); } catch (e){}
@@ -924,7 +943,7 @@ function potionDrawCauldron(ctx, w, h, pot, bubbles){
   }
   function openGallery(){ renderGallery(); document.getElementById('gallery').classList.add('open'); document.getElementById('book').classList.remove('open'); focus = 0; paintFocus(); }
   function openBook(){ renderBook(); document.getElementById('book').classList.add('open'); document.getElementById('gallery').classList.remove('open'); focus = 0; paintFocus(); }
-  function closeModals(){ document.getElementById('gallery').classList.remove('open'); document.getElementById('book').classList.remove('open'); focus = 0; paintFocus(); }
+  function closeModals(){ document.getElementById('gallery').classList.remove('open'); document.getElementById('book').classList.remove('open'); focus = 1; paintFocus(); }
 
   nameInput.addEventListener('input', () => {
     const v = nameInput.value;
@@ -963,7 +982,7 @@ function potionDrawCauldron(ctx, w, h, pot, bubbles){
     }
     padDir = { x: dx, y: dy };
     if (edge(0)) padA();
-    if (edge(1)) location.href = '../';
+    if (edge(1)) { if (document.getElementById('gallery').classList.contains('open') || document.getElementById('book').classList.contains('open')) closeModals(); else location.href = '../'; } // GB-37: B closes a popup first
     if (edge(2)) setMode(mode === 'slime' ? 'potion' : 'slime');
     if (edge(3)) setMuted(!muted);
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E❄️%3C/text%3E%3C/svg%3E">
 <title>Snow Globe Maker</title>
 <style>
   * { box-sizing: border-box; }
@@ -84,6 +85,7 @@
     width: 100%; max-height: min(80vh, 80dvh); overflow: auto; box-shadow: 0 8px 24px #0006; }
   .modal h3 { margin: 0 0 10px; }
   #galleryList { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  #galleryList .card.padSel { outline: 4px solid #7b2ff7; outline-offset: 2px; }
   #galleryList .card { width: 140px; text-align: center; background: #eef3ff; border-radius: 14px; padding: 8px; }
   #galleryList canvas { width: 128px; height: 128px; display: block; margin: 0 auto 6px; border-radius: 10px; background: #dff0ff; }
   #galleryList .row { display: flex; gap: 6px; justify-content: center; }
@@ -114,7 +116,7 @@
   <button type="button" class="tool" id="saveBtn">💾 Save</button>
   <button type="button" class="tool" id="galleryBtn">🎁 Gallery</button>
   <button type="button" class="tool" id="downloadBtn">⬇️ PNG</button>
-  <p class="hint">Stick moves · A places · LB item · X build/shake · Y undo · RB shake · B home</p>
+  <p class="hint">Stick moves · A places · LB item/snow · X build/shake · Y undo · RB shake · Start save · View gallery · B home</p>
 </header>
 <div id="tabs">
   <button type="button" class="tabBtn tool active" data-tab="base">🪵 Base</button>
@@ -184,7 +186,9 @@ const SG_ITEMS = [
   { id: 'frostbuck', name: 'Frostbuck', emoji: '🦌' },
   { id: 'lantern', name: 'Lantern', emoji: '🏮' },
   { id: 'present', name: 'Present', emoji: '🎁' },
-  { id: 'star', name: 'Star', emoji: '⭐' }
+  { id: 'star', name: 'Star', emoji: '⭐' },
+  { id: 'sled', name: 'Little Sled', emoji: '🛷' },
+  { id: 'cocoa', name: 'Cocoa Mug', emoji: '☕' }
 ];
 const SG_SNOW_TYPES = [
   { id: 'classic', name: 'Classic Snow' },
@@ -458,6 +462,27 @@ function sgDrawItem(ctx, kind, x, y, s, flip, time){
     ctx.fillStyle = 'rgba(255,230,120,0.3)'; circ(0, -40, 34 * tw);
     ctx.fillStyle = '#ffd60a'; sgStar5(ctx, 0, -40, 26, 0);
     ctx.fillStyle = '#fff3c4'; sgStar5(ctx, 0, -40, 12, 0);
+  } else if (kind === 'sled') {
+    // GB-37: a little red sled with a scarf
+    ctx.strokeStyle = '#8d99ae'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-34, -4); ctx.lineTo(28, -4); ctx.quadraticCurveTo(40, -4, 38, -16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-20, -4); ctx.lineTo(-20, -14); ctx.moveTo(14, -4); ctx.lineTo(14, -14); ctx.stroke();
+    ctx.fillStyle = '#e63946'; ctx.fillRect(-30, -24, 58, 11);
+    ctx.fillStyle = '#ff8fab'; ctx.fillRect(-30, -24, 58, 3);
+    ctx.fillStyle = '#4cc9f0'; ctx.fillRect(-18, -34, 20, 10);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-14, -34, 3, 10); ctx.fillRect(-6, -34, 3, 10);
+  } else if (kind === 'cocoa') {
+    // GB-37: a giant cozy cocoa mug with marshmallows and steam
+    ctx.fillStyle = '#ff8fab'; ctx.fillRect(-22, -44, 40, 44);
+    ctx.strokeStyle = '#ff8fab'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(20, -24, 10, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.fillStyle = '#6b3f2a'; ctx.fillRect(-19, -44, 34, 7);
+    ctx.fillStyle = '#ffffff'; circ(-10, -46, 5); circ(0, -48, 5); circ(9, -46, 5);
+    ctx.fillStyle = '#ffffff'; circ(-4, -22, 4); circ(4, -22, 4);
+    tri(-8, -21, 8, -21, 0, -13);
+    const st = Math.sin((time || 0) * 2) * 3;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-6, -56); ctx.quadraticCurveTo(-12 + st, -66, -4, -76); ctx.moveTo(6, -56); ctx.quadraticCurveTo(12 - st, -66, 4, -78); ctx.stroke();
   }
   ctx.restore();
 }
@@ -639,6 +664,7 @@ function sgDrawGlobe(ctx, W, H, g, ex){
     toastEl.textContent = msg; toastEl.style.display = 'block';
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1800);
   }
+  window.addEventListener('gamepadconnected', () => { try { toast('🎮 Controller ready! Stick moves · A places · LB item/snow · X build/shake · Y undo · RB shake · Start save · View gallery · B home'); } catch (e){} }); // GB-37
   function persist(next){ store = next; try { localStorage.setItem(SG_STORAGE_KEY, JSON.stringify(store)); } catch (e){} }
   function ensureAudio(){
     if (muted) return null;
@@ -922,12 +948,33 @@ function sgDrawGlobe(ctx, W, H, g, ex){
     toast('Item: ' + sgItemDef(armed).emoji + ' ' + sgItemDef(armed).name);
     syncUI();
   }
+  // GB-37: the controller can browse the gallery (D-pad picks, A loads, B closes) instead of getting stuck
+  let galSel = 0;
+  function galleryOpen(){ return document.getElementById('gallery').classList.contains('open'); }
+  function paintGalSel(){
+    const cards = [...document.querySelectorAll('#galleryList .card')];
+    if (!cards.length) return;
+    galSel = (galSel + cards.length) % cards.length;
+    cards.forEach((c, i) => c.classList.toggle('padSel', i === galSel));
+    try { cards[galSel].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e){}
+  }
   function padA(){
     showCursor = true;
-    if (document.getElementById('gallery').classList.contains('open')) { closeModals(); return; }
+    if (galleryOpen()) {
+      const cards = [...document.querySelectorAll('#galleryList .card')];
+      const btn = cards[galSel] && cards[galSel].querySelector('.loadBtn');
+      if (btn) btn.click(); else closeModals();
+      return;
+    }
     return placeAt(cursor.x, cursor.y);
   }
-  let padPrev = new Array(17).fill(0);
+  function cycleSnow(dir){
+    const i = SG_SNOW_TYPES.findIndex(x => x.id === globe.snow.type);
+    setSnow({ type: SG_SNOW_TYPES[(i + (dir || 1) + SG_SNOW_TYPES.length) % SG_SNOW_TYPES.length].id });
+    toast('Snow: ' + sgSnowType(globe.snow.type).name);
+    syncUI();
+  }
+  let padPrev = new Array(17).fill(0), padDirPrev = false;
   function readPad(){
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     const gp = pads && pads[0];
@@ -937,12 +984,25 @@ function sgDrawGlobe(ctx, W, H, g, ex){
     let dx = 0, dy = 0;
     if (pressed(12) || gp.axes[1] < -0.35) dy = -1; else if (pressed(13) || gp.axes[1] > 0.35) dy = 1;
     if (pressed(14) || gp.axes[0] < -0.35) dx = -1; else if (pressed(15) || gp.axes[0] > 0.35) dx = 1;
+    if (galleryOpen()) {
+      const ex = edge(15) || edge(13) ? 1 : edge(14) || edge(12) ? -1 : 0;
+      const ax = (dx || dy) && !padDirPrev ? (dx || dy) : 0;
+      if (ex || ax) { galSel += ex || ax; paintGalSel(); }
+      padDirPrev = !!(dx || dy);
+      if (edge(0)) padA();
+      if (edge(1) || edge(8)) closeModals();
+      for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+      return;
+    }
+    padDirPrev = !!(dx || dy);
     if (dx || dy) moveCursor(dx * 14, dy * 14);
     if (edge(0)) padA();
     if (edge(1)) location.href = '../';
     if (edge(2)) setMode(mode === 'build' ? 'shake' : 'build');
     if (edge(3)) undo();
-    if (edge(4)) cycleItem(-1);
+    if (edge(4)) { if (mode === 'shake') cycleSnow(1); else cycleItem(-1); }
+    if (edge(9)) saveCurrent();
+    if (edge(8)) { openGallery(); galSel = 0; paintGalSel(); }
     if (edge(5)) shake(1);
     if (edge(6)) resizeSel(-0.15);
     if (edge(7)) resizeSel(0.15);

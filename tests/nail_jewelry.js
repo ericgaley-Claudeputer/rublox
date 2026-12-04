@@ -37,7 +37,7 @@ test('catalogs include original nail shapes, finishes, stickers, beads, and char
   assert.deepEqual(NJ.SHAPES.map(x => x.id), ['round', 'square', 'almond', 'stiletto']);
   assert.deepEqual(NJ.FINISHES.map(x => x.id), ['glossy', 'glitter', 'matte', 'chrome', 'ombre']);
   assert.deepEqual(NJ.PATTERNS.map(x => x.id), ['none', 'polka', 'stripes', 'french', 'rainbow']);
-  assert.deepEqual(NJ.STICKERS.map(x => x.id), ['heart', 'star', 'flower', 'moon', 'bow', 'rhinestone']);
+  assert.deepEqual(NJ.STICKERS.map(x => x.id), ['heart', 'star', 'flower', 'moon', 'bow', 'rhinestone', 'snowflake']);
   assert.ok(NJ.POLISH.length >= 8);
   assert.deepEqual(NJ.CHARMS.map(x => x.id), ['heart', 'star', 'boba', 'unicorn', 'paw', 'flower']);
   assert.equal(NJ.LETTERS.join(''), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');

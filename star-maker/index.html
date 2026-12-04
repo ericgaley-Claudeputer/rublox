@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E⭐%3C/text%3E%3C/svg%3E">
 <title>Stargazing &amp; Constellation Maker</title>
 <style>
   * { box-sizing: border-box; }
@@ -92,6 +93,7 @@
     #status input { min-height: 36px; }
     .sw { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
   }
+  @media (max-width: 1600px) { header .hint { display: none; } } /* GB-37: no cut-off hint */
 </style>
 </head>
 <body>
@@ -106,7 +108,7 @@
   <button type="button" class="tool" id="saveBtn">💾 Save</button>
   <button type="button" class="tool" id="galleryBtn">📓 Journal</button>
   <button type="button" class="tool" id="downloadBtn">⬇️ PNG</button>
-  <p class="hint">Stick moves · A place/connect · X switches mode · Y undo · B goes home</p>
+  <p class="hint">Stick moves · A place/connect · X switches mode · Y undo · LB figure · RB sky · Start save · B goes home</p>
 </header>
 <div id="tools">
   <div id="themes" style="display:flex;gap:6px;align-items:center;flex-shrink:0"></div>
@@ -176,7 +178,9 @@ const STAR_FIGURES = [
   { id: 'dragon', name: 'Little Dragon' },
   { id: 'castle', name: 'Moon Castle' },
   { id: 'bird', name: 'Night Bird' },
-  { id: 'fish', name: 'Sky Fish' }
+  { id: 'fish', name: 'Sky Fish' },
+  { id: 'bunny', name: 'Moon Bunny' },
+  { id: 'snowflake', name: 'Snowflake' }
 ];
 const STAR_WISHES = [
   'Wish granted: extra cozy hugs tonight!',
@@ -441,6 +445,26 @@ function starDrawFigure(ctx, id, b, w, h){
   } else if (id === 'fish') {
     ctx.ellipse(X(0.45), Y(0.5), bw*0.28, bh*0.2, 0, 0, 7);
     ctx.moveTo(X(0.73), Y(0.5)); ctx.lineTo(X(0.95), Y(0.28)); ctx.lineTo(X(0.95), Y(0.72)); ctx.closePath();
+  } else if (id === 'bunny') {
+    // GB-37: a hopping moon bunny with tall ears
+    ctx.ellipse(X(0.5), Y(0.68), bw*0.24, bh*0.2, 0, 0, 7);
+    ctx.moveTo(X(0.42) + bw*0.07, Y(0.42));
+    ctx.ellipse(X(0.42), Y(0.42), bw*0.07, bh*0.06, 0, 0, 7);
+    ctx.moveTo(X(0.40), Y(0.37)); ctx.quadraticCurveTo(X(0.30), Y(0.05), X(0.40), Y(0.10)); ctx.quadraticCurveTo(X(0.46), Y(0.20), X(0.44), Y(0.37));
+    ctx.moveTo(X(0.46), Y(0.37)); ctx.quadraticCurveTo(X(0.52), Y(0.05), X(0.58), Y(0.12)); ctx.quadraticCurveTo(X(0.56), Y(0.25), X(0.48), Y(0.38));
+    ctx.moveTo(X(0.74) + bw*0.04, Y(0.70)); ctx.arc(X(0.74), Y(0.70), bw*0.04, 0, 7);
+  } else if (id === 'snowflake') {
+    // GB-37: a big six-point snowflake
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3, c = Math.cos(a), sn = Math.sin(a);
+      ctx.moveTo(X(0.5) - c*bw*0.42, Y(0.5) - sn*bh*0.42); ctx.lineTo(X(0.5) + c*bw*0.42, Y(0.5) + sn*bh*0.42);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3, c = Math.cos(a), sn = Math.sin(a);
+      const mx = X(0.5) + c*bw*0.28, my = Y(0.5) + sn*bh*0.28;
+      ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + 0.7)*bw*0.1, my + Math.sin(a + 0.7)*bh*0.1);
+      ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a - 0.7)*bw*0.1, my + Math.sin(a - 0.7)*bh*0.1);
+    }
   }
   ctx.stroke();
   ctx.restore();
@@ -573,7 +597,7 @@ function starExportSize(){ return { w: 1280, h: 800 }; }
   let revealed = null;
   let undoStack = [];
   let brush = { size: 4, color: '#fff8e7', twinkle: true };
-  let focus = 0;
+  let focus = 1; // GB-37: highlight starts past the Home link
   let time = 0, drift = 0;
   let shot = null, wishCount = 0;
   let audioCtx = null, musicNodes = null;
@@ -585,6 +609,7 @@ function starExportSize(){ return { w: 1280, h: 800 }; }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2200);
   }
+  window.addEventListener('gamepadconnected', () => { try { toast('🎮 Controller ready! Stick moves · A place/connect · X switch mode · Y undo · LB figure · RB sky · Start save · View journal · B home'); } catch (e){} }); // GB-37
   function persist(next){
     store = next;
     try { localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify(store)); } catch (e){}
@@ -930,7 +955,7 @@ function starExportSize(){ return { w: 1280, h: 800 }; }
     });
   }
   function openGallery(){ renderGallery(); document.getElementById('gallery').classList.add('open'); document.getElementById('fact').classList.remove('open'); focus = 0; paintFocus(); }
-  function closeModals(){ document.getElementById('gallery').classList.remove('open'); document.getElementById('fact').classList.remove('open'); focus = 0; paintFocus(); }
+  function closeModals(){ document.getElementById('gallery').classList.remove('open'); document.getElementById('fact').classList.remove('open'); focus = 1; paintFocus(); }
 
   nameInput.addEventListener('input', () => { sky.name = nameInput.value; draw(); });
   document.getElementById('modeGaze').addEventListener('click', () => setMode('stargaze'));
@@ -969,9 +994,17 @@ function starExportSize(){ return { w: 1280, h: 800 }; }
     }
     padDir = { x: dx, y: dy };
     if (edge(0)) padA();
-    if (edge(1)) location.href = '../';
+    if (edge(1)) { if (document.getElementById('gallery').classList.contains('open') || document.getElementById('fact').classList.contains('open')) closeModals(); else location.href = '../'; } // GB-37: B closes a popup first
     if (edge(2)) setMode(mode === 'stargaze' ? 'maker' : 'stargaze');
     if (edge(3)) undo();
+    // GB-37: controller shortcuts so saving and picking a figure/sky never needs a mouse
+    const modalOpen = document.getElementById('gallery').classList.contains('open') || document.getElementById('fact').classList.contains('open');
+    if (!modalOpen) {
+      if (edge(4)) { const i = STAR_FIGURES.findIndex(f => f.id === sky.figure); setFigure(STAR_FIGURES[(i + 1) % STAR_FIGURES.length].id); toast('Figure: ' + starFigure(sky.figure).name); }
+      if (edge(5)) { const i = STAR_THEMES.findIndex(t => t.id === sky.theme); setTheme(STAR_THEMES[(i + 1) % STAR_THEMES.length].id); toast('Sky: ' + starTheme(sky.theme).name); }
+      if (edge(9)) saveCurrent();
+      if (edge(8)) openGallery();
+    }
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }
   setInterval(() => readPad(performance.now()), 50);

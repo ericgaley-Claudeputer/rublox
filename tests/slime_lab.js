@@ -87,7 +87,10 @@ test('slimeLabV1 is optional, slimes swirl with 2+ colors, and potions discover 
   assert.ok(L.SLIME_MIXINS.some(m => m.id === 'unicorns'));
   assert.ok(L.SLIME_MIXINS.some(m => m.id === 'boba'));
   assert.ok(L.SLIME_MIXINS.some(m => m.id === 'flowers'));
-  assert.equal(L.POTION_INGREDIENTS.length, 6);
+  assert.equal(L.POTION_INGREDIENTS.length, 7);
+  assert.ok(L.SLIME_MIXINS.some(m => m.id === 'snowflakes')); // GB-37
+  assert.equal(L.potionFind(['berry', 'snow']).id, 'snowcone');
+  assert.equal(L.potionFind(['honey', 'snow']).name, 'Cozy Snow Cocoa');
   assert.ok(L.POTION_BOOK.length >= 12);
 
   let s = L.slimeNew();
