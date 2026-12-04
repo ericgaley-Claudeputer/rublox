@@ -224,6 +224,13 @@ function fail(msg, extra) {
         await p.waitForSelector('#stage, #dock, #garden, #tray', { timeout: 20000 });
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
+      } },
+      { name: 'nail-jewelry-studio', setup: async () => {
+        const studio = url.replace(/\/index\.html.*/, '/nail-jewelry-studio/');
+        await p.goto(studio);
+        await p.waitForSelector('#stage, #dock, #tray, #panel', { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
       } }
     ];
 
