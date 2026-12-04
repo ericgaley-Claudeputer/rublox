@@ -75,3 +75,7 @@
 @media (max-width:700px){ #t302JournalBtn{bottom:224px;left:12px} }
 #t302GoreNote{bottom:148px}
 .campStoryIntro{font-weight:700;color:#5d6788;margin:0 0 8px}
+/* GB-35: bigger, friendlier Help / Turn in buttons on the Honeyhill quest board */
+#hiveQuestList [data-hq]{flex:0 0 auto;min-height:40px;min-width:76px;padding:8px 14px;border:0;border-radius:12px;background:var(--yellow,#ffd23f);color:#1d2340;font:inherit;font-weight:900;font-size:15px;box-shadow:0 4px 0 #d4a700;cursor:pointer}
+#hiveQuestList [data-hq]:active{transform:translateY(3px);box-shadow:0 1px 0 #d4a700}
+#hiveQuestList [data-hq]:focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
