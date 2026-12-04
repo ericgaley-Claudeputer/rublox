@@ -171,6 +171,20 @@ async function seedAndHang(p){
   if (picker.overlaps) fail('picker buttons overlap', picker);
   await clearHudAndLook(p);
   await p.screenshot({ path: path.join(OUT, tag + '-picker.png') });
+  // GB-35 r3: every tab shows samples plus the Open Swirl Paint link (and your art first on Swirl Paint).
+  for (const t of ['swirl','pixel','sticker','comic','sample']){
+    const r = await p.evaluate((t) => {
+      const box = document.getElementById('dhArtPick'); const b = box && box.querySelector('[data-hangtab="' + t + '"]');
+      if (!b) return {missing:true}; b.click();
+      return {samples: box.querySelectorAll('[data-hangkind=sample]').length, swirlLink: !!box.querySelector('a[href="swirl-paint/"]'), mine: box.querySelectorAll('[data-hangkind=swirl]').length};
+    }, t);
+    await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(OUT, tag + '-tab-' + t + '.png') });
+    console.log('tab', t, JSON.stringify(r));
+    if (r.missing || r.samples < 2 || !r.swirlLink || (t === 'swirl' && r.mine < 1)) fail('tab ' + t + ' should show samples and the Swirl link', r);
+  }
+  await p.evaluate(() => { const b = document.querySelector('#dhArtPick [data-hangtab="swirl"]'); if (b) b.click(); });
+  await p.waitForTimeout(150);
 
   if (PAD){
     await p.evaluate(() => { if (window.__pad) window.__pad.connect(); });
