@@ -57,7 +57,8 @@ test('snowGlobeMakerV1 is optional; items resize, flip, remove; snow shakes and 
   assert.equal(S.sgCount({ v: 1, globes: [] }), 0);
   assert.equal(S.SG_BASES.length, 4);
   assert.equal(S.SG_BACKDROPS.length, 4);
-  assert.ok(S.SG_ITEMS.length >= 11);
+  assert.ok(S.SG_ITEMS.length >= 13);
+  assert.ok(S.SG_ITEMS.some(i => i.id === 'sled') && S.SG_ITEMS.some(i => i.id === 'cocoa')); // GB-37
   assert.equal(S.SG_SNOW_TYPES.length, 5);
 
   const g = S.sgNewGlobe();

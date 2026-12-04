@@ -1167,6 +1167,7 @@
     elevMuzak.stop();
     const spawn = (typeof ElevRules !== 'undefined' && ElevRules.elevSpawnOf) ? ElevRules.elevSpawnOf(id) : {x:0, y:0.5, z:-30, top:0.2};
     elv.floorStart = {x:spawn.x, y:spawn.y, z:spawn.z, top:spawn.top};
+    elv.safeT = 1.0; elv.litHint = false;
     if (elv.run.watching){
       if (typeof checkpoints !== 'undefined' && checkpoints[0]) checkpoints[0].spawn = {x:0, y:0.5, z:0};
       elevPlacePlayer({x:0, y:0.5, z:0});
@@ -1418,6 +1419,18 @@
     elevMeter(true, (run.phase === 'floor' || run.phase === 'ride' || run.phase === 'board' || run.phase === 'vote') ? run.t : 1, lab, maxT);
 
     if (run.phase === 'floor'){
+      // GB-35: a short safe moment after arriving and after Soap Socks pop, so a hazard
+      // drifting over the spawn (or a second frame of the same touch) cannot end the floor at once.
+      elv.safeT = Math.max(0, (elv.safeT || 0) - dt);
+      const elevHazardHit = () => {
+        if ((elv.safeT || 0) > 0) return;
+        const hr = ElevRules.elevTouchHazard(run);
+        if (hr && hr.why === 'guard'){
+          elv.safeT = 1.2;
+          try { banner('🧦 Soap Socks saved you! Slide away from the spooky bit.'); } catch (e){}
+          elevTone([660, 520], 0.06, 'sine', 0.05);
+        }
+      };
       (elv.hazards || []).forEach(h => {
         if (!h.mesh) return;
         const t = time * h.speed;
@@ -1433,18 +1446,25 @@
         }
         const rad = h.kind === 'boss' ? (run.bossTag ? 0.8 : 1.6) : (h.kind === 'peek' || h.kind === 'wink' ? 1.1 : 0.9);
         if (!run.bossTag && Math.hypot(P.x - h.mesh.position.x, P.z - h.mesh.position.z) < rad && Math.abs(P.y - h.mesh.position.y) < 1.6){
-          ElevRules.elevTouchHazard(run);
+          elevHazardHit();
         }
       });
       if (elv.tiles){
         const tile = elv.tiles.find(o => Math.hypot(P.x - o.x, P.z - o.z) < 1.3);
-        if (tile && tile.grumpy) ElevRules.elevTouchHazard(run);
+        if (tile && tile.grumpy) elevHazardHit();
       }
       if (elv.lightDisc){
         elv.lightDisc.position.x = Math.sin(time * 0.8) * 4;
         elv.lightDisc.position.z = -24 + Math.cos(time * 0.6) * 6;
         const lit = Math.hypot(P.x - elv.lightDisc.position.x, P.z - elv.lightDisc.position.z) < 2.6;
-        ElevRules.elevStayLit(run, lit);
+        ElevRules.elevStayLit(run, lit, dt);
+        // GB-35: one gentle nudge when the glow is fading, so kids know why the floor might end.
+        if (lit) elv.litHint = false;
+        else if (run.phase === 'floor' && (run.lit || 0) < 0.6 && !elv.litHint){
+          elv.litHint = true;
+          try { banner('🕯️ Hop back into the night-light circle!'); } catch (e){}
+          elevTone([520], 0.05, 'sine', 0.04);
+        }
       }
       if (elv.drum && elv.drum.mesh && elv.drum.mesh.material){
         const glow = elevOnBeat();

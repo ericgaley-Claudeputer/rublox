@@ -173,7 +173,7 @@ function fail(msg, extra) {
         const nm = await p.$('#nameIn');
         if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
         await p.waitForTimeout(500);
-        await p.evaluate(() => window.scrollTo(0, 0));
+        await p.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
         await p.waitForTimeout(200);
       } },
       { name: 'hub-playtogether', setup: async () => {
@@ -184,7 +184,7 @@ function fail(msg, extra) {
           if (!mp) return;
           const headerBottom = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0;
           const top = headerBottom + 16;
-          window.scrollTo(0, Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top));
+          window.scrollTo({ top: Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top), left: 0, behavior: 'instant' });
         });
         await p.waitForTimeout(400);
       } },
@@ -200,7 +200,7 @@ function fail(msg, extra) {
           const toastEl = document.querySelector('#toast.show');
           const toastBottom = toastEl ? toastEl.getBoundingClientRect().bottom : 0;
           const top = Math.max(headerBottom, toastBottom) + 16;
-          window.scrollTo(0, Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top));
+          window.scrollTo({ top: Math.max(0, mp.getBoundingClientRect().top + window.scrollY - top), left: 0, behavior: 'instant' });
         });
         await p.waitForTimeout(300);
       } },
@@ -209,7 +209,7 @@ function fail(msg, extra) {
           const t = document.getElementById('toast');
           if (t) t.classList.remove('show');
           const el = document.getElementById('othergames');
-          if (el) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+          if (el){ const hb = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - hb - 16), left: 0, behavior: 'instant' }); }
         });
         await p.waitForTimeout(400);
       } },
@@ -273,6 +273,22 @@ function fail(msg, extra) {
         await p.goto(studio);
         await p.waitForSelector('#stage, #dock, #tray, #panel', { timeout: 20000 });
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'slime-lab', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/slime-lab/'));
+        await p.waitForFunction(() => window.SLIMEApp, null, { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'slime-lab-potion', setup: async () => {
+        await p.evaluate(() => { SLIMEApp.setMode('potion'); const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'star-maker', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/star-maker/'));
+        await p.waitForFunction(() => window.STARApp, null, { timeout: 20000 });
+        await p.evaluate(() => { STARApp.setMode('maker'); const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
       } },
       { name: 'snow-globe-maker', setup: async () => {

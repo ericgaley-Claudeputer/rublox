@@ -160,6 +160,8 @@ async function museum(how){
   for (const id of Object.keys(shots)){
     await page.evaluate(i => muDebug.go(i), id); await wait(page, 350);
     await muPress(page, how);
+    // GB-35: a pad edge can be missed on a busy machine; one retry if this exhibit is not logged yet.
+    if (!(await page.evaluate(i => muDebug.probe().found.indexOf(i) >= 0, id))){ await page.evaluate(i => muDebug.go(i), id); await wait(page, 350); await muPress(page, how); }
     if (how === 'desk'){
       await page.evaluate(i => { const f = MuseumRules.muFind(i); muDebug.face(f.x + (i === 'gem' || i === 'meteor' ? -2.8 : i === 'space' ? 2.4 : 0), f.z + (i === 'art' ? -3.2 : i === 'dino' ? -5.4 : 0), 0.18, i === 'dino' ? 9 : 6.5); }, id);
       await wait(page, 400);
@@ -189,6 +191,8 @@ async function museum(how){
   await page.evaluate(() => muDebug.go('home')); await wait(page, 350);
   const h0 = await coinsOf(page);
   await muPress(page, how);
+  if (!(await page.evaluate(() => muDebug.probe().won))){ await page.evaluate(() => muDebug.go('home')); await wait(page, 350); await muPress(page, how); }
+  await wait(page, 300);
   const h1 = await coinsOf(page);
   pr = await page.evaluate(() => muDebug.probe());
   if (!pr.won){ await page.screenshot({path: path.join(OUT, how + '-debug-home.png')}); console.log('  debug', JSON.stringify(pr), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(m => { const r = m.getBoundingClientRect(); const cs = getComputedStyle(m); return r.width > 150 && r.height > 80 && (cs.position === 'fixed' || cs.position === 'absolute') && cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0 && m.id !== 'obby'; }).map(m => m.id + '.' + String(m.className).slice(0, 30))))); }

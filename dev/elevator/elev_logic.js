@@ -1184,9 +1184,13 @@
     return {ok:true, why:'ok'};
   }
 
-  function elevStayLit(run, lit){
+  // GB-35: with a frame time (dt, seconds) the night-light fades over ~3s (~5s on
+  // Less scary / soft lamp) instead of 0.15 per frame, which failed a lit floor about
+  // 0.1s after arriving outside the moving circle. Without dt it keeps the old per-call drain.
+  function elevStayLit(run, lit, dt){
     if (!run) return run;
-    const drain = run.softLamp || run.lessScary ? 0.08 : 0.15;
+    const soft = !!(run.softLamp || run.lessScary);
+    const drain = (dt != null && isFinite(+dt)) ? Math.max(0, +dt) * (soft ? 0.2 : 0.34) : (soft ? 0.08 : 0.15);
     run.lit = lit ? 1 : Math.max(0, (run.lit || 0) - drain);
     if (run.lit <= 0 && run.phase === 'floor') run.wantFail = true;
     return run;

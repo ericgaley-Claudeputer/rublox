@@ -34,9 +34,9 @@ test('engine.js is inlined verbatim in the self-contained Flower Shop page', () 
 });
 
 test('catalogs include original flowers, wraps, charms, pals, and shop decor', () => {
-  assert.deepEqual(FS.FLOWERS.map(f => f.name), ['Sunbeam Daisy', 'Berry Tulip', 'Starlight Lily', 'Cloud Hydrangea', 'Cotton Rose', 'Moonbell Lavender']);
+  assert.deepEqual(FS.FLOWERS.map(f => f.name), ['Sunbeam Daisy', 'Berry Tulip', 'Starlight Lily', 'Cloud Hydrangea', 'Cotton Rose', 'Moonbell Lavender', 'Snowdrop Bell']);
   assert.deepEqual(FS.WRAPS.map(w => w.id), ['blush', 'sunshine', 'mint', 'sky', 'lilac']);
-  assert.deepEqual(FS.CHARMS.map(c => c.id), ['ribbon', 'butterfly']);
+  assert.deepEqual(FS.CHARMS.map(c => c.id), ['ribbon', 'butterfly', 'heart']);
   assert.deepEqual(FS.CUSTOMERS.map(c => c.id), ['pip', 'mochi', 'boba', 'sunny', 'zuzu', 'coco', 'pudding', 'cloudhop']);
   const decor = FS.DECOR.map(d => d.id);
   for (const id of ['lights', 'ferns', 'windmill', 'fountain', 'awning']) assert.ok(decor.includes(id), id);

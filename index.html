@@ -77,6 +77,13 @@ main{max-width:1150px;margin:0 auto;padding:22px 20px 60px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px 10px;position:relative;z-index:2;align-items:stretch}
 .hero-actions .big{margin:0!important}
 @media (hover:none){.big:hover{transform:none}}
+/* GB-35: calmer hub for players who turn on Reduce motion (ends animations on their final frame). */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .floaty,.cube svg,.preview canvas,.friends .faces{animation:none!important}
+  .card{animation-duration:.01ms!important}
+  .big,.card,.chip,.iconbtn,nav button{transition-duration:.01ms!important}
+}
 .floaty{position:absolute;border-radius:8px;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15), inset 4px 4px 0 rgba(255,255,255,.35);animation:float 4s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,10deg))}50%{transform:translateY(-16px) rotate(calc(var(--r,10deg) + 12deg))}}
 .big{border:0;font-weight:900;font-size:18px;padding:14px 26px;border-radius:16px;background:var(--yellow);color:#1d2340;box-shadow:0 6px 0 #d4a700;transition:transform .15s,box-shadow .15s}
@@ -547,6 +554,9 @@ html.ingame,html.ingame body{overflow:hidden;overscroll-behavior:none;height:100
 .touchui .obtns button{min-width:50px;min-height:50px;justify-content:center;font-size:19px}
 .touchui .otip{bottom:auto;top:calc(76px + env(safe-area-inset-top))}
 @media (max-width:560px){.touchui .otip{top:calc(136px + env(safe-area-inset-top))}}
+/* GB-35: on phones the first-seconds controls tip sat on top of each world's goal box, so both were
+   unreadable. Let the tip have the spot while it shows (it fades after a few seconds or on first move). */
+@media (max-width:560px){.touchui:has(#oTip:not(.hide)) :is(#t297Box,#t302Box,#elevBox,#mnBox,#shBox,#wnBox,#mmBox,#vtBox,#scBox,#thBox,#ftBox,#aqBox,#fmBox,#muBox){opacity:0!important;transition:opacity .3s}}
 .orot{position:absolute;left:50%;top:max(10px,calc(env(safe-area-inset-top) + 8px));bottom:auto;transform:translate(-50%,0);background:rgba(29,35,64,.92);color:#fff;font-weight:900;font-size:14px;padding:8px 12px;border-radius:14px;text-align:center;display:none;max-width:min(260px,58vw);line-height:1.3;z-index:8;pointer-events:auto}
 .orot.show{display:block;animation:boing .5s cubic-bezier(.3,1.8,.5,1)}
 .orot b{display:inline;font-size:18px;animation:none;margin-right:4px}
@@ -2185,6 +2195,10 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 .campmode #t302JournalBtn{display:block}
 @media (max-width:700px){ #t302JournalBtn{bottom:224px;left:12px} }
 .campStoryIntro{font-weight:700;color:#5d6788;margin:0 0 8px}
+/* GB-35: bigger, friendlier Help / Turn in buttons on the Honeyhill quest board */
+#hiveQuestList [data-hq]{flex:0 0 auto;min-height:40px;min-width:76px;padding:8px 14px;border:0;border-radius:12px;background:var(--yellow,#ffd23f);color:#1d2340;font:inherit;font-weight:900;font-size:15px;box-shadow:0 4px 0 #d4a700;cursor:pointer}
+#hiveQuestList [data-hq]:active{transform:translateY(3px);box-shadow:0 1px 0 #d4a700}
+#hiveQuestList [data-hq]:focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
 
 #mmSwim button{width:56px;height:56px;border:3px solid #0b3b4a;border-radius:16px;background:#c8f4ff;font-size:22px;font-weight:800;box-shadow:3px 3px 0 #0b3b4a}
 @media (max-width:700px){ #mmAct{bottom:120px} #mmSwim{bottom:190px} }
@@ -2318,7 +2332,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   <button class="coinchip" id="coinBtn" title="Rublox Coins (pretend money!) - click for your daily bonus"><span class="coin"></span><span id="coinNum">500</span><span id="bonusDot">🎁</span></button>
   <button class="coinchip" id="evChip" title="Snowflakes (festival currency)" style="display:none"><span>❄️</span><span id="evChipNum">0</span></button>
   <button class="iconbtn" id="setBtn" title="Settings" aria-label="Settings">⚙️</button>
-  <button class="iconbtn" id="themeBtn" title="Light / Dark mode">🌙</button>
+  <button class="iconbtn" id="themeBtn" title="Light / Dark mode" aria-label="Light or dark mode">🌙</button>
   <button class="chip" id="chip" title="Change your name"><canvas id="chipAv" width="76" height="76"></canvas><span id="chipName">Player</span></button>
 </header>
 
@@ -2818,10 +2832,10 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
       <button id="spShove" style="display:none" title="Shove the monster away (Q)" aria-label="Shove the monster">👊</button>
       <button id="spPull" style="display:none" title="Pull a friend out of the water (R)" aria-label="Pull a friend out">🤝</button>
       <button id="rcItem" style="display:none" title="Use your power-up (Shift)" aria-label="Use power-up">🎁</button>
-      <button id="oMute" title="Sound on/off">🔊</button>
+      <button id="oMute" title="Sound on/off" aria-label="Sound on or off">🔊</button>
       <button class="ofp" id="oFP" title="First person (V)" aria-label="First person" aria-pressed="false">👁️</button>
       <button id="oGear" title="Settings (Esc)" aria-label="Settings">⚙️</button>
-      <button id="oPause" title="Pause (Esc)">⏸️</button>
+      <button id="oPause" title="Pause (Esc)" aria-label="Pause">⏸️</button>
       <button id="oExit" title="Back to Rublox" aria-label="Exit">🚪<span class="olbl"> Exit</span></button>
       <span class="otopact" id="oTopAct2"></span>
     </div>
@@ -3682,7 +3696,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-27';
+const BUILD = '2026.11.30-29';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -10459,9 +10473,13 @@ function drawCamp(ctx){
     return {ok:true, why:'ok'};
   }
 
-  function elevStayLit(run, lit){
+  // GB-35: with a frame time (dt, seconds) the night-light fades over ~3s (~5s on
+  // Less scary / soft lamp) instead of 0.15 per frame, which failed a lit floor about
+  // 0.1s after arriving outside the moving circle. Without dt it keeps the old per-call drain.
+  function elevStayLit(run, lit, dt){
     if (!run) return run;
-    const drain = run.softLamp || run.lessScary ? 0.08 : 0.15;
+    const soft = !!(run.softLamp || run.lessScary);
+    const drain = (dt != null && isFinite(+dt)) ? Math.max(0, +dt) * (soft ? 0.2 : 0.34) : (soft ? 0.08 : 0.15);
     run.lit = lit ? 1 : Math.max(0, (run.lit || 0) - drain);
     if (run.lit <= 0 && run.phase === 'floor') run.wantFail = true;
     return run;
@@ -17152,7 +17170,8 @@ if (typeof LookRules !== 'undefined' && Array.isArray(LookRules.LOOK_ITEMS)){
 const SLOT_DEF = {face:'smile', anim:'default', hat:'none', body:'classic'};
 const byId = id => ITEMS.find(x => x.id === id);
 let coins = load('rubloxCoins', 500);
-let owned = new Set(load('rubloxOwned', []));
+// GB-35: a damaged rubloxOwned save (not a list) used to stop the whole hub from loading.
+let owned = new Set((v => Array.isArray(v) ? v.filter(x => typeof x === 'string' || typeof x === 'number') : [])(load('rubloxOwned', [])));
 let shopCat = 'hair';
 const today = () => new Date().toDateString();
 const bonusReady = () => load('rubloxBonus', '') !== today();
@@ -54664,6 +54683,7 @@ function start(m = 'obby', d = null){
     elevMuzak.stop();
     const spawn = (typeof ElevRules !== 'undefined' && ElevRules.elevSpawnOf) ? ElevRules.elevSpawnOf(id) : {x:0, y:0.5, z:-30, top:0.2};
     elv.floorStart = {x:spawn.x, y:spawn.y, z:spawn.z, top:spawn.top};
+    elv.safeT = 1.0; elv.litHint = false;
     if (elv.run.watching){
       if (typeof checkpoints !== 'undefined' && checkpoints[0]) checkpoints[0].spawn = {x:0, y:0.5, z:0};
       elevPlacePlayer({x:0, y:0.5, z:0});
@@ -54915,6 +54935,18 @@ function start(m = 'obby', d = null){
     elevMeter(true, (run.phase === 'floor' || run.phase === 'ride' || run.phase === 'board' || run.phase === 'vote') ? run.t : 1, lab, maxT);
 
     if (run.phase === 'floor'){
+      // GB-35: a short safe moment after arriving and after Soap Socks pop, so a hazard
+      // drifting over the spawn (or a second frame of the same touch) cannot end the floor at once.
+      elv.safeT = Math.max(0, (elv.safeT || 0) - dt);
+      const elevHazardHit = () => {
+        if ((elv.safeT || 0) > 0) return;
+        const hr = ElevRules.elevTouchHazard(run);
+        if (hr && hr.why === 'guard'){
+          elv.safeT = 1.2;
+          try { banner('🧦 Soap Socks saved you! Slide away from the spooky bit.'); } catch (e){}
+          elevTone([660, 520], 0.06, 'sine', 0.05);
+        }
+      };
       (elv.hazards || []).forEach(h => {
         if (!h.mesh) return;
         const t = time * h.speed;
@@ -54930,18 +54962,25 @@ function start(m = 'obby', d = null){
         }
         const rad = h.kind === 'boss' ? (run.bossTag ? 0.8 : 1.6) : (h.kind === 'peek' || h.kind === 'wink' ? 1.1 : 0.9);
         if (!run.bossTag && Math.hypot(P.x - h.mesh.position.x, P.z - h.mesh.position.z) < rad && Math.abs(P.y - h.mesh.position.y) < 1.6){
-          ElevRules.elevTouchHazard(run);
+          elevHazardHit();
         }
       });
       if (elv.tiles){
         const tile = elv.tiles.find(o => Math.hypot(P.x - o.x, P.z - o.z) < 1.3);
-        if (tile && tile.grumpy) ElevRules.elevTouchHazard(run);
+        if (tile && tile.grumpy) elevHazardHit();
       }
       if (elv.lightDisc){
         elv.lightDisc.position.x = Math.sin(time * 0.8) * 4;
         elv.lightDisc.position.z = -24 + Math.cos(time * 0.6) * 6;
         const lit = Math.hypot(P.x - elv.lightDisc.position.x, P.z - elv.lightDisc.position.z) < 2.6;
-        ElevRules.elevStayLit(run, lit);
+        ElevRules.elevStayLit(run, lit, dt);
+        // GB-35: one gentle nudge when the glow is fading, so kids know why the floor might end.
+        if (lit) elv.litHint = false;
+        else if (run.phase === 'floor' && (run.lit || 0) < 0.6 && !elv.litHint){
+          elv.litHint = true;
+          try { banner('🕯️ Hop back into the night-light circle!'); } catch (e){}
+          elevTone([520], 0.05, 'sine', 0.04);
+        }
       }
       if (elv.drum && elv.drum.mesh && elv.drum.mesh.material){
         const glow = elevOnBeat();
