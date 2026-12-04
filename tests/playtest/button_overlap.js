@@ -261,6 +261,22 @@ function fail(msg, extra) {
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
       } },
+      { name: 'slime-lab', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/slime-lab/'));
+        await p.waitForFunction(() => window.SLIMEApp, null, { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'slime-lab-potion', setup: async () => {
+        await p.evaluate(() => { SLIMEApp.setMode('potion'); const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'star-maker', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/star-maker/'));
+        await p.waitForFunction(() => window.STARApp, null, { timeout: 20000 });
+        await p.evaluate(() => { STARApp.setMode('maker'); const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💅%3C/text%3E%3C/svg%3E">
 <title>Nail Art & Jewelry Studio</title>
 <style>
   * { box-sizing: border-box; }
@@ -70,7 +71,7 @@
     box-shadow: inset 0 0 0 2px #f5b8d0;
   }
   #tabs {
-    display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden;
+    display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; /* GB-37: wrap so the Stickers tab is never hidden off the edge */
     -webkit-overflow-scrolling: touch; scrollbar-width: thin; flex-shrink: 0;
   }
   #tray {
@@ -211,7 +212,8 @@
     { id: 'flower', name: 'Flowers' },
     { id: 'moon', name: 'Moons' },
     { id: 'bow', name: 'Bows' },
-    { id: 'rhinestone', name: 'Rhinestones' }
+    { id: 'rhinestone', name: 'Rhinestones' },
+    { id: 'snowflake', name: 'Snowflakes' }
   ];
   const POLISH = [
     { id: 'blush', name: 'Blush', color: '#ff8fab' },
@@ -267,11 +269,12 @@
   const FINGER_NAMES = ['Pinky', 'Ring', 'Middle', 'Index', 'Thumb'];
   // Normalized nail beds on the hand canvas (center x/y, size, tilt).
   const NAIL_LAYOUT = [
-    { x: 0.23, y: 0.20, w: 0.072, h: 0.155, angle: -0.22 },
-    { x: 0.345, y: 0.11, w: 0.078, h: 0.175, angle: -0.1 },
-    { x: 0.47, y: 0.07, w: 0.082, h: 0.195, angle: 0 },
-    { x: 0.595, y: 0.12, w: 0.078, h: 0.175, angle: 0.1 },
-    { x: 0.74, y: 0.40, w: 0.09, h: 0.155, angle: 0.72 }
+    // GB-37: nails sit a little lower so the middle nail is no longer cut off at the top
+    { x: 0.23, y: 0.235, w: 0.072, h: 0.155, angle: -0.22 },
+    { x: 0.345, y: 0.15, w: 0.078, h: 0.175, angle: -0.1 },
+    { x: 0.47, y: 0.115, w: 0.082, h: 0.195, angle: 0 },
+    { x: 0.595, y: 0.16, w: 0.078, h: 0.175, angle: 0.1 },
+    { x: 0.745, y: 0.415, w: 0.09, h: 0.155, angle: 0.72 }
   ];
 
   function byId(list, id){
@@ -832,6 +835,17 @@
       ctx.beginPath();
       ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(80,140,200,0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+    } else if (id === 'snowflake'){
+      // GB-37: frosty six-point snowflake
+      ctx.lineCap = 'round';
+      [['#4ea8de', 3], ['#ffffff', 1.6]].forEach(pen => {
+        ctx.strokeStyle = pen[0]; ctx.lineWidth = pen[1];
+        for (let i = 0; i < 3; i++){
+          const a = i * Math.PI / 3;
+          ctx.beginPath(); ctx.moveTo(-Math.cos(a) * 6, -Math.sin(a) * 6); ctx.lineTo(Math.cos(a) * 6, Math.sin(a) * 6); ctx.stroke();
+        }
+      });
+      ctx.fillStyle = '#7ad7ff'; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 7); ctx.fill();
     }
     ctx.restore();
   }
@@ -1115,7 +1129,7 @@
   let state = NJ.emptyState();
   let tab = 'polish';
   let toastTimer = 0;
-  let navIndex = 0;
+  let navIndex = 1; // GB-37: start past the Home link so the first A press does not leave the game
   let padPrev = new Array(17).fill(0);
   let padRepeat = 0, padDir = 0;
   let audio = null;
@@ -1144,6 +1158,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
+  window.addEventListener('gamepadconnected', () => { try { toast('🎮 Controller ready! Stick picks · A taps · X nails/jewelry · Y undo · B home'); } catch (e){} }); // GB-37
   function readStore(){
     try { return NJ.parseStore(localStorage.getItem(NJ.STORAGE_KEY)); } catch (e){ return NJ.emptyStore(); }
   }
@@ -1545,10 +1560,10 @@
   buildTabs();
   buildTray();
   window.addEventListener('resize', fitStage);
-  window.addEventListener('gamepadconnected', () => setNav(0));
+  window.addEventListener('gamepadconnected', () => setNav(1));
   requestAnimationFrame(pollPad);
   fitStage();
-  setNav(0);
+  setNav(1);
 })();
 </script>
 </body>

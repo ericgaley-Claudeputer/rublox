@@ -30,7 +30,8 @@
     { id: 'flower', name: 'Flowers' },
     { id: 'moon', name: 'Moons' },
     { id: 'bow', name: 'Bows' },
-    { id: 'rhinestone', name: 'Rhinestones' }
+    { id: 'rhinestone', name: 'Rhinestones' },
+    { id: 'snowflake', name: 'Snowflakes' }
   ];
   const POLISH = [
     { id: 'blush', name: 'Blush', color: '#ff8fab' },
@@ -86,11 +87,12 @@
   const FINGER_NAMES = ['Pinky', 'Ring', 'Middle', 'Index', 'Thumb'];
   // Normalized nail beds on the hand canvas (center x/y, size, tilt).
   const NAIL_LAYOUT = [
-    { x: 0.23, y: 0.20, w: 0.072, h: 0.155, angle: -0.22 },
-    { x: 0.345, y: 0.11, w: 0.078, h: 0.175, angle: -0.1 },
-    { x: 0.47, y: 0.07, w: 0.082, h: 0.195, angle: 0 },
-    { x: 0.595, y: 0.12, w: 0.078, h: 0.175, angle: 0.1 },
-    { x: 0.74, y: 0.40, w: 0.09, h: 0.155, angle: 0.72 }
+    // GB-37: nails sit a little lower so the middle nail is no longer cut off at the top
+    { x: 0.23, y: 0.235, w: 0.072, h: 0.155, angle: -0.22 },
+    { x: 0.345, y: 0.15, w: 0.078, h: 0.175, angle: -0.1 },
+    { x: 0.47, y: 0.115, w: 0.082, h: 0.195, angle: 0 },
+    { x: 0.595, y: 0.16, w: 0.078, h: 0.175, angle: 0.1 },
+    { x: 0.745, y: 0.415, w: 0.09, h: 0.155, angle: 0.72 }
   ];
 
   function byId(list, id){
@@ -651,6 +653,17 @@
       ctx.beginPath();
       ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(80,140,200,0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+    } else if (id === 'snowflake'){
+      // GB-37: frosty six-point snowflake
+      ctx.lineCap = 'round';
+      [['#4ea8de', 3], ['#ffffff', 1.6]].forEach(pen => {
+        ctx.strokeStyle = pen[0]; ctx.lineWidth = pen[1];
+        for (let i = 0; i < 3; i++){
+          const a = i * Math.PI / 3;
+          ctx.beginPath(); ctx.moveTo(-Math.cos(a) * 6, -Math.sin(a) * 6); ctx.lineTo(Math.cos(a) * 6, Math.sin(a) * 6); ctx.stroke();
+        }
+      });
+      ctx.fillStyle = '#7ad7ff'; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 7); ctx.fill();
     }
     ctx.restore();
   }

@@ -11,7 +11,8 @@
     { id: 'starlight', name: 'Starlight Lily', color: '#c77dff', leaf: '#5fd068' },
     { id: 'cloud', name: 'Cloud Hydrangea', color: '#7ad7ff', leaf: '#49b85a' },
     { id: 'cotton', name: 'Cotton Rose', color: '#ffc2d1', leaf: '#8ac926' },
-    { id: 'moonbell', name: 'Moonbell Lavender', color: '#9b7ebd', leaf: '#6bcb77' }
+    { id: 'moonbell', name: 'Moonbell Lavender', color: '#9b7ebd', leaf: '#6bcb77' },
+    { id: 'snowdrop', name: 'Snowdrop Bell', color: '#f4fbff', leaf: '#52b788' }
   ];
   const WRAPS = [
     { id: 'blush', name: 'Blush Wrap', color: '#ffc2d1' },
@@ -22,7 +23,8 @@
   ];
   const CHARMS = [
     { id: 'ribbon', name: 'Ribbon Charm' },
-    { id: 'butterfly', name: 'Butterfly Charm' }
+    { id: 'butterfly', name: 'Butterfly Charm' },
+    { id: 'heart', name: 'Heart Charm' }
   ];
   const CUSTOMERS = [
     { id: 'pip', name: 'Pip', kind: 'chick', color: '#ffd93d' },
@@ -432,6 +434,16 @@
       });
     } else if (id === 'moonbell'){
       ctx.beginPath(); ctx.ellipse(-5, -4, 5, 9, -0.3, 0, 7); ctx.ellipse(0, -6, 5, 10, 0, 0, 7); ctx.ellipse(5, -4, 5, 9, 0.3, 0, 7); ctx.fill();
+    } else if (id === 'snowdrop'){
+      // GB-37: droopy little white bells with a mint tip
+      [[-7, -3, -0.35], [0, -8, 0], [7, -3, 0.35]].forEach(b => {
+        ctx.save(); ctx.translate(b[0], b[1]); ctx.rotate(b[2]);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(-5, -4); ctx.quadraticCurveTo(0, -11, 5, -4); ctx.lineTo(6, 4); ctx.quadraticCurveTo(0, 1, -6, 4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#b7d7e8'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#80ed99'; ctx.beginPath(); ctx.arc(0, 3, 1.6, 0, 7); ctx.fill();
+        ctx.restore();
+      });
     } else if (id === 'cotton'){
       for (let i = 0; i < 6; i++){
         const a = i * Math.PI / 3;
@@ -597,6 +609,10 @@
     } else if (draft && draft.charm === 'butterfly'){
       ctx.fillStyle = '#c77dff';
       ctx.beginPath(); ctx.ellipse(-6, 16, 6, 4, -0.4, 0, 7); ctx.ellipse(6, 16, 6, 4, 0.4, 0, 7); ctx.fill();
+    } else if (draft && draft.charm === 'heart'){
+      ctx.fillStyle = '#ff4d8d';
+      ctx.beginPath(); ctx.arc(-3.5, 15, 4, 0, 7); ctx.arc(3.5, 15, 4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7.5, 16); ctx.lineTo(0, 24); ctx.lineTo(7.5, 16); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -667,6 +683,10 @@
         ctx.fillStyle = '#ff4d6d';
         ctx.beginPath(); ctx.arc(w * 0.35, h * 0.5, 10, 0, 7); ctx.arc(w * 0.65, h * 0.5, 10, 0, 7); ctx.fill();
         ctx.fillRect(w * 0.45, h * 0.45, 8, 18);
+      } else if (id === 'heart'){
+        ctx.fillStyle = '#ff4d8d';
+        ctx.beginPath(); ctx.arc(w * 0.42, h * 0.42, 9, 0, 7); ctx.arc(w * 0.58, h * 0.42, 9, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w * 0.32, h * 0.47); ctx.lineTo(w * 0.5, h * 0.8); ctx.lineTo(w * 0.68, h * 0.47); ctx.closePath(); ctx.fill();
       } else {
         ctx.fillStyle = '#c77dff';
         ctx.beginPath(); ctx.ellipse(w * 0.32, h * 0.45, 12, 8, -0.4, 0, 7); ctx.ellipse(w * 0.68, h * 0.45, 12, 8, 0.4, 0, 7); ctx.fill();
