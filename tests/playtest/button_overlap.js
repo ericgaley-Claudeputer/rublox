@@ -77,6 +77,16 @@ const overlapFn = (screen) => {
     if (el.id === 'toast') return true;
     return false;
   };
+  // GB-35 round 2: on the long hub pages (hero, Other Games) normal page content scrolls under the fixed
+  // bottom dock. That is not a defect, so there only header/dock chrome vs fixed things is checked. Host/Join
+  // (hub-playtogether) stays strict because it has to sit clear of the dock.
+  const scrollUnderDockOk = (A, B) => {
+    if (screen !== 'hub-hero' && screen !== 'hub-othergames') return false;
+    const inNav = e => !!(e.closest && e.closest('nav'));
+    const fixedish = e => { for (let n = e; n && n !== document.body; n = n.parentElement) { const ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true; } return false; };
+    const other = inNav(A) ? B : inNav(B) ? A : null;
+    return !!other && !inNav(other) && !fixedish(other);
+  };
   const raw = [...document.querySelectorAll('button, a[href], [role=button], [role=link].tccard, input[type=button], input[type=submit], .tool, .sw, .big, .tccard, #cotdPop.open, #toast.show')];
   const vis = [];
   for (const el of raw) {
@@ -112,6 +122,7 @@ const overlapFn = (screen) => {
     if (top && top !== a) {
       const aChrome = isHubChrome(a), bChrome = isHubChrome(top);
       if (aChrome && bChrome) continue;
+      if (scrollUnderDockOk(a, top)) continue;
       if ((aChrome || bChrome) && !isCritical(a) && !isCritical(top)) continue;
       add(a, top, 'covered-center', Math.min(ar.width, visibleRect(top).width), 1, 1, 1);
     }
@@ -129,6 +140,7 @@ const overlapFn = (screen) => {
       if (frac < 0.02 && area < 8) continue;
       const aChrome = isHubChrome(A), bChrome = isHubChrome(B);
       if (aChrome && bChrome) continue;
+      if (scrollUnderDockOk(A, B)) continue;
       if ((aChrome || bChrome) && !isCritical(A) && !isCritical(B)) continue;
       // Only count if at least one of the two is actually on top in the overlap.
       const ix = Math.max(a.left, b.left) + w / 2;
