@@ -831,6 +831,13 @@
       try {
         if (typeof indexedDB === 'undefined') return resolve(0);
         const req = indexedDB.open('swirlPaintLibrary');
+        // A brand-new library gets the same "drawings" shelf Swirl Paint makes, so peeking never leaves an empty one behind.
+        req.onupgradeneeded = ev => {
+          try {
+            const db = ev && ev.target && ev.target.result;
+            if (db && db.objectStoreNames && !db.objectStoreNames.contains('drawings')) db.createObjectStore('drawings', { keyPath: 'id' });
+          } catch (e){}
+        };
         req.onerror = () => resolve(0);
         req.onsuccess = ev => {
           const db = ev && ev.target && ev.target.result;
@@ -983,10 +990,40 @@
       window.addEventListener('popstate', () => { try { syncTessaHomeFromLocation(); } catch (e){} });
     }
   }
+  /* GB-36: friendly time-of-day hello + a running total of everything made. */
+  function tessaGreeting(hour){
+    const h = Number.isFinite(+hour) ? +hour : 12;
+    if (h >= 5 && h < 12) return '☀️ Good morning, Tessa! ☀️';
+    if (h >= 12 && h < 17) return '🌤️ Good afternoon, Tessa! 🌤️';
+    if (h >= 17 && h < 21) return '🌇 Good evening, Tessa! 🌇';
+    return '🌙 Hi night owl Tessa! 🌙';
+  }
+  function tessaCreationTotal(counts){
+    counts = counts || {};
+    const keys = ['swirl', 'bossa', 'pixel', 'sticker', 'comic', 'bobaOrders', 'slime', 'slimePotions', 'flowerBouquets', 'stars', 'nailLooks', 'globes'];
+    let n = 0;
+    keys.forEach(k => { const v = +counts[k]; if (Number.isFinite(v) && v > 0) n += v; });
+    return n;
+  }
+  function tessaLeadText(counts){
+    const n = tessaCreationTotal(counts);
+    if (n <= 0) return 'Everything you made, all in one joyful home.';
+    return 'You have made ' + n + ' creation' + (n === 1 ? '' : 's') + ' so far! Keep going! 🌟';
+  }
+  function tessaSyncHero(counts){
+    if (typeof document === 'undefined') return;
+    try {
+      const hi = document.querySelector('#tessaHome .tessaHi');
+      if (hi) hi.textContent = tessaGreeting(new Date().getHours());
+      const lead = document.querySelector('#tessaHome .tessaLead');
+      if (lead) lead.textContent = tessaLeadText(counts);
+    } catch (e){}
+  }
   function tessaRefreshBadges(extra){
     if (typeof document === 'undefined') return;
     const counts = Object.assign(tessaCountsFromStore(extra && extra.store), extra || {});
     delete counts.store;
+    tessaSyncHero(counts);
     const grid = document.getElementById('tcGrid');
     if (!grid) return;
     tessaCreations().forEach(g => {
@@ -1014,6 +1051,7 @@
     const grid = document.getElementById('tcGrid');
     if (!grid) return;
     const counts = tessaCountsFromStore(store);
+    tessaSyncHero(counts);
     grid.innerHTML = '';
     tessaCreations().forEach((g, i) => {
       const href = otherGameHref(g);
@@ -1275,7 +1313,7 @@
   if (typeof module === 'object' && module.exports){
     module.exports = {
       OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaBadgeHtml, tessaCountsFromStore,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaBadgeHtml, tessaCountsFromStore, tessaGreeting, tessaCreationTotal, tessaLeadText,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild

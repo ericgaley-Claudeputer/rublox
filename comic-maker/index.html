@@ -100,7 +100,7 @@
   <button type="button" class="tool" id="saveBtn">💾 Save</button>
   <button type="button" class="tool" id="galleryBtn">📚 Gallery</button>
   <button type="button" class="tool" id="downloadBtn">⬇️ PNG</button>
-  <p class="hint">LB/RB panels · D-pad moves · A adds/selects · B goes home</p>
+  <p class="hint">LB/RB panels · D-pad moves · A adds · Y undo · Start saves · B home</p>
 </header>
 <div id="tools">
   <button type="button" class="tool active" data-tool="draw" id="drawBtn">✏️ Draw</button>
@@ -727,16 +727,19 @@ function comicExportSize(comic, scale) {
   }
 
   function readStore() { try { return comicParseStore(localStorage.getItem(COMIC_STORAGE_KEY)); } catch (e) { return { v: 1, comics: [] }; } }
-  function writeStore(data) { localStorage.setItem(COMIC_STORAGE_KEY, JSON.stringify(data)); }
+  function writeStore(data) {
+    try { localStorage.setItem(COMIC_STORAGE_KEY, JSON.stringify(data)); return true; }
+    catch (e) { return false; }
+  }
   function saveComic() {
     const rec = comicClone(comic);
     rec.id = artId || (Date.now() + '-' + Math.random().toString(36).slice(2, 7));
     rec.when = Date.now();
-    artId = rec.id; comic.id = rec.id;
     const store = readStore();
     const i = store.comics.findIndex(c => c.id === rec.id);
     if (i >= 0) store.comics[i] = rec; else store.comics.unshift(rec);
-    writeStore(store);
+    if (!writeStore(store)) { toast('Oops! Storage is full. Delete an old comic first.'); return null; }
+    artId = rec.id; comic.id = rec.id;
     toast('Saved to this device!');
     return rec;
   }
@@ -847,6 +850,8 @@ function comicExportSize(comic, scale) {
     if (edge(4)) setSelected((selected - 1 + comic.panels.length) % comic.panels.length);
     if (edge(5)) setSelected((selected + 1) % comic.panels.length);
     if (edge(0)) padA();
+    if (edge(3) || edge(8)) undo(); // Y or Back/View
+    if (edge(9)) saveComic(); // Start/Menu
     if (edge(1)) location.href = '../';
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }
