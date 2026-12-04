@@ -133,7 +133,7 @@
   <header>
     <a class="rubloxBack" href="../">🏠 Tessa's Home</a>
     <h1>🎀 Sticker Studio</h1>
-    <p class="hint">D-pad moves · A selects · LB/RB cycles · X flips · B goes home</p>
+    <p class="hint">D-pad moves · A selects · LB/RB cycles · X flips · Y undo · B home</p>
   </header>
   <main>
     <div id="stageWrap"><canvas id="stage" width="800" height="500"></canvas></div>
@@ -995,7 +995,7 @@
     try { return SS.parseStore(localStorage.getItem(SS.STORAGE_KEY)); } catch (e){ return SS.emptyStore(); }
   }
   function writeStore(st){
-    try { localStorage.setItem(SS.STORAGE_KEY, SS.serializeStore(st)); } catch (e){}
+    try { localStorage.setItem(SS.STORAGE_KEY, SS.serializeStore(st)); return true; } catch (e){ return false; }
   }
 
   function logical(ev){
@@ -1165,7 +1165,7 @@
 
   function saveSceneNow(){
     const st = SS.saveScene(readStore(), scene);
-    writeStore(st);
+    if (!writeStore(st)){ toast('Oops! Storage is full. Delete an old scene first.'); return; }
     const saved = st.scenes.find(s => s.id === scene.id) || st.scenes[st.scenes.length - 1];
     if (saved) scene.id = saved.id, scene.name = saved.name;
     toast('Saved your scene!');
@@ -1257,6 +1257,8 @@
     if (edge(2)){ if (scene.selectedId) setScene(SS.flipItem(scene, scene.selectedId), true); } // X
     if (edge(4)) setScene(SS.cycleSelected(scene, -1), false); // LB
     if (edge(5)) setScene(SS.cycleSelected(scene, 1), false); // RB
+    if (edge(3) || edge(8)) document.getElementById('undoBtn').click(); // Y or Back/View undo
+    if (edge(9)) saveSceneNow(); // Start/Menu saves
     if (edge(1)){ location.href = '../'; } // B
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }

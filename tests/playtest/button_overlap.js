@@ -240,6 +240,20 @@ function fail(msg, extra) {
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); const pop = document.getElementById('loadPop'); if (pop) pop.classList.remove('open'); });
         await p.waitForTimeout(300);
       } },
+      { name: 'pixel-art-maker', setup: async () => {
+        const px = url.replace(/\/index\.html.*/, '/pixel-art-maker/');
+        await p.goto(px);
+        await p.waitForSelector('#tools, #colors, #frames', { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'comic-maker', setup: async () => {
+        const cm = url.replace(/\/index\.html.*/, '/comic-maker/');
+        await p.goto(cm);
+        await p.waitForSelector('#tools, #saveBtn', { timeout: 20000 });
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
+        await p.waitForTimeout(300);
+      } },
       { name: 'boba-bakery', setup: async () => {
         const cafe = url.replace(/\/index\.html.*/, '/boba-bakery/');
         await p.goto(cafe);

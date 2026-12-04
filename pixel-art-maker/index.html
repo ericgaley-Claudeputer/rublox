@@ -113,7 +113,7 @@
     <button type="button" data-size="32">32×32</button>
   </div>
   <button type="button" class="tool on" id="gridBtn" aria-pressed="true">Grid</button>
-  <p class="hint">D-pad moves · A draws · X erases · Y plays · B goes home</p>
+  <p class="hint">D-pad moves · A draws · X erases · LB/RB colors · Y plays · B home</p>
 </header>
 <div id="tools">
   <button type="button" class="tool active" data-tool="pencil" id="pencilBtn">✏️ Pencil</button>
@@ -156,7 +156,7 @@ const PIXEL_SIZES = [16, 24, 32];
 const PIXEL_DEFAULT_SIZE = 16;
 const PIXEL_STORAGE_KEY = 'pixelArtMakerV1';
 const PIXEL_EXPORT_SCALE = 16;
-const PIXEL_PALETTE = ['#000000','#ffffff','#ff4d6d','#ff8fab','#ff9f1c','#ffd60a','#70e000','#00c2a8','#00b4d8','#4361ee','#7b2ff7','#f72585','#8d5524','#c77dff','#9bf6ff','#22223b'];
+const PIXEL_PALETTE = ['#000000','#ffffff','#ff4d6d','#ff8fab','#ff9f1c','#ffd60a','#70e000','#00c2a8','#00b4d8','#4361ee','#7b2ff7','#f72585','#8d5524','#c77dff','#9bf6ff','#22223b','#ffcba4','#e0aaff','#b9fbc0','#8d99ae'];
 
 function pixelBlank(size) { return new Array(size * size).fill(null); }
 function pixelAt(pixels, size, x, y) { if (x < 0 || y < 0 || x >= size || y >= size) return undefined; return pixels[y * size + x]; }
@@ -522,14 +522,17 @@ function pixelNewArt(size) {
     try { return pixelParseStore(localStorage.getItem(PIXEL_STORAGE_KEY)); }
     catch (e) { return { v: 1, arts: [] }; }
   }
-  function writeStore(data) { localStorage.setItem(PIXEL_STORAGE_KEY, JSON.stringify(data)); }
+  function writeStore(data) {
+    try { localStorage.setItem(PIXEL_STORAGE_KEY, JSON.stringify(data)); return true; }
+    catch (e) { return false; }
+  }
   function saveArt() {
     const rec = currentRecord();
-    artId = rec.id;
     const store = readStore();
     const i = store.arts.findIndex(a => a.id === rec.id);
     if (i >= 0) store.arts[i] = rec; else store.arts.unshift(rec);
-    writeStore(store);
+    if (!writeStore(store)) { toast('Oops! Storage is full. Delete an old art first.'); return null; }
+    artId = rec.id;
     toast('Saved to this device!');
     return rec;
   }
@@ -614,6 +617,13 @@ function pixelNewArt(size) {
     if (edge(2) && drawing !== 'padX') { pushUndo(); applyAt(cur.x, cur.y, 'eraser'); drawing = false; draw(); syncThumbs(); }
     if (!pressed(0) && !pressed(2) && (drawing === 'padA' || drawing === 'padX')) { drawing = false; syncThumbs(); }
     if (edge(3)) togglePlay();
+    if (edge(4) || edge(5)) { // LB/RB cycle palette colors
+      const i = PIXEL_PALETTE.indexOf(color);
+      const n = PIXEL_PALETTE.length;
+      setColor(PIXEL_PALETTE[((i < 0 ? 0 : i) + (edge(5) ? 1 : -1) + n) % n]);
+    }
+    if (edge(8)) undo(); // Back/View
+    if (edge(9)) saveArt(); // Start/Menu
     if (edge(1)) location.href = '../';
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }
