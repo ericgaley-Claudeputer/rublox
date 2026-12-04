@@ -460,12 +460,18 @@
     const list = groups[tab] || [];
     const heading = tab === 'swirl' ? 'Hang Swirl Art' : tab === 'pixel' ? 'Your Pixel Art' : tab === 'sticker' ? 'Your Sticker Studio scenes' : tab === 'comic' ? 'Your Comic Strips' : 'Sample Art';
     const cards = list.map(rec => cardHtml(ns, tab === 'sample' ? 'sample' : tab, rec)).join('');
-    const empty = !list.length ? ('<p class="dhartempty">' + emptyHint[tab] + '</p>' + (openLink[tab] || '')) : '';
+    // GB-35 r3: saved art used to replace everything else (1 card, no samples, no Swirl link).
+    // Every tab now shows your art, then the sample paintings, then the maker link(s) incl. Open Swirl Paint.
+    const sampleCards = tab === 'sample' ? '' : sample.map(rec => cardHtml(ns, 'sample', rec)).join('');
+    const empty = !list.length ? ('<p class="dhartempty">' + emptyHint[tab] + '</p>') : '';
+    const links = (openLink[tab] || '') + (tab === 'swirl' ? '' : openLink.swirl);
     box.innerHTML = '<div class="dhsbox dhartbox hangbox"><div class="dhshead"><h3>🖼️ Hang Art</h3><button class="dhb" id="' + closeId + '" type="button" data-gp>Close</button></div>'
       + '<div class="hangtabs" role="tablist">' + tabs + '</div>'
       + '<div class="dhsbody hangbody" data-hangpanel="' + tab + '"><h4>' + heading + '</h4>'
       + empty
       + (list.length ? '<div class="dhsgrid dhartgrid">' + cards + '</div>' : '')
+      + (sampleCards ? '<h4 class="hangsamplesh">🖼️ Sample Art</h4><div class="dhsgrid dhartgrid hangsamples">' + sampleCards + '</div>' : '')
+      + links
       + '</div></div>';
     const first = box.querySelector('[data-hangkind], [data-hangtab], a.big, #' + closeId);
     if (first && first.focus) first.focus();
