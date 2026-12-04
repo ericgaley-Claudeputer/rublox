@@ -815,6 +815,18 @@ body.reset-open #resetModal, body.reset-open #resetModal .mbox, body.reset-open 
 .dhtestnote.show{display:block}
 .dhtip{display:none;position:absolute;left:50%;bottom:max(110px,calc(env(safe-area-inset-bottom) + 96px));transform:translateX(-50%);z-index:40;background:#fffaf0;border:3px solid #3a86ff;border-radius:18px;padding:14px 16px 12px;max-width:min(92vw,480px);box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:auto;color:#1d2340;font-weight:800;font-size:16px;line-height:1.35}
 .dhtip.show{display:block}
+/* GB-35 round 2: while a Dream House tip is open, the action prompt and Jukebox button wait behind it
+   (they used to sit on top of the tip text). They come back when the tip is closed. */
+#obby:has(#dhTip.show) #dhAct,#obby:has(#dhTip.show) #dhJukeBtn{opacity:0!important;pointer-events:none!important}
+/* GB-35 round 2: the centre banner (e.g. 'Hang tight in the cab') sat on the Wobblevator progress bar on short screens. */
+#obby:has(#elevMeter.show) #oBanner{top:36%}
+/* GB-35 round 2: the controls tip sat on the Run-energy bar in Hide & seek (and other run-energy modes) on phones;
+   in Dream House on desktop/pad it sat on the action prompt, and the Supply Yard arrow hid under the goal banner. */
+.touchui:has(#oStam:not([style*="none"])) .otip{top:calc(var(--hudb,136px) + 54px)}
+.pmode.touchui:has(#oStam:not([style*="none"])) .otip{top:calc(var(--hudb,136px) + 106px)}
+#obby.dhmode:has(#dhAct.show) #oTip{opacity:0!important}
+#obby.lhmode .fsbuild{right:auto;left:50%;transform:translateX(-50%)}
+@media (min-width:701px){#obby.dhmode:not(.touchui) .dhguide{top:104px}}
 .dhhand{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--dhbar-clear, 160px) + 16px);z-index:41;width:120px;min-height:120px;border-radius:18px;background:rgba(255,250,240,.96);border:3px solid #ffd23f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:8px 6px 6px}
 .dhhand.show{display:flex}
 .dhhand .dhhandE{font-size:64px;line-height:1}
@@ -933,7 +945,9 @@ body.dhreset-open #dhCut, body.dhreset-open #dhSkip, body.dhreset-open .dhbubble
 .dhjukeVol input{width:110px}
 @media (max-width:700px){ #dhJukeBtn{top:102px;right:max(10px,env(safe-area-inset-right));left:auto;padding:7px 10px;font-size:14px} }
 @media (max-width:400px){
-  #obby.dhmode #dhJukeBtn{left:max(8px,env(safe-area-inset-left));right:auto;top:max(46px, calc(env(safe-area-inset-top) + 36px))}
+  /* GB-35 round 2: the top-left spot sat on the Run/Emote row and the House Steps panel on 360-390px phones;
+     the open left edge between the panel and the build bar is free. */
+  #obby.dhmode #dhJukeBtn{left:max(8px,env(safe-area-inset-left));right:auto;top:42%}
   #obby.dhmode #dhAct, #obby.dhmode #dhAct.dhnear, #obby.dhmode button.dhnear#dhAct{
     font-size:14px;line-height:1.2;padding:8px 10px;max-width:calc(100vw - 24px);
   }
@@ -3715,7 +3729,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-30';
+const BUILD = '2026.11.30-31';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
