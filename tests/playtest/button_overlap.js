@@ -209,7 +209,7 @@ function fail(msg, extra) {
           const t = document.getElementById('toast');
           if (t) t.classList.remove('show');
           const el = document.getElementById('othergames');
-          if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          if (el){ const hb = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - hb - 16), left: 0, behavior: 'instant' }); }
         });
         await p.waitForTimeout(400);
       } },
