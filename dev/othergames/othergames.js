@@ -69,6 +69,13 @@
       emoji: '💅',
       tag: 'Paint cute nails, add gems and stickers, then string beads, letters, and charms!',
       href: 'nail-jewelry-studio/'
+    },
+    {
+      id: 'snow-globe-maker',
+      name: 'Snow Globe Maker',
+      emoji: '❄️',
+      tag: 'Build a tiny world inside a glass globe, then shake it and watch the snow swirl!',
+      href: 'snow-globe-maker/'
     }
   ];
   function otherGameHref(g){
@@ -502,6 +509,49 @@
       ctx.beginPath(); ctx.arc(w * 0.7 + t * 50, h * 0.78 - Math.sin(t * Math.PI) * 18, 6, 0, 7); ctx.fill();
     });
   }
+
+  function drawSnowGlobeThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#dff0ff'); bg.addColorStop(1, '#f3e6ff');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.44, r = Math.min(w, h) * 0.36;
+    // base
+    ctx.fillStyle = '#9a6234';
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.7, cy + r * 0.86); ctx.lineTo(cx + r * 0.7, cy + r * 0.86); ctx.lineTo(cx + r * 0.9, h * 0.96); ctx.lineTo(cx - r * 0.9, h * 0.96); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff8e0'; ctx.fillRect(cx - r * 0.45, h * 0.88, r * 0.9, h * 0.06);
+    // globe interior
+    const sky = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sky.addColorStop(0, '#0a1240'); sky.addColorStop(1, '#4660b8');
+    ctx.fillStyle = sky; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+    // mound
+    ctx.fillStyle = '#f4f9ff';
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.82, r * 0.92, r * 0.34, 0, Math.PI, 0, true); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0.12 * Math.PI, 0.88 * Math.PI); ctx.lineTo(cx - r * 0.8, cy + r * 0.45); ctx.lineTo(cx + r * 0.8, cy + r * 0.45); ctx.closePath(); ctx.fill();
+    // pine trees
+    function pine(x, y, s){
+      ctx.fillStyle = '#2a9a60';
+      ctx.beginPath(); ctx.moveTo(x - 12 * s, y); ctx.lineTo(x + 12 * s, y); ctx.lineTo(x, y - 26 * s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 9 * s, y - 16 * s); ctx.lineTo(x + 9 * s, y - 16 * s); ctx.lineTo(x, y - 38 * s); ctx.closePath(); ctx.fill();
+    }
+    pine(cx - r * 0.5, cy + r * 0.5, 1.1); pine(cx + r * 0.52, cy + r * 0.52, 0.9);
+    // snowman
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.42, 15, 0, 7); ctx.arc(cx, cy + r * 0.12, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8c42'; ctx.fillRect(cx, cy + r * 0.1, 8, 3);
+    ctx.fillStyle = '#25305a'; ctx.fillRect(cx - 8, cy - r * 0.06, 16, 6);
+    // flakes
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 18; i++){
+      const a = i * 2.4, d = (0.15 + (i * 37 % 70) / 100) * r * 0.9;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7 - r * 0.1, 1.6 + (i % 3) * 0.6, 0, 7); ctx.fill();
+    }
+    // glass
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 10, Math.PI * 1.1, Math.PI * 1.34); ctx.stroke();
+  }
   function drawOtherGameThumb(g, ctx, w, h){
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
     if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
@@ -509,6 +559,7 @@
     if (g && g.id === 'boba-bakery') return drawBobaBakeryThumb(ctx, w, h);
     if (g && g.id === 'flower-shop') return drawFlowerShopThumb(ctx, w, h);
     if (g && g.id === 'nail-jewelry-studio') return drawNailJewelryThumb(ctx, w, h);
+    if (g && g.id === 'snow-globe-maker') return drawSnowGlobeThumb(ctx, w, h);
     if (g && g.id === 'star-maker') return drawStarMakerThumb(ctx, w, h);
     if (g && g.id === 'slime-lab') return drawSlimeLabThumb(ctx, w, h);
     if (g && g.id === 'comic-maker') return drawComicMakerThumb(ctx, w, h);
@@ -744,6 +795,15 @@
     } catch (e){}
     return 0;
   }
+  function tessaSnowGlobeCount(store){
+    try {
+      let raw = tessaStorageGet(store, 'snowGlobeMakerV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !Array.isArray(raw.globes)) return 0;
+      return raw.globes.length;
+    } catch (e){}
+    return 0;
+  }
   function tessaCountsFromStore(store){
     const counts = {
       coins: tessaCoinCount(store),
@@ -760,6 +820,7 @@
       flowerStars: tessaFlowerStarCount(store),
       stars: tessaStarCount(store),
       nailLooks: tessaNailLookCount(store),
+      globes: tessaSnowGlobeCount(store),
       swirl: null
     };
     if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
@@ -834,6 +895,9 @@
     } else if (g && g.id === 'nail-jewelry-studio'){
       if (counts.nailLooks > 0) bits.push('<span class="tcbadge">💅 ' + counts.nailLooks + ' look' + (counts.nailLooks === 1 ? '' : 's') + '</span>');
       else bits.push('<span class="tcbadge tcbadge-empty">💅 Get glam!</span>');
+    } else if (g && g.id === 'snow-globe-maker'){
+      if (counts.globes > 0) bits.push('<span class="tcbadge">❄️ ' + counts.globes + ' globe' + (counts.globes === 1 ? '' : 's') + '</span>');
+      else bits.push('<span class="tcbadge tcbadge-empty">❄️ Make a snow globe!</span>');
     }
     return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
   }
@@ -1210,8 +1274,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaBadgeHtml, tessaCountsFromStore,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaBadgeHtml, tessaCountsFromStore,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild

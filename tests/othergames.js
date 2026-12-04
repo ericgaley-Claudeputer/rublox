@@ -405,3 +405,18 @@ test('the Nail & Jewelry Studio thumbnail drawer runs without a DOM', () => {
   OG.drawOtherGameThumb({id:'nail-jewelry-studio'}, ctx, 320, 200);
   assert.ok(calls.length >= 1);
 });
+
+
+test('the list includes Snow Globe Maker hosted under snow-globe-maker/', () => {
+  const g = OG.OTHER_GAMES.find(x => x.id === 'snow-globe-maker');
+  assert.ok(g);
+  assert.equal(OG.otherGameHref(g), 'snow-globe-maker/');
+  const game = fs.readFileSync(path.join(ROOT, 'snow-globe-maker/index.html'), 'utf8');
+  assert.match(game, /<title>Snow Globe Maker<\/title>/);
+  assert.match(game, /viewport-fit=cover/);
+  assert.match(game, /100dvh/);
+  assert.match(game, /Tessa's Home/);
+  assert.match(game, /href="\.\.\/"/);
+  assert.match(game, /snowGlobeMakerV1/);
+  assert.doesNotMatch(game, /src="[^"]+\.(png|jpg|js|css)"/);
+});

@@ -260,6 +260,14 @@ function fail(msg, extra) {
         await p.waitForSelector('#stage, #dock, #tray, #panel', { timeout: 20000 });
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
+      } },
+      { name: 'snow-globe-maker', setup: async () => {
+        const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
+        await p.goto(globe);
+        await p.waitForSelector('#stage, #panel, #shakeBtn', { timeout: 20000 });
+        await p.waitForFunction(() => window.SGApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); SGApp.setTab('items'); });
+        await p.waitForTimeout(300);
       } }
     ];
 
