@@ -69,6 +69,7 @@ test('starMakerV1 is optional, skies can be drawn, and constellation facts are a
   assert.equal(S.starParseStore(undefined).skies.length, 0);
   assert.equal(S.starCount('nope'), 0);
   assert.equal(S.STAR_THEMES.length, 4);
+  assert.ok(S.STAR_FIGURES.some(f => f.id === 'bunny') && S.STAR_FIGURES.some(f => f.id === 'snowflake')); // GB-37
   assert.equal(S.STAR_MOON_PHASES.length, 8);
   assert.equal(S.starMoonNext('full').id, 'waning-gibbous');
   assert.equal(S.starMoonNext('waning-crescent').id, 'new');

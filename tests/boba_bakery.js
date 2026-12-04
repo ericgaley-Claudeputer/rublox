@@ -35,8 +35,8 @@ test('engine.js is inlined verbatim in the self-contained Boba & Bakery page', (
 
 test('catalogs include original pals, drinks, pastries, and cafe decor', () => {
   assert.deepEqual(BB.CUSTOMERS.map(c => c.id), ['pip', 'mochi', 'boba', 'sunny', 'zuzu', 'coco', 'pudding', 'cloudhop']);
-  assert.deepEqual(BB.TEAS.map(t => t.name), ['Milk Tea', 'Matcha', 'Strawberry Milk', 'Taro', 'Mango']);
-  assert.deepEqual(BB.TOPPINGS.map(t => t.name), ['Tapioca Pearls', 'Rainbow Jelly', 'Popping Boba', 'Whipped Cream']);
+  assert.deepEqual(BB.TEAS.map(t => t.name), ['Milk Tea', 'Matcha', 'Strawberry Milk', 'Taro', 'Mango', 'Snowy Cocoa']);
+  assert.deepEqual(BB.TOPPINGS.map(t => t.name), ['Tapioca Pearls', 'Rainbow Jelly', 'Popping Boba', 'Whipped Cream', 'Mini Marshmallows']);
   assert.deepEqual(BB.TREATS.map(t => t.name), ['Cupcake', 'Croissant', 'Donut', 'Cookie']);
   assert.deepEqual(BB.FROSTINGS.map(t => t.name), ['Vanilla', 'Chocolate', 'Strawberry', 'Matcha']);
   assert.deepEqual(BB.TOPPERS.map(t => t.name), ['Sprinkles', 'Cherry']);
