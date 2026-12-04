@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Nail Art & Jewelry Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    color: #3d2a1f;
+    background: linear-gradient(160deg, #ffe5f1 0%, #fff0c9 45%, #e0f0ff 100%);
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    background: linear-gradient(90deg, #ff8fab, #c77dff);
+    color: #fff; flex-shrink: 0; z-index: 20;
+  }
+  header h1 { margin: 0; font-size: 20px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; }
+  a.rubloxBack, header button, #dock button, #tabs button, #tray button, #modes button {
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; background: #fff; color: #333;
+    font: inherit; font-size: 14px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; border: none;
+    box-shadow: 0 3px 0 #0003; cursor: pointer; flex: 0 0 auto;
+  }
+  a.rubloxBack:hover, header button:hover, #dock button:hover { transform: translateY(-1px); }
+  header button.active, #tabs button.active, #modes button.active, #tray button.picked, #dock button.active { background: #ffd60a; }
+  .navfocus { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #c77dff; }
+  #modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .stats { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 14px; }
+  .stats span { background: #0003; padding: 4px 8px; border-radius: 999px; }
+  main {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr minmax(210px, 300px);
+    grid-template-rows: minmax(140px, 1fr) auto;
+    gap: 8px;
+    padding: 8px 10px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: 0;
+  }
+  #stageWrap {
+    grid-column: 1; grid-row: 1;
+    min-height: 0; min-width: 0;
+    background: #fff5fb; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 4px 0 #0002; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #stage { display: block; width: 100%; height: 100%; touch-action: none; }
+  #panel {
+    grid-column: 2; grid-row: 1 / span 2;
+    min-height: 0; display: flex; flex-direction: column; gap: 6px;
+    background: #fffef8; border-radius: 18px; padding: 8px;
+    box-shadow: 0 4px 0 #0002;
+  }
+  #ticket {
+    background: #ffe3f0; border-radius: 12px; padding: 8px 10px;
+    font-weight: 800; font-size: 14px; min-height: 40px;
+    box-shadow: inset 0 0 0 2px #f5b8d0;
+  }
+  #tabs {
+    display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin; flex-shrink: 0;
+  }
+  #tray {
+    flex: 1; min-height: 0; overflow: auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 8px; align-content: start;
+  }
+  #tray.letters { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  #tray button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px; min-height: 72px; font-size: 11px; text-align: center; line-height: 1.15;
+    white-space: normal;
+  }
+  #tray.letters button { min-height: 40px; font-size: 13px; padding: 4px; }
+  #tray button canvas { width: 64px; height: 40px; display: block; border-radius: 8px; background: #fff; }
+  #tray.letters button canvas { display: none; }
+  #colorRow {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+  }
+  #colorRow label { font-weight: 800; font-size: 12px; }
+  #colorPick {
+    width: 42px; height: 32px; padding: 0; border: none; background: none; cursor: pointer;
+  }
+  #dock {
+    grid-column: 1; grid-row: 2;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: #fffef8; border-radius: 18px; padding: 8px 10px;
+    box-shadow: 0 4px 0 #0002; position: relative; z-index: 3;
+    margin-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #dock button.primary { background: #80ed99; }
+  #dock button[hidden], header button[hidden], #tray button[hidden] { display: none !important; }
+  #toast {
+    position: absolute; left: 50%; top: 12px;
+    transform: translateX(-50%); background: #333; color: #fff;
+    padding: 10px 18px; border-radius: 18px; font-size: 16px; z-index: 8;
+    display: none; pointer-events: none; max-width: min(90%, 420px); text-align: center;
+  }
+  #toast.show { display: block; }
+  @media (max-width: 800px), (max-height: 560px) {
+    header h1 { font-size: 16px; }
+    a.rubloxBack, header button, #dock button, #modes button { padding: 6px 9px; font-size: 13px; }
+  }
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(110px, 1fr) auto auto; }
+    #stageWrap { grid-column: 1; grid-row: 1; }
+    #panel { grid-column: 1; grid-row: 2; max-height: 250px; }
+    #dock { grid-column: 1; grid-row: 3; }
+    #ticket { font-size: 12px; min-height: 0; padding: 6px 8px; }
+    #tray { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+    #tray button { min-height: 0; padding: 3px; font-size: 10px; }
+    #tray button canvas { width: 48px; height: 32px; }
+    #tray.letters { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    header h1 { font-size: 15px; }
+  }
+  @media (max-height: 480px) {
+    header { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+    main { grid-template-columns: 1fr minmax(180px, 40%); grid-template-rows: 1fr auto; }
+    #stageWrap { grid-column: 1; grid-row: 1; }
+    #panel { grid-column: 2; grid-row: 1 / span 2; max-height: none; }
+    #dock { grid-column: 1; grid-row: 2; }
+    #dock button { padding: 5px 8px; font-size: 12px; }
+    #tray { max-height: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <a class="rubloxBack" href="../" data-nav>🏠 Tessa's Home</a>
+    <h1>💅 Nail & Jewelry Studio</h1>
+    <div id="modes">
+      <button type="button" id="nailsMode" class="active" data-nav>💅 Nails</button>
+      <button type="button" id="jewelryMode" data-nav>💍 Jewelry</button>
+    </div>
+    <button type="button" id="muteBtn" data-nav>🔊 Sound</button>
+    <div class="stats">
+      <span id="lookStat">💅 0</span>
+    </div>
+  </header>
+  <main>
+    <div id="stageWrap">
+      <canvas id="stage" width="800" height="420"></canvas>
+      <div id="toast" role="status"></div>
+    </div>
+    <section id="panel">
+      <div id="ticket">Pick a polish and tap Apply!</div>
+      <div id="tabs"></div>
+      <div id="colorRow">
+        <label for="colorPick">Custom color</label>
+        <input id="colorPick" type="color" value="#ff8fab" data-nav aria-label="Custom polish color">
+      </div>
+      <div id="tray"></div>
+    </section>
+    <div id="dock">
+      <button type="button" id="applyBtn" class="primary" data-nav>Apply</button>
+      <button type="button" id="allBtn" data-nav>One nail</button>
+      <button type="button" id="undoBtn" data-nav>Undo</button>
+      <button type="button" id="clearBtn" data-nav>Clear</button>
+      <button type="button" id="saveBtn" data-nav>Save look</button>
+      <button type="button" id="pngBtn" data-nav>Download PNG</button>
+      <button type="button" id="leftBtn" data-nav hidden>◀ Move</button>
+      <button type="button" id="rightBtn" data-nav hidden>Move ▶</button>
+      <button type="button" id="removeBtn" data-nav hidden>Remove bead</button>
+    </div>
+  </main>
+<script>
+/* Nail Art & Jewelry Studio — original, self-contained engine. */
+(function (root) {
+  const STORAGE_KEY = 'nailJewelryV1';
+  const NAIL_COUNT = 5;
+  const UNDO_MAX = 40;
+
+  const SHAPES = [
+    { id: 'round', name: 'Round' },
+    { id: 'square', name: 'Square' },
+    { id: 'almond', name: 'Almond' },
+    { id: 'stiletto', name: 'Stiletto' }
+  ];
+  const FINISHES = [
+    { id: 'glossy', name: 'Glossy' },
+    { id: 'glitter', name: 'Glitter' },
+    { id: 'matte', name: 'Matte' },
+    { id: 'chrome', name: 'Chrome' },
+    { id: 'ombre', name: 'Ombre' }
+  ];
+  const PATTERNS = [
+    { id: 'none', name: 'Plain' },
+    { id: 'polka', name: 'Polka Dots' },
+    { id: 'stripes', name: 'Stripes' },
+    { id: 'french', name: 'French Tip' },
+    { id: 'rainbow', name: 'Rainbow' }
+  ];
+  const STICKERS = [
+    { id: 'heart', name: 'Hearts' },
+    { id: 'star', name: 'Stars' },
+    { id: 'flower', name: 'Flowers' },
+    { id: 'moon', name: 'Moons' },
+    { id: 'bow', name: 'Bows' },
+    { id: 'rhinestone', name: 'Rhinestones' }
+  ];
+  const POLISH = [
+    { id: 'blush', name: 'Blush', color: '#ff8fab' },
+    { id: 'cherry', name: 'Cherry', color: '#ff4d6d' },
+    { id: 'peach', name: 'Peach', color: '#ffb4a2' },
+    { id: 'sunshine', name: 'Sunshine', color: '#ffd60a' },
+    { id: 'mint', name: 'Mint', color: '#80ed99' },
+    { id: 'sky', name: 'Sky', color: '#7ad7ff' },
+    { id: 'lilac', name: 'Lilac', color: '#c77dff' },
+    { id: 'lavender', name: 'Lavender', color: '#9b7ebd' },
+    { id: 'cotton', name: 'Cotton', color: '#ffc2d1' },
+    { id: 'coral', name: 'Coral', color: '#ff6b6b' },
+    { id: 'pearl', name: 'Pearl', color: '#fff6ee' },
+    { id: 'midnight', name: 'Midnight', color: '#3d348b' }
+  ];
+  const BEAD_COLORS = [
+    { id: 'pink', name: 'Pink', color: '#ff8fab' },
+    { id: 'red', name: 'Red', color: '#ff4d6d' },
+    { id: 'orange', name: 'Orange', color: '#ff9f1c' },
+    { id: 'yellow', name: 'Yellow', color: '#ffd60a' },
+    { id: 'green', name: 'Green', color: '#70e000' },
+    { id: 'blue', name: 'Blue', color: '#4d96ff' },
+    { id: 'purple', name: 'Purple', color: '#7b2ff7' },
+    { id: 'white', name: 'White', color: '#fffef8' },
+    { id: 'black', name: 'Black', color: '#333' },
+    { id: 'gold', name: 'Gold', color: '#f4d35e' }
+  ];
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const CHARMS = [
+    { id: 'heart', name: 'Heart' },
+    { id: 'star', name: 'Star' },
+    { id: 'boba', name: 'Boba' },
+    { id: 'unicorn', name: 'Unicorn' },
+    { id: 'paw', name: 'Paw' },
+    { id: 'flower', name: 'Flower' }
+  ];
+  const BANDS = [
+    { id: 'gold', name: 'Gold', color: '#f4d35e' },
+    { id: 'silver', name: 'Silver', color: '#c0c0c8' },
+    { id: 'rose', name: 'Rose Gold', color: '#e8a0bf' },
+    { id: 'candy', name: 'Candy', color: '#ff8fab' },
+    { id: 'mint', name: 'Mint', color: '#80ed99' },
+    { id: 'sky', name: 'Sky', color: '#7ad7ff' }
+  ];
+  const GEMS = [
+    { id: 'ruby', name: 'Ruby', color: '#e63946' },
+    { id: 'sapphire', name: 'Sapphire', color: '#4361ee' },
+    { id: 'emerald', name: 'Emerald', color: '#2ec27e' },
+    { id: 'amethyst', name: 'Amethyst', color: '#7b2ff7' },
+    { id: 'rose', name: 'Rose Quartz', color: '#ff8fab' },
+    { id: 'citrine', name: 'Citrine', color: '#ffd60a' }
+  ];
+  const FINGER_NAMES = ['Pinky', 'Ring', 'Middle', 'Index', 'Thumb'];
+  // Normalized nail beds on the hand canvas (center x/y, size, tilt).
+  const NAIL_LAYOUT = [
+    { x: 0.23, y: 0.20, w: 0.072, h: 0.155, angle: -0.22 },
+    { x: 0.345, y: 0.11, w: 0.078, h: 0.175, angle: -0.1 },
+    { x: 0.47, y: 0.07, w: 0.082, h: 0.195, angle: 0 },
+    { x: 0.595, y: 0.12, w: 0.078, h: 0.175, angle: 0.1 },
+    { x: 0.74, y: 0.40, w: 0.09, h: 0.155, angle: 0.72 }
+  ];
+
+  function byId(list, id){
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function clone(v){
+    return JSON.parse(JSON.stringify(v));
+  }
+  function emptyNail(){
+    return { shape: 'round', color: '#f6c7b6', finish: 'glossy', pattern: 'none', stickers: [] };
+  }
+  function emptyNails(){
+    const n = [];
+    for (let i = 0; i < NAIL_COUNT; i++) n.push(emptyNail());
+    return n;
+  }
+  function emptyRing(){
+    return { band: 'gold', gem: 'ruby' };
+  }
+  function emptyState(){
+    return {
+      mode: 'nails',
+      jewelryKind: 'bracelet',
+      selectedNail: 0,
+      applyAll: false,
+      color: '#ff8fab',
+      shape: 'round',
+      finish: 'glossy',
+      pattern: 'none',
+      sticker: null,
+      nails: emptyNails(),
+      beads: [],
+      selectedBead: -1,
+      ring: emptyRing(),
+      gallery: [],
+      muted: false,
+      message: 'Pick a polish and tap Apply!',
+      seq: 1,
+      undo: []
+    };
+  }
+  function emptyStore(){
+    return { v: 1, looks: 0, gallery: [], nails: emptyNails(), beads: [], ring: emptyRing(), muted: false, jewelryKind: 'bracelet' };
+  }
+
+  function pushUndo(s){
+    const next = clone(s);
+    const snap = { nails: clone(s.nails), beads: clone(s.beads), ring: clone(s.ring) };
+    next.undo = (s.undo || []).concat([snap]);
+    if (next.undo.length > UNDO_MAX) next.undo = next.undo.slice(next.undo.length - UNDO_MAX);
+    return next;
+  }
+  function undo(s){
+    const stack = (s && s.undo) || [];
+    if (!stack.length){
+      const n = clone(s || emptyState());
+      n.message = 'Nothing to undo!';
+      return n;
+    }
+    const snap = stack[stack.length - 1];
+    const next = clone(s);
+    next.nails = clone(snap.nails);
+    next.beads = clone(snap.beads);
+    next.ring = clone(snap.ring);
+    next.undo = stack.slice(0, -1);
+    next.selectedBead = Math.min(next.selectedBead, next.beads.length - 1);
+    next.message = 'Undone!';
+    return next;
+  }
+
+  function setMode(s, mode){
+    const next = clone(s || emptyState());
+    next.mode = mode === 'jewelry' ? 'jewelry' : 'nails';
+    next.sticker = next.mode === 'nails' ? next.sticker : null;
+    next.message = next.mode === 'nails' ? 'Nail art time!' : 'Let\'s string some beads!';
+    return next;
+  }
+  function setJewelryKind(s, kind){
+    const next = clone(s || emptyState());
+    next.jewelryKind = (kind === 'necklace' || kind === 'ring' || kind === 'bracelet') ? kind : 'bracelet';
+    next.mode = 'jewelry';
+    return next;
+  }
+  function selectNail(s, index){
+    const next = clone(s || emptyState());
+    const i = Math.max(0, Math.min(NAIL_COUNT - 1, index | 0));
+    next.selectedNail = i;
+    next.message = FINGER_NAMES[i] + ' finger';
+    return next;
+  }
+  function setApplyAll(s, on){
+    const next = clone(s || emptyState());
+    next.applyAll = !!on;
+    next.message = next.applyAll ? 'Apply to every nail' : 'Apply to one nail';
+    return next;
+  }
+  function setColor(s, color){
+    const next = clone(s || emptyState());
+    const c = String(color || '').trim();
+    if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c)) {
+      next.message = 'Pick a color swatch or a custom hex.';
+      return next;
+    }
+    next.color = c.length === 4 ? ('#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]) : c;
+    return next;
+  }
+  function setShape(s, id){
+    const next = clone(s || emptyState());
+    if (!byId(SHAPES, id)) { next.message = 'Unknown shape'; return next; }
+    next.shape = id;
+    return next;
+  }
+  function setFinish(s, id){
+    const next = clone(s || emptyState());
+    if (!byId(FINISHES, id)) { next.message = 'Unknown finish'; return next; }
+    next.finish = id;
+    return next;
+  }
+  function setPattern(s, id){
+    const next = clone(s || emptyState());
+    if (!byId(PATTERNS, id)) { next.message = 'Unknown pattern'; return next; }
+    next.pattern = id;
+    return next;
+  }
+  function setSticker(s, id){
+    const next = clone(s || emptyState());
+    if (id == null || id === 'none' || id === '') { next.sticker = null; return next; }
+    if (!byId(STICKERS, id)) { next.message = 'Unknown sticker'; return next; }
+    next.sticker = id;
+    next.message = 'Tap a nail to place a ' + byId(STICKERS, id).name.replace(/s$/, '') + '!';
+    return next;
+  }
+
+  function targets(s){
+    if (s.applyAll) return [0, 1, 2, 3, 4];
+    return [Math.max(0, Math.min(NAIL_COUNT - 1, s.selectedNail | 0))];
+  }
+  function applyPolish(s){
+    let next = pushUndo(s || emptyState());
+    const list = targets(next);
+    list.forEach(i => {
+      const nail = next.nails[i];
+      nail.color = next.color;
+      nail.shape = next.shape;
+      nail.finish = next.finish;
+      nail.pattern = next.pattern;
+    });
+    next.message = list.length === 5 ? 'Glam on every nail!' : (FINGER_NAMES[list[0]] + ' nail is ready!');
+    return next;
+  }
+  function placeSticker(s, index, x, y){
+    let next = clone(s || emptyState());
+    const i = (index == null ? next.selectedNail : index) | 0;
+    if (i < 0 || i >= NAIL_COUNT) { next.message = 'Tap a nail first!'; return next; }
+    const kind = next.sticker;
+    if (!kind || !byId(STICKERS, kind)) { next.message = 'Pick a sticker first!'; return next; }
+    next = pushUndo(next);
+    const px = Math.max(0.12, Math.min(0.88, x == null ? 0.5 : +x));
+    const py = Math.max(0.12, Math.min(0.88, y == null ? 0.45 : +y));
+    next.nails[i].stickers.push({ id: kind, x: px, y: py });
+    next.selectedNail = i;
+    next.message = 'Sticker added!';
+    return next;
+  }
+  function clearNails(s){
+    let next = pushUndo(s || emptyState());
+    next.nails = emptyNails();
+    next.message = 'Nails cleared!';
+    return next;
+  }
+  function clearJewelry(s){
+    let next = pushUndo(s || emptyState());
+    next.beads = [];
+    next.selectedBead = -1;
+    next.ring = emptyRing();
+    next.message = 'Jewelry cleared!';
+    return next;
+  }
+  function clear(s){
+    const cur = s || emptyState();
+    return cur.mode === 'jewelry' ? clearJewelry(cur) : clearNails(cur);
+  }
+
+  function addBead(s, bead){
+    let next = pushUndo(s || emptyState());
+    const b = normalizeBead(bead);
+    if (!b) { next.message = 'That bead is not in the tray.'; return clone(s || emptyState()); }
+    const insertAt = next.selectedBead >= 0 ? next.selectedBead + 1 : next.beads.length;
+    next.beads.splice(insertAt, 0, b);
+    next.selectedBead = insertAt;
+    next.mode = 'jewelry';
+    if (next.jewelryKind === 'ring') next.jewelryKind = 'bracelet';
+    next.message = b.type === 'letter' ? ('Added the letter ' + b.value + '!') : 'Bead added!';
+    return next;
+  }
+  function addLetter(s, ch){
+    const c = String(ch || '').toUpperCase().slice(0, 1);
+    return addBead(s, { type: 'letter', value: c });
+  }
+  function addCharm(s, id){
+    return addBead(s, { type: 'charm', value: id });
+  }
+  function addColorBead(s, id){
+    return addBead(s, { type: 'color', value: id });
+  }
+  function normalizeBead(bead){
+    if (!bead) return null;
+    if (bead.type === 'letter') {
+      const v = String(bead.value || '').toUpperCase().slice(0, 1);
+      if (!LETTERS.includes(v)) return null;
+      return { type: 'letter', value: v };
+    }
+    if (bead.type === 'charm') {
+      if (!byId(CHARMS, bead.value)) return null;
+      return { type: 'charm', value: bead.value };
+    }
+    if (bead.type === 'color') {
+      if (!byId(BEAD_COLORS, bead.value)) return null;
+      return { type: 'color', value: bead.value };
+    }
+    return null;
+  }
+  function selectBead(s, index){
+    const next = clone(s || emptyState());
+    const i = index | 0;
+    next.selectedBead = (i < 0 || i >= next.beads.length) ? -1 : i;
+    return next;
+  }
+  function removeBead(s, index){
+    let next = clone(s || emptyState());
+    const i = index == null ? next.selectedBead : (index | 0);
+    if (i < 0 || i >= next.beads.length) { next.message = 'Pick a bead to remove.'; return next; }
+    next = pushUndo(next);
+    next.beads.splice(i, 1);
+    next.selectedBead = next.beads.length ? Math.min(i, next.beads.length - 1) : -1;
+    next.message = 'Bead removed!';
+    return next;
+  }
+  function moveBead(s, index, dir){
+    let next = clone(s || emptyState());
+    const i = index == null ? next.selectedBead : (index | 0);
+    const j = i + (dir < 0 ? -1 : 1);
+    if (i < 0 || i >= next.beads.length || j < 0 || j >= next.beads.length) {
+      next.message = 'That bead is already at the end.';
+      return next;
+    }
+    next = pushUndo(next);
+    const tmp = next.beads[i];
+    next.beads[i] = next.beads[j];
+    next.beads[j] = tmp;
+    next.selectedBead = j;
+    next.message = 'Bead moved!';
+    return next;
+  }
+  function setRingBand(s, id){
+    let next = pushUndo(s || emptyState());
+    if (!byId(BANDS, id)) { return clone(s || emptyState()); }
+    next.ring.band = id;
+    next.mode = 'jewelry';
+    next.jewelryKind = 'ring';
+    next.message = 'Band color set!';
+    return next;
+  }
+  function setRingGem(s, id){
+    let next = pushUndo(s || emptyState());
+    if (!byId(GEMS, id)) { return clone(s || emptyState()); }
+    next.ring.gem = id;
+    next.mode = 'jewelry';
+    next.jewelryKind = 'ring';
+    next.message = 'Gem set!';
+    return next;
+  }
+
+  function saveLook(s, name){
+    const next = clone(s || emptyState());
+    const look = {
+      id: 'look-' + (next.seq++),
+      name: String(name || ('Look ' + next.seq)).slice(0, 32),
+      kind: next.mode,
+      nails: clone(next.nails),
+      beads: clone(next.beads),
+      jewelryKind: next.jewelryKind,
+      ring: clone(next.ring)
+    };
+    next.gallery = (next.gallery || []).concat([look]);
+    next.message = 'Saved ' + look.name + '!';
+    return next;
+  }
+  function loadLook(s, id){
+    const next = clone(s || emptyState());
+    const look = (next.gallery || []).find(l => l.id === id);
+    if (!look) { next.message = 'That look is not in the gallery.'; return next; }
+    const withUndo = pushUndo(next);
+    withUndo.nails = clone(look.nails || emptyNails());
+    withUndo.beads = clone(look.beads || []);
+    withUndo.ring = clone(look.ring || emptyRing());
+    withUndo.jewelryKind = look.jewelryKind || 'bracelet';
+    if (look.kind === 'jewelry' || look.kind === 'nails') withUndo.mode = look.kind;
+    withUndo.selectedBead = -1;
+    withUndo.message = 'Loaded ' + look.name + '!';
+    return withUndo;
+  }
+  function deleteLook(s, id){
+    const next = clone(s || emptyState());
+    next.gallery = (next.gallery || []).filter(l => l.id !== id);
+    next.message = 'Look removed.';
+    return next;
+  }
+
+  function snapshotSave(s){
+    s = s || emptyState();
+    return {
+      v: 1,
+      muted: !!s.muted,
+      mode: s.mode,
+      jewelryKind: s.jewelryKind,
+      nails: clone(s.nails),
+      beads: clone(s.beads),
+      ring: clone(s.ring),
+      gallery: clone(s.gallery || []),
+      color: s.color,
+      shape: s.shape,
+      finish: s.finish,
+      pattern: s.pattern
+    };
+  }
+  function parseStore(raw){
+    try {
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!data || data.v !== 1) return emptyStore();
+      const gallery = Array.isArray(data.gallery) ? data.gallery : [];
+      return {
+        v: 1,
+        muted: !!data.muted,
+        mode: data.mode === 'jewelry' ? 'jewelry' : 'nails',
+        jewelryKind: data.jewelryKind || 'bracelet',
+        nails: Array.isArray(data.nails) && data.nails.length === NAIL_COUNT ? data.nails.map(normalizeNail) : emptyNails(),
+        beads: Array.isArray(data.beads) ? data.beads.map(normalizeBead).filter(Boolean) : [],
+        ring: {
+          band: byId(BANDS, data.ring && data.ring.band) ? data.ring.band : 'gold',
+          gem: byId(GEMS, data.ring && data.ring.gem) ? data.ring.gem : 'ruby'
+        },
+        gallery: gallery.map(normalizeLook).filter(Boolean),
+        looks: gallery.length,
+        color: data.color,
+        shape: data.shape,
+        finish: data.finish,
+        pattern: data.pattern
+      };
+    } catch (e) {
+      return emptyStore();
+    }
+  }
+  function normalizeNail(n){
+    const d = emptyNail();
+    if (!n || typeof n !== 'object') return d;
+    d.shape = byId(SHAPES, n.shape) ? n.shape : 'round';
+    d.color = typeof n.color === 'string' && /^#/.test(n.color) ? n.color : d.color;
+    d.finish = byId(FINISHES, n.finish) ? n.finish : 'glossy';
+    d.pattern = byId(PATTERNS, n.pattern) ? n.pattern : 'none';
+    d.stickers = Array.isArray(n.stickers) ? n.stickers.filter(st => st && byId(STICKERS, st.id)).map(st => ({
+      id: st.id, x: +st.x || 0.5, y: +st.y || 0.45
+    })) : [];
+    return d;
+  }
+  function normalizeLook(l){
+    if (!l || typeof l !== 'object') return null;
+    return {
+      id: String(l.id || 'look'),
+      name: String(l.name || 'Look').slice(0, 32),
+      kind: l.kind === 'jewelry' ? 'jewelry' : 'nails',
+      nails: Array.isArray(l.nails) ? l.nails.map(normalizeNail) : emptyNails(),
+      beads: Array.isArray(l.beads) ? l.beads.map(normalizeBead).filter(Boolean) : [],
+      jewelryKind: l.jewelryKind || 'bracelet',
+      ring: l.ring && typeof l.ring === 'object' ? {
+        band: byId(BANDS, l.ring.band) ? l.ring.band : 'gold',
+        gem: byId(GEMS, l.ring.gem) ? l.ring.gem : 'ruby'
+      } : emptyRing()
+    };
+  }
+  function serializeStore(store){
+    return JSON.stringify(store || emptyStore());
+  }
+  function applySave(s, raw){
+    const data = parseStore(raw);
+    const next = clone(s || emptyState());
+    next.muted = data.muted;
+    next.mode = data.mode;
+    next.jewelryKind = data.jewelryKind;
+    next.nails = data.nails;
+    next.beads = data.beads;
+    next.ring = data.ring;
+    next.gallery = data.gallery;
+    if (data.color) next.color = data.color;
+    if (data.shape) next.shape = data.shape;
+    if (data.finish) next.finish = data.finish;
+    if (data.pattern) next.pattern = data.pattern;
+    next.undo = [];
+    return next;
+  }
+  function statsFromStore(raw){
+    const data = parseStore(raw);
+    const n = (data.gallery || []).length;
+    return { looks: n };
+  }
+  function toggleMute(s){
+    const next = clone(s || emptyState());
+    next.muted = !next.muted;
+    next.message = next.muted ? 'Sound off' : 'Sound on';
+    return next;
+  }
+
+  function hitNail(px, py, w, h){
+    w = w || 800; h = h || 420;
+    let best = -1, bestD = 1e9;
+    for (let i = 0; i < NAIL_LAYOUT.length; i++){
+      const L = NAIL_LAYOUT[i];
+      const cx = L.x * w, cy = L.y * h;
+      const dx = (px - cx) / (L.w * w * 0.7);
+      const dy = (py - cy) / (L.h * h * 0.7);
+      const d = dx * dx + dy * dy;
+      if (d < 1 && d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+  function nailLayoutAt(i, w, h){
+    const L = NAIL_LAYOUT[i] || NAIL_LAYOUT[0];
+    return { x: L.x * w, y: L.y * h, w: L.w * w, h: L.h * h, angle: L.angle };
+  }
+
+  function nailPath(ctx, shape, w, h){
+    const hw = w / 2, hh = h / 2;
+    ctx.beginPath();
+    if (shape === 'square'){
+      const r = Math.min(hw, hh) * 0.18;
+      const x = -hw, y = -hh, bw = w, bh = h;
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + bw - r, y);
+      ctx.quadraticCurveTo(x + bw, y, x + bw, y + r);
+      ctx.lineTo(x + bw, y + bh - r);
+      ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh);
+      ctx.lineTo(x + r, y + bh);
+      ctx.quadraticCurveTo(x, y + bh, x, y + bh - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+    } else if (shape === 'almond'){
+      ctx.moveTo(0, -hh);
+      ctx.bezierCurveTo(hw * 0.95, -hh * 0.4, hw, hh * 0.3, 0, hh);
+      ctx.bezierCurveTo(-hw, hh * 0.3, -hw * 0.95, -hh * 0.4, 0, -hh);
+    } else if (shape === 'stiletto'){
+      ctx.moveTo(0, -hh);
+      ctx.bezierCurveTo(hw * 0.55, -hh * 0.25, hw * 0.95, hh * 0.25, 0, hh);
+      ctx.bezierCurveTo(-hw * 0.95, hh * 0.25, -hw * 0.55, -hh * 0.25, 0, -hh);
+    } else {
+      ctx.ellipse(0, 0, hw * 0.92, hh, 0, 0, 7);
+    }
+    ctx.closePath();
+  }
+  function fillPattern(ctx, pattern, color, w, h){
+    if (pattern === 'polka'){
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      for (let y = -h / 2 + 4; y < h / 2; y += 8)
+        for (let x = -w / 2 + 4; x < w / 2; x += 8){
+          ctx.beginPath(); ctx.arc(x, y, 1.7, 0, 7); ctx.fill();
+        }
+    } else if (pattern === 'stripes'){
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.2;
+      for (let x = -w; x < w; x += 6){
+        ctx.beginPath(); ctx.moveTo(x, -h); ctx.lineTo(x + h, h); ctx.stroke();
+      }
+    } else if (pattern === 'french'){
+      ctx.fillStyle = '#fffef8';
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.32, w * 0.42, h * 0.22, 0, 0, 7);
+      ctx.fill();
+    } else if (pattern === 'rainbow'){
+      const cols = ['#ff4d6d', '#ff9f1c', '#ffd60a', '#70e000', '#4d96ff', '#7b2ff7'];
+      const band = h / cols.length;
+      cols.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(-w / 2, -h / 2 + i * band, w, band + 1);
+      });
+    }
+  }
+  function fillFinish(ctx, finish, color, w, h, seed){
+    if (finish === 'matte'){
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+    } else if (finish === 'glossy'){
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(-w * 0.15, -h * 0.25, w * 0.18, h * 0.28, -0.4, 0, 7); ctx.fill();
+    } else if (finish === 'chrome'){
+      const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      g.addColorStop(0, 'rgba(255,255,255,0.8)');
+      g.addColorStop(0.45, 'rgba(255,255,255,0.05)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.2)');
+      g.addColorStop(1, 'rgba(255,255,255,0.55)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+    } else if (finish === 'ombre'){
+      const g = ctx.createLinearGradient(0, h / 2, 0, -h / 2);
+      g.addColorStop(0, color);
+      g.addColorStop(1, '#fffef8');
+      ctx.fillStyle = g;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+    } else if (finish === 'glitter'){
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath(); ctx.ellipse(-w * 0.12, -h * 0.2, w * 0.14, h * 0.2, -0.3, 0, 7); ctx.fill();
+      let r = ((seed + 1) * 9973) >>> 0;
+      for (let i = 0; i < 16; i++){
+        r = (Math.imul(r, 1664525) + 1013904223) >>> 0;
+        const x = ((r % 1000) / 1000 - 0.5) * w * 0.75;
+        const y = ((((r / 1000) | 0) % 1000) / 1000 - 0.5) * h * 0.75;
+        ctx.fillStyle = i % 3 === 0 ? '#fff' : (i % 3 === 1 ? '#ffd60a' : '#c0f0ff');
+        ctx.beginPath(); ctx.arc(x, y, i % 4 === 0 ? 1.8 : 1.1, 0, 7); ctx.fill();
+      }
+    }
+  }
+  function drawStickerIcon(ctx, id, s){
+    s = s || 1;
+    ctx.save(); ctx.scale(s, s);
+    if (id === 'heart'){
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath(); ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-8, -1, -7, -8, 0, -4);
+      ctx.bezierCurveTo(7, -8, 8, -1, 0, 5); ctx.fill();
+    } else if (id === 'star'){
+      ctx.fillStyle = '#ffd60a';
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++){
+        const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        const b = a + Math.PI / 5;
+        ctx.lineTo(Math.cos(a) * 7, Math.sin(a) * 7);
+        ctx.lineTo(Math.cos(b) * 3, Math.sin(b) * 3);
+      }
+      ctx.closePath(); ctx.fill();
+    } else if (id === 'flower'){
+      ctx.fillStyle = '#ff8fab';
+      for (let i = 0; i < 5; i++){
+        const a = i * Math.PI * 2 / 5;
+        ctx.beginPath(); ctx.ellipse(Math.cos(a) * 4, Math.sin(a) * 4, 3.2, 2.4, a, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, 7); ctx.fill();
+    } else if (id === 'moon'){
+      ctx.fillStyle = '#c0c0c8';
+      ctx.beginPath(); ctx.arc(0, 0, 6, 0, 7); ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(3, -1, 5, 0, 7); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (id === 'bow'){
+      ctx.fillStyle = '#c77dff';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-8, -5); ctx.lineTo(-8, 5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8, -5); ctx.lineTo(8, 5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9b5de5'; ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, 7); ctx.fill();
+    } else if (id === 'rhinestone'){
+      ctx.fillStyle = '#e0f7ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(80,140,200,0.6)'; ctx.lineWidth = 0.8; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawNail(ctx, nail, x, y, w, h, angle, selected){
+    nail = nail || emptyNail();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle || 0);
+    nailPath(ctx, nail.shape, w, h);
+    ctx.fillStyle = '#f3c1b0';
+    ctx.fill();
+    ctx.save();
+    nailPath(ctx, nail.shape, w, h);
+    ctx.clip();
+    if (nail.finish === 'ombre'){
+      const g = ctx.createLinearGradient(0, h / 2, 0, -h / 2);
+      g.addColorStop(0, nail.color || '#ff8fab');
+      g.addColorStop(1, '#fffef8');
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = nail.color || '#ff8fab';
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    fillPattern(ctx, nail.pattern, nail.color, w, h);
+    fillFinish(ctx, nail.finish, nail.color, w, h, (x * 13 + y * 7) | 0);
+    (nail.stickers || []).forEach(st => {
+      ctx.save();
+      ctx.translate((st.x - 0.5) * w * 0.8, (st.y - 0.5) * h * 0.8);
+      drawStickerIcon(ctx, st.id, Math.min(w, h) / 18);
+      ctx.restore();
+    });
+    ctx.restore();
+    ctx.strokeStyle = selected ? '#7b2ff7' : 'rgba(80,40,40,0.35)';
+    ctx.lineWidth = selected ? 3 : 1.2;
+    nailPath(ctx, nail.shape, w, h);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHand(ctx, state, w, h){
+    w = w || 800; h = h || 420;
+    const skin = '#f6c7b6', skin2 = '#f0b09a';
+    const finger = (baseX, baseY, tipX, tipY, thick) => {
+      ctx.fillStyle = skin;
+      ctx.strokeStyle = 'rgba(180,110,90,0.22)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(baseX - thick, baseY);
+      ctx.quadraticCurveTo((baseX + tipX) / 2 - thick * 0.85, (baseY + tipY) / 2, tipX - thick * 0.62, tipY + 6);
+      ctx.quadraticCurveTo(tipX, tipY - 6, tipX + thick * 0.62, tipY + 6);
+      ctx.quadraticCurveTo((baseX + tipX) / 2 + thick * 0.85, (baseY + tipY) / 2, baseX + thick, baseY);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    };
+    finger(w * 0.27, h * 0.55, w * 0.23, h * 0.26, 15);
+    finger(w * 0.37, h * 0.52, w * 0.345, h * 0.175, 17);
+    finger(w * 0.47, h * 0.50, w * 0.47, h * 0.135, 18);
+    finger(w * 0.57, h * 0.52, w * 0.595, h * 0.185, 17);
+    // thumb
+    finger(w * 0.62, h * 0.68, w * 0.76, h * 0.385, 18);
+    // palm + wrist on top of finger bases
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.22, h * 0.98);
+    ctx.lineTo(w * 0.2, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.54, w * 0.34, h * 0.5);
+    ctx.quadraticCurveTo(w * 0.48, h * 0.46, w * 0.62, h * 0.52);
+    ctx.quadraticCurveTo(w * 0.72, h * 0.58, w * 0.74, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.76, h * 0.9, w * 0.62, h * 0.98);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = skin2;
+    ctx.beginPath(); ctx.ellipse(w * 0.46, h * 0.72, w * 0.13, h * 0.1, 0.12, 0, 7); ctx.fill();
+    // cute wrist cuff
+    ctx.fillStyle = '#ffd6e8';
+    ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.96, w * 0.2, 14, 0, Math.PI, 0, true); ctx.fill();
+    ctx.strokeStyle = '#ff8fab'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(w * 0.42, h * 0.96, w * 0.2, 14, 0, Math.PI, 0, true); ctx.stroke();
+
+    const nails = (state && state.nails) || emptyNails();
+    const sel = state && state.selectedNail;
+    NAIL_LAYOUT.forEach((L, i) => {
+      drawNail(ctx, nails[i], L.x * w, L.y * h, L.w * w, L.h * h, L.angle, sel === i);
+    });
+  }
+
+  function drawCharm(ctx, id, s){
+    s = s || 1;
+    ctx.save(); ctx.scale(s, s);
+    if (id === 'heart' || id === 'star' || id === 'flower'){
+      drawStickerIcon(ctx, id, 1.15);
+    } else if (id === 'boba'){
+      ctx.fillStyle = '#d4a373'; ctx.fillRect(-5, -2, 10, 11);
+      ctx.fillStyle = '#fff3'; ctx.fillRect(-4, 0, 8, 4);
+      ctx.fillStyle = '#5d3a1f';
+      ctx.beginPath(); ctx.arc(-2, 6, 1.5, 0, 7); ctx.arc(2, 6, 1.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#ff8fab'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(5, -9); ctx.stroke();
+    } else if (id === 'unicorn'){
+      ctx.fillStyle = '#fff6ee';
+      ctx.beginPath(); ctx.arc(0, 1, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#c77dff';
+      ctx.beginPath(); ctx.moveTo(-1, -5); ctx.lineTo(0, -13); ctx.lineTo(2, -5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff8fab';
+      ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(9, -6); ctx.lineTo(5, 2); ctx.fill();
+      ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(2, 0, 1, 0, 7); ctx.fill();
+    } else if (id === 'paw'){
+      ctx.fillStyle = '#c0894f';
+      ctx.beginPath(); ctx.arc(0, 3, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(-5, -3, 2.4, 0, 7); ctx.arc(0, -5, 2.4, 0, 7); ctx.arc(5, -3, 2.4, 0, 7); ctx.arc(5.5, 2, 2.1, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawBead(ctx, bead, x, y, selected){
+    ctx.save(); ctx.translate(x, y);
+    if (bead.type === 'color'){
+      ctx.fillStyle = (byId(BEAD_COLORS, bead.value) || {}).color || '#ff8fab';
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(-3, -3, 3, 0, 7); ctx.fill();
+    } else if (bead.type === 'letter'){
+      ctx.fillStyle = '#fffef8';
+      ctx.strokeStyle = '#5d3a4a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-10, -10, 20, 20, 4) : ctx.rect(-10, -10, 20, 20);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3d2a1f'; ctx.font = '700 13px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(bead.value, 0, 1);
+    } else if (bead.type === 'charm'){
+      ctx.fillStyle = '#ffd60a';
+      ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fill();
+      drawCharm(ctx, bead.value, 1.1);
+    }
+    if (selected){
+      ctx.strokeStyle = '#7b2ff7'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, 7); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function stringPoint(kind, t, w, h){
+    let x0, y0, x1, y1, x2, y2;
+    if (kind === 'necklace'){
+      x0 = w * 0.12; y0 = h * 0.18; x1 = w * 0.5; y1 = h * 0.85; x2 = w * 0.88; y2 = h * 0.18;
+    } else {
+      x0 = w * 0.1; y0 = h * 0.45; x1 = w * 0.5; y1 = h * 0.82; x2 = w * 0.9; y2 = h * 0.45;
+    }
+    const u = 1 - t;
+    return { x: u * u * x0 + 2 * u * t * x1 + t * t * x2, y: u * u * y0 + 2 * u * t * y1 + t * t * y2 };
+  }
+  function drawString(ctx, state, w, h, kind){
+    const beads = (state && state.beads) || [];
+    const isNeck = kind === 'necklace';
+    ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (isNeck){
+      ctx.moveTo(w * 0.12, h * 0.18);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.85, w * 0.88, h * 0.18);
+    } else {
+      ctx.moveTo(w * 0.1, h * 0.45);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.82, w * 0.9, h * 0.45);
+    }
+    ctx.stroke();
+    beads.forEach((b, i) => {
+      const t = beads.length === 1 ? 0.5 : i / (beads.length - 1);
+      const p = stringPoint(kind, t, w, h);
+      drawBead(ctx, b, p.x, p.y, state && state.selectedBead === i);
+    });
+    if (!beads.length){
+      ctx.fillStyle = '#5d3a4a'; ctx.font = '700 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Add beads from the tray!', w / 2, h * 0.48);
+    }
+  }
+  function drawRing(ctx, state, x, y, s){
+    s = s || 1;
+    const ring = (state && state.ring) || emptyRing();
+    const band = (byId(BANDS, ring.band) || BANDS[0]).color;
+    const gem = (byId(GEMS, ring.gem) || GEMS[0]).color;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.strokeStyle = band; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.ellipse(0, 10, 46, 20, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(-8, 4, 20, 8, -0.3, 0, 3); ctx.stroke();
+    ctx.fillStyle = gem;
+    ctx.beginPath();
+    ctx.moveTo(0, -28); ctx.lineTo(16, -8); ctx.lineTo(0, 8); ctx.lineTo(-16, -8);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.moveTo(-4, -20); ctx.lineTo(2, -16); ctx.lineTo(-6, -10); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawJewelry(ctx, state, w, h){
+    w = w || 800; h = h || 420;
+    const kind = (state && state.jewelryKind) || 'bracelet';
+    if (kind === 'ring') drawRing(ctx, state, w * 0.5, h * 0.5, 2.2);
+    else drawString(ctx, state, w, h, kind);
+  }
+  function hitBead(state, px, py, w, h){
+    w = w || 800; h = h || 420;
+    const kind = (state && state.jewelryKind) || 'bracelet';
+    if (kind === 'ring') return -1;
+    const beads = (state && state.beads) || [];
+    const hh = h * 0.92;
+    for (let i = 0; i < beads.length; i++){
+      const t = beads.length === 1 ? 0.5 : i / (beads.length - 1);
+      const p = stringPoint(kind, t, w, hh);
+      const dx = px - p.x, dy = py - p.y;
+      if (dx * dx + dy * dy <= 18 * 18) return i;
+    }
+    return -1;
+  }
+  function drawStudio(ctx, state, w, h){
+    w = w || 800; h = h || 420;
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#ffe5f1'); sky.addColorStop(1, '#e0f0ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    // vanity table
+    ctx.fillStyle = '#f7d6c8'; ctx.fillRect(0, h * 0.86, w, h * 0.14);
+    ctx.fillStyle = '#e8c4b8'; ctx.fillRect(0, h * 0.86, w, 8);
+    if (state && state.mode === 'jewelry') drawJewelry(ctx, state, w, h * 0.92);
+    else drawHand(ctx, state, w, h * 0.96);
+  }
+  function drawTrayIcon(ctx, kind, id, w, h){
+    w = w || 64; h = h || 48;
+    ctx.fillStyle = '#fffef8'; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.translate(w / 2, h / 2);
+    if (kind === 'shape'){
+      ctx.fillStyle = '#ff8fab';
+      nailPath(ctx, id, 22, 30); ctx.fill();
+    } else if (kind === 'color' || kind === 'polish'){
+      const c = (byId(POLISH, id) || byId(BEAD_COLORS, id) || { color: id }).color || id;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, 7); ctx.fill();
+    } else if (kind === 'finish'){
+      ctx.fillStyle = '#ff8fab';
+      nailPath(ctx, 'round', 22, 30); ctx.fill();
+      ctx.save(); nailPath(ctx, 'round', 22, 30); ctx.clip();
+      fillFinish(ctx, id, '#ff8fab', 22, 30, 3); ctx.restore();
+    } else if (kind === 'pattern'){
+      ctx.fillStyle = '#c77dff';
+      nailPath(ctx, 'round', 22, 30); ctx.fill();
+      ctx.save(); nailPath(ctx, 'round', 22, 30); ctx.clip();
+      fillPattern(ctx, id, '#c77dff', 22, 30); ctx.restore();
+    } else if (kind === 'sticker'){
+      drawStickerIcon(ctx, id, 2.1);
+    } else if (kind === 'charm'){
+      drawCharm(ctx, id, 2);
+    } else if (kind === 'letter'){
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#5d3a4a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(-12, -12, 24, 24); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3d2a1f'; ctx.font = '700 16px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(id, 0, 1);
+    } else if (kind === 'band'){
+      ctx.strokeStyle = (byId(BANDS, id) || BANDS[0]).color; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(0, 2, 14, 8, 0, 0, 7); ctx.stroke();
+    } else if (kind === 'gem'){
+      ctx.fillStyle = (byId(GEMS, id) || GEMS[0]).color;
+      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(10, 0); ctx.lineTo(0, 12); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  const NJ = {
+    STORAGE_KEY, NAIL_COUNT, UNDO_MAX, SHAPES, FINISHES, PATTERNS, STICKERS, POLISH,
+    BEAD_COLORS, LETTERS, CHARMS, BANDS, GEMS, FINGER_NAMES, NAIL_LAYOUT,
+    byId, emptyState, emptyStore, emptyNail, emptyNails, emptyRing,
+    setMode, setJewelryKind, selectNail, setApplyAll, setColor, setShape, setFinish, setPattern, setSticker,
+    applyPolish, placeSticker, undo, clear, clearNails, clearJewelry,
+    addBead, addLetter, addCharm, addColorBead, selectBead, removeBead, moveBead,
+    setRingBand, setRingGem, saveLook, loadLook, deleteLook, toggleMute,
+    snapshotSave, parseStore, serializeStore, applySave, statsFromStore,
+    hitNail, hitBead, nailLayoutAt, drawStudio, drawHand, drawJewelry, drawRing, drawNail,
+    drawBead, drawCharm, drawStickerIcon, drawTrayIcon
+  };
+  if (typeof module === 'object' && module.exports) module.exports = NJ;
+  root.NJ = NJ;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+(function () {
+  const NJ = window.NJ;
+  const stage = document.getElementById('stage');
+  const sctx = stage.getContext('2d');
+  const ticket = document.getElementById('ticket');
+  const tray = document.getElementById('tray');
+  const tabsEl = document.getElementById('tabs');
+  const toastEl = document.getElementById('toast');
+  const colorPick = document.getElementById('colorPick');
+  let state = NJ.emptyState();
+  let tab = 'polish';
+  let toastTimer = 0;
+  let navIndex = 0;
+  let padPrev = new Array(17).fill(0);
+  let padRepeat = 0, padDir = 0;
+  let audio = null;
+
+  const NAIL_TABS = [
+    { id: 'polish', name: 'Polish' },
+    { id: 'shape', name: 'Shape' },
+    { id: 'finish', name: 'Finish' },
+    { id: 'pattern', name: 'Pattern' },
+    { id: 'stickers', name: 'Stickers' },
+    { id: 'gallery', name: 'Gallery' }
+  ];
+  const JEWEL_TABS = [
+    { id: 'kind', name: 'Style' },
+    { id: 'beads', name: 'Beads' },
+    { id: 'letters', name: 'Letters' },
+    { id: 'charms', name: 'Charms' },
+    { id: 'ring', name: 'Ring' },
+    { id: 'gallery', name: 'Gallery' }
+  ];
+
+  function toast(msg){
+    if (!msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+  function readStore(){
+    try { return NJ.parseStore(localStorage.getItem(NJ.STORAGE_KEY)); } catch (e){ return NJ.emptyStore(); }
+  }
+  function writeStore(){
+    try { localStorage.setItem(NJ.STORAGE_KEY, NJ.serializeStore(NJ.snapshotSave(state))); } catch (e){}
+  }
+  function loadStore(){ state = NJ.applySave(state, readStore()); }
+
+  function ensureAudio(){
+    if (state.muted) return null;
+    try {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      return audio;
+    } catch (e){ return null; }
+  }
+  function tone(freq, dur, type, gain){
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.value = gain || 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.16));
+    o.stop(ctx.currentTime + (dur || 0.16) + 0.02);
+  }
+  function sfx(kind){
+    if (state.muted) return;
+    if (kind === 'click') tone(620, 0.07, 'triangle', 0.06);
+    else if (kind === 'apply') { tone(523, 0.1, 'sine', 0.07); setTimeout(() => tone(784, 0.14, 'sine', 0.07), 90); }
+    else if (kind === 'undo') tone(280, 0.12, 'sine', 0.05);
+    else if (kind === 'save') { tone(440, 0.1, 'sine', 0.07); setTimeout(() => tone(880, 0.18, 'sine', 0.07), 110); }
+  }
+
+  function fitStage(){
+    const wrap = document.getElementById('stageWrap');
+    const r = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const aspect = 800 / 420;
+    let w = r.width, h = r.height;
+    if (w / h > aspect) w = h * aspect; else h = w / aspect;
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
+    stage.width = Math.max(200, Math.floor(w * dpr));
+    stage.height = Math.max(100, Math.floor(h * dpr));
+    draw();
+  }
+  function draw(){
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, stage.width, stage.height);
+    sctx.save();
+    sctx.scale(stage.width / 800, stage.height / 420);
+    NJ.drawStudio(sctx, state, 800, 420);
+    sctx.restore();
+  }
+  function canvasPoint(ev){
+    const r = stage.getBoundingClientRect();
+    const src = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+    const x = (src.clientX - r.left) * (800 / r.width);
+    const y = (src.clientY - r.top) * (420 / r.height);
+    return { x, y };
+  }
+
+  function syncChrome(){
+    ticket.textContent = state.message || 'Get glam!';
+    document.getElementById('lookStat').textContent = '💅 ' + (state.gallery || []).length;
+    document.getElementById('muteBtn').textContent = state.muted ? '🔇 Muted' : '🔊 Sound';
+    document.getElementById('nailsMode').classList.toggle('active', state.mode === 'nails');
+    document.getElementById('jewelryMode').classList.toggle('active', state.mode === 'jewelry');
+    document.getElementById('allBtn').textContent = state.applyAll ? 'All nails' : 'One nail';
+    document.getElementById('allBtn').classList.toggle('active', state.applyAll);
+    const jew = state.mode === 'jewelry';
+    document.getElementById('leftBtn').hidden = !jew;
+    document.getElementById('rightBtn').hidden = !jew;
+    document.getElementById('removeBtn').hidden = !jew;
+    document.getElementById('allBtn').hidden = jew;
+    document.getElementById('applyBtn').textContent = jew ? 'Add / Apply' : 'Apply';
+    colorPick.value = /^#([0-9a-fA-F]{6})$/.test(state.color) ? state.color : '#ff8fab';
+    document.getElementById('colorRow').style.display = (state.mode === 'nails' && tab === 'polish') ? 'flex' : 'none';
+  }
+  function setState(next, persist, sound){
+    state = next;
+    if (sound) sfx(sound);
+    toast(state.message);
+    syncChrome();
+    buildTabs();
+    buildTray();
+    draw();
+    if (persist) writeStore();
+  }
+
+  function currentTabs(){ return state.mode === 'jewelry' ? JEWEL_TABS : NAIL_TABS; }
+  function buildTabs(){
+    const list = currentTabs();
+    if (!list.some(t => t.id === tab)) tab = list[0].id;
+    tabsEl.innerHTML = '';
+    list.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t.name;
+      b.dataset.nav = '';
+      b.dataset.tab = t.id;
+      if (t.id === tab) b.classList.add('active');
+      b.addEventListener('click', () => { tab = t.id; syncChrome(); buildTabs(); buildTray(); });
+      tabsEl.appendChild(b);
+    });
+  }
+  function chip(kind, id, label, picked){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.nav = '';
+    b.dataset.id = id;
+    if (picked) b.classList.add('picked');
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 40;
+    NJ.drawTrayIcon(c.getContext('2d'), kind, id, 64, 40);
+    b.appendChild(c);
+    const s = document.createElement('span');
+    s.textContent = label;
+    b.appendChild(s);
+    return b;
+  }
+  function buildTray(){
+    tray.innerHTML = '';
+    tray.classList.toggle('letters', tab === 'letters');
+    if (tab === 'polish'){
+      NJ.POLISH.forEach(p => {
+        const b = chip('polish', p.id, p.name, state.color.toLowerCase() === p.color.toLowerCase());
+        b.addEventListener('click', () => setState(NJ.setColor(state, p.color), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'shape'){
+      NJ.SHAPES.forEach(p => {
+        const b = chip('shape', p.id, p.name, state.shape === p.id);
+        b.addEventListener('click', () => setState(NJ.setShape(state, p.id), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'finish'){
+      NJ.FINISHES.forEach(p => {
+        const b = chip('finish', p.id, p.name, state.finish === p.id);
+        b.addEventListener('click', () => setState(NJ.setFinish(state, p.id), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'pattern'){
+      NJ.PATTERNS.forEach(p => {
+        const b = chip('pattern', p.id, p.name, state.pattern === p.id);
+        b.addEventListener('click', () => setState(NJ.setPattern(state, p.id), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'stickers'){
+      NJ.STICKERS.forEach(p => {
+        const b = chip('sticker', p.id, p.name, state.sticker === p.id);
+        b.addEventListener('click', () => setState(NJ.setSticker(state, state.sticker === p.id ? null : p.id), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'kind'){
+      [['bracelet','Bracelet'],['necklace','Necklace'],['ring','Ring']].forEach(([id, name]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.nav = ''; b.textContent = name;
+        if (state.jewelryKind === id) b.classList.add('picked');
+        b.addEventListener('click', () => setState(NJ.setJewelryKind(state, id), false, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'beads'){
+      NJ.BEAD_COLORS.forEach(p => {
+        const b = chip('color', p.id, p.name, false);
+        b.addEventListener('click', () => setState(NJ.addColorBead(state, p.id), true, 'apply'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'letters'){
+      NJ.LETTERS.forEach(ch => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.nav = ''; b.textContent = ch;
+        b.addEventListener('click', () => setState(NJ.addLetter(state, ch), true, 'apply'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'charms'){
+      NJ.CHARMS.forEach(p => {
+        const b = chip('charm', p.id, p.name, false);
+        b.addEventListener('click', () => setState(NJ.addCharm(state, p.id), true, 'apply'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'ring'){
+      NJ.BANDS.forEach(p => {
+        const b = chip('band', p.id, p.name + ' band', state.ring.band === p.id);
+        b.addEventListener('click', () => setState(NJ.setRingBand(state, p.id), true, 'click'));
+        tray.appendChild(b);
+      });
+      NJ.GEMS.forEach(p => {
+        const b = chip('gem', p.id, p.name, state.ring.gem === p.id);
+        b.addEventListener('click', () => setState(NJ.setRingGem(state, p.id), true, 'click'));
+        tray.appendChild(b);
+      });
+    } else if (tab === 'gallery'){
+      if (!(state.gallery || []).length){
+        const p = document.createElement('p');
+        p.textContent = 'No looks yet — tap Save look!';
+        p.style.gridColumn = '1 / -1';
+        tray.appendChild(p);
+      }
+      (state.gallery || []).forEach(look => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.nav = '';
+        b.textContent = look.name;
+        b.addEventListener('click', () => setState(NJ.loadLook(state, look.id), true, 'save'));
+        tray.appendChild(b);
+      });
+    }
+  }
+
+  function onStagePointer(ev){
+    ev.preventDefault();
+    const pt = canvasPoint(ev);
+    if (state.mode === 'jewelry'){
+      const i = NJ.hitBead(state, pt.x, pt.y, 800, 420);
+      if (i >= 0) setState(NJ.selectBead(state, i), false, 'click');
+      return;
+    }
+    const nail = NJ.hitNail(pt.x, pt.y, 800, 420);
+    if (nail < 0) return;
+    if (state.sticker){
+      const L = NJ.nailLayoutAt(nail, 800, 420);
+      const rx = 0.5 + (pt.x - L.x) / (L.w || 1);
+      const ry = 0.5 + (pt.y - L.y) / (L.h || 1);
+      setState(NJ.placeSticker(state, nail, rx, ry), true, 'apply');
+    } else {
+      setState(NJ.selectNail(state, nail), false, 'click');
+    }
+  }
+  stage.addEventListener('pointerdown', onStagePointer);
+
+  document.getElementById('nailsMode').addEventListener('click', () => {
+    tab = 'polish'; setState(NJ.setMode(state, 'nails'), false, 'click');
+  });
+  document.getElementById('jewelryMode').addEventListener('click', () => {
+    tab = 'beads'; setState(NJ.setMode(state, 'jewelry'), false, 'click');
+  });
+  document.getElementById('muteBtn').addEventListener('click', () => setState(NJ.toggleMute(state), true, 'click'));
+  document.getElementById('applyBtn').addEventListener('click', () => {
+    if (state.mode === 'jewelry') return;
+    setState(NJ.applyPolish(state), true, 'apply');
+  });
+  document.getElementById('allBtn').addEventListener('click', () => setState(NJ.setApplyAll(state, !state.applyAll), false, 'click'));
+  document.getElementById('undoBtn').addEventListener('click', () => setState(NJ.undo(state), true, 'undo'));
+  document.getElementById('clearBtn').addEventListener('click', () => setState(NJ.clear(state), true, 'undo'));
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    tab = 'gallery';
+    setState(NJ.saveLook(state, 'Look ' + ((state.gallery || []).length + 1)), true, 'save');
+  });
+  document.getElementById('pngBtn').addEventListener('click', downloadPNG);
+  document.getElementById('leftBtn').addEventListener('click', () => setState(NJ.moveBead(state, state.selectedBead, -1), true, 'click'));
+  document.getElementById('rightBtn').addEventListener('click', () => setState(NJ.moveBead(state, state.selectedBead, 1), true, 'click'));
+  document.getElementById('removeBtn').addEventListener('click', () => setState(NJ.removeBead(state), true, 'undo'));
+  colorPick.addEventListener('input', () => setState(NJ.setColor(state, colorPick.value), false, 'click'));
+
+  function downloadPNG(){
+    const c = document.createElement('canvas');
+    c.width = 800; c.height = 420;
+    const ctx = c.getContext('2d');
+    NJ.drawStudio(ctx, state, 800, 420);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'tessa-nail-jewelry.png';
+    a.click();
+    toast('PNG ready!');
+    sfx('save');
+  }
+
+  function navItems(){ return [...document.querySelectorAll('[data-nav]')].filter(el => !el.hidden && el.offsetParent !== null); }
+  function setNav(i){
+    const items = navItems();
+    if (!items.length) return;
+    navIndex = ((i % items.length) + items.length) % items.length;
+    items.forEach(el => el.classList.remove('navfocus'));
+    items[navIndex].classList.add('navfocus');
+    items[navIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function moveNav(dx, dy){
+    const items = navItems();
+    if (!items.length) return;
+    const cur = items[navIndex] || items[0];
+    const r = cur.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = -1, score = 1e9;
+    items.forEach((el, i) => {
+      if (el === cur) return;
+      const b = el.getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const vx = x - cx, vy = y - cy;
+      if (dx && vx * dx <= 4) return;
+      if (dy && vy * dy <= 4) return;
+      if (dx && Math.abs(vy) > Math.abs(vx) + 80) return;
+      if (dy && Math.abs(vx) > Math.abs(vy) + 80) return;
+      const d = Math.hypot(vx, vy);
+      if (d < score) { score = d; best = i; }
+    });
+    if (best >= 0) setNav(best);
+    else setNav(navIndex + (dx || dy));
+  }
+  function activateNav(){
+    const items = navItems();
+    const el = items[navIndex];
+    if (el) el.click();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); moveNav(-1, 0); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); moveNav(1, 0); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveNav(0, -1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); moveNav(0, 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateNav(); }
+    else if (e.key === 'z' || e.key === 'Z' || e.key === 'u' || e.key === 'U') { e.preventDefault(); setState(NJ.undo(state), true, 'undo'); }
+    else if (e.key === 'm' || e.key === 'M') { setState(NJ.toggleMute(state), true, 'click'); }
+  });
+
+  function pollPad(){
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let pad = null;
+    for (let i = 0; i < pads.length; i++) if (pads[i]) { pad = pads[i]; break; }
+    if (window.__pad && window.__pad.connected) pad = window.__pad;
+    if (!pad) return void requestAnimationFrame(pollPad);
+    const b = pad.buttons || [];
+    const ax = (pad.axes && pad.axes[0]) || 0, ay = (pad.axes && pad.axes[1]) || 0;
+    const pressed = i => !!(b[i] && (b[i].pressed || b[i].value > 0.5));
+    const dpadL = pressed(14) || ax < -0.5, dpadR = pressed(15) || ax > 0.5;
+    const dpadU = pressed(12) || ay < -0.5, dpadD = pressed(13) || ay > 0.5;
+    const dir = dpadL ? -1 : dpadR ? 1 : dpadU ? -2 : dpadD ? 2 : 0;
+    if (dir && (dir !== padDir || padRepeat <= 0)){
+      if (dir === -1) moveNav(-1, 0);
+      else if (dir === 1) moveNav(1, 0);
+      else if (dir === -2) moveNav(0, -1);
+      else moveNav(0, 1);
+      padRepeat = dir === padDir ? 8 : 14;
+    }
+    padDir = dir;
+    if (padRepeat > 0) padRepeat--;
+    const now = {
+      a: pressed(0), b: pressed(1), x: pressed(2), y: pressed(3)
+    };
+    if (now.a && !padPrev[0]) activateNav();
+    if (now.y && !padPrev[3]) setState(NJ.toggleMute ? (function(){
+      // Y = undo per the brief
+      return NJ.undo(state);
+    })() : state, true, 'undo');
+    if (now.x && !padPrev[2]) {
+      tab = state.mode === 'nails' ? 'beads' : 'polish';
+      setState(NJ.setMode(state, state.mode === 'nails' ? 'jewelry' : 'nails'), false, 'click');
+    }
+    if (now.b && !padPrev[1]) location.href = '../';
+    padPrev[0] = now.a; padPrev[1] = now.b; padPrev[2] = now.x; padPrev[3] = now.y;
+    requestAnimationFrame(pollPad);
+  }
+
+  window.NJApp = {
+    getState(){ return state; },
+    setMode(m){ tab = m === 'jewelry' ? 'beads' : 'polish'; setState(NJ.setMode(state, m), false); },
+    selectNail(i){ setState(NJ.selectNail(state, i), false); },
+    setColor(c){ setState(NJ.setColor(state, c), false); },
+    setShape(id){ setState(NJ.setShape(state, id), false); },
+    setFinish(id){ setState(NJ.setFinish(state, id), false); },
+    setPattern(id){ setState(NJ.setPattern(state, id), false); },
+    setSticker(id){ tab = 'stickers'; setState(NJ.setSticker(state, id), false); },
+    setApplyAll(on){ setState(NJ.setApplyAll(state, on), false); },
+    apply(){ setState(NJ.applyPolish(state), true, 'apply'); },
+    placeSticker(i, x, y){ setState(NJ.placeSticker(state, i, x, y), true, 'apply'); },
+    undo(){ setState(NJ.undo(state), true, 'undo'); },
+    clear(){ setState(NJ.clear(state), true); },
+    setJewelryKind(k){ tab = k === 'ring' ? 'ring' : 'beads'; setState(NJ.setJewelryKind(state, k), false); },
+    addBead(b){ setState(NJ.addBead(state, b), true, 'apply'); },
+    addLetter(ch){ setState(NJ.addLetter(state, ch), true, 'apply'); },
+    addCharm(id){ setState(NJ.addCharm(state, id), true, 'apply'); },
+    addColorBead(id){ setState(NJ.addColorBead(state, id), true, 'apply'); },
+    selectBead(i){ setState(NJ.selectBead(state, i), false); },
+    moveBead(i, d){ setState(NJ.moveBead(state, i, d), true); },
+    removeBead(i){ setState(NJ.removeBead(state, i), true); },
+    setRingBand(id){ setState(NJ.setRingBand(state, id), true); },
+    setRingGem(id){ setState(NJ.setRingGem(state, id), true); },
+    saveLook(name){ tab = 'gallery'; setState(NJ.saveLook(state, name), true, 'save'); },
+    loadLook(id){ setState(NJ.loadLook(state, id), true, 'save'); },
+    toggleMute(){ setState(NJ.toggleMute(state), true); },
+    downloadPNG(){ downloadPNG(); return true; },
+    getPNG(){
+      const c = document.createElement('canvas');
+      c.width = 800; c.height = 420;
+      NJ.drawStudio(c.getContext('2d'), state, 800, 420);
+      return c.toDataURL('image/png');
+    },
+    save(){ writeStore(); },
+    load(){ loadStore(); syncChrome(); buildTabs(); buildTray(); draw(); return NJ.snapshotSave(state); },
+    setTab(id){ tab = id; syncChrome(); buildTabs(); buildTray(); }
+  };
+
+  loadStore();
+  if (!state.message) state.message = 'Pick a polish and tap Apply!';
+  syncChrome();
+  buildTabs();
+  buildTray();
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('gamepadconnected', () => setNav(0));
+  requestAnimationFrame(pollPad);
+  fitStage();
+  setNav(0);
+})();
+</script>
+</body>
+</html>
