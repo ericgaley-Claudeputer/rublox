@@ -2277,6 +2277,118 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 @media (max-height:520px){ #wnSkatePlay{top:max(8px, env(safe-area-inset-top)); left:max(8px, env(safe-area-inset-left)); flex-direction:row; flex-wrap:wrap; max-width:58vw} }
 
 </style>
+<style id="blCss">
+/* ---------- Blockshot Arena (blaster) ---------- */
+#blBox{position:absolute;inset:0;pointer-events:none;z-index:7;font-family:inherit}
+#blTop{position:absolute;top:calc(var(--hudb,70px) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;white-space:nowrap}
+#blTop span{background:rgba(29,35,64,.78);color:#fff;font-weight:800;font-size:16px;padding:5px 10px;border-radius:12px}
+#blTop #blLead:empty{display:none}
+#blHp{position:absolute;left:calc(var(--sl,16px) + 4px);top:calc(var(--hudb,70px) + 6px);width:170px;height:24px;background:rgba(29,35,64,.7);border:3px solid #1d2340;border-radius:14px;overflow:hidden}
+#blHpF{height:100%;width:100%;background:#4fd17a;transition:width .15s}
+#blHpT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;text-shadow:0 1px 2px #000}
+#blFeed{position:absolute;right:calc(var(--sr,16px) + 4px);top:calc(var(--hudb,70px) + 6px);display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:46vw}
+#blFeed div{background:rgba(255,255,255,.88);color:#1d2340;font-weight:800;font-size:13px;padding:3px 8px;border-radius:10px;border:2px solid #1d2340}
+#blAmmo{position:absolute;right:calc(var(--sr,16px) + 4px);bottom:calc(var(--sb,16px) + 4px);background:rgba(29,35,64,.8);color:#fff;border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:150px}
+#blAmmo b{font-size:15px}#blAmmo span{font-size:20px;font-weight:900}
+#blCharge{width:100%;height:7px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}#blChargeF{display:block;height:100%;width:0;background:#ffd23f}
+#blCross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none;z-index:7;display:none}
+#blCross i{position:absolute;background:#fff;box-shadow:0 0 0 1.5px #1d2340;border-radius:2px}
+#blCross i:nth-child(1){left:12px;top:0;width:3px;height:8px}#blCross i:nth-child(2){left:12px;bottom:0;width:3px;height:8px}
+#blCross i:nth-child(3){top:12px;left:0;width:8px;height:3px}#blCross i:nth-child(4){top:12px;right:0;width:8px;height:3px}
+#blCross.hit i{background:#ff4fa3;transform:scale(1.25)}
+.blplay #blCross{display:block}
+#blScope{position:absolute;inset:0;pointer-events:none;z-index:6;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 min(30vh,30vw),rgba(10,12,20,.92) calc(min(30vh,30vw) + 2px));}
+#blScope::before,#blScope::after{content:'';position:absolute;background:rgba(10,12,20,.85)}
+#blScope::before{left:50%;top:20%;bottom:20%;width:2px;transform:translateX(-1px)}
+#blScope::after{top:50%;left:30%;right:30%;height:2px;transform:translateY(-1px)}
+.blscope #blScope{display:block}
+.blscope #blCross{display:none!important}
+#blOut{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.92);border:4px solid #1d2340;border-radius:20px;padding:12px 22px;z-index:9;pointer-events:none;text-align:center;box-shadow:4px 4px 0 #1d2340}
+#blOut.show{display:flex}#blOut .bloutpoof{font-size:42px;animation:blPoof .6s ease-out}
+#blOut b{font-size:20px;color:#1d2340}#blOut span{font-size:16px;font-weight:800;color:#6a4c93}
+@keyframes blPoof{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+#blFire,#blReload,#blSwap{display:none;position:absolute;z-index:8;border:3px solid #1d2340;border-radius:50%;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.blmode.blplay.touchui #blFire,.blmode.blplay.touchui #blReload,.blmode.blplay.touchui #blSwap{display:flex;align-items:center;justify-content:center}
+.touchui #blFire{right:var(--sr);bottom:calc(var(--sb) + 104px);width:88px;height:88px;font-size:36px;background:#ff5d73}
+.touchui #blFire.on{background:#ffb3c0;transform:scale(.95)}
+.touchui #blReload{right:calc(var(--sr) + 106px);bottom:var(--sb);width:60px;height:60px;font-size:26px;background:#ffd23f}
+.touchui #blSwap{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 118px);width:60px;height:60px;font-size:26px;background:#7ad7ff}
+.touchui.blmode #blAmmo{right:auto;left:calc(var(--sl,16px) + 4px);top:calc(var(--hudb,70px) + 38px);bottom:auto;min-width:0;align-items:flex-start;padding:3px 10px}
+.touchui.blmode #blAmmo b{font-size:13px}.touchui.blmode #blAmmo span{font-size:16px}
+.touchui #blHp{width:130px}
+.blmode #oEmoBtn,.blmode #oQuestBtn,.blmode #oTradeBtn,.blmode #oTip,.blmode .otip,.blmode #oFP,.blmode .odot,.blmode .ocross{display:none!important}
+.blmode.blplay #oRun{display:none!important}
+.blmode:not(.blplay) .ojump,.blmode:not(.blplay) .ojoy,.blmode:not(.blplay) #oRun{display:none!important}
+@media (max-height:500px){
+  .blmap span{display:none}
+  .blmap{min-height:64px}
+  .blmaps{grid-template-columns:repeat(3,1fr)}
+  .touchui #blFire{width:76px;height:76px;bottom:calc(var(--sb) + 90px);font-size:30px}
+  .touchui #blReload{right:calc(var(--sr) + 92px);width:54px;height:54px}
+  .touchui #blSwap{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 100px);width:54px;height:54px}
+  #blTop span{font-size:13px;padding:3px 8px}
+  #blFeed{display:none}
+}
+@media (max-width:560px){
+  .blmap span{display:none}
+  .blmap{min-height:70px}
+  .blmaps{grid-template-columns:repeat(2,1fr)}
+  #blTop{top:calc(var(--hudb,70px) + 38px)}
+  #blTop span{font-size:13px;padding:3px 7px}
+  #blFeed{top:calc(var(--hudb,70px) + 70px);max-width:60vw}
+}
+.opanel#blLoad.show{z-index:250}
+.opanel#blUnlock.show{z-index:252}
+.blbox{max-width:min(760px,94vw);text-align:center}
+.blbox h2{margin:4px 0 6px}
+.blsub{margin:0 0 8px;font-weight:700;color:#4a4f6a}
+.bllvl{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 10px;font-weight:800}
+.blbar{flex:1;max-width:260px;height:12px;background:#e4e7f2;border-radius:8px;overflow:hidden;border:2px solid #1d2340}
+.blbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff70a6)}
+.blmaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.blmap{display:flex;flex-direction:column;gap:2px;align-items:center;padding:8px;border:3px solid #1d2340;border-radius:14px;background:linear-gradient(160deg,var(--mc) 0 50%,var(--mc2) 50%);min-height:96px;cursor:pointer;color:#1d2340}
+.blmap em{font-style:normal;font-size:28px}.blmap b{font-size:15px;background:rgba(255,255,255,.85);border-radius:8px;padding:1px 6px}
+.blmap span{font-size:11px;font-weight:700;background:rgba(255,255,255,.75);border-radius:6px;padding:1px 4px}
+.blmap.on{outline:4px solid #ffd23f;outline-offset:1px;box-shadow:0 0 0 7px #1d2340}
+.bldiffs{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0;font-weight:800}
+.bldiff{min-height:48px;padding:6px 14px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:800}
+.bldiff.on{background:#9dffc8}
+.blnote{font-weight:800;background:#fff6d6;border:2px solid #1d2340;border-radius:12px;padding:8px;margin:8px 0}
+.blbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;padding:8px 0 4px;flex:none}
+.opanel .mbox.blbox{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);padding-bottom:14px}
+.blbox h2,.blbox .blsub{flex:none}
+#blPickBody,#blLoadBody,#blEndBoard,#blUnBody{overflow-y:auto;min-height:0;flex:1 1 auto}
+#blEndStats{flex:none}
+.blbtns button{min-height:48px;padding:8px 16px;border:3px solid #1d2340;border-radius:14px;background:#fff;font-weight:900;font-size:16px}
+.blbtns .blgo{background:#ff5d73;color:#fff}
+.blcoins{font-weight:900;margin-bottom:6px}
+.blguns{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.blgun{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:3px solid #1d2340;border-radius:12px;background:#fff;min-height:64px;font-weight:800;font-size:12px}
+.blgun em{font-style:normal;font-size:20px;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:2px solid #1d2340}
+.blgun.on{background:#fff2b3;outline:3px solid #ff70a6}.blgun.locked{opacity:.65}
+.blsel{margin-top:10px;border:3px solid #1d2340;border-radius:16px;padding:10px;background:#f6f8ff}
+.blselhead{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:6px}
+.blselhead em{font-style:normal;font-size:30px;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:3px solid #1d2340;flex:none}
+.blselhead b{display:block;font-size:18px}.blselhead span{font-size:13px;font-weight:700}
+.blstat{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin:3px 0}.blstat span{width:52px;text-align:right}
+.blequip{min-height:48px;margin:8px 0;padding:6px 14px;border:3px solid #1d2340;border-radius:12px;background:#ffd23f;font-weight:900}
+.blequip.on{background:#9dffc8}
+.blskins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:6px}
+.blskin{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border:3px solid #1d2340;border-radius:12px;background:#fff;min-height:96px;font-size:12px}
+.blskin em{display:block;width:62px;height:34px;border-radius:10px;border:2px solid #1d2340}
+.blskin b{font-size:13px}.blskin span{font-weight:900}
+.blskin.on{background:#e3ffef;outline:3px solid #4fd17a}.blskin.st-locked,.blskin.st-level{opacity:.7}
+.blmsg{min-height:20px;font-weight:800;color:#6a4c93;margin-top:6px}
+.blrow{display:grid;grid-template-columns:40px 1fr 70px;gap:6px;padding:6px 8px;border-bottom:2px dashed #d5d9ea;font-weight:800;text-align:left}
+.blrow.you{background:#fff2b3;border-radius:10px}
+#blEndStats{margin-top:8px;font-weight:900}
+#blEndStats em{font-style:normal;color:#6a4c93;font-size:13px}
+.blucard{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid #1d2340;border-radius:16px;padding:10px;margin:8px auto;max-width:360px;background:#fffdf3}
+.blucard em{font-style:normal;font-size:40px;width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;border:3px solid #1d2340;animation:blPoof .5s ease-out}
+.blucard.sk em{width:110px;height:40px}
+.blucard .blstat{width:100%}
+/* ---------- /Blockshot Arena ---------- */
+</style>
 <style id="vtCss">
 #vtBox{position:absolute;left:12px;right:12px;top:58px;z-index:6;pointer-events:none;display:none}
 /* QA t330u: on phones the top buttons wrap to a second row and sat on top of each game's goal pill and the coins box. Start them below the real HUD height. */
@@ -2728,7 +2840,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
       <label class="invrow"><input type="radio" name="goreSetMode" id="goreSetOff" value="off" checked><span>Off<small>No blood anywhere. This is the default for every save.</small></span></label>
       <label class="invrow"><input type="radio" name="goreSetMode" id="goreSetMild" value="mild"><span>Mild<small>A few cartoon red splats and scratch marks.</small></span></label>
       <label class="invrow"><input type="radio" name="goreSetMode" id="goreSetSpooky" value="spooky"><span>Spooky<small>More splats and creepy stains.</small></span></label>
-      <p id="goreSetNote">Used in Campfire Grove and Afterbell School. Cartoon marks, no wounds or body parts. When 😌 Less scary is on, Gore stays at Mild.</p>
+      <p id="goreSetNote">Used in Campfire Grove, Afterbell School and Blockshot Arena. Cartoon marks, no wounds or body parts. When 😌 Less scary is on, Gore stays at Mild.</p>
     </div>
     <div class="evset" id="evSet">
       <div style="color:var(--muted);font-weight:700;margin-top:12px">❄️ Seasonal events</div>
@@ -3030,6 +3142,40 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
     </div>
   </div>
   <button type="button" id="vtAct">🩺 Do it</button>
+  <div id="blBox" style="display:none">
+    <div id="blTop"><span id="blTime">⏱️ 3:00</span><span id="blScore">🎯 0 / 15</span><span id="blLead"></span></div>
+    <div id="blHp"><div id="blHpF"></div><b id="blHpT">❤️ 100</b></div>
+    <div id="blFeed"></div>
+    <div id="blAmmo"><b id="blWName">🔫 Handgun</b><span id="blAmmoN">12 / 12</span><div id="blCharge" style="display:none"><i id="blChargeF"></i></div></div>
+  </div>
+  <div id="blScope" aria-hidden="true"></div>
+  <div id="blCross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="blOut"><div class="bloutpoof">💨</div><b id="blOutT">Tagged out!</b><span id="blOutN">Back in 2…</span></div>
+  <button type="button" id="blFire" aria-label="Fire">🎯</button>
+  <button type="button" id="blReload" aria-label="Reload">🔄</button>
+  <button type="button" id="blSwap" aria-label="Swap gun">🔁</button>
+  <div class="opanel" id="blPick"><div class="mbox blbox">
+    <h2>🎯 Blockshot Arena</h2>
+    <p class="blsub">Blocky guns, silly bots, big poofs! Tag others to poof them out. First to 15 tags wins.</p>
+    <div id="blPickBody"></div>
+    <div class="blbtns"><button type="button" id="blPickLoad">🎒 Guns &amp; skins</button><button type="button" class="blgo" id="blStart">▶️ Start!</button><button type="button" id="blPickHome">🏠 Home</button></div>
+  </div></div>
+  <div class="opanel" id="blLoad"><div class="mbox blbox">
+    <h2>🎒 Guns &amp; skins</h2>
+    <div id="blLoadBody"></div>
+    <div class="blbtns"><button type="button" class="blgo" id="blLoadClose">✅ Done</button></div>
+  </div></div>
+  <div class="opanel" id="blEnd"><div class="mbox blbox">
+    <h2 id="blEndTitle">🏆 You win!</h2>
+    <div id="blEndBoard"></div>
+    <div id="blEndStats"></div>
+    <div class="blbtns"><button type="button" class="blgo" id="blAgain">🔁 Play again</button><button type="button" id="blEndMaps">🗺️ Maps</button><button type="button" id="blEndLoad">🎒 Skins</button><button type="button" id="blEndHome">🏠 Home</button></div>
+  </div></div>
+  <div class="opanel" id="blUnlock"><div class="mbox blbox blunbox">
+    <h2 id="blUnTitle">🎉 Level up!</h2>
+    <div id="blUnBody"></div>
+    <div class="blbtns"><button type="button" class="blgo" id="blUnEquip">🎯 Use it now</button><button type="button" id="blUnOk">🙌 Awesome!</button></div>
+  </div></div>
   <div id="mmBox" style="display:none"><span id="mmHint"></span></div>
   <button type="button" id="mmAct">✨ Do it</button>
   <div id="mmSwim">
@@ -3729,7 +3875,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-32';
+const BUILD = '2026.11.30-33';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -4472,7 +4618,7 @@ $('#saveAv').onclick = () => {
     day: 'day',
     off: 'off'
   };
-  const WX_SKIP = ['splash', 'waterpark', 'race', 'photostudio', 'dance', 'bakery', 'icecream', 'tower', 'fashion', 'cafe', 'petshow', 'petspa', 'camp', 'elevator', 'treehouse', 'school', 'fieldtrip', 'aquarium', 'museum', 'farm', 'winter'];
+  const WX_SKIP = ['splash', 'waterpark', 'race', 'photostudio', 'dance', 'bakery', 'icecream', 'tower', 'fashion', 'cafe', 'petshow', 'petspa', 'camp', 'elevator', 'treehouse', 'school', 'fieldtrip', 'aquarium', 'museum', 'blaster', 'farm', 'winter'];
   const WX_SNOW = ['obby', 'build', 'hide', 'stable', 'tag', 'party', 'snowfest', 'pets', 'autumn', 'pethotel', 'fish', 'hunt', 'garden', 'meadow', 'rides', 'hive'];
   const WX_FOG = ['haunt', 'lantern', 'hide', 'petisland', 'obby', 'build', 'hunt'];
   const WX_RAIN = ['obby', 'build', 'lantern', 'hide', 'autumn', 'stable', 'petisland', 'pets', 'tag', 'dreamhouse', 'pethotel', 'haunt', 'fish', 'hunt', 'garden', 'meadow', 'rides', 'hive'];
@@ -4990,7 +5136,7 @@ function goreSyncUi(){
       if (n) n.checked = st === m;
     });
     const note = document.getElementById('goreSetNote');
-    if (note) note.textContent = 'Used in Campfire Grove and Afterbell School. Cartoon marks, no wounds or body parts. When \u263A Less scary is on, Gore stays at Mild.'.replace('\u263A', '😌');
+    if (note) note.textContent = 'Used in Campfire Grove, Afterbell School and Blockshot Arena. Cartoon marks, no wounds or body parts. When \u263A Less scary is on, Gore stays at Mild.'.replace('\u263A', '😌');
   } catch (e){}
 }
 try {
@@ -14688,6 +14834,290 @@ function drawElevator(ctx){
   };
 });
 
+/* Blockshot Arena — original kid-friendly first-person blocky-gun arena (rules, saves, unlocks). No blood: a tag is a poof. */
+(function (root) {
+  const BL_KEY = 'rubloxBlasterV1';
+  const BL_VER = 1;
+  const BL_MAX_LEVEL = 20;
+  const BL_TARGET = 15;          // first to 15 tags wins
+  const BL_TIME = 180;           // or the most tags after 3 minutes
+  const BL_HP = 100;
+  const BL_RESPAWN = 2.4;        // seconds poofed out
+  const BL_SHIELD = 1.6;         // bubble shield after you pop back in
+  const BL_REGEN_WAIT = 4, BL_REGEN = 25;
+  const BL_COIN_MATCH_CAP = 25;  // coins one match can pay
+  const BL_COIN_DAY_CAP = 120;   // coins all matches can pay in one day
+  const BL_XP = {tag: 15, finish: 20, top3: 30, win: 60};
+
+  // Arenas are 60 x 60 (half size S). Cover = [x, z, w, d, h, colorIndex]. Spawns sit at the edges, away from cover.
+  const BL_MAPS = [
+    {id:'toybox', name:'Toybox Town', emoji:'🧸', blurb:'Giant alphabet blocks, a toy train and two ramps.',
+      sky:'#9fdcff', fog:'#cdeeff', floor:'#ffe9a8', floor2:'#ffd77a', wall:'#ff7aa8', cols:['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c'], S:30,
+      cover:[[0,0,6,6,3,3],[-12,-10,4,4,4,0],[12,10,4,4,4,1],[-12,12,8,2,2.4,2],[12,-12,8,2,2.4,4],[-22,0,2,8,3,5],[22,0,2,8,3,5],[0,-20,10,2,2.2,1],[0,20,10,2,2.2,0],[-6,8,2,2,5,4],[6,-8,2,2,5,2],[-20,-20,4,4,2,3],[20,20,4,4,2,3]],
+      ramps:[[0,3,3,'z',6,'#ffca3a'],[0,-3,3,'-z',6,'#ffca3a']]},
+    {id:'gumdrop', name:'Gumdrop Factory', emoji:'🍬', blurb:'Candy machines, conveyor crates and gumdrop towers.',
+      sky:'#ffd1f0', fog:'#ffe6f6', floor:'#fff0f7', floor2:'#ffd6ea', wall:'#c77dff', cols:['#ff70a6','#ff9770','#ffd670','#70d6ff','#e9ff70','#b8f2e6'], S:30,
+      cover:[[-8,0,4,14,3,0],[8,0,4,14,3,3],[0,-14,12,3,2.4,1],[0,14,12,3,2.4,2],[-20,-14,5,5,5,4],[20,14,5,5,5,4],[-20,14,3,3,3,5],[20,-14,3,3,3,5],[0,0,3,3,6,1],[-14,-24,6,2,2,3],[14,24,6,2,2,0]],
+      ramps:[]},
+    {id:'frosty', name:'Frostbite Fort Yard', emoji:'❄️', blurb:'Snow fort walls, igloos and a frozen pond.',
+      sky:'#d8f1ff', fog:'#eef9ff', floor:'#f7fbff', floor2:'#e4f3ff', wall:'#9ed8ff', cols:['#ffffff','#cfe9ff','#a7d8ff','#e8f6ff','#bde0fe','#ffffff'], S:30,
+      cover:[[-14,-14,10,1.6,1.8,0],[14,14,10,1.6,1.8,0],[-14,14,1.6,10,1.8,1],[14,-14,1.6,10,1.8,1],[0,0,5,5,2.6,2],[-22,0,4,4,3,3],[22,0,4,4,3,3],[0,-22,4,4,3,4],[0,22,4,4,3,4],[-6,-6,2,2,1.4,5],[6,6,2,2,1.4,5],[6,-6,2,2,1.4,5],[-6,6,2,2,1.4,5]],
+      ramps:[]},
+    {id:'starhop', name:'Starhop Station', emoji:'🚀', blurb:'A space station with glowing crates and a sky deck.',
+      sky:'#2b2f72', fog:'#3a3f8f', floor:'#c9d3ff', floor2:'#aab8ff', wall:'#7b61ff', cols:['#7ae7ff','#ff6bd6','#ffe66d','#9bff8a','#b388ff','#ff9e5e'], S:30,
+      cover:[[0,0,10,10,4,4],[-16,-16,4,8,3,0],[16,16,4,8,3,1],[-16,16,8,4,3,2],[16,-16,8,4,3,3],[-24,-6,2,6,4,5],[24,6,2,6,4,5],[-6,-24,6,2,2,0],[6,24,6,2,2,1]],
+      ramps:[[0,5,4,'z',8,'#7ae7ff'],[0,-5,4,'-z',8,'#7ae7ff']]},
+    {id:'jungle', name:'Jungle Jumble Temple', emoji:'🌴', blurb:'Mossy temple steps, stone blocks and leafy hideouts.',
+      sky:'#bff3d0', fog:'#dcf9e6', floor:'#8fd18a', floor2:'#7bc275', wall:'#5e8c4a', cols:['#b5a27a','#9c8a62','#6cbf5b','#d9c89b','#4fa34a','#c2b07f'], S:30,
+      cover:[[0,0,12,12,1.5,0],[0,0,8,8,3,3],[0,0,4,4,4.5,0],[-18,-8,4,4,3,1],[18,8,4,4,3,1],[-10,18,6,3,2.2,2],[10,-18,6,3,2.2,2],[-22,20,3,3,4,4],[22,-20,3,3,4,4],[-20,-22,5,2,2,5],[20,22,5,2,2,5]],
+      ramps:[]},
+    {id:'bubble', name:'Bubblebath Bay', emoji:'🛁', blurb:'Giant soap bars, rubber-duck rocks and a bath-tub wall.',
+      sky:'#c6f2ff', fog:'#e3faff', floor:'#e8fbff', floor2:'#cdf3ff', wall:'#ffd166', cols:['#ffd166','#ff8fab','#90e0ef','#caffbf','#ffc6ff','#fdffb6'], S:30,
+      cover:[[-10,-6,7,3,2,1],[10,6,7,3,2,1],[0,-16,3,7,2.6,2],[0,16,3,7,2.6,2],[-20,10,4,4,3.5,0],[20,-10,4,4,3.5,0],[-18,-20,6,2,2,3],[18,20,6,2,2,3],[0,0,4,4,1.2,4],[-24,-4,2,6,3,5],[24,4,2,6,3,5]],
+      ramps:[]}
+  ];
+  const BL_SPAWNS = [[-26,-26],[26,26],[-26,26],[26,-26],[0,-27],[0,27],[-27,0],[27,0]];
+
+  // Blocky, cartoon versions of real gun TYPES (generic names only, no brands or models).
+  // kinds: semi, auto, burst, spread, lob, sniper, spin (wind-up), pierce. look = which blocky model to build.
+  const BL_BLASTERS = [
+    {id:'handgun', name:'Handgun', emoji:'🔫', unlock:1, kind:'semi', look:'pistol', dmg:24, rate:0.22, mag:12, reload:1.1, speed:160, spread:0.012, kick:0.025, color:'#4a4f5c', blurb:'Quick and steady. Tap, tap, tap!'},
+    {id:'shotgun', name:'Shotgun', emoji:'💥', unlock:2, kind:'spread', look:'shotgun', dmg:12, pellets:8, rate:0.85, mag:6, reload:1.8, speed:120, spread:0.085, life:0.32, kick:0.09, color:'#6b4a2f', blurb:'Huge power up close. Pump and blast!'},
+    {id:'smg', name:'SMG', emoji:'⚡', unlock:3, kind:'auto', look:'smg', dmg:10, rate:0.075, mag:30, reload:1.5, speed:150, spread:0.035, kick:0.012, color:'#3b3f4a', blurb:'Hold to spray. Super fast, a bit wild.'},
+    {id:'revolver', name:'Revolver', emoji:'🤠', unlock:4, kind:'semi', look:'revolver', dmg:55, rate:0.6, mag:6, reload:2.0, speed:180, spread:0.006, kick:0.07, color:'#8a8f99', blurb:'Six big shots. Make each one count.'},
+    {id:'burst', name:'Burst Rifle', emoji:'🎯', unlock:5, kind:'burst', look:'rifle', dmg:20, burst:3, burstGap:0.07, rate:0.45, mag:24, reload:1.7, speed:170, spread:0.014, kick:0.02, color:'#2f3a33', blurb:'Fires three quick shots every pull.'},
+    {id:'rifle', name:'Assault Rifle', emoji:'🪖', unlock:6, kind:'auto', look:'rifle', dmg:15, rate:0.105, mag:30, reload:1.8, speed:175, spread:0.02, kick:0.018, color:'#353a40', blurb:'Strong all-rounder. Hold to fire.'},
+    {id:'sniper', name:'Sniper Rifle', emoji:'🔭', unlock:7, kind:'sniper', look:'sniper', dmg:95, rate:1.3, mag:5, reload:2.2, speed:260, spread:0, kick:0.12, color:'#3d4a3a', blurb:'Zoom in from far away. One big hit.'},
+    {id:'lmg', name:'LMG', emoji:'🧱', unlock:8, kind:'spin', look:'lmg', dmg:11, rate:0.08, spin:0.4, mag:60, reload:3.0, speed:160, spread:0.045, kick:0.014, color:'#40444c', blurb:'Huge box of ammo. Winds up, then keeps going.'},
+    {id:'launcher', name:'Grenade Launcher', emoji:'🎆', unlock:9, kind:'lob', look:'launcher', dmg:70, splash:3.6, rate:1.0, mag:4, reload:2.2, speed:32, grav:22, kick:0.1, color:'#4b5a3a', blurb:'Lobs a confetti grenade that poofs everyone nearby.'},
+    {id:'marksman', name:'Marksman Rifle', emoji:'🎖️', unlock:10, kind:'pierce', look:'dmr', dmg:45, pierce:1, rate:0.4, mag:10, reload:1.9, speed:220, spread:0.004, kick:0.05, color:'#5a4a3a', blurb:'Long and strong. Shots zip through two players.'}
+  ];
+
+  const BL_PATTERNS = {
+    classic: {id:'classic', name:'Classic', emoji:'🎨'},
+    candy:   {id:'candy', name:'Candy Stripe', emoji:'🍬'},
+    camo:    {id:'camo', name:'Pastel Camo', emoji:'🌸'},
+    galaxy:  {id:'galaxy', name:'Galaxy', emoji:'🌌'},
+    rainbow: {id:'rainbow', name:'Rainbow Swirl', emoji:'🌈'},
+    glitter: {id:'glitter', name:'Gold Glitter', emoji:'✨'}
+  };
+  // Every blaster: Classic (free), Candy Stripe (level), Pastel Camo (coins), Galaxy (coins), plus Rainbow or Glitter (high level).
+  function blSkinsFor(id){
+    const i = BL_BLASTERS.findIndex(b => b.id === id); if (i < 0) return [];
+    const b = BL_BLASTERS[i];
+    const list = [
+      {id:'classic', free:true},
+      {id:'candy', level:Math.min(BL_MAX_LEVEL, b.unlock + 2)},
+      {id:'camo', price:60 + i * 5},
+      {id:'galaxy', price:120 + i * 10},
+      i % 2 === 0 ? {id:'rainbow', level:12} : {id:'glitter', level:15}
+    ];
+    return list.map(s => Object.assign({}, BL_PATTERNS[s.id], s, {key: id + ':' + s.id}));
+  }
+
+  const BL_DIFFS = {
+    easy:   {id:'easy', name:'Easy', emoji:'🙂', bots:3, aim:0.16, react:0.9, rateMul:1.7, speed:0.72, hp:80, sight:30},
+    normal: {id:'normal', name:'Normal', emoji:'😎', bots:4, aim:0.085, react:0.55, rateMul:1.25, speed:0.88, hp:100, sight:38},
+    hard:   {id:'hard', name:'Hard', emoji:'🔥', bots:5, aim:0.045, react:0.3, rateMul:1.0, speed:1.0, hp:100, sight:46}
+  };
+  const BL_BOTS = [
+    {name:'Sprocket', emoji:'🤖', av:{head:'#c0c8d8', shirt:'#3a86ff', pants:'#1d2340', hat:'cap', face:'grin', anim:'robot'}},
+    {name:'Jellybean Jo', emoji:'🫘', av:{head:'#ffcf99', shirt:'#ff70a6', pants:'#6a4c93', hair:'bun', hairColor:'#7a3e1f', face:'wink', anim:'bouncy'}},
+    {name:'Captain Crumble', emoji:'🍪', av:{head:'#8d5524', shirt:'#ff9f1c', pants:'#2d2d2d', hair:'short', hairColor:'#1d1d1d', hat:'party', face:'grin', anim:'ninja'}},
+    {name:'Pixel Pip', emoji:'👾', av:{head:'#7bd389', shirt:'#8b5cf6', pants:'#2f6b3a', hair:'spiky', hairColor:'#ffd23f', face:'shades', anim:'robot'}},
+    {name:'Mango Max', emoji:'🥭', av:{head:'#f1c27d', shirt:'#ffca3a', pants:'#1982c4', hair:'spiky', hairColor:'#ff595e', face:'tongue', anim:'bouncy'}},
+    {name:'Bubbles McGee', emoji:'🫧', av:{head:'#ffe0bd', shirt:'#70d6ff', pants:'#3a86ff', hair:'bun', hairColor:'#ff70a6', face:'grin', anim:'ninja'}}
+  ];
+
+  const num = (v, lo, hi, d) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  function blBlaster(id){ return BL_BLASTERS.find(b => b.id === id) || null; }
+  function blMap(id){ return BL_MAPS.find(m => m.id === id) || null; }
+  function blDiff(id){ return BL_DIFFS[id] || BL_DIFFS.normal; }
+
+  function blNeed(level){ return 100 + 50 * (Math.max(1, level) - 1); }
+  function blLevelInfo(xp){
+    xp = Math.max(0, Math.floor(+xp || 0));
+    let level = 1, left = xp;
+    while (level < BL_MAX_LEVEL && left >= blNeed(level)){ left -= blNeed(level); level++; }
+    return {level, into: level >= BL_MAX_LEVEL ? 0 : left, need: level >= BL_MAX_LEVEL ? 0 : blNeed(level), max: level >= BL_MAX_LEVEL};
+  }
+  function blUnlockedBlasters(level){ return BL_BLASTERS.filter(b => b.unlock <= level).map(b => b.id); }
+  function blUnlocksAt(level){
+    const blasters = BL_BLASTERS.filter(b => b.unlock === level).map(b => b.id);
+    const skins = [];
+    BL_BLASTERS.forEach(b => blSkinsFor(b.id).forEach(s => { if (s.level === level && b.unlock <= level) skins.push(s.key); else if (s.level && s.level < level && b.unlock === level) skins.push(s.key); }));
+    return {level, blasters, skins};
+  }
+  function blFresh(){
+    return {v:BL_VER, xp:0, cur:'handgun', equip:{handgun:'classic'}, bought:[], map:'toybox', diff:'normal', day:'', coinsDay:0, matches:0, wins:0, tags:0, best:0, seenLevel:1};
+  }
+  function blLoad(raw){
+    const s = blFresh();
+    if (typeof raw === 'string'){ try { raw = JSON.parse(raw); } catch (e){ raw = null; } }
+    if (!isObj(raw)) return s;
+    s.xp = Math.floor(num(raw.xp, 0, 1e7, 0));
+    const lv = blLevelInfo(s.xp).level;
+    const keys = {}; BL_BLASTERS.forEach(b => blSkinsFor(b.id).forEach(k => keys[k.key] = k));
+    s.bought = Array.isArray(raw.bought) ? raw.bought.filter((k, i, a) => typeof k === 'string' && keys[k] && keys[k].price && a.indexOf(k) === i).slice(0, 200) : [];
+    if (isObj(raw.equip)) Object.keys(raw.equip).forEach(b => {
+      if (!blBlaster(b)) return; const k = b + ':' + raw.equip[b];
+      if (keys[k] && blSkinOwned(s, b, raw.equip[b], lv)) s.equip[b] = String(raw.equip[b]);
+    });
+    s.cur = typeof raw.cur === 'string' && blBlaster(raw.cur) && blBlaster(raw.cur).unlock <= lv ? raw.cur : 'handgun';
+    s.map = typeof raw.map === 'string' && blMap(raw.map) ? raw.map : 'toybox';
+    s.diff = typeof raw.diff === 'string' && BL_DIFFS[raw.diff] ? raw.diff : 'normal';
+    s.day = typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '';
+    s.coinsDay = Math.floor(num(raw.coinsDay, 0, BL_COIN_DAY_CAP, 0));
+    s.matches = Math.floor(num(raw.matches, 0, 1e6, 0)); s.wins = Math.floor(num(raw.wins, 0, 1e6, 0));
+    s.tags = Math.floor(num(raw.tags, 0, 1e7, 0)); s.best = Math.floor(num(raw.best, 0, 999, 0));
+    s.seenLevel = Math.floor(num(raw.seenLevel, 1, BL_MAX_LEVEL, 1));
+    return s;
+  }
+  function blSkinOwned(s, blasterId, skinId, level){
+    const b = blBlaster(blasterId); if (!b) return false;
+    const sk = blSkinsFor(blasterId).find(k => k.id === skinId); if (!sk) return false;
+    const lv = level == null ? blLevelInfo(s && s.xp).level : level;
+    if (b.unlock > lv) return false;
+    if (sk.free) return true;
+    if (sk.level) return lv >= sk.level;
+    return !!(s && Array.isArray(s.bought) && s.bought.indexOf(sk.key) >= 0);
+  }
+  // 'owned' | 'level' (needs a higher level) | 'buy' (costs coins) | 'locked' (blaster not unlocked yet)
+  function blSkinState(s, blasterId, skinId){
+    const b = blBlaster(blasterId), sk = blSkinsFor(blasterId).find(k => k.id === skinId);
+    if (!b || !sk) return {state:'none'};
+    const lv = blLevelInfo(s.xp).level;
+    if (blSkinOwned(s, blasterId, skinId, lv)) return {state:'owned', skin:sk};
+    if (b.unlock > lv) return {state:'locked', level:b.unlock, skin:sk};
+    if (sk.level) return {state:'level', level:sk.level, skin:sk};
+    return {state:'buy', price:sk.price, skin:sk};
+  }
+  function blBuySkin(s, coins, blasterId, skinId){
+    const st = blSkinState(s, blasterId, skinId);
+    if (st.state !== 'buy') return {ok:false, why:st.state, state:s, coins};
+    const c = Math.max(0, Math.floor(+coins || 0));
+    if (c < st.price) return {ok:false, why:'coins', need:st.price - c, state:s, coins:c};
+    const n = blLoad(s); n.bought = n.bought.concat([st.skin.key]); n.equip[blasterId] = skinId;
+    return {ok:true, state:n, coins:c - st.price, price:st.price};
+  }
+  function blEquip(s, blasterId, skinId){
+    if (!blSkinOwned(s, blasterId, skinId)) return {ok:false, state:s};
+    const n = blLoad(s); n.equip[blasterId] = skinId; return {ok:true, state:n};
+  }
+  function blSkinOf(s, blasterId){ const id = s && s.equip && s.equip[blasterId]; return id && blSkinOwned(s, blasterId, id) ? id : 'classic'; }
+  function blDayStr(t){ const d = new Date(t == null ? Date.now() : t); const p = n => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  // result: {tags, place (1 = winner), players, finished}. Pays capped coins, adds XP, reports level-ups and unlocks.
+  function blMatchReward(s, result, now){
+    const n = blLoad(s), r = result || {};
+    const tags = Math.floor(num(r.tags, 0, 200, 0)), place = Math.floor(num(r.place, 1, 99, 99)), players = Math.floor(num(r.players, 1, 99, 1));
+    const finished = r.finished !== false, won = finished && place === 1 && players > 1;
+    let xp = tags * BL_XP.tag + (finished ? BL_XP.finish : 0) + (won ? BL_XP.win : (finished && place <= 3 && players > 3 ? BL_XP.top3 : 0));
+    xp = Math.min(xp, 600);
+    let coins = Math.min(BL_COIN_MATCH_CAP, tags * 2 + (finished ? 3 : 0) + (won ? 10 : 0));
+    const day = blDayStr(now);
+    if (n.day !== day){ n.day = day; n.coinsDay = 0; }
+    coins = Math.max(0, Math.min(coins, BL_COIN_DAY_CAP - n.coinsDay));
+    n.coinsDay += coins;
+    const before = blLevelInfo(n.xp).level;
+    n.xp = Math.min(1e7, n.xp + xp);
+    const after = blLevelInfo(n.xp).level;
+    n.matches += finished ? 1 : 0; n.wins += won ? 1 : 0; n.tags = Math.min(1e7, n.tags + tags); n.best = Math.max(n.best, tags);
+    const unlocks = [];
+    for (let L = before + 1; L <= after; L++) unlocks.push(blUnlocksAt(L));
+    return {state:n, xp, coins, won, before, after, unlocks, capped: coins < Math.min(BL_COIN_MATCH_CAP, tags * 2 + (finished ? 3 : 0) + (won ? 10 : 0))};
+  }
+
+  // ---- combat helpers (pure) ----
+  function blCanFire(w, now, b){
+    if (!w || !b) return false;
+    if (w.reloading) return false;
+    if ((w.ammo | 0) <= 0) return false;
+    return now >= (w.next || 0);
+  }
+  function blNewWeapon(b){ return {id:b.id, ammo:b.mag, next:0, reloading:false, reloadEnd:0, charge:0, spin:0}; }
+  function blStartReload(w, now, b){ if (!w || !b || w.reloading || w.ammo >= b.mag) return false; w.reloading = true; w.reloadEnd = now + b.reload; return true; }
+  function blTickReload(w, now, b){ if (w && w.reloading && now >= w.reloadEnd){ w.reloading = false; w.ammo = b.mag; return true; } return false; }
+  function blChargeDmg(b, charge){ if (!b || b.kind !== 'charge') return b ? b.dmg : 0; const k = Math.max(0, Math.min(1, (charge || 0) / b.charge)); return Math.round(b.dmg + (b.dmgMax - b.dmg) * k); }
+  function blNorm(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function blSpreadDir(dir, spread, rnd){
+    rnd = rnd || Math.random; const d = blNorm(dir); if (!spread) return d;
+    const up = Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0];
+    const rx = blNorm([up[1] * d[2] - up[2] * d[1], up[2] * d[0] - up[0] * d[2], up[0] * d[1] - up[1] * d[0]]);
+    const ry = [d[1] * rx[2] - d[2] * rx[1], d[2] * rx[0] - d[0] * rx[2], d[0] * rx[1] - d[1] * rx[0]];
+    const a = rnd() * Math.PI * 2, m = Math.sqrt(rnd()) * spread;
+    return blNorm([d[0] + (rx[0] * Math.cos(a) + ry[0] * Math.sin(a)) * m, d[1] + (rx[1] * Math.cos(a) + ry[1] * Math.sin(a)) * m, d[2] + (rx[2] * Math.cos(a) + ry[2] * Math.sin(a)) * m]);
+  }
+  // segment p0->p1 against an axis-aligned box {x,y,z,hw,hh,hd}; returns {t, n} for the first hit or null
+  function blSegBox(p0, p1, b){
+    let t0 = 0, t1 = 1, nAxis = -1, nSign = 0;
+    const c = [b.x, b.y, b.z], h = [b.hw, b.hh, b.hd];
+    for (let i = 0; i < 3; i++){
+      const d = p1[i] - p0[i], lo = c[i] - h[i], hi = c[i] + h[i];
+      if (Math.abs(d) < 1e-9){ if (p0[i] < lo || p0[i] > hi) return null; continue; }
+      let a = (lo - p0[i]) / d, z = (hi - p0[i]) / d, s = -1;
+      if (a > z){ const tmp = a; a = z; z = tmp; s = 1; }
+      if (a > t0){ t0 = a; nAxis = i; nSign = d > 0 ? -1 : 1; }
+      if (z < t1) t1 = z;
+      if (t0 > t1) return null;
+    }
+    if (nAxis < 0) return {t:0, n:[0, 1, 0], inside:true};
+    const n = [0, 0, 0]; n[nAxis] = nSign;
+    return {t:t0, n};
+  }
+  // segment against a sphere; returns t in [0,1] or null
+  function blSegSphere(p0, p1, c, r){
+    const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], f = [p0[0] - c[0], p0[1] - c[1], p0[2] - c[2]];
+    const a = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], bb = 2 * (f[0] * d[0] + f[1] * d[1] + f[2] * d[2]), cc = f[0] * f[0] + f[1] * f[1] + f[2] * f[2] - r * r;
+    if (cc <= 0) return 0;
+    if (a < 1e-12) return null;
+    const disc = bb * bb - 4 * a * cc; if (disc < 0) return null;
+    const t = (-bb - Math.sqrt(disc)) / (2 * a);
+    return t >= 0 && t <= 1 ? t : null;
+  }
+  // a body is two stacked spheres (legs + chest/head), feet at y
+  function blSegBody(p0, p1, x, y, z){
+    const a = blSegSphere(p0, p1, [x, y + 0.9, z], 0.62), b = blSegSphere(p0, p1, [x, y + 2.05, z], 0.62);
+    if (a == null) return b; if (b == null) return a; return Math.min(a, b);
+  }
+  function blReflect(v, n, keep){ const d = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; const k = keep == null ? 0.75 : keep; return [(v[0] - 2 * d * n[0]) * k, (v[1] - 2 * d * n[1]) * k, (v[2] - 2 * d * n[2]) * k]; }
+  function blSplashDmg(b, dist){ if (!b || !b.splash) return 0; if (dist >= b.splash) return 0; return Math.round(b.dmg * (1 - 0.6 * dist / b.splash)); }
+  function blAimError(diff, rnd){ rnd = rnd || Math.random; const d = blDiff(diff); return (rnd() - 0.5) * 2 * d.aim; }
+  function blBotCount(diff, mpOn){ return mpOn ? 0 : blDiff(diff).bots; }
+  function blPickSpawn(spawns, enemies, rnd){
+    rnd = rnd || Math.random; const list = spawns && spawns.length ? spawns : BL_SPAWNS;
+    let best = null, bestD = -1;
+    list.forEach((s, i) => {
+      let d = 1e9; (enemies || []).forEach(e => { d = Math.min(d, Math.hypot(e.x - s[0], e.z - s[1])); });
+      d += rnd() * 6;
+      if (d > bestD){ bestD = d; best = i; }
+    });
+    return list[best == null ? 0 : best];
+  }
+  function blRank(scores){
+    // scores: [{id, tags}] -> sorted copy with place (ties share the place)
+    const arr = (scores || []).map(s => ({id:s.id, name:s.name, tags:Math.max(0, s.tags | 0)})).sort((a, b) => b.tags - a.tags);
+    arr.forEach((s, i) => { s.place = i > 0 && arr[i - 1].tags === s.tags ? arr[i - 1].place : i + 1; });
+    return arr;
+  }
+  function blMatchOver(scores, t, target, time){
+    target = target || BL_TARGET; time = time || BL_TIME;
+    if ((scores || []).some(s => (s.tags | 0) >= target)) return 'target';
+    if (t >= time) return 'time';
+    return '';
+  }
+
+  const api = {
+    BL_KEY, BL_VER, BL_MAX_LEVEL, BL_TARGET, BL_TIME, BL_HP, BL_RESPAWN, BL_SHIELD, BL_REGEN_WAIT, BL_REGEN, BL_COIN_MATCH_CAP, BL_COIN_DAY_CAP, BL_XP,
+    BL_MAPS, BL_SPAWNS, BL_BLASTERS, BL_PATTERNS, BL_DIFFS, BL_BOTS,
+    blBlaster, blMap, blDiff, blNeed, blLevelInfo, blUnlockedBlasters, blUnlocksAt, blSkinsFor, blFresh, blLoad, blSkinOwned, blSkinState, blBuySkin, blEquip, blSkinOf, blDayStr,
+    blMatchReward, blCanFire, blNewWeapon, blStartReload, blTickReload, blChargeDmg, blNorm, blSpreadDir, blSegBox, blSegSphere, blSegBody, blReflect, blSplashDmg, blAimError, blBotCount, blPickSpawn, blRank, blMatchOver
+  };
+  root.BlasterRules = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 /* New optional avatar looks — Y2K, grunge, cozy, fancy. Ids are additive only. */
 (function (root, factory) {
   const api = factory();
@@ -15096,7 +15526,19 @@ function drawFarm(ctx){
   if (typeof guy === 'function') guy(ctx, 160, 176, 12, '#c45c3a');
 }
 
+function drawBlaster(ctx){
+  const g = ctx.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#9fdcff'); g.addColorStop(1, '#ffe9a8'); ctx.fillStyle = g; ctx.fillRect(0, 0, 320, 200);
+  ctx.fillStyle = '#ffd77a'; ctx.fillRect(0, 140, 320, 60);
+  [['#ff595e', 30, 96, 46, 50], ['#8ac926', 250, 90, 44, 56], ['#1982c4', 120, 112, 34, 34], ['#ffca3a', 196, 118, 30, 28]].forEach(([c, x, y, w, h]) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); });
+  ctx.fillStyle = '#ff70a6'; ctx.beginPath(); ctx.arc(150, 60, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#7ad7ff'; ctx.beginPath(); ctx.arc(196, 44, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#8ac926'; ctx.beginPath(); ctx.arc(112, 40, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(214, 166); ctx.rotate(-.3); ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3;
+  [['#3a3f48', -70, -16, 110, 26], ['#25282f', -108, -10, 40, 12], ['#25282f', -20, -30, 40, 14], ['#25282f', -36, 10, 18, 30], ['#30333a', 6, 8, 18, 26], ['#3a3f48', 36, -12, 40, 22]].forEach(([c, x, y, w, h]) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); });
+  ctx.fillStyle = '#ffd24a'; ctx.beginPath(); for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? 7 : 18; ctx.lineTo(-118 + Math.cos(a) * r, -4 + Math.sin(a) * r); } ctx.fill(); ctx.restore();
+  ctx.font = '26px sans-serif'; ctx.fillText('🎯', 18, 40); ctx.fillText('💥', 140, 104);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(160, 88); ctx.lineTo(160, 80); ctx.moveTo(160, 96); ctx.lineTo(160, 104); ctx.stroke();
+}
 const GAMES = [
+  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! Pick one of 6 maps, poof silly bots (or real friends) with blocky handguns, rifles and shotguns, level up to unlock 10 guns, and collect skins. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},
   {id:'treehouse', name:'Oakheart Treehouse', emoji:'🌳', tag:'Build a cozy original treehouse in a great oak: platforms, ladders, a slide, a zipline, rooms, and hang out with real friends.', draw: drawTreehouse, playable: true, isNew: true},
   {id:'school', name:'Afterbell School', emoji:'🏫', tag:'Locked in an original school after dark. Solve a locker code, a chalkboard riddle, and a hall pass, and slip past the Hush Warden. If it finds you, everyone is okay!', draw: drawSchool, playable: true, isNew: true},
   {id:'fieldtrip', name:'Pebblebrook Field Trip', emoji:'🚌', tag:'Afterbell School rides the bus to Pebblebrook Nature Nook. Hunt for five trail treasures with Ms. Bramble and guide Fern, then ride home.', draw: drawFieldTrip, playable: true, isNew: true},
@@ -15168,6 +15610,7 @@ const MODE_CONTROLS = {
     pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings, or open Clear Fort in the field', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops / boosts, Ⓑ hops off', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one, LB opens Clear Fort (confirm)', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early', 'Free Skate: Ⓐ does a spin or jump, tap 🎵 to pick Winter Waltz, Starlight Glider, Cozy Bossa Snow, or Off/Mute'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops / boosts, 📴 hops off', 'Fort Field: big button places a block, 🧹 scoops, 🔄 Clear Fort starts over (confirm)', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals', 'On the rink, tap 🎵 Free Skate with Music to skate with no timer and pick a song'], walk: true},
   museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art', 'Hang Art also lists Pixel Art, Sticker Studio, Comic Strips, and Sample Art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting, including Comic Strips'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
+  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
   garden: {kb: ['E or F: plant / water / harvest / shop'], pad: ['Ⓧ: plant / water / harvest / shop'], touch: ['Tap the big action button'], walk: true},
   meadow: {kb: ['Hold E or F: charge a snack toss, let go to throw', 'E near a friend: say hi / act'], pad: ['Hold RT: charge a snack toss, let go to throw', 'Ⓧ: act'], touch: ['Hold the big button to charge, let go to throw'], walk: true},
@@ -17718,6 +18161,10 @@ function confetti(){
     {id:'lh-tickets', cat:'lantern', emoji:'🎟️', name:'Ticket Winner', desc:'Win prize tickets at a carnival game.', coins:10, prove:s => !!(s.notes && s.notes['lh:tickets'])},
     {id:'lh-prize', cat:'lantern', emoji:'🧸', name:'Booth Bargain', desc:'Trade tickets for a prize at the booth.', coins:10, prove:s => !!(s.notes && s.notes['lh:prize'])},
     {id:'lh-decor', cat:'lantern', emoji:'🛋️', name:'Home Sweet Wagon', desc:'Decorate your wagon with a new item or a fresh coat of paint.', coins:10, prove:s => !!(s.notes && s.notes['lh:decor'])},
+    {id:'bl-tag', cat:'adventure', emoji:'🎯', name:'First Poof', desc:'Poof someone out in Blockshot Arena.', coins:8, prove:s => !!(s.notes && s.notes['bl:tag'])},
+    {id:'bl-win', cat:'adventure', emoji:'🏆', name:'Arena Champ', desc:'Win a round of Blockshot Arena.', coins:15, prove:s => !!(s.notes && s.notes['bl:win'])},
+    {id:'bl-lvl5', cat:'adventure', emoji:'⭐', name:'Blaster Pro', desc:'Reach level 5 in Blockshot Arena.', coins:15, prove:s => !!(s.notes && s.notes['bl:lvl5'])},
+    {id:'bl-skin', cat:'adventure', emoji:'🎨', name:'Fresh Paint', desc:'Buy a gun skin in Blockshot Arena.', coins:10, prove:s => !!(s.notes && s.notes['bl:skin'])},
     {id:'quest-first', cat:'quests', emoji:'📜', name:'Quest Starter', desc:'Claim your first daily quest.', coins:10, prove:s => !!(s.notes && s.notes['quest-first']) || !!(s.quests && (s.quests.totalClaimed|0) >= 1)},
     {id:'quest-bonus', cat:'quests', emoji:'🎁', name:'Triple Treat', desc:'Finish all 3 daily quests in one day.', coins:15, prove:s => !!(s.notes && s.notes['quest-bonus']) || !!(s.quests && s.quests.bonusClaimed)},
     {id:'quest-streak7', cat:'quests', emoji:'🔥', name:'Week of Quests', desc:'Finish all 3 daily quests 7 days in a row.', coins:30, prove:s => !!(s.notes && s.notes['quest-streak7']) || !!(s.quests && (s.quests.streak|0) >= 7)},
@@ -18421,6 +18868,7 @@ const pfHide = document.getElementById('pfSetHide'); if (pfHide) pfHide.addEvent
     {id:'shelter', name:'Wagwell Shelter', emoji:'🐾', keys:['rubloxShelter']},
     {id:'winter', name:'Pinebell Village', emoji:'🎄', keys:['rubloxWinter']},
     {id:'vet', name:'Pawsley Vet Clinic', emoji:'🩺', keys:['rubloxVet']},
+    {id:'blaster', name:'Blockshot Arena', emoji:'🎯', keys:['rubloxBlasterV1']},
     {id:'mermaid', name:'Glimmergill Cove', emoji:'🧜', keys:['rubloxMermaid']},
     {id:'treehouse', name:'Oakheart Treehouse', emoji:'🌳', keys:['rubloxTreehouse']},
     {id:'school', name:'Afterbell School', emoji:'🏫', keys:['rubloxSchool']},
@@ -23942,11 +24390,12 @@ const Obby = (() => {
   // first person (remembered per device); while driving in Adopt a Pet the camera goes back to third person on its own
   const fp = {on: !!load('rubloxFP', false), r3: -1e9, wt: 0, unlockT: 0, shown: null, req: false, noLock: false, throwTurn: load('rubloxThrowTurn', true) !== false, turn: null};
   let menuOpen = false;   // multiplayer menu: open over a game that keeps running
-  function fpOn(){ return running && !(pt && pt.drive) && (fp.on || !!(typeof mode !== 'undefined' && ((mode === 'dreamhouse' && typeof dh !== 'undefined' && dh && !dh.intro) || (mode === 'vet' && !(typeof vtDriving === 'function' && vtDriving()))))); }
+  function fpOn(){ return running && !(pt && pt.drive) && (fp.on || !!(typeof mode !== 'undefined' && ((mode === 'dreamhouse' && typeof dh !== 'undefined' && dh && !dh.intro) || (mode === 'vet' && !(typeof vtDriving === 'function' && vtDriving())) || mode === 'blaster'))); }
   function setFP(on, quiet){
     on = !!on;
     if (!on && typeof mode !== 'undefined' && mode === 'dreamhouse' && typeof dh !== 'undefined' && dh){ on = true; if (fp.on) return; }
     if (!on && typeof mode !== 'undefined' && mode === 'vet' && !(typeof vtDriving === 'function' && vtDriving())){ on = true; if (fp.on) return; }
+if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp.on) return; }
     if (fp.on === on) return; fp.on = on; fp.wt = performance.now(); save('rubloxFP', on);
     if (on) cam.pitch = .08; else { cam.pitch = .42; cam.dist = Math.max(cam.dist, 6); if (document.pointerLockElement) document.exitPointerLock(); }
     const b = document.getElementById('oFP'); if (b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -24718,7 +25167,7 @@ const Obby = (() => {
     coinGeo = new THREE.CylinderGeometry(.5, .5, .14, 20);
 
     nds = null; slip = false; shake = 0; ext.x = ext.z = 0; bw = null; tg = null; pt = null; rc = null; dsp = null; hs = null; fs = null; au = null; isl = null; bk = null; wp = null; psx = null; td = null; ic = null; ph = null; sb = null; hm = null; db = null; dh = null; py = null; evg = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null; lh = null;
-    if (mode === 'elevator') buildElevator(); else if (mode === 'mansion') buildMansion(); else if (mode === 'shelter') buildShelter(); else if (mode === 'winter') buildWinter(); else if (mode === 'museum') buildMuseum(); else if (mode === 'vet') buildVet(); else if (mode === 'mermaid') buildMermaid(); else if (mode === 'treehouse') buildTreehouse(); else if (mode === 'school') buildSchool(); else if (mode === 'fieldtrip') buildFieldTrip(); else if (mode === 'aquarium') buildAquarium(); else if (mode === 'farm') buildFarm(); else if (mode === 'garden') buildGarden(); else if (mode === 'meadow') buildMeadow(); else if (mode === 'rides') buildRides(); else if (mode === 'hive') buildHive(); else if (mode === 'camp') buildCamp(); else if (mode === 'cafe') buildCafe(); else if (mode === 'fish') buildFish(); else if (mode === 'petshow') buildPetShow(); else if (mode === 'petspa') buildPetSpa(); else if (mode === 'hunt') buildHunt(); else if (mode === 'snowfest') buildSnowFest(); else if (mode === 'party') buildParty(); else if (mode === 'lantern') buildLantern(); else if (mode === 'dreamhouse') buildDreamHouse(); else if (mode === 'dance') buildDance(); else if (mode === 'haunt') buildHaunt(); else if (mode === 'stable') buildStable(); else if (mode === 'icecream') buildIceCream(); else if (mode === 'pethotel') buildPetHotel(); else if (mode === 'tower') buildTower(); else if (mode === 'photostudio') buildPhotoStudio(); else if (mode === 'waterpark') buildWaterPark(); else if (mode === 'bakery') buildBakery(); else if (mode === 'petisland') buildPetIsland(); else if (mode === 'autumn') buildAutumn(); else if (mode === 'fashion') buildFashion(); else if (mode === 'hide') buildHide(); else if (mode === 'splash'){ dsp = {}; buildSplash(); } else if (mode === 'race'){ rc = {}; buildRace(); } else if (mode === 'lava') buildLava(); else if (mode === 'nds') buildNds(); else if (mode === 'build') buildBuild(); else if (mode === 'tag') buildTag(); else if (mode === 'pets') buildPets(); else buildObbyLevel(level);
+    if (mode === 'elevator') buildElevator(); else if (mode === 'mansion') buildMansion(); else if (mode === 'shelter') buildShelter(); else if (mode === 'winter') buildWinter(); else if (mode === 'museum') buildMuseum(); else if (mode === 'vet') buildVet(); else if (mode === 'blaster') buildBlaster(); else if (mode === 'mermaid') buildMermaid(); else if (mode === 'treehouse') buildTreehouse(); else if (mode === 'school') buildSchool(); else if (mode === 'fieldtrip') buildFieldTrip(); else if (mode === 'aquarium') buildAquarium(); else if (mode === 'farm') buildFarm(); else if (mode === 'garden') buildGarden(); else if (mode === 'meadow') buildMeadow(); else if (mode === 'rides') buildRides(); else if (mode === 'hive') buildHive(); else if (mode === 'camp') buildCamp(); else if (mode === 'cafe') buildCafe(); else if (mode === 'fish') buildFish(); else if (mode === 'petshow') buildPetShow(); else if (mode === 'petspa') buildPetSpa(); else if (mode === 'hunt') buildHunt(); else if (mode === 'snowfest') buildSnowFest(); else if (mode === 'party') buildParty(); else if (mode === 'lantern') buildLantern(); else if (mode === 'dreamhouse') buildDreamHouse(); else if (mode === 'dance') buildDance(); else if (mode === 'haunt') buildHaunt(); else if (mode === 'stable') buildStable(); else if (mode === 'icecream') buildIceCream(); else if (mode === 'pethotel') buildPetHotel(); else if (mode === 'tower') buildTower(); else if (mode === 'photostudio') buildPhotoStudio(); else if (mode === 'waterpark') buildWaterPark(); else if (mode === 'bakery') buildBakery(); else if (mode === 'petisland') buildPetIsland(); else if (mode === 'autumn') buildAutumn(); else if (mode === 'fashion') buildFashion(); else if (mode === 'hide') buildHide(); else if (mode === 'splash'){ dsp = {}; buildSplash(); } else if (mode === 'race'){ rc = {}; buildRace(); } else if (mode === 'lava') buildLava(); else if (mode === 'nds') buildNds(); else if (mode === 'build') buildBuild(); else if (mode === 'tag') buildTag(); else if (mode === 'pets') buildPets(); else buildObbyLevel(level);
     // decoration
     if (mode === 'nds') [[-30,30,-20,2.5],[35,35,10,3],[-10,45,40,2.5],[25,28,-45,2],[-40,26,-70,2]].forEach(a => cloud(...a));
     else if (mode === 'lava') [[-30,40,10,2.5],[30,60,-20,3],[-20,90,30,2.5],[35,25,25,2],[0,110,-30,3.5]].forEach(a => cloud(...a, '#6b4a6e'));
@@ -25679,7 +26128,7 @@ const Obby = (() => {
       }
       const up = p.y + b.hh - B.y;
       if (b.dy > 0 && up > 0 && up <= b.dy + .05){ B.y = p.y + b.hh; continue; }   // a rising platform (elevator) came up under your feet: ride it, don't get shoved sideways
-      if ((mode === 'tag' || mode === 'pets' || mode === 'hide' || mode === 'build' || mode === 'fashion' || mode === 'autumn' || mode === 'petisland' || mode === 'bakery' || mode === 'waterpark' || mode === 'photostudio' || mode === 'tower' || mode === 'icecream' || mode === 'pethotel' || mode === 'stable' || mode === 'haunt' || mode === 'dance' || mode === 'dreamhouse' || mode === 'lantern' || mode === 'party' || mode === 'snowfest' || mode === 'cafe' || mode === 'fish' || mode === 'petshow' || mode === 'petspa' || mode === 'vet' || mode === 'mermaid' || mode === 'winter' || mode === 'treehouse' || mode === 'school' || mode === 'fieldtrip' || mode === 'aquarium' || mode === 'museum' || mode === 'farm' || mode === 'mansion' || mode === 'shelter' || mode === 'hunt' || mode === 'elevator') && (B.onGround || B.vy <= 0) && up > 0 && up <= .62){ B.y = p.y + b.hh; B.vy = 0; B.onGround = true; B.ground = b; continue; } // walk up low steps (the 0.30 m house slab in the doorway, ramps)
+      if ((mode === 'tag' || mode === 'blaster' || mode === 'pets' || mode === 'hide' || mode === 'build' || mode === 'fashion' || mode === 'autumn' || mode === 'petisland' || mode === 'bakery' || mode === 'waterpark' || mode === 'photostudio' || mode === 'tower' || mode === 'icecream' || mode === 'pethotel' || mode === 'stable' || mode === 'haunt' || mode === 'dance' || mode === 'dreamhouse' || mode === 'lantern' || mode === 'party' || mode === 'snowfest' || mode === 'cafe' || mode === 'fish' || mode === 'petshow' || mode === 'petspa' || mode === 'vet' || mode === 'mermaid' || mode === 'winter' || mode === 'treehouse' || mode === 'school' || mode === 'fieldtrip' || mode === 'aquarium' || mode === 'museum' || mode === 'farm' || mode === 'mansion' || mode === 'shelter' || mode === 'hunt' || mode === 'elevator') && (B.onGround || B.vy <= 0) && up > 0 && up <= .62){ B.y = p.y + b.hh; B.vy = 0; B.onGround = true; B.ground = b; continue; } // walk up low steps (the 0.30 m house slab in the doorway, ramps)
       ejectXZ(axis, B, b);
     }
   }
@@ -25814,6 +26263,7 @@ const Obby = (() => {
     if (mode === 'mansion' || mode === 'shelter'){ if (P.y < -25) respawn(); return; }
     if (mode === 'winter'){ if (P.y < -25) respawn(); return; }
     if (mode === 'vet'){ if (P.y < -25) respawn(); return; }
+    if (mode === 'blaster'){ if (P.y < -25) respawn(); return; }
     if (mode === 'mermaid'){ if (P.y < -25) respawn(); return; }
     if (mode === 'treehouse' || mode === 'school' || mode === 'fieldtrip' || mode === 'aquarium' || mode === 'museum' || mode === 'farm'){ if (P.y < -25) respawn(); return; }
     for (const k of kills) if (k.active !== false && overlaps(k, .08)) return die();
@@ -26527,6 +26977,7 @@ const Obby = (() => {
     else if (d.t === 'sh'){ try { if (typeof shFromNet === 'function') shFromNet(g, d); } catch (e){} }
     else if (d.t === 'wn'){ try { if (typeof wnFromNet === 'function') wnFromNet(g, d); } catch (e){} }
     else if (d.t === 'vt'){ try { if (typeof vtFromNet === 'function') vtFromNet(g, d); } catch (e){} }
+    else if (d.t === 'bla'){ try { if (typeof blFromNet === 'function') blFromNet(g, d); } catch (e){} }
   }
   function mpTagReq(g, d){
     const T = tg;
@@ -26587,6 +27038,7 @@ const Obby = (() => {
       case 'sh': try { if (typeof shFromHost === 'function') shFromHost(d); } catch (e){} break;
       case 'wn': try { if (typeof wnFromHost === 'function') wnFromHost(d); } catch (e){} break;
       case 'vt': try { if (typeof vtFromHost === 'function') vtFromHost(d); } catch (e){} break;
+      case 'bla': try { if (typeof blFromHost === 'function') blFromHost(d); } catch (e){} break;
       case 'lb': try { if (typeof lbFromHost === 'function') lbFromHost(d); } catch (e){} break;
     }
   }
@@ -44852,7 +45304,7 @@ const Obby = (() => {
   function setTouchUI(on){ setTouchUIBase(on); if (pad.on) padTip(); }
   function padTip(){
     const t = $('#oTip'), h = t.innerHTML, i = h.indexOf('<br>');
-    const line = mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token / hang Swirl Art · Ⓑ close art picker · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
+    const line = mode === 'blaster' ? '🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓐ jump · ☰ menu' : mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token / hang Swirl Art · Ⓑ close art picker · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
       : mode === 'meadow' ? '🎮 Left stick move · hold RT to charge, let go to toss · Ⓧ act · ☰ menu'
       : mode === 'camp' ? '🎮 Left stick move · hold Ⓧ to pick up / add logs · RB shine your light · ☰ menu'
       : mode === 'rides' ? '🎮 Left stick move · Ⓧ place · LB/RB pick a ride · Ⓨ rotate · Ⓑ hop off · ☰ menu'
@@ -44945,6 +45397,7 @@ const Obby = (() => {
       if (jp[2]) bwCycle(); if (jp[3]) bwUndo();
       return;
     }
+    if (mode === 'blaster' && typeof blPad === 'function' && blPad(s, jp)) return;
     if (mode !== 'dreamhouse' && fp.on && (s.v[6] || 0) > .6 && performance.now() - fp.wt > 400) setFP(false);   // LT (zoom out) leaves first person (not in Dream House)
     if (mode === 'dreamhouse'){
       if ((s.v[7] || 0) > .6 && typeof dhPointer === 'function'){ if (!dh._rtHeld){ dh._rtHeld = true; dhPointer(true); } }
@@ -45157,11 +45610,12 @@ function dhLayoutHud(){
       hunt: ['E dig · M map', '🗺️ Follow today’s clues on the map and dig up the treasure chests.'],
       party: ['E dance / sit / use', '🎉 Hang out! Dance, sit, snap a photo, or kick the ball.'],
       snowfest: ['E play a booth', '❄️ Try the snowball toss, the sled hill, the snowman yard, and the ice rink.'],
+      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap', '🎯 Tag the others to poof them out. First to 15 tags wins!'],
     };
     if (NEWTIP[mode]){
       const nt = NEWTIP[mode];
       $('#oTip').innerHTML = (on
-        ? (mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' : mode === 'mermaid' ? '🕹️ Left thumb to swim · ⬆️ ⬇️ swim up and down · tap the big buttons to act' : mode === 'treehouse' ? '🕹️ Left thumb to move · tap Place, Pieces, Undo, or Delete' : mode === 'school' ? '🕹️ Left thumb to move · tap the big buttons to act or change Less scary' : mode === 'fieldtrip' ? '🕹️ Left thumb to move · tap the big buttons to board or pick things up' : mode === 'aquarium' ? '🕹️ Left thumb to move · tap the big buttons to board, look or touch gently' : mode === 'farm' ? '🕹️ Left thumb to move · tap the big buttons to feed, collect, pick or ride' : mode === 'museum' ? '🕹️ Left thumb to move · tap the big button to board, look or pick up owl tokens' : '🕹️ Left thumb to move · ⬆️ jump · tap the big buttons to act')
+        ? (mode === 'blaster' ? '🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap' : mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' : mode === 'mermaid' ? '🕹️ Left thumb to swim · ⬆️ ⬇️ swim up and down · tap the big buttons to act' : mode === 'treehouse' ? '🕹️ Left thumb to move · tap Place, Pieces, Undo, or Delete' : mode === 'school' ? '🕹️ Left thumb to move · tap the big buttons to act or change Less scary' : mode === 'fieldtrip' ? '🕹️ Left thumb to move · tap the big buttons to board or pick things up' : mode === 'aquarium' ? '🕹️ Left thumb to move · tap the big buttons to board, look or touch gently' : mode === 'farm' ? '🕹️ Left thumb to move · tap the big buttons to feed, collect, pick or ride' : mode === 'museum' ? '🕹️ Left thumb to move · tap the big button to board, look or pick up owl tokens' : '🕹️ Left thumb to move · ⬆️ jump · tap the big buttons to act')
         : '⌨️ WASD move · ' + (mode === 'mermaid' ? '' : 'Space jump · ') + nt[0] + ' · Esc pause') + '<br>' + nt[1];
       return;
     }
@@ -45558,7 +46012,7 @@ function dhLayoutHud(){
       if (ic) iceCreamUpdate(dt);
       if (ph) petHotelUpdate(dt);
       if (sb) stableUpdate(dt);
-      if (evg) snowfestUpdate(dt); if (py) partyUpdate(dt); if (lh) lanternUpdate(dt); if (typeof t297Update === 'function') t297Update(dt); if (typeof t302Update === 'function') t302Update(dt); if (typeof elevUpdate === 'function') elevUpdate(dt); if (typeof mnUpdate === 'function' && mode === 'mansion') mnUpdate(dt); if (typeof shUpdate === 'function' && mode === 'shelter') shUpdate(dt); if (typeof wnUpdate === 'function' && mode === 'winter') wnUpdate(dt); if (typeof spaUpdate === 'function') spaUpdate(dt); if (typeof vtUpdate === 'function' && mode === 'vet') vtUpdate(dt); if (typeof mmUpdate === 'function' && mode === 'mermaid') mmUpdate(dt); if (typeof thUpdate === 'function' && mode === 'treehouse') thUpdate(dt); if (typeof scUpdate === 'function' && mode === 'school') scUpdate(dt); if (typeof ftUpdate === 'function' && mode === 'fieldtrip') ftUpdate(dt); if (typeof aqUpdate === 'function' && mode === 'aquarium') aqUpdate(dt); if (typeof fmUpdate === 'function' && mode === 'farm') fmUpdate(dt); if (typeof muUpdate === 'function' && mode === 'museum') muUpdate(dt);
+      if (evg) snowfestUpdate(dt); if (py) partyUpdate(dt); if (lh) lanternUpdate(dt); if (typeof t297Update === 'function') t297Update(dt); if (typeof t302Update === 'function') t302Update(dt); if (typeof elevUpdate === 'function') elevUpdate(dt); if (typeof mnUpdate === 'function' && mode === 'mansion') mnUpdate(dt); if (typeof shUpdate === 'function' && mode === 'shelter') shUpdate(dt); if (typeof wnUpdate === 'function' && mode === 'winter') wnUpdate(dt); if (typeof spaUpdate === 'function') spaUpdate(dt); if (typeof vtUpdate === 'function' && mode === 'vet') vtUpdate(dt); if (typeof blUpdate === 'function' && mode === 'blaster') blUpdate(dt); if (typeof mmUpdate === 'function' && mode === 'mermaid') mmUpdate(dt); if (typeof thUpdate === 'function' && mode === 'treehouse') thUpdate(dt); if (typeof scUpdate === 'function' && mode === 'school') scUpdate(dt); if (typeof ftUpdate === 'function' && mode === 'fieldtrip') ftUpdate(dt); if (typeof aqUpdate === 'function' && mode === 'aquarium') aqUpdate(dt); if (typeof fmUpdate === 'function' && mode === 'farm') fmUpdate(dt); if (typeof muUpdate === 'function' && mode === 'museum') muUpdate(dt);
       if (hm) hauntUpdate(dt);
       if (db) danceUpdate(dt);
       if (dh) dreamhouseUpdate(dt);
@@ -45569,7 +46023,7 @@ function dhLayoutHud(){
     }
     const frameDt = Math.min(0.45, raw);
     if (document.pointerLockElement && (!fpOn() || paused || menuOpen || choosing || won || over)) document.exitPointerLock();
-    animate(paused ? 0 : frameDt); updateCamera(); if (typeof wxTick === 'function') try { wxTick(frameDt, mode, {scene: scene, camera: camera}); } catch (e){} if (typeof pfTick === 'function') try { pfTick(frameDt, mode); } catch (e){} renderer.render(scene, camera); hud(); if (typeof chTick === 'function') try { chTick(); } catch (e){}
+    animate(paused ? 0 : frameDt); updateCamera(); if (mode === 'blaster' && typeof blView === 'function') blView(); if (typeof wxTick === 'function') try { wxTick(frameDt, mode, {scene: scene, camera: camera}); } catch (e){} if (typeof pfTick === 'function') try { pfTick(frameDt, mode); } catch (e){} renderer.render(scene, camera); hud(); if (typeof chTick === 'function') try { chTick(); } catch (e){}
     tickGfxFps(frameDt);
   }
   function tickGfxFps(dt){
@@ -45751,6 +46205,7 @@ function dhLayoutHud(){
       if (mode === 'shelter' && typeof shKey === 'function' && shKey(e)) return;
       if (mode === 'winter' && typeof wnKey === 'function' && wnKey(e)) return;
       if (mode === 'vet' && typeof vtKey === 'function' && vtKey(e)) return;
+      if (mode === 'blaster' && typeof blKey === 'function' && blKey(e)) return;
       if (mode === 'mermaid' && typeof mmKey === 'function' && mmKey(e)) return;
       if (mode === 'treehouse' && typeof thKey === 'function' && thKey(e)) return;
       if (mode === 'school' && typeof scKey === 'function' && scKey(e)) return;
@@ -45787,6 +46242,7 @@ function dhLayoutHud(){
       if (mode === 'shelter' && typeof shKey === 'function' && shKey(e)) return;
       if (mode === 'winter' && typeof wnKey === 'function' && wnKey(e)) return;
       if (mode === 'vet' && typeof vtKey === 'function' && vtKey(e)) return;
+      if (mode === 'blaster' && typeof blKey === 'function' && blKey(e)) return;
       if (mode === 'mermaid' && typeof mmKey === 'function' && mmKey(e)) return;
       if (mode === 'treehouse' && typeof thKey === 'function' && thKey(e)) return;
       if (mode === 'school' && typeof scKey === 'function' && scKey(e)) return; if (mode === 'fieldtrip' && typeof ftKey === 'function' && ftKey(e)) return; if (mode === 'aquarium' && typeof aqKey === 'function' && aqKey(e)) return; if (mode === 'farm' && typeof fmKey === 'function' && fmKey(e)) return; if (mode === 'museum' && typeof muKey === 'function' && muKey(e)) return; });
@@ -46201,7 +46657,7 @@ function dhLayoutHud(){
   }
 
 function start(m = 'obby', d = null){
-    mode = ['lava', 'nds', 'build', 'tag', 'pets', 'race', 'splash', 'hide', 'fashion', 'autumn', 'petisland', 'bakery', 'waterpark', 'photostudio', 'tower', 'icecream', 'pethotel', 'stable', 'haunt', 'dance', 'dreamhouse', 'lantern', 'party', 'snowfest', 'cafe', 'fish', 'petshow', 'petspa', 'hunt', 'garden', 'meadow', 'rides', 'hive', 'camp', 'elevator', 'mansion', 'shelter', 'winter', 'vet', 'mermaid', 'treehouse', 'school', 'fieldtrip', 'aquarium', 'museum', 'farm'].includes(m) ? m : 'obby'; diff = mode === 'race' || mode === 'splash' || mode === 'hide' || mode === 'fashion' || mode === 'autumn' || mode === 'petisland' || mode === 'bakery' || mode === 'waterpark' || mode === 'photostudio' || mode === 'tower' || mode === 'icecream' || mode === 'pethotel' || mode === 'stable' || mode === 'haunt' || mode === 'dance' || mode === 'dreamhouse' || mode === 'lantern' || mode === 'party' || mode === 'snowfest' || mode === 'cafe' || mode === 'fish' || mode === 'petshow' || mode === 'petspa' || mode === 'hunt' || mode === 'garden' || mode === 'meadow' || mode === 'rides' || mode === 'hive' || mode === 'camp' || mode === 'elevator' || mode === 'mansion' || mode === 'shelter' || mode === 'winter' || mode === 'vet' || mode === 'mermaid' || mode === 'treehouse' || mode === 'school' || mode === 'fieldtrip' || mode === 'aquarium' || mode === 'museum' || mode === 'farm' ? null : d;
+    mode = ['lava', 'nds', 'build', 'tag', 'pets', 'race', 'splash', 'hide', 'fashion', 'autumn', 'petisland', 'bakery', 'waterpark', 'photostudio', 'tower', 'icecream', 'pethotel', 'stable', 'haunt', 'dance', 'dreamhouse', 'lantern', 'party', 'snowfest', 'cafe', 'fish', 'petshow', 'petspa', 'hunt', 'garden', 'meadow', 'rides', 'hive', 'camp', 'elevator', 'mansion', 'shelter', 'winter', 'vet', 'mermaid', 'treehouse', 'school', 'fieldtrip', 'aquarium', 'museum', 'farm', 'blaster'].includes(m) ? m : 'obby'; diff = mode === 'race' || mode === 'splash' || mode === 'hide' || mode === 'fashion' || mode === 'autumn' || mode === 'petisland' || mode === 'bakery' || mode === 'waterpark' || mode === 'photostudio' || mode === 'tower' || mode === 'icecream' || mode === 'pethotel' || mode === 'stable' || mode === 'haunt' || mode === 'dance' || mode === 'dreamhouse' || mode === 'lantern' || mode === 'party' || mode === 'snowfest' || mode === 'cafe' || mode === 'fish' || mode === 'petshow' || mode === 'petspa' || mode === 'hunt' || mode === 'garden' || mode === 'meadow' || mode === 'rides' || mode === 'hive' || mode === 'camp' || mode === 'elevator' || mode === 'mansion' || mode === 'shelter' || mode === 'winter' || mode === 'vet' || mode === 'mermaid' || mode === 'treehouse' || mode === 'school' || mode === 'fieldtrip' || mode === 'aquarium' || mode === 'museum' || mode === 'farm' || mode === 'blaster' ? null : d;
     if (mode === 'obby'){ level = Math.max(1, Math.min(OBBY_N, Math.floor(+d) || 1)); diff = level; }
     if (typeof THREE === 'undefined'){ showMsg('😢', 'Oops!', "The 3D engine didn't load."); return; }
     recordRecentGame(mode);
@@ -46260,6 +46716,7 @@ function start(m = 'obby', d = null){
     else if (mode === 'shelter') banner('🐾 Welcome to Wagwell Shelter! Rescue strays, cheer them up, and match them with visiting families.');
     else if (mode === 'winter') banner('🎄 Welcome to Pinebell Village! Sled, skate, build a snow pal, and sip cocoa.');
     else if (mode === 'vet') banner('🩺 Welcome to Pawsley Vet Clinic! First-person only — walk the rooms, check the chart, and help every pal feel better.');
+    else if (mode === 'blaster') banner('🎯 Welcome to Blockshot Arena! Pick a map, grab a gun and get ready!');
     else if (mode === 'mermaid') banner('🧜 Welcome to Glimmergill Cove! Swim up and down, collect shells, and decorate your coral home.');
     else if (mode === 'treehouse') banner('🌳 Welcome to Oakheart Treehouse! Snap on platforms, ladders, rooms, a slide and a zipline, then hang out with real friends.');
     else if (mode === 'school') banner('🏫 Afterbell School is locked after dark. Solve the puzzles and slip past the Hush Warden. If it finds you, everyone is okay.');
@@ -46329,9 +46786,11 @@ function start(m = 'obby', d = null){
     if (mode === 'aquarium' && typeof aqEnter === 'function') aqEnter();
     if (mode === 'farm' && typeof fmEnter === 'function') fmEnter();
     if (mode === 'museum' && typeof muEnter === 'function') muEnter();
+    { const _bl = document.getElementById('blBox'); if (_bl && mode !== 'blaster') _bl.style.display = 'none'; }
+    if (mode === 'blaster' && typeof blEnter === 'function') blEnter();
     if (mode === 'elevator') elevEnter();
     { const _elev = document.getElementById('elevBox'); if (_elev) _elev.style.display = mode === 'elevator' ? '' : 'none'; } { const _mn = document.getElementById('mnBox'); if (_mn) _mn.style.display = mode === 'mansion' ? '' : 'none'; } { const _sh = document.getElementById('shBox'); if (_sh) _sh.style.display = mode === 'shelter' ? '' : 'none'; }
-    $('#obby').classList.toggle('elevmode', mode === 'elevator'); $('#obby').classList.toggle('mnmode', mode === 'mansion'); $('#obby').classList.toggle('shmode', mode === 'shelter'); $('#obby').classList.toggle('wnmode', mode === 'winter'); $('#obby').classList.toggle('vtmode', mode === 'vet'); $('#obby').classList.toggle('mmode', mode === 'mermaid'); $('#obby').classList.toggle('thmode', mode === 'treehouse'); $('#obby').classList.toggle('scmode', mode === 'school'); $('#obby').classList.toggle('ftmode', mode === 'fieldtrip'); $('#obby').classList.toggle('aqmode', mode === 'aquarium'); $('#obby').classList.toggle('fmmode', mode === 'farm'); $('#obby').classList.toggle('mumode', mode === 'museum');
+    $('#obby').classList.toggle('elevmode', mode === 'elevator'); $('#obby').classList.toggle('mnmode', mode === 'mansion'); $('#obby').classList.toggle('shmode', mode === 'shelter'); $('#obby').classList.toggle('wnmode', mode === 'winter'); $('#obby').classList.toggle('vtmode', mode === 'vet'); $('#obby').classList.toggle('blmode', mode === 'blaster'); $('#obby').classList.toggle('mmode', mode === 'mermaid'); $('#obby').classList.toggle('thmode', mode === 'treehouse'); $('#obby').classList.toggle('scmode', mode === 'school'); $('#obby').classList.toggle('ftmode', mode === 'fieldtrip'); $('#obby').classList.toggle('aqmode', mode === 'aquarium'); $('#obby').classList.toggle('fmmode', mode === 'farm'); $('#obby').classList.toggle('mumode', mode === 'museum');
     { const _t302 = document.getElementById('t302Box'); if (_t302) _t302.style.display = ['garden','meadow','rides','hive','camp'].includes(mode) ? '' : 'none'; }
     $('#obby').classList.toggle('gardenmode', mode === 'garden');
     $('#obby').classList.toggle('meadowmode', mode === 'meadow');
@@ -61571,6 +62030,979 @@ function start(m = 'obby', d = null){
     try { Object.defineProperty(window, 'mu', { get(){ return mu; }, configurable: true }); } catch (e){ window.mu = mu; }
   }
 
+  /* ---------- 🎯 Blockshot Arena: first-person blocky-gun free-for-all (bots only when you play alone) ---------- */
+  const BLR = (typeof BlasterRules !== 'undefined' && BlasterRules) ? BlasterRules : (window.BlasterRules || {});
+  let bl = null;
+  const BL_SKIN_CSS = {
+    classic: c => c,
+    candy: c => `repeating-linear-gradient(45deg, ${c} 0 8px, #fff 8px 14px)`,
+    camo: c => `radial-gradient(circle at 30% 30%, #ffd6e8 0 22%, transparent 23%), radial-gradient(circle at 70% 60%, #c6f6d5 0 24%, transparent 25%), radial-gradient(circle at 40% 80%, #cfe3ff 0 18%, transparent 19%), ${c}`,
+    galaxy: () => 'radial-gradient(circle at 25% 30%, #fff 0 2px, transparent 3px), radial-gradient(circle at 70% 65%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 55% 25%, #ffe08a 0 2px, transparent 3px), radial-gradient(circle at 50% 50%, #6d3bd6, #1b1446)',
+    rainbow: () => 'linear-gradient(90deg, #ff5d73, #ffb43a, #ffe14d, #4fd17a, #47b4ff, #a66bff)',
+    glitter: () => 'radial-gradient(circle at 30% 35%, #fff 0 2px, transparent 3px), radial-gradient(circle at 72% 60%, #fff7c2 0 2px, transparent 3px), linear-gradient(135deg, #ffe066, #d9a400 60%, #fff1a8)'
+  };
+  function blRules(){ return BLR; }
+  function blB(id){ return BLR.blBlaster ? BLR.blBlaster(id) : null; }
+  function blMyUid(){ return mp.on ? mp.me : 'me'; }
+  function blName(uid){
+    if (uid === blMyUid()) return 'You';
+    if (bl && bl.bots){ const B = bl.bots.find(b => b.uid === uid); if (B) return B.emoji + ' ' + B.name; }
+    const L = mpLook(uid); return L ? L.short : 'Player';
+  }
+  function blLoadState(){ let raw = null; try { raw = localStorage.getItem(BLR.BL_KEY || 'rubloxBlasterV1'); } catch (e){} return BLR.blLoad ? BLR.blLoad(raw) : {xp: 0}; }
+  function blSaveState(){ try { localStorage.setItem(BLR.BL_KEY || 'rubloxBlasterV1', JSON.stringify(bl.save)); } catch (e){} }
+  function blAch(k){ try { if (typeof window.achNote === 'function') window.achNote(k); } catch (e){} }
+  function blGoreRank(){
+    try {
+      const G = (typeof GoreRules !== 'undefined' && GoreRules) || window.GoreRules;
+      const s = typeof goreSetting === 'function' ? goreSetting() : 'off';
+      if (!G || !G.goreRank) return s === 'off' ? 0 : 1;
+      const eff = G.goreEffective ? G.goreEffective(s, {lessScary: false}) : s;
+      return G.goreRank(eff) || 0;
+    } catch (e){ return 0; }
+  }
+
+  /* ----- skin textures for the toy blasters ----- */
+  function blSkinTex(pat, base){
+    const key = pat + base; bl.texCache = bl.texCache || {};
+    if (bl.texCache[key]) return bl.texCache[key];
+    const t = canvasTex(64, 64, c => {
+      c.fillStyle = base; c.fillRect(0, 0, 64, 64);
+      if (pat === 'candy'){ c.fillStyle = '#ffffff'; for (let i = -64; i < 128; i += 16){ c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 7, 0); c.lineTo(i + 71, 64); c.lineTo(i + 64, 64); c.fill(); } }
+      else if (pat === 'camo'){ [['#ffd6e8', 14, 16, 12], ['#c6f6d5', 44, 34, 14], ['#cfe3ff', 22, 48, 10], ['#fff2b3', 50, 10, 9]].forEach(([col, x, y, r]) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }); }
+      else if (pat === 'galaxy'){ c.fillStyle = '#231a5c'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#6d3bd6'; c.beginPath(); c.arc(32, 32, 22, 0, 7); c.fill(); c.fillStyle = '#ffffff'; for (let i = 0; i < 26; i++) c.fillRect((i * 37) % 64, (i * 23) % 64, 2, 2); }
+      else if (pat === 'rainbow'){ ['#ff5d73', '#ffb43a', '#ffe14d', '#4fd17a', '#47b4ff', '#a66bff'].forEach((col, i) => { c.fillStyle = col; c.fillRect(0, i * 11, 64, 11); }); }
+      else if (pat === 'glitter'){ c.fillStyle = '#e8b80f'; c.fillRect(0, 0, 64, 64); for (let i = 0; i < 40; i++){ c.fillStyle = i % 3 ? '#fff3a3' : '#ffffff'; c.fillRect((i * 29) % 64, (i * 41) % 64, 2, 2); } }
+    });
+    bl.texCache[key] = t; return t;
+  }
+  function blSkinPat(skinId){ const P = BLR.BL_PATTERNS || {}; return P[skinId] || P.classic || {id: 'classic', name: 'Classic'}; }
+  const blAcc = b => shade(b.color, -45);
+  const blLevel = () => BLR.blLevelInfo(bl.save.xp).level;
+  const blMapOf = id => BLR.blMap(id) || BLR.BL_MAPS[0];
+  const blBox = box => { const p = box.mesh.position; return {x: p.x, y: p.y, z: p.z, hw: box.hw, hh: box.hh, hd: box.hd}; };
+  const blLife = b => b.life || (b.kind === 'lob' ? 3 : b.kind === 'bounce' ? 2.6 : b.kind === 'sniper' ? 1.2 : 1.1);
+  function blGunMat(color, opts = {}){
+    return new THREE.MeshLambertMaterial(Object.assign({color, depthTest: false, depthWrite: false, transparent: true, opacity: 1}, opts));
+  }
+  /* blocky, toy-like gun models by type: boxes only (body painted by the skin), plus a muzzle point and an ejection port */
+  const BL_LOOKS = {
+    //        [w, h, d, x, y, z, part]   part: b = body (skin), d = dark metal, w = wood/grip, m = light metal
+    pistol:   [[.11,.13,.34,0,.02,-.08,'b'],[.08,.07,.12,0,.03,-.28,'d'],[.09,.2,.1,0,-.12,.04,'w'],[.03,.03,.03,0,.1,-.22,'d']],
+    revolver: [[.1,.1,.2,0,.04,-.02,'m'],[.13,.13,.12,0,.02,-.13,'b'],[.07,.07,.26,0,.05,-.32,'m'],[.09,.21,.1,0,-.11,.08,'w']],
+    smg:      [[.12,.14,.42,0,.02,-.1,'b'],[.06,.06,.16,0,.03,-.38,'d'],[.08,.24,.08,0,-.15,-.1,'d'],[.08,.16,.08,0,-.1,.08,'w'],[.06,.06,.14,0,.02,.18,'d']],
+    rifle:    [[.12,.15,.6,0,.02,-.12,'b'],[.05,.05,.26,0,.04,-.54,'d'],[.08,.22,.1,0,-.14,-.16,'d'],[.08,.16,.08,0,-.1,.06,'w'],[.1,.14,.26,0,0,.28,'b'],[.05,.06,.18,0,.12,-.1,'d']],
+    shotgun:  [[.12,.13,.5,0,.03,-.08,'b'],[.07,.07,.4,0,.08,-.44,'d'],[.1,.08,.22,0,-.02,-.42,'w'],[.08,.17,.08,0,-.1,.08,'w'],[.1,.14,.28,0,0,.3,'w']],
+    sniper:   [[.11,.13,.66,0,.02,-.1,'b'],[.045,.045,.4,0,.04,-.62,'d'],[.08,.08,.3,0,.15,-.08,'d'],[.08,.16,.08,0,-.1,.06,'w'],[.1,.15,.32,0,-.01,.34,'b']],
+    lmg:      [[.15,.17,.62,0,.02,-.1,'b'],[.07,.07,.28,0,.04,-.56,'d'],[.16,.18,.18,0,-.14,-.06,'d'],[.08,.16,.08,0,-.1,.12,'w'],[.12,.14,.24,0,0,.32,'b'],[.03,.12,.03,-.04,-.08,-.5,'d'],[.03,.12,.03,.04,-.08,-.5,'d']],
+    launcher: [[.15,.15,.44,0,.03,-.06,'b'],[.12,.12,.24,0,.05,-.38,'d'],[.08,.17,.08,0,-.1,.06,'w'],[.1,.13,.22,0,0,.26,'b'],[.05,.09,.05,0,.15,-.16,'d']],
+    dmr:      [[.11,.14,.62,0,.02,-.1,'b'],[.045,.045,.32,0,.04,-.56,'d'],[.07,.07,.22,0,.15,-.06,'d'],[.07,.18,.08,0,-.13,-.14,'d'],[.08,.16,.08,0,-.1,.06,'w'],[.1,.14,.28,0,0,.32,'w']]
+  };
+  function blMakeGun(b, skinId, fp){
+    const g = new THREE.Group();
+    const pat = blSkinPat(skinId), tex = blSkinTex(pat.id, b.color);
+    const M = fp ? (c, o) => blGunMat(c, o) : (c, o) => new THREE.MeshLambertMaterial(Object.assign({color: c}, o || {}));
+    const mats = {b: M('#ffffff', {map: tex}), d: M('#25282f'), w: M(b.look === 'revolver' || b.look === 'shotgun' || b.look === 'dmr' ? '#8b5a2b' : '#30333a'), m: M('#b9bfc9')};
+    const parts = BL_LOOKS[b.look] || BL_LOOKS.pistol;
+    let tipZ = 0;
+    parts.forEach(([w, h, d, x, y, z, k]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats[k] || mats.b); m.position.set(x, y, z); g.add(m); tipZ = Math.min(tipZ, z - d / 2); });
+    const barrel = parts[1];
+    g.userData.muzzle = new THREE.Vector3(0, barrel[4], tipZ - .02);
+    g.userData.port = new THREE.Vector3(.07, .06, -.05);
+    if (fp){
+      const fm = new THREE.MeshBasicMaterial({color: '#ffd24a', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending});
+      const flash = new THREE.Group();
+      const star = new THREE.Shape(); for (let i = 0; i <= 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? .05 : .13; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) star.lineTo(px, py); else star.moveTo(px, py); }
+      const sg = new THREE.ShapeGeometry(star);
+      const f1 = new THREE.Mesh(sg, fm); flash.add(f1);
+      const f2 = new THREE.Mesh(new THREE.PlaneGeometry(.07, .3), fm); f2.rotation.x = Math.PI / 2; f2.position.z = -.12; flash.add(f2);
+      const f3 = new THREE.Mesh(new THREE.PlaneGeometry(.3, .07), fm); f3.rotation.y = Math.PI / 2; f3.position.z = -.12; flash.add(f3);
+      flash.position.copy(g.userData.muzzle); flash.visible = false; g.add(flash); g.userData.flash = flash;
+      g.traverse(o => { if (o.isMesh) o.renderOrder = 999; });
+    }
+    return g;
+  }
+
+  /* ----- map building ----- */
+  function blAddSolid(fn){ const before = solids.length; const r = fn(); for (let i = before; i < solids.length; i++){ bl.mapSolids.push(solids[i]); bl.mapMeshes.push(solids[i].mesh); } return r; }
+  function blClearMap(){
+    if (!bl) return;
+    const set = new Set(bl.mapSolids);
+    solids = solids.filter(b => !set.has(b));
+    bl.mapMeshes.forEach(m => { scene.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); }); });
+    bl.mapSolids = []; bl.mapMeshes = [];
+  }
+  function blBuildMap(id){
+    blClearMap();
+    const map = blMapOf(id), S = map.S;
+    bl.map = map;
+    scene.background = new THREE.Color(map.sky);
+    if (scene.fog) scene.fog.color.set(map.fog); else scene.fog = new THREE.Fog(map.fog, 60, 160);
+    scene.fog.near = 55; scene.fog.far = 150;
+    const floorTex = canvasTex(32, 32, c => { c.fillStyle = map.floor; c.fillRect(0, 0, 32, 32); c.fillStyle = map.floor2; c.fillRect(0, 0, 16, 16); c.fillRect(16, 16, 16, 16); });
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(S / 2, S / 2);
+    blAddSolid(() => { const f = plat(0, 0, 0, S * 2 + 4, S * 2 + 4, map.floor, 1, {material: new THREE.MeshLambertMaterial({map: floorTex}), noEdge: true}); f.floorOnly = true; return f; });
+    const wh = 7;
+    blAddSolid(() => { plat(0, wh, -S - 1, S * 2 + 4, 2, map.wall, wh); plat(0, wh, S + 1, S * 2 + 4, 2, map.wall, wh); plat(-S - 1, wh, 0, 2, S * 2, map.wall, wh); plat(S + 1, wh, 0, 2, S * 2, map.wall, wh); });
+    map.cover.forEach(([x, z, w, d, h, ci]) => blAddSolid(() => plat(x, h, z, w, d, map.cols[ci % map.cols.length], h)));
+    (map.ramps || []).forEach(([x, z, w, dir, n, col]) => blAddSolid(() => stairs(x, z, dir === 'z' ? [0, 1] : dir === '-z' ? [0, -1] : dir === 'x' ? [1, 0] : [-1, 0], w, n, col)));
+    // little decorations on the walls: big polka dots so every map has its own look
+    for (let i = 0; i < 10; i++){
+      const a = i / 10 * Math.PI * 2, x = Math.cos(a) * (S + .02), z = Math.sin(a) * (S + .02);
+      if (Math.abs(x) < S - 1 && Math.abs(z) < S - 1) continue;
+      const dot = new THREE.Mesh(new THREE.CircleGeometry(1.2, 18), new THREE.MeshBasicMaterial({color: map.cols[i % map.cols.length]}));
+      const cx = Math.max(-S, Math.min(S, x)), cz = Math.max(-S, Math.min(S, z));
+      dot.position.set(cx, 4, cz); dot.lookAt(0, 4, 0); scene.add(dot); bl.mapMeshes.push(dot);
+    }
+    bl.builtMap = id;
+  }
+  function buildBlaster(){
+    bl = {
+      save: blLoadState(), mapSolids: [], mapMeshes: [], phase: 'pick', t: 0, left: 0, bots: [], shots: [], fx: [], decals: [],
+      tags: {}, me: null, cur: 'handgun', w: {}, held: false, prevHeld: false, recoil: 0, bob: 0, gun: null, gunKey: '', hudT: 0, netT: 0, shotNetT: 0,
+      feed: [], earnedXp: 0, endInfo: null, pendingUnlocks: [], ready: 0, built: false, botFireMul: 1, lastHitT: -9, hitMarkT: 0
+    };
+    bl.cur = bl.save.cur || 'handgun';
+    const mapId = bl.save.map || 'toybox';
+    blBuildMap(mapId);
+    const sp = (BLR.BL_SPAWNS || [[0, 20]])[0];
+    checkpoints[0] = {idx: 0, spawn: {x: sp[0], y: 1, z: sp[1]}, flag: new THREE.Object3D()};
+    // projectile + fx pools live in the scene; geometry shared
+    bl.geo = {tracer: new THREE.BoxGeometry(.05, .05, 1.1), nade: new THREE.SphereGeometry(.18, 10, 8), puff: new THREE.SphereGeometry(.35, 8, 6), bit: new THREE.BoxGeometry(.14, .14, .14), casing: new THREE.BoxGeometry(.035, .035, .08)};
+    bl.built = true;
+  }
+
+  /* ----- weapons ----- */
+  function blUnlocked(){ return BLR.blUnlockedBlasters ? BLR.blUnlockedBlasters(blLevel()) : ['handgun']; }
+  function blResetWeapons(){
+    bl.w = {};
+    (BLR.BL_BLASTERS || []).forEach(b => { bl.w[b.id] = BLR.blNewWeapon(b); });
+    if (!blUnlocked().includes(bl.cur)) bl.cur = 'handgun';
+  }
+  function blSwap(dir){
+    const list = blUnlocked(); if (!list.length) return;
+    const i = Math.max(0, list.indexOf(bl.cur));
+    blSelect(list[(i + dir + list.length) % list.length]);
+  }
+  function blSelect(id){
+    if (!blUnlocked().includes(id) || id === bl.cur) return;
+    const w = bl.w[bl.cur]; if (w){ w.charge = 0; w.spin = 0; }
+    bl.cur = id; bl.save.cur = id; blSaveState();
+    bl.swapT = .25; beep([380, 520], .05, 'triangle', .04);
+    blUpdateGun(); blHud(true);
+  }
+  function blReload(){
+    const b = blB(bl.cur), w = bl.w[bl.cur];
+    if (b && w && BLR.blStartReload(w, bl.t, b)) beep([300, 450], .06, 'triangle', .04);
+  }
+  function blUpdateGun(){
+    const b = blB(bl.cur); if (!b) return;
+    const skin = BLR.blSkinOf(bl.save, b.id), key = b.id + ':' + skin;
+    if (bl.gun && bl.gunKey === key) return;
+    if (bl.gun){ scene.remove(bl.gun); bl.gun.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    bl.gun = blMakeGun(b, skin, true); bl.gun.scale.setScalar(.72); bl.gunKey = key; scene.add(bl.gun);
+  }
+  function blEye(){ return {x: P.x - Math.sin(cam.yaw) * .22, y: P.y + eyeHeight(), z: P.z - Math.cos(cam.yaw) * .22}; }
+  function blAimDir(){
+    const cp = Math.cos(cam.pitch);
+    return [-Math.sin(cam.yaw) * cp, -Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp];
+  }
+  function blSpawnShot(owner, b, o, d, dmg, visualOnly){
+    const lob = b.kind === 'lob';
+    let m;
+    if (lob) m = new THREE.Mesh(bl.geo.nade, new THREE.MeshLambertMaterial({color: '#5b7a3a'}));
+    else m = new THREE.Mesh(bl.geo.tracer, new THREE.MeshBasicMaterial({color: b.kind === 'sniper' || b.kind === 'pierce' ? '#fff3b0' : '#ffd96a', transparent: true, opacity: .9}));
+    m.position.set(o[0], o[1], o[2]); scene.add(m);
+    const v = [d[0] * b.speed, d[1] * b.speed + (lob ? 3.5 : 0), d[2] * b.speed];
+    if (!lob) m.lookAt(o[0] + v[0], o[1] + v[1], o[2] + v[2]);
+    const s = {m, x: o[0], y: o[1], z: o[2], v, owner, b, dmg, life: blLife(b), bounces: b.bounces || 0, pierce: b.pierce || 0, hit: new Set(), visual: !!visualOnly, grav: b.grav || 0};
+    bl.shots.push(s);
+    if (bl.shots.length > 160){ const old = bl.shots.shift(); scene.remove(old.m); old.m.material.dispose(); }
+    return s;
+  }
+  function blFireFrom(owner, b, o, aim, dmg, rng){
+    const n = b.pellets || 1;
+    for (let i = 0; i < n; i++){
+      const d = n > 1 || b.spread ? BLR.blSpreadDir(aim, b.spread || 0, rng || Math.random) : aim;
+      blSpawnShot(owner, b, o, d, dmg, false);
+    }
+  }
+  /* gun sounds: a short filtered noise "crack" plus a low thump, shaped per gun type */
+  const BL_SND = {semi: [2600, .09, 150, .1], spread: [900, .22, 70, .16], auto: [3000, .06, 170, .07], burst: [2400, .07, 140, .08], sniper: [1300, .4, 60, .17], spin: [2000, .07, 110, .08], lob: [500, .18, 55, .12], pierce: [1700, .2, 90, .13]};
+  let blNoise = null, blSndN = 0, blSndT = 0;
+  function blGunSound(b, vol){
+    if (typeof muted !== 'undefined' && muted) return;
+    const now = performance.now(); if (now - blSndT > 1000){ blSndT = now; blSndN = 0; } if (++blSndN > 30) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const ac = actx, t = ac.currentTime, P = BL_SND[b.kind] || BL_SND.semi, v = (vol == null ? 1 : vol) * P[3];
+      if (!blNoise){ blNoise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = blNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = blNoise; f.type = 'lowpass'; f.frequency.setValueAtTime(P[0], t); f.frequency.exponentialRampToValueAtTime(Math.max(200, P[0] * .25), t + P[1]);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + P[1]);
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t, Math.random() * .3); src.stop(t + P[1] + .05);
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(P[2] * 1.6, t); o.frequency.exponentialRampToValueAtTime(P[2] * .6, t + .12);
+      og.gain.setValueAtTime(v * .9, t); og.gain.exponentialRampToValueAtTime(.0008, t + .14);
+      o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + .16);
+      if (window.rubloxMusic) rubloxMusic.duck();
+    } catch (e){}
+  }
+  function blFireSound(b, vol){ blGunSound(b, vol); }
+  function blCasing(pos, dir, shell){
+    const m = new THREE.Mesh(bl.geo.casing, new THREE.MeshLambertMaterial({color: shell ? '#d23b3b' : '#e0b040', transparent: true}));
+    if (shell) m.scale.set(1.5, 1.5, 1.4);
+    m.position.copy(pos); scene.add(m);
+    bl.fx.push({m, v: [dir[0] * 2.6 + (Math.random() - .5), 2.2 + Math.random() * 1.4, dir[1] * 2.6 + (Math.random() - .5)], life: .9, max: .9, grav: 16, spin: true, floor: true});
+    if (bl.fx.length > 220){ const f = bl.fx.shift(); scene.remove(f.m); f.m.material.dispose(); }
+  }
+  function blMuzzleFx(x, y, z){
+    const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ffcc44', transparent: true, opacity: .9}));
+    m.position.set(x, y, z); m.scale.setScalar(.45); scene.add(m);
+    bl.fx.push({m, v: [0, 0, 0], life: .07, max: .07, grow: .6});
+  }
+  function blMyFire(dmgOverride){
+    const b = blB(bl.cur), w = bl.w[bl.cur];
+    if (!b || !w || !BLR.blCanFire(w, bl.t, b)) return false;
+    w.ammo--;
+    if (b.kind === 'burst'){ w.burstLeft = (w.burstLeft > 0 ? w.burstLeft : b.burst) - 1; w.next = bl.t + (w.burstLeft > 0 ? b.burstGap : b.rate); }
+    else w.next = bl.t + b.rate;
+    const eye = blEye(), aim = blAimDir();
+    let o = [eye.x + aim[0] * .7 + Math.cos(cam.yaw) * .18, eye.y + aim[1] * .7 - .14, eye.z + aim[2] * .7 - Math.sin(cam.yaw) * .18];
+    if (bl.gun && bl.gun.userData.muzzle){ const mz = bl.gun.localToWorld(bl.gun.userData.muzzle.clone()); o = [mz.x, mz.y, mz.z]; }
+    const dmg = dmgOverride != null ? dmgOverride : b.dmg;
+    // shots leave from the muzzle but aim at what the crosshair points at (40 m out)
+    const tgt = [eye.x + aim[0] * 40, eye.y + aim[1] * 40, eye.z + aim[2] * 40];
+    const dir = b.kind === 'lob' ? aim : BLR.blNorm([tgt[0] - o[0], tgt[1] - o[1], tgt[2] - o[2]]);
+    blFireFrom(blMyUid(), b, o, dir, dmg);
+    bl.recoil = Math.min(.16, bl.recoil + (b.kick || .03) * 1.4);
+    bl.flashT = .055;
+    cam.pitch = Math.max(-1.3, cam.pitch - (b.kick || .02) * (bl.zoomed ? .5 : 1));
+    cam.yaw += (Math.random() - .5) * (b.kick || .02) * .5;
+    if (bl.gun && b.kind !== 'lob' && b.look !== 'revolver'){
+      const port = bl.gun.localToWorld(bl.gun.userData.port.clone());
+      blCasing(port, [Math.cos(cam.yaw), -Math.sin(cam.yaw)], b.kind === 'spread');
+    }
+    if (bl.me) bl.me.shield = 0;
+    blFireSound(b);
+    if (mp.on && bl.t - bl.shotNetT > .12){ bl.shotNetT = bl.t; blNet({k: 'shot', w: b.id, o: o.map(v => +v.toFixed(2)), d: dir.map(v => +v.toFixed(3))}); }
+    if (w.ammo <= 0){ w.burstLeft = 0; BLR.blStartReload(w, bl.t, b); }
+    return true;
+  }
+  function blWeaponTick(dt){
+    const b = blB(bl.cur), w = bl.w[bl.cur]; if (!b || !w) return;
+    (BLR.BL_BLASTERS || []).forEach(x => BLR.blTickReload(bl.w[x.id], bl.t, x));
+    const live = bl.me && bl.me.out <= 0 && bl.ready <= 0;
+    const held = live && bl.held;
+    if (b.kind === 'charge'){
+      if (held && BLR.blCanFire(w, bl.t, b)) w.charge = Math.min(b.charge, w.charge + dt);
+      else if (!held && w.charge > 0){ const dmg = BLR.blChargeDmg(b, w.charge); w.charge = 0; blMyFire(dmg); }
+    } else if (b.kind === 'spin'){
+      if (held && w.ammo > 0 && !w.reloading){ w.spin = Math.min(b.spin, w.spin + dt); if (w.spin >= b.spin) blMyFire(); }
+      else w.spin = Math.max(0, w.spin - dt * 2);
+    } else if (b.kind === 'burst'){
+      if ((held || w.burstLeft > 0) && live) blMyFire();
+    } else if (held) blMyFire();
+    bl.prevHeld = held;
+  }
+
+  /* ----- bodies: me, bots, remote players ----- */
+  function blTargets(forOwner){
+    const out = [];
+    const me = blMyUid();
+    if (bl.me && bl.me.out <= 0 && forOwner !== me) out.push({uid: me, x: P.x, y: P.y, z: P.z, kind: 'me'});
+    bl.bots.forEach(B => { if (B.out <= 0 && B.uid !== forOwner) out.push({uid: B.uid, x: B.x, y: B.y, z: B.z, kind: 'bot', B}); });
+    if (mp.on && forOwner === me){
+      const now = performance.now();
+      mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0)) out.push({uid, x: E.x, y: E.y, z: E.z, kind: 'remote'}); });
+    }
+    return out;
+  }
+  function blDamage(target, dmg, by){
+    if (target.kind === 'me') return blHurtMe(dmg, by);
+    if (target.kind === 'bot') return blHurtBot(target.B, dmg, by);
+    if (target.kind === 'remote'){ blNet({k: 'hit', to: target.uid, dmg: Math.round(dmg)}); return false; }
+  }
+  function blHurtMe(dmg, by){
+    const M = bl.me; if (!M || M.out > 0 || M.shield > 0 || bl.phase !== 'play') return false;
+    M.hp -= dmg; M.lastHurt = bl.t; bl.hurtFlash = .35;
+    const f = $('#oFlash'); if (f){ f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+    beep([200, 150], .08, 'sawtooth', .03);
+    if (M.hp <= 0){ blTagged(blMyUid(), by); return true; }
+    return false;
+  }
+  function blHurtBot(B, dmg, by){
+    if (B.out > 0 || B.shield > 0) return false;
+    B.hp -= dmg; B.lastHurt = bl.t; B.angry = by;
+    if (B.hp <= 0){ blTagged(B.uid, by); return true; }
+    return false;
+  }
+  function blPosOf(uid){
+    if (uid === blMyUid()) return {x: P.x, y: P.y, z: P.z};
+    const B = bl.bots.find(b => b.uid === uid); if (B) return {x: B.x, y: B.y, z: B.z};
+    const E = mp.ents.get(uid); if (E) return {x: E.x, y: E.y, z: E.z};
+    return null;
+  }
+  /* someone got tagged out: poof, score, respawn timer */
+  function blTagged(uid, by, fromNet){
+    const pos = blPosOf(uid);
+    if (pos) blPoof(pos.x, pos.y + 1.3, pos.z, by);
+    if (by && by !== uid) bl.tags[by] = (bl.tags[by] || 0) + 1;
+    blFeedAdd(by === blMyUid() ? `🎯 You tagged ${blName(uid)}!` : uid === blMyUid() ? `💫 ${blName(by)} tagged you!` : `${blName(by)} tagged ${blName(uid)}`);
+    if (uid === blMyUid()){
+      const M = bl.me; M.out = BLR.BL_RESPAWN || 2.4; M.hp = BLR.BL_HP || 100;
+      SND.die && SND.die();
+      const sp = blNextSpawn(uid); M.spawn = sp;
+      $('#blOut').classList.add('show'); $('#blOutT').textContent = by ? blName(by) + ' tagged you out!' : 'Tagged out!';
+      if (!fromNet && mp.on) blNet({k: 'out', u: uid, by});
+    } else {
+      const B = bl.bots.find(b => b.uid === uid);
+      if (B){ B.out = BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; }
+      else if (mp.on) bl.remoteOut[uid] = 1.2;
+    }
+    if (by === blMyUid() && uid !== by){
+      bl.myTags = (bl.myTags || 0) + 1; SND.coin && SND.coin(); blAch('bl:tag');
+      bl.hitMarkT = .35;
+    }
+    blHud(true);
+    blCheckEnd();
+  }
+  function blNextSpawn(uid){
+    const others = blTargets(uid).filter(t => t.uid !== uid);
+    return BLR.blPickSpawn(BLR.BL_SPAWNS, others, Math.random);
+  }
+  function blPoof(x, y, z, by){
+    for (let i = 0; i < 9; i++){
+      const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: .9}));
+      m.position.set(x + (Math.random() - .5) * .6, y + (Math.random() - .5) * .8, z + (Math.random() - .5) * .6); scene.add(m);
+      bl.fx.push({m, v: [(Math.random() - .5) * 4, Math.random() * 3, (Math.random() - .5) * 4], life: .7, max: .7, grow: 2.2});
+    }
+    const cols = ['#ff5d73', '#ffd23f', '#4fd17a', '#47b4ff', '#a66bff'];
+    for (let i = 0; i < 14; i++){
+      const m = new THREE.Mesh(bl.geo.bit, new THREE.MeshBasicMaterial({color: cols[i % cols.length], transparent: true}));
+      m.position.set(x, y, z); scene.add(m);
+      bl.fx.push({m, v: [(Math.random() - .5) * 9, 3 + Math.random() * 6, (Math.random() - .5) * 9], life: 1, max: 1, grav: 18, spin: true});
+    }
+    beep([700, 900, 1200], .05, 'triangle', .035);
+    if (blGoreRank() > 0) blSplat(x, z);
+  }
+  /* Gore setting only (Off by default): a cartoon paint-splat sticker on the floor that fades away */
+  function blSplat(x, z){
+    const shape = new THREE.Shape(); const n = 14;
+    for (let i = 0; i <= n; i++){ const a = i / n * Math.PI * 2, r = (i % 2 ? .55 : .9) * (0.8 + Math.random() * .3); const px = Math.cos(a) * r, pz = Math.sin(a) * r; if (i) shape.lineTo(px, pz); else shape.moveTo(px, pz); }
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({color: '#e8344e', transparent: true, opacity: .8, depthWrite: false}));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, colTop(x, z) + .03, z); scene.add(m);
+    bl.decals.push({m, life: 8});
+    if (bl.decals.length > 12){ const d = bl.decals.shift(); scene.remove(d.m); d.m.geometry.dispose(); d.m.material.dispose(); }
+  }
+  function blFeedAdd(text){
+    bl.feed.unshift({text, t: 4}); bl.feed.length = Math.min(bl.feed.length, 4);
+    const el = $('#blFeed'); if (el) el.innerHTML = bl.feed.map(f => `<div>${mpEsc(f.text)}</div>`).join('');
+  }
+
+  /* ----- projectiles ----- */
+  function blShotStep(s, dt){
+    s.life -= dt; if (s.life <= 0) return false;
+    if (s.grav) s.v[1] -= s.grav * dt;
+    const a = [s.x, s.y, s.z], b = [s.x + s.v[0] * dt, s.y + s.v[1] * dt, s.z + s.v[2] * dt];
+    let best = null;
+    for (const box of solids){
+      if (!box.active || box.camOnly) continue;
+      const p = box.mesh.position;
+      const h = BLR.blSegBox(a, b, blBox(box));
+      if (h && (!best || h.t < best.t)) best = {t: h.t, n: h.n, solid: true};
+    }
+    if (!s.visual){
+      for (const T of blTargets(s.owner)){
+        if (s.hit.has(T.uid)) continue;
+        const t = BLR.blSegBody(a, b, T.x, T.y, T.z);
+        if (t != null && (!best || t < best.t)) best = {t, target: T};
+      }
+    }
+    if (!best){ s.x = b[0]; s.y = b[1]; s.z = b[2]; s.m.position.set(s.x, s.y, s.z); if (!s.grav) s.m.lookAt(s.x + s.v[0], s.y + s.v[1], s.z + s.v[2]); return true; }
+    const hx = a[0] + (b[0] - a[0]) * best.t, hy = a[1] + (b[1] - a[1]) * best.t, hz = a[2] + (b[2] - a[2]) * best.t;
+    if (best.target){
+      if (!s.b.splash) blHitTarget(s, best.target, s.dmg);
+      s.hit.add(best.target.uid);
+      if (s.b.splash){ blSplash(s, hx, hy, hz); return false; }
+      if (s.pierce > 0){ s.pierce--; s.x = hx + s.v[0] * .02; s.y = hy + s.v[1] * .02; s.z = hz + s.v[2] * .02; return true; }
+      blPop(hx, hy, hz, s.b.color); return false;
+    }
+    if (s.b.splash){ blSplash(s, hx, hy, hz); return false; }
+    if (s.bounces > 0){
+      s.bounces--; s.v = BLR.blReflect(s.v, best.n, .85);
+      s.x = hx + best.n[0] * .05; s.y = hy + best.n[1] * .05; s.z = hz + best.n[2] * .05; s.m.position.set(s.x, s.y, s.z);
+      beep([520], .03, 'sine', .02); return true;
+    }
+    blPop(hx, hy, hz, s.b.color); return false;
+  }
+  function blHitTarget(s, T, dmg){
+    if (T.kind === 'me' || s.visual) { if (!s.visual) blDamage(T, dmg, s.owner); return; }
+    blDamage(T, dmg, s.owner);
+    if (s.owner === blMyUid()){ bl.hitMarkT = Math.max(bl.hitMarkT, .15); beep([900], .03, 'square', .02); }
+  }
+  function blSplash(s, x, y, z){
+    blPop(x, y, z, s.b.color, true);
+    if (s.visual) return;
+    for (const T of blTargets(s.owner)){
+      const d = Math.hypot(T.x - x, T.y + 1.2 - y, T.z - z);
+      const dmg = BLR.blSplashDmg(s.b, d);
+      if (dmg > 0) blHitTarget(s, T, dmg);
+    }
+  }
+  function blPop(x, y, z, col, big){
+    const n = big ? 8 : 4;
+    for (let i = 0; i < n; i++){
+      const m = new THREE.Mesh(bl.geo.bit, new THREE.MeshBasicMaterial({color: col, transparent: true}));
+      m.position.set(x, y, z); m.scale.setScalar(big ? 1.4 : .9); scene.add(m);
+      bl.fx.push({m, v: [(Math.random() - .5) * 5, Math.random() * 4, (Math.random() - .5) * 5], life: .45, max: .45, grav: 14});
+    }
+    if (big){ const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .55})); m.position.set(x, y, z); scene.add(m); bl.fx.push({m, v: [0, 0, 0], life: .35, max: .35, grow: 7}); }
+  }
+  function blFxStep(dt){
+    bl.fx = bl.fx.filter(f => {
+      f.life -= dt;
+      if (f.life <= 0){ scene.remove(f.m); f.m.material.dispose(); return false; }
+      if (f.grav) f.v[1] -= f.grav * dt;
+      f.m.position.x += f.v[0] * dt; f.m.position.y += f.v[1] * dt; f.m.position.z += f.v[2] * dt;
+      if (f.grow) f.m.scale.setScalar(1 + (1 - f.life / f.max) * f.grow);
+      if (f.floor){ const top = colTop(f.m.position.x, f.m.position.z) + .03; if (f.m.position.y < top){ f.m.position.y = top; f.v = [f.v[0] * .4, Math.abs(f.v[1]) * .25, f.v[2] * .4]; } }
+      if (f.spin){ f.m.rotation.x += dt * 8; f.m.rotation.y += dt * 6; }
+      f.m.material.opacity = Math.min(1, f.life / f.max * 1.4) * (f.grow ? .8 : 1);
+      return true;
+    });
+    bl.decals = bl.decals.filter(d => { d.life -= dt; if (d.life <= 0){ scene.remove(d.m); d.m.geometry.dispose(); d.m.material.dispose(); return false; } if (d.life < 2) d.m.material.opacity = .8 * d.life / 2; return true; });
+  }
+
+  /* ----- bots (single-player only) ----- */
+  function blSpawnBots(){
+    bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
+    bl.bots = [];
+    const n = BLR.blBotCount(bl.diff, mp.on);
+    const D = BLR.blDiff(bl.diff);
+    const pool = (BLR.BL_BLASTERS || []).filter(b => b.unlock <= (bl.diff === 'easy' ? 3 : bl.diff === 'normal' ? 7 : 10) && b.kind !== 'sniper');
+    for (let i = 0; i < n; i++){
+      const L = BLR.BL_BOTS[i % BLR.BL_BOTS.length];
+      const model = buildPlayer(Object.assign({}, DEF, L.av)); scene.add(model.g);
+      const wb = pool[(i * 3 + 1) % pool.length];
+      const gun = blMakeGun(wb, 'classic', false); gun.scale.setScalar(1.7); gun.position.set(.45, 1.55, .6); gun.rotation.y = Math.PI; model.g.add(gun);
+      const tagL = label(L.emoji + ' ' + L.name, 'rgba(0,0,0,.55)', '#ffffff'); tagL.scale.multiplyScalar(.6); scene.add(tagL);
+      const sp = BLR.BL_SPAWNS[(i + 3) % BLR.BL_SPAWNS.length];
+      bl.bots.push({uid: 'bot' + i, name: L.name, emoji: L.emoji, model, tagL, pack: (L.av && L.av.anim) || 'default', wb, w: BLR.blNewWeapon(wb),
+        x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, onGround: false, face: 0, walk: 0, airT: 0, coyote: 0, jumped: false,
+        hp: D.hp, maxHp: D.hp, out: 0, shield: 1, lastHurt: -9, think: Math.random() * .3, dir: [0, 1], want: .6, wander: Math.random() * 6.28,
+        goal: null, target: null, seeT: 0, strafe: Math.random() < .5 ? 1 : -1, strafeT: 1, stuckT: 0, lastPos: [sp[0], sp[1]], angry: null, rng: Math.random});
+    }
+  }
+  function blLos(a, b){
+    for (const box of solids){
+      if (!box.active || box.floorOnly || box.camOnly) continue;
+      const p = box.mesh.position;
+      if (BLR.blSegBox(a, b, blBox(box))) return false;
+    }
+    return true;
+  }
+  function blBotThink(B){
+    const D = BLR.blDiff(bl.diff);
+    const eye = [B.x, B.y + 2.1, B.z];
+    let best = null, bd = 1e9;
+    blTargets(B.uid).forEach(T => {
+      const d = Math.hypot(T.x - B.x, T.z - B.z);
+      if (d > D.sight) return;
+      let score = d - (T.uid === B.angry ? 8 : 0) - (T.kind === 'me' ? 2 : 0);
+      if (!blLos(eye, [T.x, T.y + 1.6, T.z])) return;
+      if (score < bd){ bd = score; best = T; }
+    });
+    if (!best || !B.target || best.uid !== B.target.uid) B.seeT = 0;
+    B.target = best;
+    let want = [0, 0];
+    const S = bl.map.S;
+    if (best){
+      const dx = best.x - B.x, dz = best.z - B.z, d = Math.hypot(dx, dz) || 1;
+      const ideal = B.wb.kind === 'spread' ? 7 : B.wb.kind === 'sniper' ? 22 : B.wb.kind === 'lob' ? 14 : 11;
+      const k = d > ideal + 3 ? 1 : d < ideal - 3 ? -1 : 0;
+      want = [dx / d * k + (-dz / d) * B.strafe * .8, dz / d * k + (dx / d) * B.strafe * .8];
+      B.face = Math.atan2(dx, dz);
+    } else {
+      if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.z) < 2.5 || Math.random() < .03) B.goal = [(Math.random() * 2 - 1) * (S - 4), (Math.random() * 2 - 1) * (S - 4)];
+      const dx = B.goal[0] - B.x, dz = B.goal[1] - B.z, d = Math.hypot(dx, dz) || 1; want = [dx / d, dz / d];
+    }
+    const wl = Math.hypot(want[0], want[1]);
+    if (wl < .05){ B.want = 0; return; }
+    want = [want[0] / wl, want[1] / wl];
+    const cands = [];
+    for (let a = 0; a < 16; a++){
+      const ang = a / 16 * Math.PI * 2, dx = Math.sin(ang), dz = Math.cos(ang), px = B.x + dx * 3, pz = B.z + dz * 3;
+      const top = blockedAhead(B, dx, dz, 1.3), tall = top !== null && top - B.y > 2.6;
+      let s = (dx * want[0] + dz * want[1]) * 3;
+      if (tall) s -= 9; if (Math.abs(px) > S - 1.5 || Math.abs(pz) > S - 1.5) s -= 7;
+      s += (dx * B.dir[0] + dz * B.dir[1]) * .8 + Math.random() * .5;
+      cands.push([s, dx, dz]);
+    }
+    cands.sort((p, q) => q[0] - p[0]); B.dir = [cands[0][1], cands[0][2]];
+    B.want = best ? .85 : .6;
+  }
+  function blBotStep(B, dt){
+    const D = BLR.blDiff(bl.diff);
+    if (B.out > 0){
+      B.out -= dt;
+      if (B.out <= 0){
+        const sp = blNextSpawn(B.uid); Object.assign(B, {x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, hp: B.maxHp, shield: BLR.BL_SHIELD || 1.6, target: null, seeT: 0});
+        B.model.g.visible = true; B.tagL.visible = true; B.w = BLR.blNewWeapon(B.wb);
+      }
+      return;
+    }
+    B.shield = Math.max(0, B.shield - dt);
+    if (bl.t - B.lastHurt > (BLR.BL_REGEN_WAIT || 4)) B.hp = Math.min(B.maxHp, B.hp + (BLR.BL_REGEN || 25) * dt);
+    let mx = 0, mz = 0, jump = false;
+    if (bl.ready <= 0){
+      B.think -= dt; if (B.think <= 0){ B.think = .18 + Math.random() * .12; blBotThink(B); }
+      B.strafeT -= dt; if (B.strafeT <= 0){ B.strafeT = .8 + Math.random() * 1.4; B.strafe *= -1; }
+      mx = B.dir[0] * B.want; mz = B.dir[1] * B.want;
+      const top = blockedAhead(B, B.dir[0], B.dir[1], .9);
+      if (top !== null && top - B.y <= 2.6) jump = true;
+      if (B.stuckT > .9){ jump = true; B.wander += 2.1; B.dir = [Math.sin(B.wander), Math.cos(B.wander)]; B.stuckT = 0; B.goal = null; }
+      // shooting
+      BLR.blTickReload(B.w, bl.t, B.wb);
+      if (B.target){
+        B.seeT += dt;
+        const T = blTargets(B.uid).find(t => t.uid === B.target.uid);
+        if (T && B.seeT >= D.react && BLR.blCanFire(B.w, bl.t, B.wb)){
+          const o = [B.x + Math.sin(B.face) * .7, B.y + 1.75, B.z + Math.cos(B.face) * .7];
+          const lob = B.wb.kind === 'lob';
+          const tgt = [T.x - o[0], T.y + (lob ? 0.4 : 1.4) - o[1], T.z - o[2]];
+          if (lob){ const d = Math.hypot(tgt[0], tgt[2]); tgt[1] += d * d * (B.wb.grav || 22) / (2 * B.wb.speed * B.wb.speed) - 3.5 * d / B.wb.speed; }
+          const err = [BLR.blAimError(bl.diff, Math.random), BLR.blAimError(bl.diff, Math.random) * .6];
+          const base = BLR.blNorm(tgt);
+          const yaw = Math.atan2(base[0], base[2]) + err[0], pit = Math.asin(Math.max(-1, Math.min(1, base[1]))) + err[1];
+          const dir = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)];
+          B.w.ammo--; B.w.next = bl.t + B.wb.rate * D.rateMul;
+          blFireFrom(B.uid, B.wb, o, dir, B.wb.dmg);
+          blMuzzleFx(o[0], o[1], o[2]);
+          { const dd = Math.hypot(B.x - P.x, B.z - P.z); if (dd < 45) blFireSound(B.wb, Math.max(.15, 1 - dd / 45) * .6); }
+          if (B.w.ammo <= 0) BLR.blStartReload(B.w, bl.t, B.wb);
+        }
+      }
+    }
+    const sp = SPEED * .8 * D.speed;
+    const k = Math.min(1, dt * (B.onGround ? 14 : 6));
+    B.vx += (mx * sp - B.vx) * k; B.vz += (mz * sp - B.vz) * k;
+    if (!B.target && Math.hypot(mx, mz) > .1) B.face = Math.atan2(mx, mz);
+    B.vy = Math.max(-40, B.vy - GRAV * dt); B.coyote = B.onGround ? .1 : B.coyote - dt;
+    if (jump && B.coyote > 0 && B.vy <= .01){ B.vy = JUMP; B.coyote = 0; B.jumped = true; B.airT = 0; }
+    B.px = B.x; B.x += B.vx * dt; resolve('x', B); B.pz = B.z; B.z += B.vz * dt; resolve('z', B);
+    B.onGround = false; B.ground = null; B.py = B.y; B.y += B.vy * dt; resolve('y', B);
+    if (B.onGround){ B.airT = 0; B.jumped = false; } else B.airT += dt;
+    const S = bl.map.S - .6; B.x = Math.max(-S, Math.min(S, B.x)); B.z = Math.max(-S, Math.min(S, B.z));
+    if (B.y < -20) Object.assign(B, {x: 0, y: 6, z: 0, vy: 0});
+    const dd = Math.hypot(B.x - B.lastPos[0], B.z - B.lastPos[1]);
+    B.stuckT = dd < dt * 1.5 && B.want > .5 ? B.stuckT + dt : Math.max(0, B.stuckT - dt); B.lastPos = [B.x, B.z];
+  }
+  function blAnimBots(dt){
+    bl.bots.forEach((B, n) => {
+      const M = B.model; M.g.position.set(B.x, B.y, B.z);
+      let d = B.face - M.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); M.g.rotation.y += d * Math.min(1, dt * 10);
+      const sp = Math.hypot(B.vx, B.vz); B.walk += dt * sp * 1.3;
+      const st = {state: !B.onGround && B.airT > .08 ? 'jump' : sp > .8 ? 'walk' : 'idle', t: worldT + n, ph: B.walk, sp: Math.min(1, sp / 5), air: B.airT, jumped: B.jumped};
+      try { applyPose(dt, animPose(B.pack, st), M); } catch (e){}
+      B.tagL.position.set(B.x, B.y + 3.7, B.z);
+      M.g.traverse(o => { if (o.isMesh && o.material && o.material.emissive && B.shield > 0) {} });
+      M.g.visible = B.out <= 0 && (B.shield <= 0 || Math.floor(bl.t * 10) % 2 === 0);
+    });
+  }
+
+  /* ----- match flow ----- */
+  function blPanel(id, on){ const el = $('#' + id); if (el) el.classList.toggle('show', !!on); }
+  function blEnter(){
+    if (!bl) return;
+    blBindOnce();
+    $('#obby').classList.add('blmode');
+    $('#blBox').style.display = 'none';
+    blPickOpen();
+  }
+  function blPickOpen(){
+    bl.phase = 'pick'; choosing = true; over = false; big('');
+    blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false);
+    blRenderPick(); blPanel('blPick', true);
+    $('#obby').classList.remove('blplay');
+    try { if (typeof document.exitPointerLock === 'function' && document.pointerLockElement) document.exitPointerLock(); } catch (e){}
+    try { window.rubloxPadFocus && window.rubloxPadFocus($('#blStart')); } catch (e){}
+  }
+  function blLevelHtml(){
+    const L = BLR.blLevelInfo(bl.save.xp);
+    const pct = L.max ? 100 : Math.round(L.into / L.need * 100);
+    return `<div class="bllvl"><b>⭐ Level ${L.level}</b><div class="blbar"><i style="width:${pct}%"></i></div><span>${L.max ? 'Max level!' : L.into + ' / ' + L.need + ' XP'}</span></div>`;
+  }
+  function blRenderPick(){
+    const guest = mpGuest();
+    const maps = BLR.BL_MAPS.map(m => `<button type="button" class="blmap${(bl.save.map || 'toybox') === m.id ? ' on' : ''}" data-map="${m.id}" style="--mc:${m.cols[0]};--mc2:${m.cols[1]}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b><span>${m.blurb}</span></button>`).join('');
+    const diffs = mp.on ? `<div class="blnote">👫 Playing with friends: real players only, no bots. ${guest ? 'Waiting for the host to start…' : 'Press Start when everyone is ready!'}</div>`
+      : `<div class="bldiffs"><span>Bots:</span>` + Object.values(BLR.BL_DIFFS).map(d => `<button type="button" class="bldiff${(bl.save.diff || 'normal') === d.id ? ' on' : ''}" data-diff="${d.id}">${d.emoji} ${d.name}</button>`).join('') + '</div>';
+    $('#blPickBody').innerHTML = blLevelHtml() + `<div class="blmaps">${maps}</div>` + diffs;
+    $('#blStart').style.display = guest ? 'none' : '';
+    $('#blPickBody').querySelectorAll('.blmap').forEach(b => b.onclick = () => { bl.save.map = b.dataset.map; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
+    $('#blPickBody').querySelectorAll('.bldiff').forEach(b => b.onclick = () => { bl.save.diff = b.dataset.diff; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
+  }
+  function blStartPressed(){
+    if (mpGuest()) return;
+    const map = bl.save.map || 'toybox';
+    if (mp.on) blNet({k: 'go', map});
+    blBegin(map);
+  }
+  function blBegin(mapId){
+    if (bl.builtMap !== mapId) blBuildMap(mapId);
+    bl.diff = bl.save.diff || 'normal';
+    blPanel('blPick', false); blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false);
+    bl.shots.forEach(s => { scene.remove(s.m); s.m.material.dispose(); }); bl.shots = [];
+    bl.tags = {}; bl.myTags = 0; bl.remoteOut = {}; bl.feed = []; $('#blFeed').innerHTML = '';
+    bl.t = 0; bl.left = BLR.BL_TIME || 180; bl.ready = 2.2; bl.phase = 'play'; bl.ended = false;
+    bl.me = {hp: BLR.BL_HP || 100, out: 0, shield: (BLR.BL_SHIELD || 1.6) + 2.2, lastHurt: -9};
+    blResetWeapons(); blUpdateGun(); blSpawnBots();
+    const sp = BLR.blPickSpawn(BLR.BL_SPAWNS, bl.bots.map(B => ({x: B.x, z: B.z})), Math.random);
+    blPlaceMe(sp);
+    checkpoints[0].spawn = {x: sp[0], y: 1, z: sp[1]};
+    choosing = false; over = false;
+    $('#blBox').style.display = ''; $('#obby').classList.add('blplay');
+    banner(`🎯 ${bl.map.emoji} ${bl.map.name}! First to ${BLR.BL_TARGET} tags wins!`);
+    big('Ready…');
+    try { $('#oTip').style.display = 'none'; } catch (e){}
+    blHud(true);
+  }
+  function blPlaceMe(sp){
+    P.x = sp[0]; P.z = sp[1]; P.y = 1; P.vx = P.vy = P.vz = 0;
+    cam.yaw = Math.atan2(sp[0], sp[1]); cam.pitch = 0.05;
+  }
+  function blParticipants(){
+    const me = blMyUid();
+    const list = [me, ...bl.bots.map(B => B.uid)];
+    if (mp.on){ const now = performance.now(); mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 5000 && uid !== me) list.push(uid); }); Object.keys(bl.tags).forEach(u => { if (!list.includes(u)) list.push(u); }); }
+    return list;
+  }
+  function blCheckEnd(){
+    if (bl.phase !== 'play' || bl.ended) return;
+    if (mpGuest()) return;   // the host calls the end in multiplayer
+    if (BLR.blMatchOver(Object.keys(bl.tags).map(k => ({id: k, tags: bl.tags[k]})), (BLR.BL_TIME || 180) - bl.left)) blEndMatch();
+  }
+  function blEndMatch(hostRows){
+    if (bl.ended) return;
+    bl.ended = true; bl.phase = 'end'; over = true; bl.held = false; big(''); $('#obby').classList.remove('blplay');
+    if (mp.on && mp.host) blNet({k: 'end', tags: bl.tags});
+    if (hostRows && typeof hostRows === 'object') bl.tags = hostRows;
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e){}
+    $('#blOut').classList.remove('show');
+    const rows = BLR.blRank(blParticipants().map(u => ({id: u, tags: bl.tags[u] || 0})));
+    const me = blMyUid(), place = rows.findIndex(r => r.id === me) + 1;
+    const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true}, Date.now());
+    const before = bl.save;
+    bl.save = res.state; blSaveState();
+    if (res.coins > 0) setCoins(coins + res.coins);
+    if (place === 1){ SND.win && SND.win(); confetti(); blAch('bl:win'); } else SND.cp && SND.cp();
+    if (BLR.blLevelInfo(bl.save.xp).level >= 5) blAch('bl:lvl5');
+    const medal = ['🥇', '🥈', '🥉'];
+    $('#blEndTitle').textContent = place === 1 ? '🏆 You win the round!' : `You came ${place}${['st', 'nd', 'rd'][place - 1] || 'th'}!`;
+    $('#blEndBoard').innerHTML = rows.map((r, i) => `<div class="blrow${r.id === me ? ' you' : ''}"><span>${medal[i] || i + 1}</span><span>${mpEsc(blName(r.id))}</span><span>${r.tags} 🎯</span></div>`).join('');
+    const capNote = res.capped ? ' <em>(daily coin limit reached, come back tomorrow!)</em>' : '';
+    $('#blEndStats').innerHTML = `+${res.xp} XP · +${res.coins} 🪙${capNote}` + blLevelHtml();
+    bl.pendingUnlocks = res.unlocks || [];
+    blPanel('blEnd', true);
+    if (bl.pendingUnlocks.length) setTimeout(() => { if (bl && bl.phase === 'end') blShowUnlock(); }, 600);
+    try { window.rubloxPadFocus && window.rubloxPadFocus($('#blAgain')); } catch (e){}
+    blHud(true);
+    void before;
+  }
+  function blStatBar(label, v){ return `<div class="blstat"><span>${label}</span><div class="blbar"><i style="width:${Math.round(Math.max(.08, Math.min(1, v)) * 100)}%"></i></div></div>`; }
+  function blStats(b){
+    const pow = (b.kind === 'charge' ? b.dmgMax : b.dmg * (b.pellets || 1)) / 100;
+    const spd = Math.min(1, .15 / b.rate);
+    const rng = Math.min(1, b.speed * blLife(b) * (b.kind === 'lob' ? .45 : 1) / 150);
+    return blStatBar('Power', pow) + blStatBar('Speed', spd) + blStatBar('Range', rng);
+  }
+  function blShowUnlock(){
+    const u = bl.pendingUnlocks.shift(); if (!u){ blPanel('blUnlock', false); return; }
+    const cards = [];
+    (u.blasters || []).forEach(id => { const b = blB(id); cards.push(`<div class="blucard"><em style="background:${b.color}">${b.emoji}</em><b>NEW GUN: ${b.name}</b><span>${b.blurb}</span>${blStats(b)}</div>`); });
+    (u.skins || []).forEach(key => { const [bid, sid] = key.split(':'); const b = blB(bid), p = blSkinPat(sid); cards.push(`<div class="blucard sk"><em style="background:${BL_SKIN_CSS[sid] ? BL_SKIN_CSS[sid](b.color) : b.color}"></em><b>New skin: ${p.name}</b><span>for the ${b.name}</span></div>`); });
+    $('#blUnTitle').textContent = `🎉 Level ${u.level}!`;
+    $('#blUnBody').innerHTML = cards.join('') || '<div class="blnote">Nice work!</div>';
+    bl.unlockEquip = (u.blasters || [])[0] || null;
+    $('#blUnEquip').style.display = bl.unlockEquip ? '' : 'none';
+    blPanel('blUnlock', true);
+    SND.win && SND.win(); confetti();
+    try { window.rubloxPadFocus && window.rubloxPadFocus($('#blUnOk')); } catch (e){}
+  }
+
+  /* ----- loadout & skins ----- */
+  function blLoadOpen(){
+    bl.loadSel = bl.loadSel || bl.cur;
+    blRenderLoad(); blPanel('blLoad', true);
+    try { window.rubloxPadFocus && window.rubloxPadFocus($('#blLoadClose')); } catch (e){}
+  }
+  function blRenderLoad(){
+    const L = blLevel(), sel = blB(bl.loadSel) || blB('handgun');
+    const list = BLR.BL_BLASTERS.map(b => {
+      const ok = b.unlock <= L;
+      return `<button type="button" class="blgun${b.id === sel.id ? ' on' : ''}${ok ? '' : ' locked'}" data-gun="${b.id}"><em style="background:${ok ? b.color : '#9aa0aa'}">${ok ? b.emoji : '🔒'}</em><span>${ok ? b.name : 'Level ' + b.unlock}</span></button>`;
+    }).join('');
+    const skins = BLR.blSkinsFor(sel.id).map(sk => {
+      const st = BLR.blSkinState(bl.save, sel.id, sk.id).state;
+      const on = BLR.blSkinOf(bl.save, sel.id) === sk.id;
+      const tag = on ? '✅ On' : st === 'owned' ? 'Use' : st === 'buy' ? `🪙 ${sk.price}` : st === 'level' ? `⭐ Lv ${sk.level}` : '🔒';
+      return `<button type="button" class="blskin${on ? ' on' : ''} st-${st}" data-skin="${sk.id}"><em style="background:${BL_SKIN_CSS[sk.id] ? BL_SKIN_CSS[sk.id](sel.color) : sel.color}"></em><b>${sk.name}</b><span>${tag}</span></button>`;
+    }).join('');
+    const ok = sel.unlock <= L;
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${L}</div><div class="blguns">${list}</div>` +
+      `<div class="blsel"><div class="blselhead"><em style="background:${sel.color}">${sel.emoji}</em><div><b>${sel.name}</b><span>${ok ? sel.blurb : 'Unlocks at level ' + sel.unlock}</span></div></div>${blStats(sel)}` +
+      (ok ? `<button type="button" class="blequip${bl.cur === sel.id ? ' on' : ''}" id="blEquipGun">${bl.cur === sel.id ? '✅ Holding this one' : '🎯 Use this gun'}</button>` : '') +
+      `<div class="blskins">${skins}</div><div class="blmsg" id="blLoadMsg"></div></div>`;
+    const body = $('#blLoadBody');
+    body.querySelectorAll('.blgun').forEach(b => b.onclick = () => { bl.loadSel = b.dataset.gun; blRenderLoad(); });
+    const eq = $('#blEquipGun'); if (eq) eq.onclick = () => { if (bl.phase === 'play') blSelect(sel.id); else { bl.cur = sel.id; bl.save.cur = sel.id; blSaveState(); } blRenderLoad(); };
+    body.querySelectorAll('.blskin').forEach(b => b.onclick = () => blSkinClick(sel.id, b.dataset.skin));
+  }
+  function blSkinClick(bid, sid){
+    const st = BLR.blSkinState(bl.save, bid, sid).state;
+    const msg = t => { const m = $('#blLoadMsg'); if (m) m.textContent = t; };
+    if (st === 'owned'){ bl.save = BLR.blEquip(bl.save, bid, sid).state; blSaveState(); blUpdateGun(); blRenderLoad(); msg('Looking sharp! ✨'); return; }
+    if (st === 'buy'){
+      const r = BLR.blBuySkin(bl.save, coins, bid, sid);
+      if (!r.ok){ blRenderLoad(); msg(r.why === 'coins' ? 'Not enough coins yet. Win rounds to earn more!' : 'Not available yet.'); return; }
+      setCoins(r.coins); bl.save = r.state; blSaveState(); blUpdateGun(); SND.coin && SND.coin(); blAch('bl:skin');
+      blRenderLoad(); msg('New skin unlocked! 🎨'); return;
+    }
+    const sk = BLR.blSkinsFor(bid).find(s => s.id === sid);
+    msg(st === 'level' ? `Reach level ${sk.level} to unlock this skin.` : 'Unlock this gun first.');
+  }
+
+  /* ----- per-frame ----- */
+  function blUpdate(dt){
+    if (!bl || bl.phase !== 'play') return;
+    bl.t += dt;
+    if (bl.ready > 0){ bl.ready -= dt; if (bl.ready <= 0){ big('GO! 🎯'); bl.goT = .8; SND.cp && SND.cp(); } }
+    else if (bl.goT > 0){ bl.goT -= dt; if (bl.goT <= 0) big(''); }
+    else if (!mpGuest() || !bl.hostLeft) bl.left = Math.max(0, bl.left - dt);
+    const M = bl.me;
+    if (M.out > 0){
+      M.out -= dt;
+      P.x = M.spawn[0]; P.z = M.spawn[1]; P.vx = P.vz = 0;
+      $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
+      if (M.out <= 0){ M.out = 0; M.shield = BLR.BL_SHIELD || 1.6; blPlaceMe(M.spawn); $('#blOut').classList.remove('show'); }
+    } else {
+      M.shield = Math.max(0, M.shield - dt);
+      if (bl.t - M.lastHurt > (BLR.BL_REGEN_WAIT || 4)) M.hp = Math.min(BLR.BL_HP || 100, M.hp + (BLR.BL_REGEN || 25) * dt);
+      const S = bl.map.S - .5; P.x = Math.max(-S, Math.min(S, P.x)); P.z = Math.max(-S, Math.min(S, P.z));
+    }
+    blWeaponTick(dt);
+    bl.bots.forEach(B => blBotStep(B, dt));
+    blAnimBots(dt);
+    bl.shots = bl.shots.filter(s => { const keep = blShotStep(s, dt); if (!keep){ scene.remove(s.m); s.m.material.dispose(); } return keep; });
+    blFxStep(dt);
+    Object.keys(bl.remoteOut).forEach(u => { bl.remoteOut[u] -= dt; if (bl.remoteOut[u] <= 0) delete bl.remoteOut[u]; });
+    bl.feed.forEach(f => f.t -= dt);
+    if (bl.feed.length && bl.feed[bl.feed.length - 1].t <= 0){ bl.feed.pop(); $('#blFeed').innerHTML = bl.feed.map(f => `<div>${mpEsc(f.text)}</div>`).join(''); }
+    bl.hitMarkT = Math.max(0, bl.hitMarkT - dt);
+    bl.recoil = Math.max(0, bl.recoil - dt * .6);
+    bl.swapT = Math.max(0, (bl.swapT || 0) - dt);
+    if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blNet({k: 'sc', tags: bl.tags, left: Math.round(bl.left), map: bl.builtMap}); } }
+    bl.hudT -= dt; if (bl.hudT <= 0) blHud();
+    blCheckEnd();
+  }
+  function blHud(force){
+    if (!bl) return;
+    bl.hudT = .1;
+    const M = bl.me, b = blB(bl.cur), w = bl.w[bl.cur];
+    if (M){
+      const hp = Math.max(0, Math.round(M.hp)), pct = hp / (BLR.BL_HP || 100) * 100;
+      $('#blHpF').style.width = pct + '%'; $('#blHpF').style.background = pct > 55 ? '#4fd17a' : pct > 25 ? '#ffc93a' : '#ff5d73';
+      $('#blHpT').textContent = (M.shield > 0 ? '🛡️ ' : '❤️ ') + hp;
+    }
+    const m = Math.floor(bl.left / 60), s = Math.floor(bl.left % 60);
+    $('#blTime').textContent = `⏱️ ${m}:${String(s).padStart(2, '0')}`;
+    const me = blMyUid(), mine = bl.tags[me] || 0;
+    $('#blScore').textContent = `🎯 ${mine} / ${BLR.BL_TARGET}`;
+    let lead = null, ln = -1; Object.keys(bl.tags).forEach(u => { if (bl.tags[u] > ln){ ln = bl.tags[u]; lead = u; } });
+    $('#blLead').textContent = lead && ln > 0 ? (lead === me ? '👑 You lead!' : `👑 ${blName(lead)} ${ln}`) : '';
+    if (b && w){
+      $('#blWName').textContent = b.emoji + ' ' + b.name;
+      $('#blAmmoN').textContent = w.reloading ? '🔄 Reloading…' : `${w.ammo} / ${b.mag}`;
+      const ch = $('#blCharge'), f = $('#blChargeF');
+      if (b.kind === 'charge' || b.kind === 'spin'){ ch.style.display = ''; f.style.width = Math.round((b.kind === 'charge' ? w.charge / b.charge : w.spin / b.spin) * 100) + '%'; }
+      else ch.style.display = 'none';
+    }
+    const cross = $('#blCross'); if (cross) cross.classList.toggle('hit', bl.hitMarkT > 0);
+  }
+  /* viewmodel follows the camera (kept out of the camera's own children so other modes are untouched) */
+  function blView(){
+    if (!bl || !bl.gun || mode !== 'blaster') return;
+    const show = bl.phase === 'play' && bl.me && bl.me.out <= 0;
+    bl.gun.visible = show;
+    if (!show) return;
+    const sp = Math.hypot(P.vx || 0, P.vz || 0);
+    bl.bob += (sp > 1 && P.onGround ? sp : 0) * .016 * 1.2;
+    bl.gun.position.copy(camera.position); bl.gun.quaternion.copy(camera.quaternion);
+    const ax = Math.min(1, Math.max(.32, camera.aspect / 1.5));
+    bl.gun.scale.setScalar(.72 * Math.max(.5, Math.min(1, camera.aspect / 1.3)));
+    bl.gun.translateX(.24 * ax + Math.sin(bl.bob) * .012);
+    bl.gun.translateY(-.22 + Math.abs(Math.cos(bl.bob)) * .012 - (bl.swapT || 0) * .8);
+    bl.gun.translateZ(-.5 + bl.recoil);
+    bl.gun.rotateX(bl.recoil * 1.2);
+    const b = blB(bl.cur), w = bl.w[bl.cur];
+    const fl = bl.gun.userData.flash; if (fl){ fl.visible = bl.flashT > 0; fl.rotation.z = Math.random() * 6.28; fl.scale.setScalar(.8 + Math.random() * .5); }
+    bl.flashT = Math.max(0, (bl.flashT || 0) - .016);
+    const zoom = !!(bl.zoomed && b && b.kind === 'sniper' && bl.me && bl.me.out <= 0);
+    if (bl.baseFov == null) bl.baseFov = camera.fov;
+    const want = zoom ? 28 : bl.baseFov; if (Math.abs(camera.fov - want) > .2){ camera.fov += (want - camera.fov) * .3; camera.updateProjectionMatrix(); }
+    bl.gun.visible = show && !(zoom && camera.fov < 34);
+    $('#obby').classList.toggle('blscope', zoom && camera.fov < 34);
+  }
+
+  /* ----- input ----- */
+  function blActive(){ return mode === 'blaster' && bl && running && !paused && !menuOpen; }
+  function blKey(e){
+    if (!bl) return false;
+    const down = e.type === 'keydown';
+    if (bl.phase !== 'play'){
+      if (down && e.code === 'Enter' && bl.phase === 'pick' && !mpGuest() && !$('#blLoad').classList.contains('show')){ blStartPressed(); return true; }
+      return false;
+    }
+    if (e.code === 'KeyF'){ bl.held = down; return true; }
+    if (e.code === 'KeyZ'){ bl.zoomed = down; return true; }
+    if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE)$/.test(e.code);
+    if (e.code === 'KeyR'){ blReload(); return true; }
+    if (e.code === 'KeyQ'){ blSwap(-1); return true; }
+    if (e.code === 'KeyE'){ blSwap(1); return true; }
+    const m = /^Digit(\d)$/.exec(e.code);
+    if (m){ const i = (+m[1] + 9) % 10, list = blUnlocked(); if (list[i]) blSelect(list[i]); return true; }
+    return false;
+  }
+  function blPad(s, jp){
+    if (!bl || mode !== 'blaster') return false;
+    if (bl.phase !== 'play') return false;
+    bl.padHeld = (s.v[7] || 0) > .5;
+    bl.padZoom = (s.v[6] || 0) > .5; bl.zoomed = bl.padZoom || bl.rmb || false;
+    bl.held = bl.padHeld || bl.mouseHeld || bl.touchHeld || false;
+    if (jp[2]) blReload();
+    if (jp[4]) blSwap(-1);
+    if (jp[5]) blSwap(1);
+    return true;
+  }
+  let blBound = false;
+  function blBindOnce(){
+    if (blBound) return; blBound = true;
+    const canvasEl = () => renderer && renderer.domElement;
+    document.addEventListener('mousedown', e => {
+      if (!blActive() || bl.phase !== 'play' || e.button !== 0) return;
+      const locked = !!document.pointerLockElement;
+      if (!locked && !(fp && fp.noLock && e.target === canvasEl())) return;
+      bl.mouseHeld = true; bl.held = true;
+    });
+    document.addEventListener('mousedown', e => { if (blActive() && bl.phase === 'play' && e.button === 2){ bl.rmb = true; bl.zoomed = true; } });
+    document.addEventListener('contextmenu', e => { if (blActive() && bl.phase === 'play') e.preventDefault(); });
+    document.addEventListener('mouseup', e => { if (bl && e.button === 2){ bl.rmb = false; bl.zoomed = !!bl.padZoom; } });
+    document.addEventListener('mouseup', e => { if (!bl || e.button !== 0) return; bl.mouseHeld = false; bl.held = !!(bl.padHeld || bl.touchHeld); });
+    window.addEventListener('wheel', e => {
+      if (!blActive() || bl.phase !== 'play') return;
+      if (e.target && e.target.closest && e.target.closest('.opanel')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      bl.wheelT = bl.wheelT || 0; const now = performance.now(); if (now - bl.wheelT < 140) return; bl.wheelT = now;
+      blSwap(e.deltaY > 0 ? 1 : -1);
+    }, {capture: true, passive: false});
+    const hold = (id, on, off) => {
+      const el = $(id); if (!el) return;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x){} on(); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, e => { e.stopPropagation(); off && off(); }));
+      el.addEventListener('touchstart', e => e.stopPropagation(), {passive: true});
+    };
+    hold('#blFire', () => { if (!bl) return; bl.touchHeld = true; bl.held = true; $('#blFire').classList.add('on'); }, () => { if (!bl) return; bl.touchHeld = false; bl.held = !!(bl.padHeld || bl.mouseHeld); $('#blFire').classList.remove('on'); });
+    hold('#blReload', () => bl && bl.phase === 'play' && blReload());
+    hold('#blSwap', () => bl && bl.phase === 'play' && blSwap(1));
+    $('#blStart').onclick = () => blStartPressed();
+    $('#blPickLoad').onclick = () => blLoadOpen();
+    $('#blPickHome').onclick = () => { try { stop(); } catch (e){} };
+    $('#blLoadClose').onclick = () => { blPanel('blLoad', false); if (bl && bl.phase === 'pick') blRenderPick(); };
+    $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap}); };
+    $('#blEndMaps').onclick = () => blPickOpen();
+    $('#blEndLoad').onclick = () => blLoadOpen();
+    $('#blEndHome').onclick = () => { try { stop(); } catch (e){} };
+    $('#blUnOk').onclick = () => { blPanel('blUnlock', false); if (bl && bl.pendingUnlocks.length) blShowUnlock(); };
+    $('#blUnEquip').onclick = () => { if (bl && bl.unlockEquip){ bl.cur = bl.unlockEquip; bl.save.cur = bl.cur; blSaveState(); blUpdateGun(); } blPanel('blUnlock', false); if (bl && bl.pendingUnlocks.length) blShowUnlock(); };
+  }
+
+  /* ----- multiplayer: free-for-all with real players only ----- */
+  function blNet(msg){ if (!mp.on) return; msg.t = 'bla'; msg.from = mp.me; try { mpSend(msg); } catch (e){} }
+  const blNum = (v, lo, hi, d = 0) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  function blCleanTags(o){ const t = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 16).forEach(k => { if (typeof k === 'string' && k.length <= 12) t[k] = Math.round(blNum(o[k], 0, 99)); }); return t; }
+  function blFromNet(g, d){   // host got a message from a guest: trust its sender id, pass it on to everyone else, then handle it
+    if (!d || typeof d !== 'object') return;
+    d.from = g && g.uid ? g.uid : d.from;
+    if (d.k === 'go' || d.k === 'sc' || d.k === 'end') return;   // only the host runs the match
+    try { mpBroadcast(d, g && g.conn); } catch (e){}
+    blHandle(d);
+  }
+  function blFromHost(d){ if (d && typeof d === 'object') blHandle(d); }
+  function blHandle(d){
+    if (!bl || mode !== 'blaster') return;
+    const from = typeof d.from === 'string' ? d.from.slice(0, 12) : '';
+    const me = blMyUid();
+    if (from === me) return;
+    if (d.k === 'go'){ const map = blMapOf(d.map).id; bl.save.map = map; blBegin(map); return; }
+    if (d.k === 'sc'){
+      bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left);
+      if (bl.phase === 'pick' && !$('#blLoad').classList.contains('show')){ const map = blMapOf(d.map).id; blBegin(map); bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left); }
+      return;
+    }
+    if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(blCleanTags(d.tags)); return; }
+    if (bl.phase !== 'play') return;
+    if (d.k === 'shot'){
+      const b = blB(d.w); if (!b || !Array.isArray(d.o) || !Array.isArray(d.d)) return;
+      const o = d.o.slice(0, 3).map(v => blNum(v, -80, 80)), dir = BLR.blNorm(d.d.slice(0, 3).map(v => blNum(v, -1, 1)));
+      blMuzzleFx(o[0], o[1], o[2]); { const E = mp.ents.get(from); const dd = E ? Math.hypot(E.x - P.x, E.z - P.z) : 30; if (dd < 45) blFireSound(b, Math.max(.15, 1 - dd / 45) * .6); }
+      const n = b.pellets || 1; for (let i = 0; i < n; i++) blSpawnShot(from, b, o, n > 1 ? BLR.blSpreadDir(dir, b.spread || 0, Math.random) : dir, 0, true);
+      return;
+    }
+    if (d.k === 'hit'){ if (d.to === me) blHurtMe(blNum(d.dmg, 0, 100), from); return; }
+    if (d.k === 'out'){ const u = typeof d.u === 'string' ? d.u.slice(0, 12) : from; const by = typeof d.by === 'string' ? d.by.slice(0, 12) : ''; if (u === me) return; blTagged(u, by, true); return; }
+  }
+
+  function blasterStop(){
+    $('#obby').classList.remove('blmode', 'blplay');
+    ['blPick', 'blLoad', 'blEnd', 'blUnlock'].forEach(id => blPanel(id, false));
+    const box = $('#blBox'); if (box) box.style.display = 'none';
+    const o = $('#blOut'); if (o) o.classList.remove('show');
+    if (bl){
+      bl.shots.forEach(s => { scene.remove(s.m); s.m.material.dispose(); });
+      bl.fx.forEach(f => { scene.remove(f.m); f.m.material.dispose(); });
+      bl.decals.forEach(d => { scene.remove(d.m); });
+      bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
+      if (bl.gun) scene.remove(bl.gun);
+      if (bl.baseFov != null){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
+      $('#obby').classList.remove('blscope');
+      bl.held = false; bl.phase = 'off';
+    }
+    bl = null;
+  }
+  try {
+    window.blDebug = {
+      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
+      pickMap: id => { bl.save.map = id; blRenderPick(); },
+      start: (map, diff) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; blStartPressed(); },
+      skipReady: () => { if (bl) bl.ready = .001; },
+      fire: () => blMyFire(),
+      hold: on => { if (bl) bl.held = !!on; },
+      select: id => blSelect(id),
+      aimAt: (x, y, z) => { const e = blEye(); const dx = x - e.x, dy = y - e.y, dz = z - e.z; cam.yaw = Math.atan2(-dx, -dz); cam.pitch = -Math.atan2(dy, Math.hypot(dx, dz)); },
+      botPos: i => bl.bots[i] && {x: bl.bots[i].x, y: bl.bots[i].y, z: bl.bots[i].z, hp: bl.bots[i].hp, out: bl.bots[i].out},
+      freezeBots: () => { bl.bots.forEach(B => { B.want = 0; B.think = 1e9; B.target = null; }); },
+      moveBot: (i, x, z) => { const B = bl.bots[i]; if (B){ B.x = x; B.z = z; B.y = colTop(x, z); B.vx = B.vz = 0; } },
+      tp: (x, z) => { P.x = x; P.z = z; P.y = colTop(x, z) + .05; P.vy = 0; },
+      setXp: xp => { bl.save.xp = xp; blSaveState(); },
+      endNow: () => { if (bl && bl.phase === 'play') blEndMatch(); },
+      giveTags: n => { bl.tags[blMyUid()] = n; },
+      openLoad: id => { if (id) bl.loadSel = id; blLoadOpen(); },
+      unlock: lv => { bl.pendingUnlocks = [BLR.blUnlocksAt(lv)]; blShowUnlock(); },
+      hurtMe: (n, by) => blHurtMe(n, by || 'bot0')
+    };
+  } catch (e){}
+
   function stop(){
 
     if (typeof dhHideTestNote === 'function') try { dhHideTestNote(); } catch (e){}
@@ -61583,7 +63015,7 @@ function start(m = 'obby', d = null){
     for (const k in keys) keys[k] = false; joy.x = joy.y = 0; joy.jump = false;
     $('#obby').classList.remove('show'); $('#oWarn').classList.remove('on', 'blue'); $('#oBig').textContent = ''; document.body.style.overflow = ''; document.documentElement.classList.remove('ingame'); setHomeInert(false);
     emote = null; $('#oRot').classList.remove('show'); $('#oEmos').classList.remove('show');
-    if (bw) bwSave(); if (pt) petsSave(); raceStop(); splashStop(); if (hs) hideStop(); if (fs){ fashionStop(); if (model) fsRebuild(avatar); } if (au) autumnStop(); if (isl) petIslandStop(); if (bk) bakeryStop(); if (wp) waterparkStop(); if (psx) photostudioStop(); if (td) towerStop(); if (ic) iceCreamStop(); if (ph) petHotelStop(); if (sb) stableStop(); if (evg) snowfestStop(); if (typeof t297Stop === 'function') t297Stop(); if (typeof spaStop === 'function') spaStop(); if (typeof t302Stop === 'function') t302Stop(); if (typeof elevStop === 'function') elevStop(); if (typeof mansionStop === 'function') mansionStop(); if (typeof shelterStop === 'function') shelterStop(); if (typeof mermaidStop === 'function') mermaidStop(); if (typeof winterStop === 'function') winterStop(); if (typeof vetStop === 'function') vetStop(); if (typeof treehouseStop === 'function') treehouseStop(); if (typeof schoolStop === 'function') schoolStop(); if (typeof fieldTripStop === 'function') fieldTripStop(); if (typeof aquariumStop === 'function') aquariumStop(); if (typeof farmStop === 'function') farmStop(); if (typeof museumStop === 'function') museumStop(); if (py) partyStop(); if (lh) lanternStop(); if (hm) hauntStop(); if (db) danceStop(); if (dh) dreamhouseStop(); $('#hsBlind').classList.remove('show'); $('#hsWarn').classList.remove('on'); $('#spMeter').classList.remove('show'); $('#spWarn').classList.remove('on'); $('#spShield').classList.remove('on'); ['#pNamePanel','#pAdoptPanel','#pPetsPanel','#pIndexPanel','#pReturnPanel','#pShopPanel','#pWardPanel','#pTrickPanel'].forEach(id => $(id).classList.remove('show')); $('#obby').classList.remove('pdrive', 'pmode'); ['#pGoal','#pPetBox','#pAct','#pPedals'].forEach(id => $(id).classList.remove('show'));  $('#oSlots').classList.remove('show'); $('#oTagEnd').classList.remove('show'); $('#obby').classList.remove('bmode'); big('');
+    if (bw) bwSave(); if (pt) petsSave(); raceStop(); splashStop(); if (hs) hideStop(); if (fs){ fashionStop(); if (model) fsRebuild(avatar); } if (au) autumnStop(); if (isl) petIslandStop(); if (bk) bakeryStop(); if (wp) waterparkStop(); if (psx) photostudioStop(); if (td) towerStop(); if (ic) iceCreamStop(); if (ph) petHotelStop(); if (sb) stableStop(); if (evg) snowfestStop(); if (typeof t297Stop === 'function') t297Stop(); if (typeof spaStop === 'function') spaStop(); if (typeof t302Stop === 'function') t302Stop(); if (typeof elevStop === 'function') elevStop(); if (typeof mansionStop === 'function') mansionStop(); if (typeof shelterStop === 'function') shelterStop(); if (typeof mermaidStop === 'function') mermaidStop(); if (typeof winterStop === 'function') winterStop(); if (typeof vetStop === 'function') vetStop(); if (typeof blasterStop === 'function') blasterStop(); if (typeof treehouseStop === 'function') treehouseStop(); if (typeof schoolStop === 'function') schoolStop(); if (typeof fieldTripStop === 'function') fieldTripStop(); if (typeof aquariumStop === 'function') aquariumStop(); if (typeof farmStop === 'function') farmStop(); if (typeof museumStop === 'function') museumStop(); if (py) partyStop(); if (lh) lanternStop(); if (hm) hauntStop(); if (db) danceStop(); if (dh) dreamhouseStop(); $('#hsBlind').classList.remove('show'); $('#hsWarn').classList.remove('on'); $('#spMeter').classList.remove('show'); $('#spWarn').classList.remove('on'); $('#spShield').classList.remove('on'); ['#pNamePanel','#pAdoptPanel','#pPetsPanel','#pIndexPanel','#pReturnPanel','#pShopPanel','#pWardPanel','#pTrickPanel'].forEach(id => $(id).classList.remove('show')); $('#obby').classList.remove('pdrive', 'pmode'); ['#pGoal','#pPetBox','#pAct','#pPedals'].forEach(id => $(id).classList.remove('show'));  $('#oSlots').classList.remove('show'); $('#oTagEnd').classList.remove('show'); $('#obby').classList.remove('bmode'); big('');
     updateCoins(true); renderShop();
     mpOnStop();
     try { if (typeof lbOnLeave === 'function') lbOnLeave('host'); } catch (e){}

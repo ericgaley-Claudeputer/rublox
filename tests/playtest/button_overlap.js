@@ -88,8 +88,15 @@ const overlapFn = (screen) => {
     return !!other && !inNav(other) && !fixedish(other);
   };
   const raw = [...document.querySelectorAll('button, a[href], [role=button], [role=link].tccard, input[type=button], input[type=submit], .tool, .sw, .big, .tccard, #cotdPop.open, #toast.show')];
+  // In-game screens (Blockshot Arena): the hub page stays in the DOM under the full-screen game layer, so
+  // only the game's own controls count, and only the top-most open panel (a panel opened over the results
+  // card hides the card's buttons).
+  const inGame = /^blaster-/.test(screen);
+  const topPanelEl = inGame ? (() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return e && e.closest ? e.closest('.opanel.show') : null; })() : null;
   const vis = [];
   for (const el of raw) {
+    if (inGame && !(el.closest && el.closest('#obby'))) continue;
+    if (inGame && el.closest('.opanel') && el.closest('.opanel') !== topPanelEl) continue;
     if (!isShown(el)) continue;
     vis.push(el);
   }
@@ -162,7 +169,7 @@ function fail(msg, extra) {
   const { server, url } = await L.serve();
   const b = await L.launch();
   const all = [];
-  for (const sz of SIZES) {
+  for (const sz of SIZES.filter(z => !process.env.ONLY_SIZE || z.tag === process.env.ONLY_SIZE)) {
     const ctx = await b.newContext({
       viewport: { width: sz.w, height: sz.h },
       hasTouch: !!sz.mobile,
@@ -223,6 +230,23 @@ function fail(msg, extra) {
           const el = document.getElementById('othergames');
           if (el){ const hb = document.querySelector('header.top')?.getBoundingClientRect().bottom || 0; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - hb - 16), left: 0, behavior: 'instant' }); }
         });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-picker', setup: async () => {
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); window.scrollTo(0, 0); localStorage.removeItem('rubloxBlasterV1'); Obby.play('blaster'); });
+        await p.waitForFunction(() => document.querySelector('#blPick.show'), null, { timeout: 20000 });
+        await p.waitForTimeout(600);
+      } },
+      { name: 'blaster-play', setup: async () => {
+        await p.evaluate(() => { blDebug.start('toybox', 'normal'); blDebug.skipReady(); });
+        await p.waitForTimeout(1600);
+        await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'blaster-loadout', setup: async () => {
+        await p.evaluate(() => { blDebug.endNow(); });
+        await p.waitForTimeout(900);
+        await p.evaluate(() => { document.getElementById('blUnlock').classList.remove('show'); blDebug.openLoad('handgun'); });
         await p.waitForTimeout(400);
       } },
       { name: 'swirl-home', setup: async () => {

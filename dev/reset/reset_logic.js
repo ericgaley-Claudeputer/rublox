@@ -42,6 +42,7 @@
     {id:'shelter', name:'Wagwell Shelter', emoji:'🐾', keys:['rubloxShelter']},
     {id:'winter', name:'Pinebell Village', emoji:'🎄', keys:['rubloxWinter']},
     {id:'vet', name:'Pawsley Vet Clinic', emoji:'🩺', keys:['rubloxVet']},
+    {id:'blaster', name:'Blockshot Arena', emoji:'🎯', keys:['rubloxBlasterV1']},
     {id:'mermaid', name:'Glimmergill Cove', emoji:'🧜', keys:['rubloxMermaid']},
     {id:'treehouse', name:'Oakheart Treehouse', emoji:'🌳', keys:['rubloxTreehouse']},
     {id:'school', name:'Afterbell School', emoji:'🏫', keys:['rubloxSchool']},

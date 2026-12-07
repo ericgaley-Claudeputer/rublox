@@ -112,6 +112,10 @@
     {id:'lh-tickets', cat:'lantern', emoji:'🎟️', name:'Ticket Winner', desc:'Win prize tickets at a carnival game.', coins:10, prove:s => !!(s.notes && s.notes['lh:tickets'])},
     {id:'lh-prize', cat:'lantern', emoji:'🧸', name:'Booth Bargain', desc:'Trade tickets for a prize at the booth.', coins:10, prove:s => !!(s.notes && s.notes['lh:prize'])},
     {id:'lh-decor', cat:'lantern', emoji:'🛋️', name:'Home Sweet Wagon', desc:'Decorate your wagon with a new item or a fresh coat of paint.', coins:10, prove:s => !!(s.notes && s.notes['lh:decor'])},
+    {id:'bl-tag', cat:'adventure', emoji:'🎯', name:'First Poof', desc:'Poof someone out in Blockshot Arena.', coins:8, prove:s => !!(s.notes && s.notes['bl:tag'])},
+    {id:'bl-win', cat:'adventure', emoji:'🏆', name:'Arena Champ', desc:'Win a round of Blockshot Arena.', coins:15, prove:s => !!(s.notes && s.notes['bl:win'])},
+    {id:'bl-lvl5', cat:'adventure', emoji:'⭐', name:'Blaster Pro', desc:'Reach level 5 in Blockshot Arena.', coins:15, prove:s => !!(s.notes && s.notes['bl:lvl5'])},
+    {id:'bl-skin', cat:'adventure', emoji:'🎨', name:'Fresh Paint', desc:'Buy a gun skin in Blockshot Arena.', coins:10, prove:s => !!(s.notes && s.notes['bl:skin'])},
                 // Collection
     {id:'welcome', cat:'collection', emoji:'👋', name:'Hello, Friend', desc:'Pick a player name and join Rublox.', coins:5, prove:s => !!(s.player && s.player.name)},
     {id:'first-game', cat:'collection', emoji:'🎮', name:'Let\'s Play', desc:'Start any Rublox game.', coins:5, prove:s => !!(s.notes && s.notes.play) || !!(s.recent && s.recent.length >= 1)},
