@@ -63,9 +63,9 @@ function makeEl(id){
   return el;
 }
 
-test('BUILD is 2026.11.30-33 and matches version.json', () => {
-  assert.ok(src.includes("const BUILD = '2026.11.30-33'"));
-  assert.strictEqual(version.build, '2026.11.30-33');
+test('BUILD is 2026.11.30-34 and matches version.json', () => {
+  assert.ok(src.includes("const BUILD = '2026.11.30-34'"));
+  assert.strictEqual(version.build, '2026.11.30-34');
 });
 
 
