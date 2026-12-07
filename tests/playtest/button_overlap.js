@@ -327,6 +327,21 @@ function fail(msg, extra) {
         await p.evaluate(() => { STARApp.setMode('maker'); const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
         await p.waitForTimeout(300);
       } },
+      { name: 'critter-courier', setup: async () => {
+        const cc = url.replace(/\/index\.html.*/, '/critter-courier/');
+        await p.goto(cc);
+        await p.waitForSelector('#page', { timeout: 20000 });
+        await p.waitForFunction(() => window.CCApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'critter-courier-fly', setup: async () => {
+        const cc = url.replace(/\/index\.html.*/, '/critter-courier/');
+        await p.goto(cc);
+        await p.waitForFunction(() => window.CCApp);
+        await p.evaluate(() => { CCApp.setMode('fly'); CCApp.launch(); CCApp.teleport(1400); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
