@@ -6,8 +6,8 @@ import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = "2026.11.30-33"
-OLD_BUILD = "2026.11.30-32"
+BUILD = "2026.11.30-34"
+OLD_BUILD = "2026.11.30-33"
 
 
 class InjectError(RuntimeError):
@@ -37,9 +37,11 @@ def insert_before(html, needle, extra, label, once=None):
     return replace_once(html, needle, extra + needle, label)
 
 
-GAME_LINE = "  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! Pick one of 6 maps, poof silly bots (or real friends) with blocky handguns, rifles and shotguns, level up to unlock 10 guns, and collect skins. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},\n"
+OLD_GAME_LINE = "  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! Pick one of 6 maps, poof silly bots (or real friends) with blocky handguns, rifles and shotguns, level up to unlock 10 guns, and collect skins. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},\n"
+GAME_LINE = "  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! 10 maps and 5 modes: Free-for-All, Team Battle, Gun Game, King of the Hill and Last One Standing. Poof silly bots (or real friends) with blocky guns, level up to unlock 10 guns, and collect gun skins, outfits and victory emotes. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},\n"
 RESET_LINE = "    {id:'blaster', name:'Blockshot Arena', emoji:'🎯', keys:['rubloxBlasterV1']},\n"
-CTRL_LINE = "  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun'], walk: true},\n"
+OLD_CTRL_LINE = "  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun'], walk: true},\n"
+CTRL_LINE = "  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun', 'G: victory emote'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓨ: victory emote', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun', '😎: victory emote'], walk: true},\n"
 ACH_LINES = (
     "    {id:'bl-tag', cat:'adventure', emoji:'🎯', name:'First Poof', desc:'Poof someone out in Blockshot Arena.', coins:8, prove:s => !!(s.notes && s.notes['bl:tag'])},\n"
     "    {id:'bl-win', cat:'adventure', emoji:'🏆', name:'Arena Champ', desc:'Win a round of Blockshot Arena.', coins:15, prove:s => !!(s.notes && s.notes['bl:win'])},\n"
@@ -59,6 +61,26 @@ DRAW = (
     "  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(160, 88); ctx.lineTo(160, 80); ctx.moveTo(160, 96); ctx.lineTo(160, 104); ctx.stroke();\n"
     "}\n"
 )
+TEXT_UPGRADES = (
+    ("      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap', '🎯 Tag the others to poof them out. First to 15 tags wins!'],\n",
+     "      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap · G emote', '🎯 Pick a mode: Free-for-All, Team Battle, Gun Game, King of the Hill or Last One Standing!'],\n"),
+    ("'🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap'", "'🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap · 😎 emote'"),
+    ("'🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓐ jump · ☰ menu'", "'🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓨ emote · Ⓐ jump · ☰ menu'"),
+    ("    else if (mode === 'blaster') banner('🎯 Welcome to Blockshot Arena! Pick a map, grab a gun and get ready!');\n", "    else if (mode === 'blaster') banner('🎯 Welcome to Blockshot Arena! Pick a mode and a map, grab a gun and get ready!');\n"),
+)
+
+
+def refresh_block(html, start, end, new, label, end_after=None):
+    """Swap an already-injected block for the current dev copy (so re-running after edits updates it)."""
+    i = html.find(start)
+    if i < 0:
+        return html
+    j = html.find(end, html.find(end_after, i) if end_after else i + 1)
+    if j < 0:
+        raise InjectError(f"refresh end marker missing for {label}")
+    return html[:i] + new + html[j:]
+
+
 GORE_OLD = "Used in Campfire Grove and Afterbell School."
 GORE_NEW = "Used in Campfire Grove, Afterbell School and Blockshot Arena."
 
@@ -70,6 +92,18 @@ def main():
     rt = (ROOT / "dev/blaster/runtime.js").read_text()
     css = (ROOT / "dev/blaster/hud.css").read_text()
     hud = (ROOT / "dev/blaster/hud.html").read_text()
+
+    # refresh blocks that an earlier run already injected
+    html = refresh_block(html, "/* Blockshot Arena — original kid-friendly", "/* New optional avatar looks", logic.rstrip() + "\n\n", "logic")
+    html = refresh_block(html, "  /* ---------- 🎯 Blockshot Arena", "\n  function stop(){", rt.rstrip() + "\n", "runtime")
+    html = refresh_block(html, '  <div id="blBox"', '  <div class="opanel" id="blUnlock">', "", "hud head")
+    if '<div class="opanel" id="blUnlock">' in html and 'id="blBox"' not in html:
+        i = html.find('  <div class="opanel" id="blUnlock">'); j = html.find("</div></div>\n", i) + len("</div></div>\n")
+        html = html[:i] + hud.rstrip("\n") + "\n" + html[j:]
+    if '<style id="blCss">\n' in html:
+        i = html.find('<style id="blCss">\n') + len('<style id="blCss">\n'); j = html.find("</style>", i)
+        html = html[:i] + css + html[j:]
+    html = html.replace(OLD_GAME_LINE, GAME_LINE).replace(OLD_CTRL_LINE, CTRL_LINE)
 
     html = html.replace(f"const BUILD = '{OLD_BUILD}';", f"const BUILD = '{BUILD}';", 1)
     if f"const BUILD = '{BUILD}';" not in html:
@@ -141,10 +175,14 @@ def main():
                         "\nif (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp.on) return; }", "setFP", "mode === 'blaster'){ on = true;")
     html = insert_after(html, "      snowfest: ['E play a booth', '❄️ Try the snowball toss, the sled hill, the snowman yard, and the ice rink.'],\n",
                         "      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap', '🎯 Tag the others to poof them out. First to 15 tags wins!'],\n", "newtip", "blaster: ['Click or F fire")
-    html = replace_once(html, "        ? (mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' :",
+    if "mode === 'blaster' ? '🕹️" not in html:
+      html = replace_once(html, "        ? (mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' :",
                         "        ? (mode === 'blaster' ? '🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap' : mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' :", "touch tip")
-    html = replace_once(html, "    const line = mode === 'dreamhouse' ?", "    const line = mode === 'blaster' ? '🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓐ jump · ☰ menu' : mode === 'dreamhouse' ?", "pad tip")
+    if "const line = mode === 'blaster'" not in html:
+      html = replace_once(html, "    const line = mode === 'dreamhouse' ?", "    const line = mode === 'blaster' ? '🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓐ jump · ☰ menu' : mode === 'dreamhouse' ?", "pad tip")
 
+    for a, b in TEXT_UPGRADES:
+        html = html.replace(a, b)
     html_path.write_text(html)
     (ROOT / "version.json").write_text(json.dumps({"build": BUILD}) + "\n")
 
@@ -164,6 +202,8 @@ def main():
             raise InjectError("mode_controls vet missing")
         j = t.find("\n", i) + 1
         p.write_text(t[:j] + CTRL_LINE + t[j:])
+    elif OLD_CTRL_LINE in t:
+        p.write_text(t.replace(OLD_CTRL_LINE, CTRL_LINE))
     p = ROOT / "dev/gore/runtime.js"; t = p.read_text()
     if GORE_OLD in t:
         p.write_text(t.replace(GORE_OLD, GORE_NEW))

@@ -30,6 +30,118 @@
     } catch (e){ return 0; }
   }
 
+  /* ----- v2: modes, teams, outfits & victory emotes ----- */
+  function blTeamOf(uid){ return bl && bl.mode === 'team' ? (bl.teams || {})[uid] || '' : ''; }
+  function blMates(a, b){ const ta = blTeamOf(a); return !!ta && ta === blTeamOf(b); }
+  function blTeamCol(t){ const T = (BLR.BL_TEAMS || {})[t]; return T ? T.color : '#ffffff'; }
+  function blOutfitAv(id){
+    const o = BLR.blCos ? BLR.blCos('outfit', id || (bl && bl.save.outfit) || 'me') : null;
+    let base = {}; try { if (typeof avatar !== 'undefined' && avatar) base = avatar; } catch (e){}
+    return Object.assign({}, DEF, base, (o && o.av) || {});
+  }
+  const BL_TAU = Math.PI * 2;
+  function blEmotePose(id, t){
+    const p = {};
+    if (id === 'wave'){ p.aRo = 2.6 + Math.sin(t * 12) * .4; p.hz = .12; p.aLo = .08; p.y = Math.abs(Math.sin(t * 3)) * .05; }
+    else if (id === 'dance'){ const w = Math.sin(t * 7); p.y = Math.abs(w) * .2; p.aLo = 1.3 + w; p.aRo = 1.3 - w; p.tilt = Math.sin(t * 3.5) * .18; p.lLo = .12 + Math.max(0, w) * .35; p.lRo = .12 + Math.max(0, -w) * .35; p.hz = -Math.sin(t * 3.5) * .2; p.spin = Math.sin(t * 1.7) * .6; }
+    else if (id === 'flex'){ const k = Math.min(1, t / .3), pump = Math.sin(t * 9) * .18; p.aLo = p.aRo = 1.5 * k; p.aL = p.aR = -1.5 * k + pump; p.lean = -.1 * k; p.lLo = p.lRo = .22 * k; p.y = -.06 * k; p.hz = Math.sin(t * 4) * .1; }
+    else if (id === 'spin'){ const c = t % 1.2, a = Math.min(1, c / .9); p.y = Math.sin(a * Math.PI) * 1.1; p.spin = a * BL_TAU * 2; p.aLo = p.aRo = 2.6; p.lL = p.lR = -.5; }
+    else if (id === 'robot'){ const st = Math.floor(t * 4) % 4, R = [[-1.57, 0, .25, .3], [0, -1.57, -.25, -.3], [-1.57, -1.57, .3, 0], [0, 0, -.3, 0]][st]; p.aL = R[0]; p.aR = R[1]; p.hz = R[2]; p.spin = R[3]; p.y = st % 2 ? .06 : 0; p.lLo = st === 2 ? .3 : 0; }
+    else if (id === 'noodle'){ const w = t * 8; p.aL = Math.sin(w) * 1.6; p.aR = Math.sin(w + 2) * 1.6; p.aLo = .8 + Math.sin(w * 1.3) * .7; p.aRo = .8 + Math.cos(w * 1.1) * .7; p.tilt = Math.sin(t * 4) * .2; p.hz = Math.sin(t * 5) * .25; p.lLo = p.lRo = .15 + Math.abs(Math.sin(w)) * .2; }
+    else if (id === 'confetti'){ const c = t % 1.6, k = Math.min(1, c / .35); p.aR = p.aL = -2.9 * k; p.aLo = p.aRo = .2; p.lean = -.15 * k; p.y = c > .4 && c < .9 ? Math.sin((c - .4) / .5 * Math.PI) * .5 : 0; }
+    else if (id === 'backflip'){ const c = t % 1.6; if (c < .3){ const k = c / .3; p.y = -.15 * k; p.lL = p.lR = -.5 * k; p.aL = p.aR = .8 * k; } else if (c < 1.1){ const a = (c - .3) / .8; p.y = Math.sin(a * Math.PI) * 1.4; p.flip = -a * BL_TAU; p.aL = p.aR = -2.8; p.lL = p.lR = -.9; } else { p.aL = p.aR = -2.9; p.aLo = p.aRo = .4; } }
+    return p;
+  }
+  function blConfettiBurst(x, y, z, n){
+    const cols = ['#ff5d73', '#ffd23f', '#4fd17a', '#47b4ff', '#a66bff', '#ff8fc8'];
+    for (let i = 0; i < (n || 36); i++){
+      const m = new THREE.Mesh(bl.geo.bit, new THREE.MeshBasicMaterial({color: cols[i % cols.length], transparent: true}));
+      m.scale.set(1, .25, 1.4); m.position.set(x, y, z); scene.add(m);
+      bl.fx.push({m, v: [(Math.random() - .5) * 7, 6 + Math.random() * 6, (Math.random() - .5) * 7], life: 1.8, max: 1.8, grav: 9, spin: true});
+    }
+    beep([500, 800, 1100], .05, 'triangle', .04);
+  }
+  function blEnsureMe3d(){
+    const key = (bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
+    if (bl.me3d && bl.me3dKey === key) return bl.me3d;
+    if (bl.me3d) scene.remove(bl.me3d.g);
+    bl.me3d = buildPlayer(blOutfitAv()); bl.me3dKey = key; bl.me3d.g.visible = false; scene.add(bl.me3d.g);
+    return bl.me3d;
+  }
+  /* the showcase: your outfit doing your emote (mid-match selfie cam, or orbiting on the results screen) */
+  function blShowcase(){
+    const now = performance.now(), dt = Math.min(.05, (now - (bl.showClock || now)) / 1000); bl.showClock = now;
+    const end = bl.phase === 'end';
+    const id = end ? (bl.save.emote || 'dance') : bl.emo.id;
+    let t;
+    if (end){ bl.endT = (bl.endT || 0) + dt; t = bl.endT; blFxStep(dt); } else t = bl.emo.t;
+    const M = blEnsureMe3d(); M.g.visible = true;
+    const x = P.x, y = P.y, z = P.z; M.g.position.set(x, y, z);
+    let cx, cy, cz, ly;
+    const wide = camera.aspect > 1.25;
+    if (end){ const a = Math.sin(t * .5) * .9 + (bl.endYaw || 0), D = wide ? 5.2 : Math.min(11, 4.6 / Math.max(.42, camera.aspect)); cx = x + Math.sin(a) * D; cz = z + Math.cos(a) * D; cy = y + (wide ? 2.4 : 3.2); ly = wide ? y + 1.5 : y - D * .14; M.g.rotation.y = bl.endYaw || 0; }
+    else { cx = x - Math.sin(cam.yaw) * 5; cz = z - Math.cos(cam.yaw) * 5; cy = y + 2.7; ly = y + 1.6; M.g.rotation.y = Math.atan2(cx - x, cz - z); }
+    try { applyPose(dt, blEmotePose(id, t), M); } catch (e){}
+    if (id === 'confetti'){ const c = t % 1.6, pc = (t - dt) % 1.6; if (c >= .45 && (pc < .45 || pc > c)) blConfettiBurst(x, y + 3.4, z, end ? 40 : 28); }
+    camera.position.set(cx, cy, cz); camera.lookAt(x, ly, z);
+    if (end && wide) camera.rotateY(-.3);   // the results panel sits on the right, so keep the dancer on the left
+    if (bl.baseFov != null && Math.abs(camera.fov - bl.baseFov) > .2){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
+    $('#obby').classList.remove('blscope');
+  }
+  function blEmote(){
+    if (!bl || bl.phase !== 'play' || !bl.me || bl.me.out > 0 || bl.ready > 0 || bl.emo) return;
+    const id = bl.save.emote || 'dance';
+    bl.emo = {id, t: 0, dur: 2.4}; bl.held = false;
+    blNet({k: 'emo', e: id});
+    const E = BLR.blCos && BLR.blCos('emote', id); if (E) blFeedAdd(`${E.emoji} You did ${E.name}!`);
+  }
+  function blBubble(uid, emoji){
+    const pos = blPosOf(uid); if (!pos) return;
+    const sp = label(emoji, 'rgba(255,255,255,.85)', '#222'); sp.scale.multiplyScalar(.7); scene.add(sp);
+    bl.bubbles.push({uid, sp, t: 2.4});
+  }
+  function blHillMesh(){
+    if (bl.hillMesh){ scene.remove(bl.hillMesh); bl.hillMesh = null; }
+    if (bl.mode !== 'koth') return;
+    const h = bl.map.hill || [0, 0], R = BLR.BL_HILL_R || 4.5, g = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R, .18, 8, 48), new THREE.MeshBasicMaterial({color: '#ffffff'}));
+    ring.rotation.x = Math.PI / 2; ring.position.y = .12; g.add(ring);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({color: '#ffe14d', transparent: true, opacity: .35, depthWrite: false}));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = .05; g.add(disc);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 7, 40, 1, true), new THREE.MeshBasicMaterial({color: '#ffe14d', transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false}));
+    beam.position.y = 3.5; g.add(beam);
+    const crown = label('👑', 'rgba(0,0,0,0)', '#fff'); crown.position.y = 7.6; g.add(crown);
+    g.position.set(h[0], 0, h[1]); g.userData = {ring, disc, beam}; scene.add(g); bl.hillMesh = g;
+  }
+  function blHillBodies(){
+    const out = [], me = blMyUid();
+    if (bl.me && bl.me.out <= 0) out.push({id: me, x: P.x, z: P.z});
+    bl.bots.forEach(B => { if (B.out <= 0) out.push({id: B.uid, x: B.x, z: B.z}); });
+    if (mp.on){ const now = performance.now(); mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0)) out.push({id: uid, x: E.x, z: E.z}); }); }
+    return out;
+  }
+  function blModeState(){
+    const lives = {}; if (bl.mode === 'lms') blParticipants().forEach(u => { lives[u] = bl.lives[u] != null ? bl.lives[u] : 3; });
+    return {mode: bl.mode, scores: bl.tags, teams: bl.teams, teamScores: bl.ts, gg: bl.gg, hill: bl.hill, lives, outAt: bl.outAt, time: BLR.BL_TIME || 180};
+  }
+  function blEnsureTeams(){
+    if (bl.mode !== 'team' || mpGuest()) return;
+    blParticipants().forEach(u => { if (!bl.teams[u]){ let r = 0, b = 0; Object.values(bl.teams).forEach(t => t === 'red' ? r++ : b++); bl.teams[u] = r <= b ? 'red' : 'blue'; } });
+  }
+  function blRemoteMarks(){   // team colour tag over every friend in team play
+    const now = performance.now(), me = blMyUid(), seen = new Set();
+    if (mp.on && bl.mode === 'team'){
+      mp.ents.forEach((E, uid) => {
+        if (!E || E.m !== 'blaster' || now - E.seen > 3000 || uid === me) return;
+        const t = blTeamOf(uid); if (!t) return; seen.add(uid);
+        let R = bl.rmarks[uid];
+        if (!R || R.t !== t){ if (R) scene.remove(R.sp); const T = BLR.BL_TEAMS[t]; R = bl.rmarks[uid] = {t, sp: label(T.emoji + ' ' + (blName(uid) || ''), T.color, '#ffffff')}; R.sp.scale.multiplyScalar(.6); scene.add(R.sp); }
+        R.sp.position.set(E.x, E.y + 4.2, E.z); R.sp.visible = !(bl.remoteOut[uid] > 0);
+      });
+    }
+    Object.keys(bl.rmarks).forEach(u => { if (!seen.has(u)){ scene.remove(bl.rmarks[u].sp); delete bl.rmarks[u]; } });
+  }
+
   /* ----- skin textures for the toy blasters ----- */
   function blSkinTex(pat, base){
     const key = pat + base; bl.texCache = bl.texCache || {};
@@ -78,13 +190,17 @@
     g.userData.muzzle = new THREE.Vector3(0, barrel[4], tipZ - .02);
     g.userData.port = new THREE.Vector3(.07, .06, -.05);
     if (fp){
-      const fm = new THREE.MeshBasicMaterial({color: '#ffd24a', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending});
+      // solid (not additive) colours with a darker rim, so the flash still pops on white or yellow floors
+      const fmat = c => new THREE.MeshBasicMaterial({color: c, depthTest: false, depthWrite: false, side: THREE.DoubleSide});
       const flash = new THREE.Group();
-      const star = new THREE.Shape(); for (let i = 0; i <= 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? .05 : .13; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) star.lineTo(px, py); else star.moveTo(px, py); }
-      const sg = new THREE.ShapeGeometry(star);
-      const f1 = new THREE.Mesh(sg, fm); flash.add(f1);
-      const f2 = new THREE.Mesh(new THREE.PlaneGeometry(.07, .3), fm); f2.rotation.x = Math.PI / 2; f2.position.z = -.12; flash.add(f2);
-      const f3 = new THREE.Mesh(new THREE.PlaneGeometry(.3, .07), fm); f3.rotation.y = Math.PI / 2; f3.position.z = -.12; flash.add(f3);
+      const starG = (ro, ri) => { const st = new THREE.Shape(); for (let i = 0; i <= 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? ri : ro; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) st.lineTo(px, py); else st.moveTo(px, py); } return new THREE.ShapeGeometry(st); };
+      const f0 = new THREE.Mesh(starG(.2, .08), fmat('#e04a00')); flash.add(f0);
+      const f1 = new THREE.Mesh(starG(.16, .065), fmat('#ff9a1a')); f1.position.z = .002; flash.add(f1);
+      const fc = new THREE.Mesh(starG(.09, .045), fmat('#fff36b')); fc.position.z = .004; flash.add(fc);
+      const fw = new THREE.Mesh(new THREE.CircleGeometry(.035, 10), fmat('#ffffff')); fw.position.z = .006; flash.add(fw);
+      const fo = fmat('#ff9a1a');
+      const f2 = new THREE.Mesh(new THREE.PlaneGeometry(.08, .36), fo); f2.rotation.x = Math.PI / 2; f2.position.z = -.14; flash.add(f2);
+      const f3 = new THREE.Mesh(new THREE.PlaneGeometry(.36, .08), fo); f3.rotation.y = Math.PI / 2; f3.position.z = -.14; flash.add(f3);
       flash.position.copy(g.userData.muzzle); flash.visible = false; g.add(flash); g.userData.flash = flash;
       g.traverse(o => { if (o.isMesh) o.renderOrder = 999; });
     }
@@ -128,7 +244,8 @@
     bl = {
       save: blLoadState(), mapSolids: [], mapMeshes: [], phase: 'pick', t: 0, left: 0, bots: [], shots: [], fx: [], decals: [],
       tags: {}, me: null, cur: 'handgun', w: {}, held: false, prevHeld: false, recoil: 0, bob: 0, gun: null, gunKey: '', hudT: 0, netT: 0, shotNetT: 0,
-      feed: [], earnedXp: 0, endInfo: null, pendingUnlocks: [], ready: 0, built: false, botFireMul: 1, lastHitT: -9, hitMarkT: 0
+      feed: [], earnedXp: 0, endInfo: null, pendingUnlocks: [], ready: 0, built: false, botFireMul: 1, lastHitT: -9, hitMarkT: 0,
+      mode: 'ffa', teams: {}, ts: {red: 0, blue: 0}, gg: {}, hill: {}, lives: {}, outAt: {}, hillT: 0, hillWho: '', emo: null, bubbles: [], rmarks: {}, loadTab: 'guns'
     };
     bl.cur = bl.save.cur || 'handgun';
     const mapId = bl.save.map || 'toybox';
@@ -145,17 +262,22 @@
   function blResetWeapons(){
     bl.w = {};
     (BLR.BL_BLASTERS || []).forEach(b => { bl.w[b.id] = BLR.blNewWeapon(b); });
+    bl.cur = bl.save.cur || 'handgun';
     if (!blUnlocked().includes(bl.cur)) bl.cur = 'handgun';
+    if (bl.mode === 'gungame') bl.cur = BLR.blGgGun(0);
   }
   function blSwap(dir){
+    if (bl.mode === 'gungame' && bl.phase === 'play'){ blFeedAdd('🔫 Gun Game: tag someone to get the next gun!'); return; }
     const list = blUnlocked(); if (!list.length) return;
     const i = Math.max(0, list.indexOf(bl.cur));
     blSelect(list[(i + dir + list.length) % list.length]);
   }
-  function blSelect(id){
-    if (!blUnlocked().includes(id) || id === bl.cur) return;
+  function blSelect(id, force){
+    if (!force && bl.mode === 'gungame' && bl.phase === 'play') return;
+    if ((!force && !blUnlocked().includes(id)) || id === bl.cur) return;
     const w = bl.w[bl.cur]; if (w){ w.charge = 0; w.spin = 0; }
-    bl.cur = id; bl.save.cur = id; blSaveState();
+    bl.cur = id; if (!force){ bl.save.cur = id; blSaveState(); }
+    if (force && bl.w[id]) bl.w[id] = BLR.blNewWeapon(blB(id));
     bl.swapT = .25; beep([380, 520], .05, 'triangle', .04);
     blUpdateGun(); blHud(true);
   }
@@ -225,8 +347,8 @@
     if (bl.fx.length > 220){ const f = bl.fx.shift(); scene.remove(f.m); f.m.material.dispose(); }
   }
   function blMuzzleFx(x, y, z){
-    const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ffcc44', transparent: true, opacity: .9}));
-    m.position.set(x, y, z); m.scale.setScalar(.45); scene.add(m);
+    const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ff8a00', transparent: true, opacity: 1}));
+    m.position.set(x, y, z); m.scale.setScalar(.5); scene.add(m);
     bl.fx.push({m, v: [0, 0, 0], life: .07, max: .07, grow: .6});
   }
   function blMyFire(dmgOverride){
@@ -260,7 +382,7 @@
   function blWeaponTick(dt){
     const b = blB(bl.cur), w = bl.w[bl.cur]; if (!b || !w) return;
     (BLR.BL_BLASTERS || []).forEach(x => BLR.blTickReload(bl.w[x.id], bl.t, x));
-    const live = bl.me && bl.me.out <= 0 && bl.ready <= 0;
+    const live = bl.me && bl.me.out <= 0 && bl.ready <= 0 && !bl.emo;
     const held = live && bl.held;
     if (b.kind === 'charge'){
       if (held && BLR.blCanFire(w, bl.t, b)) w.charge = Math.min(b.charge, w.charge + dt);
@@ -278,11 +400,11 @@
   function blTargets(forOwner){
     const out = [];
     const me = blMyUid();
-    if (bl.me && bl.me.out <= 0 && forOwner !== me) out.push({uid: me, x: P.x, y: P.y, z: P.z, kind: 'me'});
-    bl.bots.forEach(B => { if (B.out <= 0 && B.uid !== forOwner) out.push({uid: B.uid, x: B.x, y: B.y, z: B.z, kind: 'bot', B}); });
+    if (bl.me && bl.me.out <= 0 && forOwner !== me && !blMates(forOwner, me)) out.push({uid: me, x: P.x, y: P.y, z: P.z, kind: 'me'});
+    bl.bots.forEach(B => { if (B.out <= 0 && B.uid !== forOwner && !blMates(forOwner, B.uid)) out.push({uid: B.uid, x: B.x, y: B.y, z: B.z, kind: 'bot', B}); });
     if (mp.on && forOwner === me){
       const now = performance.now();
-      mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0)) out.push({uid, x: E.x, y: E.y, z: E.z, kind: 'remote'}); });
+      mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0) && !blMates(me, uid) && !(bl.mode === 'lms' && bl.lives[uid] === 0)) out.push({uid, x: E.x, y: E.y, z: E.z, kind: 'remote'}); });
     }
     return out;
   }
@@ -316,16 +438,19 @@
     const pos = blPosOf(uid);
     if (pos) blPoof(pos.x, pos.y + 1.3, pos.z, by);
     if (by && by !== uid) bl.tags[by] = (bl.tags[by] || 0) + 1;
+    blModeOnTag(uid, by);
+    const elim = bl.mode === 'lms' && bl.lives[uid] === 0;
     blFeedAdd(by === blMyUid() ? `🎯 You tagged ${blName(uid)}!` : uid === blMyUid() ? `💫 ${blName(by)} tagged you!` : `${blName(by)} tagged ${blName(uid)}`);
     if (uid === blMyUid()){
-      const M = bl.me; M.out = BLR.BL_RESPAWN || 2.4; M.hp = BLR.BL_HP || 100;
+      const M = bl.me; M.out = elim ? Infinity : BLR.BL_RESPAWN || 2.4; M.hp = BLR.BL_HP || 100; M.elim = elim; bl.emo = null;
       SND.die && SND.die();
       const sp = blNextSpawn(uid); M.spawn = sp;
-      $('#blOut').classList.add('show'); $('#blOutT').textContent = by ? blName(by) + ' tagged you out!' : 'Tagged out!';
+      $('#blOut').classList.add('show'); $('#blOutT').textContent = elim ? '💔 Out of lives! Watching the rest…' : by ? blName(by) + ' tagged you out!' : 'Tagged out!';
+      if (elim){ $('#blOutN').textContent = 'You can still cheer them on 🎉'; const sk = $('#blSkip'); if (sk) sk.classList.toggle('show', !mp.on || !!mp.host); }
       if (!fromNet && mp.on) blNet({k: 'out', u: uid, by});
     } else {
       const B = bl.bots.find(b => b.uid === uid);
-      if (B){ B.out = BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; }
+      if (B){ B.out = elim ? Infinity : BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; B.elim = elim; }
       else if (mp.on) bl.remoteOut[uid] = 1.2;
     }
     if (by === blMyUid() && uid !== by){
@@ -337,7 +462,22 @@
   }
   function blNextSpawn(uid){
     const others = blTargets(uid).filter(t => t.uid !== uid);
-    return BLR.blPickSpawn(BLR.BL_SPAWNS, others, Math.random);
+    const t = blTeamOf(uid);
+    const pool = t ? BLR.BL_SPAWNS.filter(s => t === 'red' ? s[1] <= 0 : s[1] >= 0) : BLR.BL_SPAWNS;
+    return BLR.blPickSpawn(pool, others, Math.random);
+  }
+  function blModeOnTag(uid, by){
+    const me = blMyUid(), m = bl.mode;
+    if (m === 'team' && by && by !== uid){ const t = blTeamOf(by); if (t && t !== blTeamOf(uid)) bl.ts[t] = (bl.ts[t] || 0) + 1; }
+    if (m === 'gungame' && by && by !== uid){
+      const lv = bl.gg[by] = BLR.blGgAdvance(bl.gg[by] || 0), n = BLR.BL_GG_LADDER.length;
+      if (lv < n){
+        const gid = BLR.blGgGun(lv);
+        if (by === me){ blSelect(gid, true); const g = blB(gid); banner(`🔫 Next gun: ${g.emoji} ${g.name} (${lv + 1}/${n})`); }
+        else { const B = bl.bots.find(b => b.uid === by); if (B) blBotGun(B, blB(gid)); }
+      }
+    }
+    if (m === 'lms'){ const left = Math.max(0, (bl.lives[uid] != null ? bl.lives[uid] : 3) - 1); bl.lives[uid] = left; if (left === 0){ bl.outAt[uid] = bl.t; blFeedAdd(`💔 ${blName(uid)} ${uid === me ? 'are' : 'is'} out of lives!`); } }
   }
   function blPoof(x, y, z, by){
     for (let i = 0; i < 9; i++){
@@ -446,21 +586,30 @@
   function blSpawnBots(){
     bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
     bl.bots = [];
-    const n = BLR.blBotCount(bl.diff, mp.on);
+    const n = BLR.blModeBots ? BLR.blModeBots(bl.mode, bl.diff, mp.on) : BLR.blBotCount(bl.diff, mp.on);
     const D = BLR.blDiff(bl.diff);
     const pool = (BLR.BL_BLASTERS || []).filter(b => b.unlock <= (bl.diff === 'easy' ? 3 : bl.diff === 'normal' ? 7 : 10) && b.kind !== 'sniper');
     for (let i = 0; i < n; i++){
       const L = BLR.BL_BOTS[i % BLR.BL_BOTS.length];
       const model = buildPlayer(Object.assign({}, DEF, L.av)); scene.add(model.g);
-      const wb = pool[(i * 3 + 1) % pool.length];
-      const gun = blMakeGun(wb, 'classic', false); gun.scale.setScalar(1.7); gun.position.set(.45, 1.55, .6); gun.rotation.y = Math.PI; model.g.add(gun);
-      const tagL = label(L.emoji + ' ' + L.name, 'rgba(0,0,0,.55)', '#ffffff'); tagL.scale.multiplyScalar(.6); scene.add(tagL);
-      const sp = BLR.BL_SPAWNS[(i + 3) % BLR.BL_SPAWNS.length];
-      bl.bots.push({uid: 'bot' + i, name: L.name, emoji: L.emoji, model, tagL, pack: (L.av && L.av.anim) || 'default', wb, w: BLR.blNewWeapon(wb),
+      const wb = bl.mode === 'gungame' ? blB(BLR.blGgGun(0)) : pool[(i * 3 + 1) % pool.length];
+      const team = bl.mode === 'team' ? (i % 2 ? 'red' : 'blue') : '';
+      if (team) bl.teams['bot' + i] = team;
+      const T = team && BLR.BL_TEAMS[team];
+      if (T){ const ring = new THREE.Mesh(new THREE.RingGeometry(.75, 1.05, 24), new THREE.MeshBasicMaterial({color: T.color, side: THREE.DoubleSide})); ring.rotation.x = -Math.PI / 2; ring.position.y = .06; model.g.add(ring); }
+      const tagL = label((T ? T.emoji + ' ' : L.emoji + ' ') + L.name, T ? T.color : 'rgba(0,0,0,.55)', '#ffffff'); tagL.scale.multiplyScalar(.6); scene.add(tagL);
+      const sp = team ? blNextSpawn('bot' + i) : BLR.BL_SPAWNS[(i + 3) % BLR.BL_SPAWNS.length];
+      bl.bots.push({uid: 'bot' + i, name: L.name, emoji: L.emoji, model, tagL, pack: (L.av && L.av.anim) || 'default', wb, w: BLR.blNewWeapon(wb), team,
         x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, onGround: false, face: 0, walk: 0, airT: 0, coyote: 0, jumped: false,
         hp: D.hp, maxHp: D.hp, out: 0, shield: 1, lastHurt: -9, think: Math.random() * .3, dir: [0, 1], want: .6, wander: Math.random() * 6.28,
         goal: null, target: null, seeT: 0, strafe: Math.random() < .5 ? 1 : -1, strafeT: 1, stuckT: 0, lastPos: [sp[0], sp[1]], angry: null, rng: Math.random});
+      blBotGun(bl.bots[bl.bots.length - 1], wb);
     }
+  }
+  function blBotGun(B, wb){
+    if (B.gunM){ B.model.g.remove(B.gunM); }
+    const gun = blMakeGun(wb, 'classic', false); gun.scale.setScalar(1.7); gun.position.set(.45, 1.55, .6); gun.rotation.y = Math.PI; B.model.g.add(gun);
+    B.gunM = gun; B.wb = wb; B.w = BLR.blNewWeapon(wb);
   }
   function blLos(a, b){
     for (const box of solids){
@@ -491,6 +640,11 @@
       const k = d > ideal + 3 ? 1 : d < ideal - 3 ? -1 : 0;
       want = [dx / d * k + (-dz / d) * B.strafe * .8, dz / d * k + (dx / d) * B.strafe * .8];
       B.face = Math.atan2(dx, dz);
+      if (bl.mode === 'koth'){ const h = bl.map.hill || [0, 0], hx = h[0] - B.x, hz = h[1] - B.z, hd = Math.hypot(hx, hz) || 1; if (hd > 3) want = [want[0] * .5 + hx / hd, want[1] * .5 + hz / hd]; }
+    } else if (bl.mode === 'koth'){
+      const h = bl.map.hill || [0, 0];
+      if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.z) < 1.5 || Math.random() < .04) B.goal = [h[0] + (Math.random() - .5) * 5, h[1] + (Math.random() - .5) * 5];
+      const dx = B.goal[0] - B.x, dz = B.goal[1] - B.z, d = Math.hypot(dx, dz) || 1; want = d < 1 ? [0, 0] : [dx / d, dz / d];
     } else {
       if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.z) < 2.5 || Math.random() < .03) B.goal = [(Math.random() * 2 - 1) * (S - 4), (Math.random() * 2 - 1) * (S - 4)];
       const dx = B.goal[0] - B.x, dz = B.goal[1] - B.z, d = Math.hypot(dx, dz) || 1; want = [dx / d, dz / d];
@@ -516,7 +670,7 @@
       B.out -= dt;
       if (B.out <= 0){
         const sp = blNextSpawn(B.uid); Object.assign(B, {x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, hp: B.maxHp, shield: BLR.BL_SHIELD || 1.6, target: null, seeT: 0});
-        B.model.g.visible = true; B.tagL.visible = true; B.w = BLR.blNewWeapon(B.wb);
+        B.model.g.visible = true; B.tagL.visible = true; B.w = BLR.blNewWeapon(B.wb); B.out = 0;
       }
       return;
     }
@@ -603,35 +757,55 @@
   }
   function blRenderPick(){
     const guest = mpGuest();
+    const curMode = BLR.blMode(bl.save.mode || 'ffa');
+    const modes = BLR.BL_MODES.map(m => `<button type="button" class="blmd${curMode.id === m.id ? ' on' : ''}" data-mode="${m.id}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b></button>`).join('');
+    const teamNote = curMode.id === 'team' ? (mp.on ? ' Teams are auto-balanced.' : ' Bots fill both teams.') : '';
+    const modeHtml = `<div class="blsub">Mode</div><div class="blmds">${modes}</div><div class="blmdnote">${curMode.emoji} ${curMode.blurb}${teamNote}</div><div class="blsub">Map</div>`;
     const maps = BLR.BL_MAPS.map(m => `<button type="button" class="blmap${(bl.save.map || 'toybox') === m.id ? ' on' : ''}" data-map="${m.id}" style="--mc:${m.cols[0]};--mc2:${m.cols[1]}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b><span>${m.blurb}</span></button>`).join('');
     const diffs = mp.on ? `<div class="blnote">👫 Playing with friends: real players only, no bots. ${guest ? 'Waiting for the host to start…' : 'Press Start when everyone is ready!'}</div>`
       : `<div class="bldiffs"><span>Bots:</span>` + Object.values(BLR.BL_DIFFS).map(d => `<button type="button" class="bldiff${(bl.save.diff || 'normal') === d.id ? ' on' : ''}" data-diff="${d.id}">${d.emoji} ${d.name}</button>`).join('') + '</div>';
-    $('#blPickBody').innerHTML = blLevelHtml() + `<div class="blmaps">${maps}</div>` + diffs;
+    $('#blPickBody').innerHTML = blLevelHtml() + modeHtml + `<div class="blmaps">${maps}</div>` + diffs;
     $('#blStart').style.display = guest ? 'none' : '';
+    $('#blPickBody').querySelectorAll('.blmd').forEach(b => b.onclick = () => { bl.save.mode = b.dataset.mode; blSaveState(); beep([660], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.blmap').forEach(b => b.onclick = () => { bl.save.map = b.dataset.map; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.bldiff').forEach(b => b.onclick = () => { bl.save.diff = b.dataset.diff; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
   }
   function blStartPressed(){
     if (mpGuest()) return;
     const map = bl.save.map || 'toybox';
-    if (mp.on) blNet({k: 'go', map});
     blBegin(map);
+    if (mp.on) blNet({k: 'go', map, mode: bl.mode, teams: bl.teams});
   }
-  function blBegin(mapId){
+  function blBegin(mapId, net){
     if (bl.builtMap !== mapId) blBuildMap(mapId);
     bl.diff = bl.save.diff || 'normal';
+    bl.mode = BLR.blMode(net && net.mode ? net.mode : (bl.save.mode || 'ffa')).id;
+    bl.ts = {red: 0, blue: 0}; bl.gg = {}; bl.hill = {}; bl.lives = {}; bl.outAt = {}; bl.hillT = 0; bl.hillWho = ''; bl.emo = null; bl.endT = 0;
+    bl.bubbles.forEach(b => scene.remove(b.sp)); bl.bubbles = [];
+    if (bl.me3d) bl.me3d.g.visible = false;
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
+    bl.teams = {};
+    if (bl.mode === 'team'){
+      if (net && net.teams) bl.teams = blCleanTeams(net.teams);
+      else if (mp.on){ const now = performance.now(), ids = [blMyUid()]; mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 5000 && uid !== blMyUid()) ids.push(uid); }); bl.teams = BLR.blTeamSplit(ids); }
+      else bl.teams[blMyUid()] = 'red';
+    }
     blPanel('blPick', false); blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false);
     bl.shots.forEach(s => { scene.remove(s.m); s.m.material.dispose(); }); bl.shots = [];
     bl.tags = {}; bl.myTags = 0; bl.remoteOut = {}; bl.feed = []; $('#blFeed').innerHTML = '';
     bl.t = 0; bl.left = BLR.BL_TIME || 180; bl.ready = 2.2; bl.phase = 'play'; bl.ended = false;
     bl.me = {hp: BLR.BL_HP || 100, out: 0, shield: (BLR.BL_SHIELD || 1.6) + 2.2, lastHurt: -9};
     blResetWeapons(); blUpdateGun(); blSpawnBots();
-    const sp = BLR.blPickSpawn(BLR.BL_SPAWNS, bl.bots.map(B => ({x: B.x, z: B.z})), Math.random);
+    if (bl.mode === 'lms') blParticipants().forEach(u => { bl.lives[u] = 3; });
+    blHillMesh();
+    const myTeam = blTeamOf(blMyUid());
+    const sp = BLR.blPickSpawn(myTeam ? BLR.BL_SPAWNS.filter(s => myTeam === 'red' ? s[1] < 0 : s[1] > 0) : BLR.BL_SPAWNS, bl.bots.filter(B => !blMates(blMyUid(), B.uid)).map(B => ({x: B.x, z: B.z})), Math.random);
     blPlaceMe(sp);
     checkpoints[0].spawn = {x: sp[0], y: 1, z: sp[1]};
     choosing = false; over = false;
     $('#blBox').style.display = ''; $('#obby').classList.add('blplay');
-    banner(`🎯 ${bl.map.emoji} ${bl.map.name}! First to ${BLR.BL_TARGET} tags wins!`);
+    { const Md = BLR.blMode(bl.mode), T = myTeam && BLR.BL_TEAMS[myTeam]; banner(`${Md.emoji} ${Md.name} on ${bl.map.emoji} ${bl.map.name}! ${T ? 'You are on ' + T.emoji + ' ' + T.name + '. ' : ''}${Md.blurb}`); }
+    $('#obby').classList.toggle('blgg', bl.mode === 'gungame');
     big('Ready…');
     try { $('#oTip').style.display = 'none'; } catch (e){}
     blHud(true);
@@ -649,17 +823,19 @@
   function blCheckEnd(){
     if (bl.phase !== 'play' || bl.ended) return;
     if (mpGuest()) return;   // the host calls the end in multiplayer
-    if (BLR.blMatchOver(Object.keys(bl.tags).map(k => ({id: k, tags: bl.tags[k]})), (BLR.BL_TIME || 180) - bl.left)) blEndMatch();
+    if (BLR.blModeOver(blModeState(), (BLR.BL_TIME || 180) - bl.left)) blEndMatch();
   }
   function blEndMatch(hostRows){
     if (bl.ended) return;
-    bl.ended = true; bl.phase = 'end'; over = true; bl.held = false; big(''); $('#obby').classList.remove('blplay');
-    if (mp.on && mp.host) blNet({k: 'end', tags: bl.tags});
-    if (hostRows && typeof hostRows === 'object') bl.tags = hostRows;
+    bl.ended = true; bl.phase = 'end'; over = true; bl.held = false; big(''); $('#obby').classList.remove('blplay', 'blgg');
+    if (mp.on && mp.host) blNet(Object.assign({k: 'end'}, blNetState()));
+    if (hostRows && typeof hostRows === 'object') blApplyNetState(hostRows);
+    bl.emo = null; bl.endT = 0; bl.showClock = 0; bl.endYaw = cam.yaw + Math.PI;
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e){}
     $('#blOut').classList.remove('show');
-    const rows = BLR.blRank(blParticipants().map(u => ({id: u, tags: bl.tags[u] || 0})));
-    const me = blMyUid(), place = rows.findIndex(r => r.id === me) + 1;
+    const st = blModeState(), rows = BLR.blRankMode(st, blParticipants());
+    const me = blMyUid(), myRow = rows.find(r => r.id === me), place = myRow ? myRow.place : rows.length;
     const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true}, Date.now());
     const before = bl.save;
     bl.save = res.state; blSaveState();
@@ -667,11 +843,18 @@
     if (place === 1){ SND.win && SND.win(); confetti(); blAch('bl:win'); } else SND.cp && SND.cp();
     if (BLR.blLevelInfo(bl.save.xp).level >= 5) blAch('bl:lvl5');
     const medal = ['🥇', '🥈', '🥉'];
-    $('#blEndTitle').textContent = place === 1 ? '🏆 You win the round!' : `You came ${place}${['st', 'nd', 'rd'][place - 1] || 'th'}!`;
-    $('#blEndBoard').innerHTML = rows.map((r, i) => `<div class="blrow${r.id === me ? ' you' : ''}"><span>${medal[i] || i + 1}</span><span>${mpEsc(blName(r.id))}</span><span>${r.tags} 🎯</span></div>`).join('');
+    const winT = bl.mode === 'team' ? BLR.blTeamWinner(bl.ts) : '';
+    $('#blEndTitle').textContent = bl.mode === 'team' ? (winT ? `${BLR.BL_TEAMS[winT].emoji} ${BLR.BL_TEAMS[winT].name} team wins!${place === 1 ? ' 🏆' : ''}` : '🤝 It\'s a tie!')
+      : bl.mode === 'lms' && place === 1 ? '🏆 Last one standing!' : place === 1 ? '🏆 You win the round!' : `You came ${place}${['st', 'nd', 'rd'][place - 1] || 'th'}!`;
+    const val = r => bl.mode === 'gungame' ? `🔫 ${Math.min(BLR.BL_GG_LADDER.length, (bl.gg[r.id] || 0))}/${BLR.BL_GG_LADDER.length}` : bl.mode === 'koth' ? `👑 ${bl.hill[r.id] || 0}` : bl.mode === 'lms' ? `❤️ ${st.lives[r.id] || 0} · ${r.tags} 🎯` : `${r.tags} 🎯`;
+    const teamHead = bl.mode === 'team' ? `<div class="blteamsc"><span style="color:${blTeamCol('red')}">🔴 Red ${bl.ts.red || 0}</span><span style="color:${blTeamCol('blue')}">${bl.ts.blue || 0} Blue 🔵</span></div>` : '';
+    $('#blEndBoard').innerHTML = teamHead + rows.map((r, i) => `<div class="blrow${r.id === me ? ' you' : ''}"${r.team ? ` style="border-left:5px solid ${blTeamCol(r.team)}"` : ''}><span>${bl.mode === 'team' ? (r.team ? BLR.BL_TEAMS[r.team].emoji : '') : medal[r.place - 1] || r.place}</span><span>${mpEsc(blName(r.id))}</span><span>${val(r)}</span></div>`).join('');
     const capNote = res.capped ? ' <em>(daily coin limit reached, come back tomorrow!)</em>' : '';
     $('#blEndStats').innerHTML = `+${res.xp} XP · +${res.coins} 🪙${capNote}` + blLevelHtml();
     bl.pendingUnlocks = res.unlocks || [];
+    { const E = BLR.blCos('emote', bl.save.emote || 'dance'), O = BLR.blCos('outfit', bl.save.outfit || 'me'); $('#blEndStats').innerHTML += `<div class="blshowtag">${O ? O.emoji + ' ' + O.name : ''} · ${E ? E.emoji + ' ' + E.name : ''}</div>`; }
+    if (bl.gun) bl.gun.visible = false;
+    $('#blBox').style.display = 'none';
     blPanel('blEnd', true);
     if (bl.pendingUnlocks.length) setTimeout(() => { if (bl && bl.phase === 'end') blShowUnlock(); }, 600);
     try { window.rubloxPadFocus && window.rubloxPadFocus($('#blAgain')); } catch (e){}
@@ -690,6 +873,9 @@
     const cards = [];
     (u.blasters || []).forEach(id => { const b = blB(id); cards.push(`<div class="blucard"><em style="background:${b.color}">${b.emoji}</em><b>NEW GUN: ${b.name}</b><span>${b.blurb}</span>${blStats(b)}</div>`); });
     (u.skins || []).forEach(key => { const [bid, sid] = key.split(':'); const b = blB(bid), p = blSkinPat(sid); cards.push(`<div class="blucard sk"><em style="background:${BL_SKIN_CSS[sid] ? BL_SKIN_CSS[sid](b.color) : b.color}"></em><b>New skin: ${p.name}</b><span>for the ${b.name}</span></div>`); });
+    const cu = BLR.blCosUnlocksAt ? BLR.blCosUnlocksAt(u.level) : {outfits: [], emotes: []};
+    cu.outfits.forEach(id => { const o = BLR.blCos('outfit', id); cards.push(`<div class="blucard sk"><em style="${blOutfitBg(o)}">${o.emoji}</em><b>New outfit: ${o.name}</b><span>Wear it from 🎒 Loadout</span></div>`); });
+    cu.emotes.forEach(id => { const e = BLR.blCos('emote', id); cards.push(`<div class="blucard sk"><em style="background:#ffe9a8">${e.emoji}</em><b>New emote: ${e.name}</b><span>Pick it in 🎒 Loadout</span></div>`); });
     $('#blUnTitle').textContent = `🎉 Level ${u.level}!`;
     $('#blUnBody').innerHTML = cards.join('') || '<div class="blnote">Nice work!</div>';
     bl.unlockEquip = (u.blasters || [])[0] || null;
@@ -705,7 +891,40 @@
     blRenderLoad(); blPanel('blLoad', true);
     try { window.rubloxPadFocus && window.rubloxPadFocus($('#blLoadClose')); } catch (e){}
   }
+  function blOutfitBg(o){ const a = Object.assign({}, DEF, (o && o.av) || {}); const sh = o && o.id === 'me' ? blOutfitAv('me').shirt : a.shirt, pa = o && o.id === 'me' ? blOutfitAv('me').pants : a.pants; return `background:linear-gradient(${sh} 0 58%, ${pa} 58%)`; }
   function blRenderLoad(){
+    const tab = bl.loadTab || 'guns';
+    const tabs = `<div class="bltabs">${[['guns', '🔫 Guns'], ['outfit', '🧍 Outfits'], ['emote', '💃 Emotes']].map(([k, n]) => `<button type="button" class="bltab${tab === k ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>`;
+    if (tab !== 'guns') return blRenderCos(tab, tabs);
+    blRenderGuns(tabs);
+  }
+  function blBindTabs(){ $('#blLoadBody').querySelectorAll('.bltab').forEach(b => b.onclick = () => { bl.loadTab = b.dataset.tab; beep([600], .04, 'triangle', .03); blRenderLoad(); }); }
+  function blRenderCos(kind, tabs){
+    const list = BLR.blCosList(kind), cur = kind === 'emote' ? bl.save.emote || 'dance' : bl.save.outfit || 'me';
+    const cards = list.map(c => {
+      const st = BLR.blCosState(bl.save, kind, c.id).state, on = cur === c.id;
+      const tag = on ? '✅ On' : st === 'owned' ? (kind === 'emote' ? 'Pick' : 'Wear') : st === 'buy' ? `🪙 ${c.price}` : `⭐ Lv ${c.level}`;
+      const bg = kind === 'emote' ? 'background:#ffe9a8' : blOutfitBg(c);
+      return `<button type="button" class="blcos${on ? ' on' : ''} st-${st}" data-cos="${c.id}"><em style="${bg}">${st === 'level' ? '🔒' : c.emoji}</em><b>${c.name}</b><span>${tag}</span></button>`;
+    }).join('');
+    const hint = kind === 'emote' ? 'Your emote plays on the results screen. In a match press 😎 (G key / Ⓨ on a pad) to show it off!' : 'Your outfit shows up on the results screen and when you emote.';
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${blLevel()}</div>${tabs}<div class="blnote">${hint}</div><div class="blcoss">${cards}</div><div class="blmsg" id="blLoadMsg"></div>`;
+    blBindTabs();
+    $('#blLoadBody').querySelectorAll('.blcos').forEach(b => b.onclick = () => blCosClick(kind, b.dataset.cos));
+  }
+  function blCosClick(kind, id){
+    const st = BLR.blCosState(bl.save, kind, id), msg = t => { const m = $('#blLoadMsg'); if (m) m.textContent = t; };
+    const c = st.item;
+    if (st.state === 'owned'){ bl.save = BLR.blWearCos(bl.save, kind, id).state; blSaveState(); blRenderLoad(); msg(kind === 'emote' ? `${c.emoji} ${c.name} is your emote!` : `${c.emoji} Looking great!`); return; }
+    if (st.state === 'buy'){
+      const r = BLR.blBuyCos(bl.save, coins, kind, id);
+      if (!r.ok){ blRenderLoad(); msg(r.why === 'coins' ? `You need ${r.need} more coins. Win rounds to earn more!` : 'Not available yet.'); return; }
+      setCoins(r.coins); bl.save = r.state; blSaveState(); SND.coin && SND.coin();
+      blRenderLoad(); msg(`Unlocked ${c.emoji} ${c.name}! 🎉`); return;
+    }
+    msg(`Reach level ${st.level} to unlock ${c.name}.`);
+  }
+  function blRenderGuns(tabs){
     const L = blLevel(), sel = blB(bl.loadSel) || blB('handgun');
     const list = BLR.BL_BLASTERS.map(b => {
       const ok = b.unlock <= L;
@@ -718,13 +937,14 @@
       return `<button type="button" class="blskin${on ? ' on' : ''} st-${st}" data-skin="${sk.id}"><em style="background:${BL_SKIN_CSS[sk.id] ? BL_SKIN_CSS[sk.id](sel.color) : sel.color}"></em><b>${sk.name}</b><span>${tag}</span></button>`;
     }).join('');
     const ok = sel.unlock <= L;
-    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${L}</div><div class="blguns">${list}</div>` +
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${L}</div>${tabs}<div class="blguns">${list}</div>` +
       `<div class="blsel"><div class="blselhead"><em style="background:${sel.color}">${sel.emoji}</em><div><b>${sel.name}</b><span>${ok ? sel.blurb : 'Unlocks at level ' + sel.unlock}</span></div></div>${blStats(sel)}` +
       (ok ? `<button type="button" class="blequip${bl.cur === sel.id ? ' on' : ''}" id="blEquipGun">${bl.cur === sel.id ? '✅ Holding this one' : '🎯 Use this gun'}</button>` : '') +
       `<div class="blskins">${skins}</div><div class="blmsg" id="blLoadMsg"></div></div>`;
     const body = $('#blLoadBody');
+    blBindTabs();
     body.querySelectorAll('.blgun').forEach(b => b.onclick = () => { bl.loadSel = b.dataset.gun; blRenderLoad(); });
-    const eq = $('#blEquipGun'); if (eq) eq.onclick = () => { if (bl.phase === 'play') blSelect(sel.id); else { bl.cur = sel.id; bl.save.cur = sel.id; blSaveState(); } blRenderLoad(); };
+    const eq = $('#blEquipGun'); if (eq) eq.onclick = () => { if (bl.phase === 'play' && bl.mode === 'gungame'){ bl.save.cur = sel.id; blSaveState(); } else if (bl.phase === 'play') blSelect(sel.id); else { bl.cur = sel.id; bl.save.cur = sel.id; blSaveState(); } blRenderLoad(); };
     body.querySelectorAll('.blskin').forEach(b => b.onclick = () => blSkinClick(sel.id, b.dataset.skin));
   }
   function blSkinClick(bid, sid){
@@ -752,13 +972,29 @@
     if (M.out > 0){
       M.out -= dt;
       P.x = M.spawn[0]; P.z = M.spawn[1]; P.vx = P.vz = 0;
-      $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
+      if (!M.elim) $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
       if (M.out <= 0){ M.out = 0; M.shield = BLR.BL_SHIELD || 1.6; blPlaceMe(M.spawn); $('#blOut').classList.remove('show'); }
     } else {
       M.shield = Math.max(0, M.shield - dt);
       if (bl.t - M.lastHurt > (BLR.BL_REGEN_WAIT || 4)) M.hp = Math.min(BLR.BL_HP || 100, M.hp + (BLR.BL_REGEN || 25) * dt);
       const S = bl.map.S - .5; P.x = Math.max(-S, Math.min(S, P.x)); P.z = Math.max(-S, Math.min(S, P.z));
     }
+    if (bl.emo){ bl.emo.t += dt; P.vx = P.vz = 0; if (bl.emo.t >= bl.emo.dur || M.out > 0) bl.emo = null; }
+    if (bl.mode === 'koth' && bl.ready <= 0){
+      bl.hillT += dt;
+      if (bl.hillT >= 1){
+        bl.hillT -= 1;
+        if (!mpGuest()){
+          const bodies = blHillBodies(), h = bl.map.hill || [0, 0], R = BLR.BL_HILL_R || 4.5;
+          bl.hillN = bodies.filter(b => Math.hypot(b.x - h[0], b.z - h[1]) <= R).length;
+          const who = BLR.blHillScorer(bodies, h, R, false); bl.hillWho = who;
+          if (who){ bl.hill[who] = (bl.hill[who] || 0) + 1; if (who === blMyUid()) beep([880], .04, 'triangle', .03); }
+        }
+      }
+      const HM = bl.hillMesh; if (HM){ const c = bl.hillWho === blMyUid() ? '#4fd17a' : bl.hillWho ? '#ffb43a' : bl.hillN > 1 ? '#ff5d73' : '#ffffff'; HM.userData.ring.material.color.set(c); HM.userData.ring.rotation.z += dt * .6; }
+    }
+    bl.bubbles = bl.bubbles.filter(b => { b.t -= dt; const p = blPosOf(b.uid); if (b.t <= 0 || !p){ scene.remove(b.sp); return false; } b.sp.position.set(p.x, p.y + 4.6 + (2.4 - b.t) * .2, p.z); return true; });
+    blRemoteMarks();
     blWeaponTick(dt);
     bl.bots.forEach(B => blBotStep(B, dt));
     blAnimBots(dt);
@@ -770,7 +1006,7 @@
     bl.hitMarkT = Math.max(0, bl.hitMarkT - dt);
     bl.recoil = Math.max(0, bl.recoil - dt * .6);
     bl.swapT = Math.max(0, (bl.swapT || 0) - dt);
-    if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blNet({k: 'sc', tags: bl.tags, left: Math.round(bl.left), map: bl.builtMap}); } }
+    if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blEnsureTeams(); blNet(Object.assign({k: 'sc', left: Math.round(bl.left), map: bl.builtMap}, blNetState())); } }
     bl.hudT -= dt; if (bl.hudT <= 0) blHud();
     blCheckEnd();
   }
@@ -786,9 +1022,17 @@
     const m = Math.floor(bl.left / 60), s = Math.floor(bl.left % 60);
     $('#blTime').textContent = `⏱️ ${m}:${String(s).padStart(2, '0')}`;
     const me = blMyUid(), mine = bl.tags[me] || 0;
-    $('#blScore').textContent = `🎯 ${mine} / ${BLR.BL_TARGET}`;
-    let lead = null, ln = -1; Object.keys(bl.tags).forEach(u => { if (bl.tags[u] > ln){ ln = bl.tags[u]; lead = u; } });
-    $('#blLead').textContent = lead && ln > 0 ? (lead === me ? '👑 You lead!' : `👑 ${blName(lead)} ${ln}`) : '';
+    const Md = BLR.blMode(bl.mode);
+    const leadOf = o => { let l = null, n = -1; Object.keys(o).forEach(u => { if (o[u] > n){ n = o[u]; l = u; } }); return [l, n]; };
+    const leadTxt = (o, unit) => { const [l, n] = leadOf(o); return l && n > 0 ? (l === me ? '👑 You lead!' : `👑 ${blName(l)} ${unit(n)}`) : ''; };
+    let sc = `🎯 ${mine} / ${Md.target}`, ld = leadTxt(bl.tags, n => n);
+    if (bl.mode === 'team'){ const t = blTeamOf(me), T = BLR.BL_TEAMS[t]; sc = `🔴 ${bl.ts.red || 0} : ${bl.ts.blue || 0} 🔵 (to ${Md.target})`; ld = T ? `You're ${T.emoji} ${T.name}` : ''; }
+    else if (bl.mode === 'gungame'){ const n = BLR.BL_GG_LADDER.length; sc = `🔫 Gun ${Math.min(n, (bl.gg[me] || 0) + 1)} / ${n}`; ld = leadTxt(bl.gg, v => 'gun ' + Math.min(n, v + 1)); }
+    else if (bl.mode === 'koth'){ sc = `👑 ${bl.hill[me] || 0} / ${Md.target}`; ld = bl.hillWho === me ? '⛰️ You hold the hill!' : bl.hillWho ? `⛰️ ${blName(bl.hillWho)} holds the hill` : leadTxt(bl.hill, v => v); }
+    else if (bl.mode === 'lms'){ const lv = bl.lives[me] != null ? bl.lives[me] : 3, alive = blParticipants().filter(u => (bl.lives[u] != null ? bl.lives[u] : 3) > 0).length; sc = `❤️ ${'❤'.repeat(lv) || '0'} lives`; ld = `🧍 ${alive} still in`; }
+    $('#blScore').textContent = sc;
+    $('#blLead').textContent = ld;
+    const tb = $('#blTop'); if (tb){ const t = blTeamOf(me); tb.style.borderBottom = t ? `4px solid ${blTeamCol(t)}` : ''; }
     if (b && w){
       $('#blWName').textContent = b.emoji + ' ' + b.name;
       $('#blAmmoN').textContent = w.reloading ? '🔄 Reloading…' : `${w.ammo} / ${b.mag}`;
@@ -801,6 +1045,10 @@
   /* viewmodel follows the camera (kept out of the camera's own children so other modes are untouched) */
   function blView(){
     if (!bl || !bl.gun || mode !== 'blaster') return;
+    const showing = bl.phase === 'end' || (bl.phase === 'play' && !!bl.emo);
+    $('#obby').classList.toggle('blemo', showing);
+    if (showing){ bl.gun.visible = false; blShowcase(); return; }
+    bl.showClock = 0; if (bl.me3d) bl.me3d.g.visible = false;
     const show = bl.phase === 'play' && bl.me && bl.me.out <= 0;
     bl.gun.visible = show;
     if (!show) return;
@@ -834,7 +1082,8 @@
     }
     if (e.code === 'KeyF'){ bl.held = down; return true; }
     if (e.code === 'KeyZ'){ bl.zoomed = down; return true; }
-    if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE)$/.test(e.code);
+    if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE|KeyG)$/.test(e.code);
+    if (e.code === 'KeyG'){ blEmote(); return true; }
     if (e.code === 'KeyR'){ blReload(); return true; }
     if (e.code === 'KeyQ'){ blSwap(-1); return true; }
     if (e.code === 'KeyE'){ blSwap(1); return true; }
@@ -849,6 +1098,7 @@
     bl.padZoom = (s.v[6] || 0) > .5; bl.zoomed = bl.padZoom || bl.rmb || false;
     bl.held = bl.padHeld || bl.mouseHeld || bl.touchHeld || false;
     if (jp[2]) blReload();
+    if (jp[3]) blEmote();
     if (jp[4]) blSwap(-1);
     if (jp[5]) blSwap(1);
     return true;
@@ -883,11 +1133,13 @@
     hold('#blFire', () => { if (!bl) return; bl.touchHeld = true; bl.held = true; $('#blFire').classList.add('on'); }, () => { if (!bl) return; bl.touchHeld = false; bl.held = !!(bl.padHeld || bl.mouseHeld); $('#blFire').classList.remove('on'); });
     hold('#blReload', () => bl && bl.phase === 'play' && blReload());
     hold('#blSwap', () => bl && bl.phase === 'play' && blSwap(1));
+    hold('#blEmo', () => bl && bl.phase === 'play' && blEmote());
+    { const sk = $('#blSkip'); if (sk) sk.onclick = () => { if (bl && bl.phase === 'play' && (!mp.on || mp.host)) blEndMatch(); }; }
     $('#blStart').onclick = () => blStartPressed();
     $('#blPickLoad').onclick = () => blLoadOpen();
     $('#blPickHome').onclick = () => { try { stop(); } catch (e){} };
     $('#blLoadClose').onclick = () => { blPanel('blLoad', false); if (bl && bl.phase === 'pick') blRenderPick(); };
-    $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap}); };
+    $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap, mode: bl.mode, teams: bl.teams}); };
     $('#blEndMaps').onclick = () => blPickOpen();
     $('#blEndLoad').onclick = () => blLoadOpen();
     $('#blEndHome').onclick = () => { try { stop(); } catch (e){} };
@@ -899,6 +1151,18 @@
   function blNet(msg){ if (!mp.on) return; msg.t = 'bla'; msg.from = mp.me; try { mpSend(msg); } catch (e){} }
   const blNum = (v, lo, hi, d = 0) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
   function blCleanTags(o){ const t = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 16).forEach(k => { if (typeof k === 'string' && k.length <= 12) t[k] = Math.round(blNum(o[k], 0, 99)); }); return t; }
+  function blCleanTeams(o){ const t = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 16).forEach(k => { if (k.length <= 12 && (o[k] === 'red' || o[k] === 'blue')) t[k] = o[k]; }); return t; }
+  function blNetState(){ return {tags: bl.tags, mode: bl.mode, teams: bl.teams, ts: bl.ts, gg: bl.gg, hill: bl.hill, hw: bl.hillWho || '', lives: bl.lives, outAt: bl.outAt}; }
+  function blApplyNetState(d){
+    bl.tags = blCleanTags(d.tags);
+    if (d.teams) bl.teams = blCleanTeams(d.teams);
+    if (d.ts) bl.ts = Object.assign({red: 0, blue: 0}, blCleanTags(d.ts));
+    if (d.gg){ const g = blCleanTags(d.gg); const me = blMyUid(); if (bl.mode === 'gungame' && g[me] != null && g[me] !== (bl.gg[me] || 0) && g[me] < BLR.BL_GG_LADDER.length) blSelect(BLR.blGgGun(g[me]), true); bl.gg = g; }
+    if (d.hill) bl.hill = blCleanTags(d.hill);
+    if (typeof d.hw === 'string') bl.hillWho = d.hw.slice(0, 12);
+    if (d.lives) bl.lives = blCleanTags(d.lives);
+    if (d.outAt) bl.outAt = blCleanTags(d.outAt);
+  }
   function blFromNet(g, d){   // host got a message from a guest: trust its sender id, pass it on to everyone else, then handle it
     if (!d || typeof d !== 'object') return;
     d.from = g && g.uid ? g.uid : d.from;
@@ -912,13 +1176,15 @@
     const from = typeof d.from === 'string' ? d.from.slice(0, 12) : '';
     const me = blMyUid();
     if (from === me) return;
-    if (d.k === 'go'){ const map = blMapOf(d.map).id; bl.save.map = map; blBegin(map); return; }
+    const netMode = typeof d.mode === 'string' ? BLR.blMode(d.mode).id : 'ffa';
+    if (d.k === 'go'){ const map = blMapOf(d.map).id; bl.save.map = map; bl.save.mode = netMode; blBegin(map, {mode: netMode, teams: d.teams}); return; }
     if (d.k === 'sc'){
-      bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left);
-      if (bl.phase === 'pick' && !$('#blLoad').classList.contains('show')){ const map = blMapOf(d.map).id; blBegin(map); bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left); }
+      if (bl.phase === 'pick' && !$('#blLoad').classList.contains('show')){ const map = blMapOf(d.map).id; blBegin(map, {mode: netMode, teams: d.teams}); }
+      if (bl.phase === 'play'){ blApplyNetState(d); bl.left = blNum(d.left, 0, 600, bl.left); }
       return;
     }
-    if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(blCleanTags(d.tags)); return; }
+    if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(d); return; }
+    if (d.k === 'emo'){ const E = BLR.blCos('emote', typeof d.e === 'string' ? d.e : ''); if (E && bl.phase === 'play') blBubble(from, E.emoji); return; }
     if (bl.phase !== 'play') return;
     if (d.k === 'shot'){
       const b = blB(d.w); if (!b || !Array.isArray(d.o) || !Array.isArray(d.d)) return;
@@ -932,7 +1198,8 @@
   }
 
   function blasterStop(){
-    $('#obby').classList.remove('blmode', 'blplay');
+    $('#obby').classList.remove('blmode', 'blplay', 'blgg', 'blemo');
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     ['blPick', 'blLoad', 'blEnd', 'blUnlock'].forEach(id => blPanel(id, false));
     const box = $('#blBox'); if (box) box.style.display = 'none';
     const o = $('#blOut'); if (o) o.classList.remove('show');
@@ -942,6 +1209,9 @@
       bl.decals.forEach(d => { scene.remove(d.m); });
       bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
       if (bl.gun) scene.remove(bl.gun);
+      if (bl.me3d) scene.remove(bl.me3d.g);
+      if (bl.hillMesh) scene.remove(bl.hillMesh);
+      bl.bubbles.forEach(b => scene.remove(b.sp)); Object.keys(bl.rmarks).forEach(u => scene.remove(bl.rmarks[u].sp));
       if (bl.baseFov != null){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
       $('#obby').classList.remove('blscope');
       bl.held = false; bl.phase = 'off';
@@ -950,9 +1220,21 @@
   }
   try {
     window.blDebug = {
-      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
+      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, mode: bl.mode, teams: Object.assign({}, bl.teams), ts: Object.assign({}, bl.ts), gg: Object.assign({}, bl.gg), hill: Object.assign({}, bl.hill), hillWho: bl.hillWho, lives: Object.assign({}, bl.lives), emo: bl.emo && bl.emo.id, outfit: bl.save.outfit, emote: bl.save.emote, showcase: !!(bl.me3d && bl.me3d.g.visible), ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
       pickMap: id => { bl.save.map = id; blRenderPick(); },
-      start: (map, diff) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; blStartPressed(); },
+      start: (map, diff, md) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; if (md) bl.save.mode = md; blStartPressed(); },
+      pickMode: id => { bl.save.mode = id; blRenderPick(); },
+      emote: () => blEmote(),
+      tagBot: (i, by) => { const B = bl.bots[i]; if (B && B.out <= 0) blTagged(B.uid, by || blMyUid()); },
+      tagMe: by => blTagged(blMyUid(), by || 'bot0'),
+      wear: (kind, id) => { const r = BLR.blWearCos(bl.save, kind, id); if (r.ok){ bl.save = r.state; blSaveState(); } return r.ok; },
+      loadTab: t => { bl.loadTab = t; blLoadOpen(); },
+      hill: () => bl.map.hill,
+      botTeams: () => bl.bots.map(B => B.team),
+      setTeamScore: (t, n) => { bl.ts[t] = n; },
+      setGun: n => { const me = blMyUid(); bl.gg[me] = n; blSelect(BLR.blGgGun(n), true); },
+      botHp: i => bl.bots[i] && bl.bots[i].hp,
+      flash: () => { bl.flashT = 5; },
       skipReady: () => { if (bl) bl.ready = .001; },
       fire: () => blMyFire(),
       hold: on => { if (bl) bl.held = !!on; },

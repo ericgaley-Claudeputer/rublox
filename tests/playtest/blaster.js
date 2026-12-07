@@ -34,12 +34,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   if (how === 'pad') await page.evaluate(() => __pad.connect());
   const st0 = await page.evaluate(() => blDebug.state());
   chk('opens on the map picker (choosing)', st0 && st0.phase === 'pick' && st0.choosing && await page.evaluate(() => document.querySelector('#blPick.show') !== null), st0);
-  chk('6 maps on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmap').length) === 6);
+  chk('10 maps on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmap').length) === 10);
+  chk('5 modes on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmd').length) === 5);
   await page.screenshot({path: `${SHOTS}/${how}-picker.png`});
 
   const S = () => page.evaluate(() => blDebug.state());
   const tapOrClick = async sel => { if (how === 'mobile') await page.locator(sel).tap(); else await page.locator(sel).click(); };
-  const maps = how === 'desktop' ? ['toybox', 'gumdrop', 'frosty', 'starhop', 'jungle', 'bubble'] : ['toybox', 'starhop'];
+  const maps = how === 'desktop' ? ['toybox', 'gumdrop', 'frosty', 'starhop', 'jungle', 'bubble', 'pizza', 'dino', 'castle', 'arcade'] : ['toybox', 'pizza', 'arcade'];
   for (const map of maps){
     await tapOrClick(`#blPick .blmap[data-map="${map}"]`);
     if (how === 'pad'){
@@ -153,6 +154,124 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await tapOrClick('#blAgain');
   await wait(500);
   chk('play again restarts', (await S()).phase === 'play', await S());
+
+  // ---------- v2: modes, outfits, emotes ----------
+  const unlockOk = async () => { for (let i = 0; i < 8 && await page.evaluate(() => document.querySelector('#blUnlock.show') !== null); i++){ await tapOrClick('#blUnOk'); await wait(250); } };
+  const toPicker = async () => { const s0 = await S(); if (s0.phase === 'play'){ await page.evaluate(() => blDebug.endNow()); await wait(1000); } await unlockOk(); await wait(200); await tapOrClick('#blEndMaps'); await wait(300); };
+  const startMode = async (md, map) => {
+    await tapOrClick(`#blPick .blmd[data-mode="${md}"]`); await wait(120);
+    await tapOrClick(`#blPick .blmap[data-map="${map}"]`); await wait(120);
+    await tapOrClick('#blStart'); await wait(400);
+    await page.evaluate(() => blDebug.skipReady()); await wait(300);
+  };
+  const shown = sel => page.evaluate(s => document.querySelector(s) !== null, sel);
+  // emote in the middle of a match (the selfie cam)
+  await tapOrClick('#blEndMaps').catch(() => {});
+  await toPicker();
+  await startMode('ffa', 'castle');
+  await page.evaluate(() => { blDebug.freezeBots(); blDebug.tp(6, 20); blDebug.aimAt(6, 1.5, 0); });
+  await wait(300);
+  await page.evaluate(() => blDebug.flash()); await wait(120);
+  await page.screenshot({path: `${SHOTS}/${how}-flash-bright.png`});
+  await wait(5000);
+  if (how === 'mobile'){ chk('touch emote button visible', await page.locator('#blEmo').isVisible()); await page.locator('#blEmo').dispatchEvent('pointerdown', {pointerId: 11}); await page.locator('#blEmo').dispatchEvent('pointerup', {pointerId: 11}); }
+  else if (how === 'pad'){ await page.evaluate(() => __pad.set(3, 1)); await wait(120); await page.evaluate(() => __pad.set(3, 0)); }
+  else await page.keyboard.press('KeyG');
+  await wait(700);
+  const em = await S();
+  chk('emote button plays your emote with the selfie cam', em.emo === 'dance' && em.showcase && !em.gunVisible, em);
+  await page.screenshot({path: `${SHOTS}/${how}-emote-match.png`});
+  await wait(2300);
+  chk('emote ends and the gun comes back', !(await S()).emo && (await S()).gunVisible, await S());
+  // Team Battle: bots fill both teams, no friendly fire, team score wins
+  await toPicker();
+  await startMode('team', 'pizza');
+  const tm = await S();
+  const bt = await page.evaluate(() => blDebug.botTeams());
+  const reds = bt.filter(t => t === 'red').length + 1, blues = bt.filter(t => t === 'blue').length;
+  chk('Team Battle: bots fill both teams evenly (3 v 3 on normal)', tm.mode === 'team' && tm.bots === 5 && tm.teams.me === 'red' && reds === 3 && blues === 3, {tm, bt});
+  const mate = bt.indexOf('red'), foe = bt.indexOf('blue');
+  await page.evaluate(m => { blDebug.freezeBots(); blDebug.tp(0, 24); blDebug.moveBot(m, 0, 18); blDebug.select('handgun'); }, mate);
+  for (let i = 0; i < bt.length; i++) if (i !== mate) await page.evaluate(i => blDebug.moveBot(i, -26 + i * 2, -26), i);
+  await wait(150);
+  await page.evaluate(m => { const b = blDebug.botPos(m); blDebug.aimAt(b.x, b.y + 1.5, b.z); }, mate);
+  const mateHp0 = await page.evaluate(m => blDebug.botHp(m), mate);
+  await page.evaluate(() => blDebug.hold(true)); await wait(700); await page.evaluate(() => blDebug.hold(false)); await wait(400);
+  chk('Team Battle: no friendly fire on a teammate', await page.evaluate(m => blDebug.botHp(m), mate) === mateHp0 && !(await S()).tags.me, {mateHp0});
+  await page.screenshot({path: `${SHOTS}/${how}-team.png`});
+  await page.evaluate(f => blDebug.tagBot(f), foe); await wait(100);
+  chk('Team Battle: tagging the other team scores for Red', (await S()).ts.red === 1, (await S()).ts);
+  await page.evaluate(() => blDebug.setTeamScore('red', 25)); await wait(500);
+  const te = await S();
+  chk('Team Battle: first team to 25 wins', te.phase === 'end' && /Red team wins/.test(await page.evaluate(() => document.getElementById('blEndTitle').textContent)), te);
+  await wait(1200);
+  chk('results screen shows your outfit doing your emote', (await S()).showcase, await S());
+  await page.screenshot({path: `${SHOTS}/${how}-team-win.png`});
+  // Gun Game
+  await toPicker();
+  await startMode('gungame', 'dino');
+  chk('Gun Game: starts on the SMG', (await S()).cur === 'smg', await S());
+  await page.evaluate(() => blDebug.tagBot(0)); await wait(200);
+  chk('Gun Game: a tag moves you to the next gun', (await S()).cur === 'rifle' && (await S()).gg.me === 1, await S());
+  if (how === 'desktop'){ await page.keyboard.press('KeyE'); await wait(200); chk('Gun Game: swapping is locked', (await S()).cur === 'rifle', await S()); }
+  await page.screenshot({path: `${SHOTS}/${how}-gungame.png`});
+  await page.evaluate(() => blDebug.setGun(9)); await wait(100);
+  await page.evaluate(() => blDebug.tagBot(1)); await wait(500);
+  const gge = await S();
+  chk('Gun Game: a tag with the last gun wins', gge.phase === 'end' && /win/.test(await page.evaluate(() => document.getElementById('blEndTitle').textContent)), gge);
+  // King of the Hill
+  await toPicker();
+  await startMode('koth', 'castle');
+  const hill = await page.evaluate(() => blDebug.hill());
+  await page.evaluate(h => { blDebug.freezeBots(); for (let i = 0; i < 4; i++) blDebug.moveBot(i, -26 + i * 3, -26); blDebug.tp(h[0] + 1.5, h[1] + 1.5); }, hill);
+  await wait(2600);
+  const kh = await S();
+  chk('King of the Hill: standing alone in the circle scores', (kh.hill.me || 0) >= 2 && kh.hillWho === 'me', kh);
+  await page.evaluate(h => blDebug.aimAt(h[0] - 6, 1, h[1] - 6), hill); await wait(200);
+  await page.screenshot({path: `${SHOTS}/${how}-koth.png`});
+  await page.evaluate(h => blDebug.moveBot(0, h[0] - 1, h[1] - 1), hill); await wait(2200);
+  const kc = await S();
+  chk('King of the Hill: a contested hill scores nobody', kc.hillWho === '' && kc.hill.me <= kh.hill.me + 1, {kh: kh.hill, kc: kc.hill, who: kc.hillWho});
+  // Last One Standing
+  await toPicker();
+  await startMode('lms', 'arcade');
+  chk('Last One Standing: everyone starts with 3 lives', (await S()).lives.me === 3 && (await S()).lives.bot0 === 3, await S());
+  for (let i = 0; i < 3; i++){ await page.evaluate(() => blDebug.tagMe('bot1')); await wait(150); }
+  const lm = await S();
+  chk('Last One Standing: out of lives = out for good, with a skip button', lm.lives.me === 0 && lm.me.out > 1000 && await page.locator('#blSkip').isVisible(), lm);
+  await page.screenshot({path: `${SHOTS}/${how}-lms-out.png`});
+  await tapOrClick('#blSkip'); await wait(500);
+  const le = await S();
+  chk('Last One Standing: skip goes to results and you rank below the bots still in', le.phase === 'end' && /came/.test(await page.evaluate(() => document.getElementById('blEndTitle').textContent)), le);
+  await unlockOk();
+  // outfits + emotes in the loadout
+  await page.evaluate(() => setCoins(500));
+  await tapOrClick('#blEndLoad'); await wait(300);
+  await tapOrClick('#blLoad .bltab[data-tab="outfit"]'); await wait(200);
+  chk('loadout lists 10 outfits', await page.evaluate(() => document.querySelectorAll('#blLoad .blcos').length) === 10);
+  await tapOrClick('#blLoad .blcos[data-cos="chef"]'); await wait(200);
+  const oc = await page.evaluate(() => ({coins, save: JSON.parse(localStorage.getItem('rubloxBlasterV1'))}));
+  chk('buying the Pizza Chef outfit spends 80 coins and wears it', oc.coins === 420 && oc.save.ownOut.includes('chef') && oc.save.outfit === 'chef', {coins: oc.coins, ownOut: oc.save.ownOut, outfit: oc.save.outfit});
+  await page.screenshot({path: `${SHOTS}/${how}-outfits.png`});
+  await tapOrClick('#blLoad .bltab[data-tab="emote"]'); await wait(200);
+  chk('loadout lists 8 emotes', await page.evaluate(() => document.querySelectorAll('#blLoad .blcos').length) === 8);
+  await tapOrClick('#blLoad .blcos[data-cos="confetti"]'); await wait(200);
+  const ec = await page.evaluate(() => ({coins, save: JSON.parse(localStorage.getItem('rubloxBlasterV1'))}));
+  chk('buying the Confetti Cannon emote spends 60 coins and picks it', ec.coins === 360 && ec.save.ownEmo.includes('confetti') && ec.save.emote === 'confetti', {coins: ec.coins, ownEmo: ec.save.ownEmo});
+  await page.screenshot({path: `${SHOTS}/${how}-emotes.png`});
+  await tapOrClick('#blLoadClose'); await wait(200);
+  await tapOrClick('#blEndMaps'); await wait(300);
+  await startMode('ffa', 'gumdrop');
+  await page.evaluate(() => blDebug.giveTags(15)); await wait(2000);
+  await unlockOk(); await wait(1200);
+  await page.screenshot({path: `${SHOTS}/${how}-win-confetti.png`});
+  chk('win screen plays the Confetti Cannon in the Pizza Chef outfit', (await S()).showcase && (await S()).emote === 'confetti' && (await S()).outfit === 'chef', await S());
+  // an old (v1) save without the new fields still loads
+  await page.evaluate(() => { localStorage.setItem('rubloxBlasterV1', JSON.stringify({v: 1, xp: 900, cur: 'smg', equip: {handgun: 'classic'}, bought: [], map: 'jungle', diff: 'hard', wins: 3})); });
+  await page.evaluate(() => { try { Obby.stop && Obby.stop(); } catch (e){} }); await wait(300);
+  await page.evaluate(() => Obby.play('blaster')); await wait(1200);
+  const old = await S();
+  chk('an older save loads with the new fields filled in', old.phase === 'pick' && old.xp === 900 && old.outfit === 'me' && old.emote === 'dance' && old.cur === 'smg', old);
   // damaged save does not crash the mode
   await page.evaluate(() => { localStorage.setItem('rubloxBlasterV1', '{bad json'); });
   await page.evaluate(() => { try { Obby.stop && Obby.stop(); } catch (e){} });
