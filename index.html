@@ -1632,6 +1632,57 @@ body.lh-muffled #obby{filter:saturate(.85)}
 .spitem.sel,.musbtn.sel{background:#1db954;color:#fff}
 .musnow b{display:block;font-size:16px}.musnow small{display:block;font-size:12px;opacity:.75}
 </style>
+<style id="closetCss">
+/* GB-38 closet */
+#closetModal .clsbox{max-width:900px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:18px 18px 14px}
+#closetModal .clsmain{display:flex;gap:14px;align-items:stretch;text-align:left}
+#closetModal .clsstage{position:relative;flex:0 0 280px;height:330px;border-radius:20px;background:radial-gradient(circle at 50% 35%,#fff6fb,#ffd8ec 60%,#e7d9ff);overflow:hidden}
+#closetModal .clsstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#closetModal #clsPrev2{display:none}
+#closetModal .clsstage.cls2d #clsPrev2{display:block}
+#closetModal .clsstage.cls2d #clsPrev3{display:none}
+#closetModal .clscoins{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);color:#1d2340;border-radius:12px;padding:4px 10px;font-weight:800;pointer-events:none}
+#closetModal .clsside{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+#closetModal .clstabs{display:flex;flex-wrap:wrap;gap:6px}
+#closetModal .clstab{font:inherit;font-weight:800;font-size:15px;border:3px solid var(--line);background:var(--bg2);color:var(--text);border-radius:14px;padding:6px 10px;cursor:pointer;min-height:40px}
+#closetModal .clstab.on{background:#ff6fb5;border-color:#ff6fb5;color:#fff}
+#closetModal .clsitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));grid-auto-rows:max-content;gap:8px;max-height:262px;overflow:auto;padding:2px;flex:0 0 auto}
+#closetModal .clsitem{font:inherit;font-size:13px;font-weight:800;border:3px solid var(--line);background:var(--bg2);color:var(--text);border-radius:14px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+#closetModal .clsitem canvas{width:56px;height:56px}
+#closetModal .clsitem.on{border-color:#2ec27e;box-shadow:0 0 0 3px rgba(46,194,126,.35)}
+#closetModal .clsitem small{font-size:12px;opacity:.85}
+#closetModal .clsitem small.yours{color:#2ec27e;opacity:1}
+#closetModal .clshint{font-weight:800;opacity:.75;font-size:14px}
+#closetModal .clscolors{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#closetModal .clssw{width:36px;height:36px;border-radius:50%;border:3px solid rgba(0,0,0,.15);cursor:pointer;padding:0}
+#closetModal .clssw.on{border-color:#1d2340;box-shadow:0 0 0 3px #fff inset}
+#closetModal .clsslots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#closetModal .clsslot{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:16px;padding:6px 8px}
+#closetModal .clsslot canvas{width:44px;height:52px}
+#closetModal .clsslot b{font-size:13px}
+#closetModal .clsslot button{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:12px;padding:8px 10px;min-height:40px;cursor:pointer;background:#3a86ff;color:#fff}
+#closetModal .clsslot button.clsload{background:#8b5cf6}
+#closetModal .clsslot button:disabled{opacity:.45;cursor:default}
+#closetModal #clsMsg{margin:8px 0 6px;font-weight:700;min-height:1.3em}
+#closetModal .clsacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#closetModal .clsacts .big{margin:0;padding:10px 16px;font-size:17px}
+#closetModal .clsctrl{margin-top:10px;text-align:left;font-size:14px;display:grid;gap:8px;background:var(--bg2);border-radius:14px;padding:10px}
+#closetModal .clsctrl[hidden]{display:none}
+#clsAvNote{margin:10px 0 0;font-weight:800}
+#clsAvNote[hidden]{display:none}
+@media (max-width:700px){
+  #closetModal{padding:8px}
+  #closetModal .clsbox{padding:12px 10px}
+  #closetModal .clsmain{flex-direction:column}
+  #closetModal .clsstage{flex:0 0 auto;height:230px}
+  #closetModal .clsitems{max-height:none;grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+  #closetModal .clsacts .big{font-size:15px;padding:9px 12px}
+}
+@media (max-height:500px) and (min-width:701px){
+  #closetModal .clsstage{height:250px;flex-basis:220px}
+  #closetModal .clsitems{max-height:none}
+}
+</style>
 <style id="hubInkCss">
 /* Home / hub (not the in-game HUD): every title, card, button, label and tip is black.
    Dark or saturated panels under that text are lightened so it stays readable. */
@@ -2303,16 +2354,21 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 #blScope::after{top:50%;left:30%;right:30%;height:2px;transform:translateY(-1px)}
 .blscope #blScope{display:block}
 .blscope #blCross{display:none!important}
+.blemo #blCross,.blemo #blScope{display:none!important}
 #blOut{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.92);border:4px solid #1d2340;border-radius:20px;padding:12px 22px;z-index:9;pointer-events:none;text-align:center;box-shadow:4px 4px 0 #1d2340}
 #blOut.show{display:flex}#blOut .bloutpoof{font-size:42px;animation:blPoof .6s ease-out}
 #blOut b{font-size:20px;color:#1d2340}#blOut span{font-size:16px;font-weight:800;color:#6a4c93}
 @keyframes blPoof{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-#blFire,#blReload,#blSwap{display:none;position:absolute;z-index:8;border:3px solid #1d2340;border-radius:50%;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
-.blmode.blplay.touchui #blFire,.blmode.blplay.touchui #blReload,.blmode.blplay.touchui #blSwap{display:flex;align-items:center;justify-content:center}
+#blFire,#blReload,#blSwap,#blEmo{display:none;position:absolute;z-index:8;border:3px solid #1d2340;border-radius:50%;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.blmode.blplay.touchui #blFire,.blmode.blplay.touchui #blReload,.blmode.blplay.touchui #blSwap,.blmode.blplay.touchui #blEmo{display:flex;align-items:center;justify-content:center}
 .touchui #blFire{right:var(--sr);bottom:calc(var(--sb) + 104px);width:88px;height:88px;font-size:36px;background:#ff5d73}
 .touchui #blFire.on{background:#ffb3c0;transform:scale(.95)}
 .touchui #blReload{right:calc(var(--sr) + 106px);bottom:var(--sb);width:60px;height:60px;font-size:26px;background:#ffd23f}
 .touchui #blSwap{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 118px);width:60px;height:60px;font-size:26px;background:#7ad7ff}
+.touchui #blEmo{right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 206px);width:52px;height:52px;font-size:24px;background:#c9b6ff}
+.blmode.blplay.blgg #blSwap{display:none!important}
+#blSkip{display:none;position:absolute;left:50%;top:calc(38% + 86px);transform:translateX(-50%);z-index:9;min-height:48px;padding:8px 16px;border:3px solid #1d2340;border-radius:14px;background:#ffd23f;font-weight:900;font-size:16px;box-shadow:3px 3px 0 #1d2340}
+.blmode.blplay #blSkip.show{display:block}
 .touchui.blmode #blAmmo{right:auto;left:calc(var(--sl,16px) + 4px);top:calc(var(--hudb,70px) + 38px);bottom:auto;min-width:0;align-items:flex-start;padding:3px 10px}
 .touchui.blmode #blAmmo b{font-size:13px}.touchui.blmode #blAmmo span{font-size:16px}
 .touchui #blHp{width:130px}
@@ -2326,6 +2382,9 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
   .touchui #blFire{width:76px;height:76px;bottom:calc(var(--sb) + 90px);font-size:30px}
   .touchui #blReload{right:calc(var(--sr) + 92px);width:54px;height:54px}
   .touchui #blSwap{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 100px);width:54px;height:54px}
+  .touchui #blEmo{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 176px);width:48px;height:48px;font-size:22px}
+  .blmds{grid-template-columns:repeat(5,1fr)}
+  .blmd b{font-size:11px}
   #blTop span{font-size:13px;padding:3px 8px}
   #blFeed{display:none}
 }
@@ -2387,6 +2446,41 @@ html[data-tc-theme="starry-night"] #tcTheme .tcPreset.on,html[data-tc-theme="sta
 .blucard em{font-style:normal;font-size:40px;width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;border:3px solid #1d2340;animation:blPoof .5s ease-out}
 .blucard.sk em{width:110px;height:40px}
 .blucard .blstat{width:100%}
+/* v2: modes, outfits & emotes */
+.blsub + .blmds{margin-top:2px}
+.blmds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0}
+.blmd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:4px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:800;color:#1d2340;cursor:pointer}
+.blmd em{font-style:normal;font-size:20px}.blmd b{font-size:12px;line-height:1.1}
+.blmd.on{background:#fff2b3;outline:3px solid #ff70a6}
+.blmdnote{font-size:13px;font-weight:800;color:#4a4f6a;margin:2px 0 6px}
+#blPickBody > .blsub{margin:6px 0 0;text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.bltabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;flex-wrap:wrap}
+.bltab{min-height:44px;padding:4px 14px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:900;font-size:15px}
+.bltab.on{background:#ffd23f}
+.blcoss{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.blcos{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border:3px solid #1d2340;border-radius:12px;background:#fff;min-height:100px;font-size:12px}
+.blcos em{font-style:normal;font-size:24px;width:52px;height:46px;border-radius:12px;border:2px solid #1d2340;display:flex;align-items:center;justify-content:center}
+.blcos b{font-size:13px}.blcos span{font-weight:900}
+.blcos.on{background:#e3ffef;outline:3px solid #4fd17a}.blcos.st-level{opacity:.7}
+.blteamsc{display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:4px 10px;margin-bottom:4px;background:#f6f8ff;border-radius:12px}
+.blshowtag{font-size:13px;color:#6a4c93;margin-top:2px}
+.blrow > span:last-child{white-space:nowrap}
+.blrow{grid-template-columns:40px 1fr auto}
+/* results screen: the panel steps aside so your outfit + victory emote can be seen */
+#obby .opanel#blEnd.show{place-items:end center;padding-top:0;padding-bottom:calc(var(--sb,8px) + 4px);background:linear-gradient(rgba(10,14,35,0) 35%,rgba(10,14,35,.35))}
+#obby .opanel#blEnd .mbox.blbox{max-height:54vh;max-height:54dvh}
+@media (min-aspect-ratio:5/4){
+  #obby .opanel#blEnd.show{place-items:start end;padding-top:calc(var(--hudb,56px) + 6px);padding-bottom:8px;padding-right:calc(var(--sr,12px) + 4px);background:linear-gradient(90deg,rgba(10,14,35,0) 45%,rgba(10,14,35,.35))}
+  #obby .opanel#blEnd .mbox.blbox{max-height:calc(100vh - var(--hudb,56px) - 20px);max-height:calc(100dvh - var(--hudb,56px) - 20px);width:min(440px,48vw);max-width:min(440px,48vw)}
+  #blEnd .blbtns button{padding:6px 10px;font-size:14px}
+}
+#blEndBoard{min-height:64px}
+@media (max-height:500px){
+  #blEndStats .bllvl,.blshowtag{display:none}
+  #blEnd .blbtns{gap:6px;margin-top:4px;padding:4px 0 0}
+  #blEnd .blbtns button{min-height:44px;padding:4px 10px;font-size:14px}
+  #blEnd h2{font-size:20px;margin:0 0 4px}
+}
 /* ---------- /Blockshot Arena ---------- */
 </style>
 <style id="vtCss">
@@ -2489,6 +2583,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
       <div class="hero-actions">
       <button class="big" data-go="games">🎮 See the Games</button>
       <button class="big green" data-go="avatar">🧍 Make my Avatar</button>
+      <button class="big" id="hubClosetBtn" type="button">👗 Closet</button>
       <button class="big" id="hubBoothBtn" type="button">📸 Photo Booth</button>
       <button class="big" data-go="achievements">🏆 Achievements</button>
       <button class="big" data-go="quests">📜 Daily Quests</button>
@@ -2559,6 +2654,8 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
         <button class="big green" id="saveAv" style="margin-left:8px">💾 Save Avatar</button>
 
         <button class="big" id="avBoothBtn" type="button" style="margin-left:8px">📸 Photo Booth</button>
+        <button class="big" id="avClosetBtn" type="button" style="margin-left:8px">👗 Closet</button>
+        <p id="clsAvNote" hidden>👗 You are wearing a Closet outfit on top of these clothes. Open the Closet to change it or go plain.</p>
 
       </div>
     </div>
@@ -2779,6 +2876,35 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
     <div class="avprevbtns">
       <button class="big" id="avPrevBuyBtn" type="button">🛒 Buy</button>
       <button class="big gray" id="avPrevCancelBtn" type="button">↩️ Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="closetModal" role="dialog" aria-labelledby="clsTitle" aria-modal="true" aria-hidden="true">
+  <div class="mbox clsbox">
+    <h2 id="clsTitle">👗 My Closet</h2>
+    <div class="clsmain">
+      <div class="clsstage" id="clsStage">
+        <canvas id="clsPrev3" width="480" height="560" aria-label="Spinning 3D closet preview"></canvas>
+        <canvas id="clsPrev2" width="440" height="520" aria-label="Closet preview"></canvas>
+        <div class="clscoins">🪙 <b id="clsCoins">0</b></div>
+      </div>
+      <div class="clsside">
+        <div class="clstabs" id="clsTabs" role="tablist" aria-label="Closet sections"></div>
+        <div class="clsitems" id="clsItems"></div>
+        <div class="clscolors" id="clsColors" aria-label="Colors"></div>
+      </div>
+    </div>
+    <div class="clsslots" id="clsSlots" aria-label="Saved outfits"></div>
+    <p id="clsMsg" aria-live="polite">Tap clothes to try them on — nothing changes until you wear it.</p>
+    <div class="clsacts">
+      <button type="button" class="big green" id="clsWear">✅ Wear it</button>
+      <button type="button" class="big" id="clsPlain">🧺 Plain clothes</button>
+      <button type="button" class="big" id="clsCtrlBtn" aria-expanded="false">🎮 Controls</button>
+      <button type="button" class="big gray" id="clsX">Close</button>
+    </div>
+    <div class="clsctrl" id="clsCtrl" hidden>
+      <div><b>⌨️ Keyboard &amp; mouse / touch</b><br>Tap clothes to try on · Tap a color to paint it · Drag the model to spin · Q / E change section · Enter wear it · Esc close</div>
+      <div><b>🎮 Controller</b><br>D-pad / left stick move · Ⓐ pick · LB / RB change section · Right stick spin · Ⓧ wear it · Ⓨ this map · Ⓑ close</div>
     </div>
   </div>
 </div>
@@ -3154,14 +3280,16 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
   <button type="button" id="blFire" aria-label="Fire">🎯</button>
   <button type="button" id="blReload" aria-label="Reload">🔄</button>
   <button type="button" id="blSwap" aria-label="Swap gun">🔁</button>
+  <button type="button" id="blEmo" aria-label="Emote">😎</button>
+  <button type="button" id="blSkip">⏩ Skip to results</button>
   <div class="opanel" id="blPick"><div class="mbox blbox">
     <h2>🎯 Blockshot Arena</h2>
-    <p class="blsub">Blocky guns, silly bots, big poofs! Tag others to poof them out. First to 15 tags wins.</p>
+    <p class="blsub">Blocky guns, silly bots, big poofs! Pick a mode and a map, then tag others to poof them out!</p>
     <div id="blPickBody"></div>
-    <div class="blbtns"><button type="button" id="blPickLoad">🎒 Guns &amp; skins</button><button type="button" class="blgo" id="blStart">▶️ Start!</button><button type="button" id="blPickHome">🏠 Home</button></div>
+    <div class="blbtns"><button type="button" id="blPickLoad">🎒 Loadout</button><button type="button" class="blgo" id="blStart">▶️ Start!</button><button type="button" id="blPickHome">🏠 Home</button></div>
   </div></div>
   <div class="opanel" id="blLoad"><div class="mbox blbox">
-    <h2>🎒 Guns &amp; skins</h2>
+    <h2>🎒 Loadout</h2>
     <div id="blLoadBody"></div>
     <div class="blbtns"><button type="button" class="blgo" id="blLoadClose">✅ Done</button></div>
   </div></div>
@@ -3169,7 +3297,7 @@ html.snowfest-on #evChip, body.snowfest-on #evChip{display:inline-flex;align-ite
     <h2 id="blEndTitle">🏆 You win!</h2>
     <div id="blEndBoard"></div>
     <div id="blEndStats"></div>
-    <div class="blbtns"><button type="button" class="blgo" id="blAgain">🔁 Play again</button><button type="button" id="blEndMaps">🗺️ Maps</button><button type="button" id="blEndLoad">🎒 Skins</button><button type="button" id="blEndHome">🏠 Home</button></div>
+    <div class="blbtns"><button type="button" class="blgo" id="blAgain">🔁 Play again</button><button type="button" id="blEndMaps">🗺️ Modes &amp; maps</button><button type="button" id="blEndLoad">🎒 Loadout</button><button type="button" id="blEndHome">🏠 Home</button></div>
   </div></div>
   <div class="opanel" id="blUnlock"><div class="mbox blbox blunbox">
     <h2 id="blUnTitle">🎉 Level up!</h2>
@@ -3875,7 +4003,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-34';
+const BUILD = '2026.11.30-36';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -3891,6 +4019,434 @@ function checkUpdate(why){
   }).catch(() => false);
 }
 setTimeout(() => checkUpdate('start'), 600);
+/* GB-38: Tessa's Closet — dress-up clothes for your own Rublox character (hub, avatar chip, booth and the regular games).
+   Saves live in their own key (rubloxClosetV1); the plain outfit stays the default, so old saves look the same.
+   The Fashion Show keeps its own round outfits. Closet items are original block-style art drawn here (2D) and built here (3D).
+   Glasses frames sit around the eyes with see-through lenses, so faces always stay visible. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ClosetRules = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const KEY = 'rubloxClosetV1';
+  const PRICE_MAX = 200;            // no closet item ever costs more than this
+  const SLOT_COUNT = 3;             // saved outfit slots
+  const SLOTS = ['hat', 'top', 'bottom', 'shoes', 'back', 'face'];
+  const TABS = [
+    {id: 'hat', emoji: '🎀', name: 'Hats & Hair', slots: ['hat']},
+    {id: 'top', emoji: '👕', name: 'Tops', slots: ['top']},
+    {id: 'bottom', emoji: '👖', name: 'Bottoms', slots: ['bottom']},
+    {id: 'shoes', emoji: '👟', name: 'Shoes', slots: ['shoes']},
+    {id: 'extra', emoji: '🎒', name: 'Extras', slots: ['back', 'face']}
+  ];
+  const COLORS = [
+    {hex: '#ff6fb5', name: 'Bubblegum'}, {hex: '#ff4d5e', name: 'Cherry'}, {hex: '#ff9f1c', name: 'Tangerine'},
+    {hex: '#ffd23f', name: 'Sunshine'}, {hex: '#2ec27e', name: 'Leaf'}, {hex: '#7ee0c3', name: 'Mint'},
+    {hex: '#4cc9f0', name: 'Sky'}, {hex: '#3a86ff', name: 'Ocean'}, {hex: '#8b5cf6', name: 'Grape'},
+    {hex: '#c9a7ff', name: 'Lilac'}, {hex: '#f4f5fa', name: 'Snow'}, {hex: '#2d2d3a', name: 'Midnight'}
+  ];
+  // n = stable number used in the short multiplayer code (never reuse or renumber one)
+  const ITEMS = [
+    // hats & hair accessories
+    {n: 1,  id: 'bow',        slot: 'hat', name: 'Big Hair Bow',     emoji: '🎀', price: 0,   c: 0},
+    {n: 2,  id: 'headband',   slot: 'hat', name: 'Comfy Headband',   emoji: '💗', price: 0,   c: 8},
+    {n: 3,  id: 'beanie',     slot: 'hat', name: 'Pom-Pom Beanie',   emoji: '🧶', price: 40,  c: 6},
+    {n: 4,  id: 'sunhat',     slot: 'hat', name: 'Sunny Day Hat',    emoji: '👒', price: 60,  c: 3},
+    {n: 5,  id: 'flowercrown',slot: 'hat', name: 'Flower Crown',     emoji: '🌸', price: 80,  c: 0},
+    {n: 6,  id: 'starclips',  slot: 'hat', name: 'Star Hair Clips',  emoji: '⭐', price: 30,  c: 3},
+    {n: 7,  id: 'buckethat',  slot: 'hat', name: 'Bucket Hat',       emoji: '🧢', price: 50,  c: 5},
+    {n: 8,  id: 'tiara',      slot: 'hat', name: 'Sparkle Tiara',    emoji: '👑', price: 120, c: 9},
+    // tops
+    {n: 9,  id: 'tee',        slot: 'top', name: 'Comfy Tee',        emoji: '👕', price: 0,   c: 7, base: null},
+    {n: 10, id: 'stripetee',  slot: 'top', name: 'Stripy Tee',       emoji: '🦓', price: 0,   c: 1, base: 'stripes'},
+    {n: 11, id: 'hoodie',     slot: 'top', name: 'Cozy Hoodie',      emoji: '🧥', price: 60,  c: 8, base: 'hoodie'},
+    {n: 12, id: 'heartsweater',slot:'top', name: 'Heart Sweater',    emoji: '💖', price: 70,  c: 9, base: null},
+    {n: 13, id: 'jacket',     slot: 'top', name: 'Button Jacket',    emoji: '🧥', price: 90,  c: 4, base: null},
+    {n: 14, id: 'sparkletop', slot: 'top', name: 'Sparkle Top',      emoji: '✨', price: 100, c: 0, base: null},
+    {n: 15, id: 'puffvest',   slot: 'top', name: 'Puffy Vest',       emoji: '🦺', price: 80,  c: 2, base: null},
+    {n: 16, id: 'pockettee',  slot: 'top', name: 'Rainbow Pocket Tee', emoji: '🌈', price: 40, c: 10, base: null},
+    // bottoms
+    {n: 17, id: 'pants',      slot: 'bottom', name: 'Everyday Pants', emoji: '👖', price: 0,  c: 7, base: null},
+    {n: 18, id: 'shorts',     slot: 'bottom', name: 'Play Shorts',    emoji: '🩳', price: 0,  c: 6, base: 'shorts'},
+    {n: 19, id: 'tutu',       slot: 'bottom', name: 'Twirly Tutu',    emoji: '🩰', price: 60, c: 0, base: 'skirt'},
+    {n: 20, id: 'pleatskirt', slot: 'bottom', name: 'Pleated Skirt',  emoji: '👗', price: 50, c: 8, base: 'skirt'},
+    {n: 21, id: 'patchpants', slot: 'bottom', name: 'Patchy Pants',   emoji: '🧵', price: 40, c: 4, base: null},
+    {n: 22, id: 'starleggings',slot:'bottom', name: 'Star Leggings',  emoji: '🌟', price: 70, c: 11, base: null},
+    {n: 23, id: 'flares',     slot: 'bottom', name: 'Flower Flares',  emoji: '🌼', price: 50, c: 9, base: null},
+    // shoes
+    {n: 24, id: 'sneakers',   slot: 'shoes', name: 'Speedy Sneakers', emoji: '👟', price: 0,   c: 10},
+    {n: 25, id: 'rainboots',  slot: 'shoes', name: 'Puddle Boots',    emoji: '🥾', price: 40,  c: 3},
+    {n: 26, id: 'sparkleshoes',slot:'shoes', name: 'Sparkle Shoes',   emoji: '💎', price: 70,  c: 0},
+    {n: 27, id: 'skates',     slot: 'shoes', name: 'Roller Skates',   emoji: '🛼', price: 120, c: 5},
+    {n: 28, id: 'slippers',   slot: 'shoes', name: 'Fuzzy Slippers',  emoji: '🐰', price: 50,  c: 9},
+    {n: 29, id: 'hightops',   slot: 'shoes', name: 'High-Top Kicks',  emoji: '🏀', price: 60,  c: 1},
+    // extras: back
+    {n: 30, id: 'backpack',   slot: 'back', name: 'Little Backpack',  emoji: '🎒', price: 0,   c: 2},
+    {n: 31, id: 'butterfly',  slot: 'back', name: 'Butterfly Wings',  emoji: '🦋', price: 150, c: 6},
+    {n: 32, id: 'cape',       slot: 'back', name: 'Hero Cape',        emoji: '🦸', price: 80,  c: 1},
+    {n: 33, id: 'teddypack',  slot: 'back', name: 'Teddy Backpack',   emoji: '🧸', price: 90,  c: 2},
+    {n: 34, id: 'fairywings', slot: 'back', name: 'Fairy Wings',      emoji: '🧚', price: 130, c: 5},
+    // extras: face
+    {n: 35, id: 'roundglasses',slot:'face', name: 'Round Glasses',    emoji: '👓', price: 0,   c: 11},
+    {n: 36, id: 'starshades', slot: 'face', name: 'Star Shades',      emoji: '🤩', price: 60,  c: 3},
+    {n: 37, id: 'heartshades',slot: 'face', name: 'Heart Shades',     emoji: '😍', price: 60,  c: 0}
+  ];
+  const BY_ID = {}, BY_N = {};
+  ITEMS.forEach(it => { BY_ID[it.id] = it; BY_N[it.n] = it; });
+
+  const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  function itemOf(id){ return typeof id === 'string' && Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] : null; }
+  function colorIdx(c, d){ const n = Number(c); return Number.isInteger(n) && n >= 0 && n < COLORS.length ? n : d; }
+  function colorHex(c){ return COLORS[colorIdx(c, 0)].hex; }
+  function priceOf(it){ const p = Number(it && it.price); return Number.isFinite(p) ? Math.max(0, Math.min(PRICE_MAX, Math.floor(p))) : PRICE_MAX; }
+  function isFree(it){ return !!it && priceOf(it) === 0; }
+
+  /* ----- outfits: {hat:{id,c}|null, top, bottom, shoes, back, face} ----- */
+  function emptyOutfit(){ const o = {}; SLOTS.forEach(s => o[s] = null); return o; }
+  function cleanOutfit(raw){
+    const o = emptyOutfit();
+    if (!isObj(raw)) return o;
+    SLOTS.forEach(s => {
+      const v = raw[s];
+      if (!isObj(v)) return;
+      const it = itemOf(v.id);
+      if (!it || it.slot !== s) return;
+      o[s] = {id: it.id, c: colorIdx(v.c, it.c)};
+    });
+    return o;
+  }
+  function isPlain(o){ return !o || SLOTS.every(s => !o[s]); }
+  function sameOutfit(a, b){
+    const A = cleanOutfit(a), B = cleanOutfit(b);
+    return SLOTS.every(s => (!A[s] && !B[s]) || (A[s] && B[s] && A[s].id === B[s].id && A[s].c === B[s].c));
+  }
+  function outfitItems(o){ const A = cleanOutfit(o); return SLOTS.filter(s => A[s]).map(s => itemOf(A[s].id)); }
+  function setPiece(o, id, c){
+    const it = itemOf(id), A = cleanOutfit(o);
+    if (!it) return A;
+    const cur = A[it.slot];
+    A[it.slot] = {id: it.id, c: colorIdx(c, cur && cur.id === it.id ? cur.c : it.c)};
+    return A;
+  }
+  function togglePiece(o, id){
+    const it = itemOf(id), A = cleanOutfit(o);
+    if (!it) return A;
+    if (A[it.slot] && A[it.slot].id === it.id){ A[it.slot] = null; return A; }
+    return setPiece(A, id);
+  }
+  function setColor(o, slot, c){
+    const A = cleanOutfit(o);
+    if (SLOTS.includes(slot) && A[slot]) A[slot] = {id: A[slot].id, c: colorIdx(c, A[slot].c)};
+    return A;
+  }
+
+  /* ----- save state ----- */
+  function fresh(){ return {v: 1, owned: [], worn: null, slots: [null, null, null]}; }
+  function cleanState(raw){
+    const st = fresh();
+    if (!isObj(raw)) return st;
+    if (Array.isArray(raw.owned)){
+      const seen = new Set();
+      raw.owned.forEach(id => { const it = itemOf(id); if (it && !isFree(it) && !seen.has(it.id)){ seen.add(it.id); st.owned.push(it.id); } });
+    }
+    const keepOwned = o => {
+      const A = cleanOutfit(o);
+      SLOTS.forEach(s => { if (A[s] && !ownsIn(st, A[s].id)) A[s] = null; });
+      return isPlain(A) ? null : A;
+    };
+    st.worn = keepOwned(raw.worn);
+    if (Array.isArray(raw.slots)) for (let i = 0; i < SLOT_COUNT; i++) st.slots[i] = keepOwned(raw.slots[i]);
+    return st;
+  }
+  function ownsIn(st, id){ const it = itemOf(id); if (!it) return false; return isFree(it) || !!(st && Array.isArray(st.owned) && st.owned.includes(it.id)); }
+  function owns(st, id){ return ownsIn(cleanState(st), id); }
+  function unowned(st, o){ const S = cleanState(st); return outfitItems(o).filter(it => !ownsIn(S, it.id)); }
+  function costOf(st, o){ return unowned(st, o).reduce((n, it) => n + priceOf(it), 0); }
+
+  // Buy every not-yet-owned piece of an outfit at once. Spending only — the closet never pays coins out.
+  function buy(st, o, coins){
+    const S = cleanState(st), have = Math.max(0, Math.floor(Number(coins) || 0));
+    const need = unowned(S, o);
+    if (!need.length) return {ok: true, state: S, coins: have, spent: 0, bought: []};
+    const cost = need.reduce((n, it) => n + priceOf(it), 0);
+    if (cost > have) return {ok: false, reason: 'coins', state: S, coins: have, spent: 0, need: cost - have, bought: []};
+    need.forEach(it => { if (!S.owned.includes(it.id)) S.owned.push(it.id); });
+    return {ok: true, state: S, coins: have - cost, spent: cost, bought: need.map(it => it.id)};
+  }
+  function wear(st, o){
+    const S = cleanState(st);
+    if (unowned(S, o).length) return {ok: false, reason: 'unowned', state: S};
+    const A = cleanOutfit(o);
+    S.worn = isPlain(A) ? null : A;
+    return {ok: true, state: S};
+  }
+  function saveSlot(st, i, o){
+    const S = cleanState(st); i = Number(i);
+    if (!Number.isInteger(i) || i < 0 || i >= SLOT_COUNT) return {ok: false, reason: 'slot', state: S};
+    if (unowned(S, o).length) return {ok: false, reason: 'unowned', state: S};
+    const A = cleanOutfit(o);
+    S.slots[i] = isPlain(A) ? null : A;
+    return {ok: true, state: S};
+  }
+  function loadSlot(st, i){ const S = cleanState(st); i = Number(i); return Number.isInteger(i) && i >= 0 && i < SLOT_COUNT && S.slots[i] ? cleanOutfit(S.slots[i]) : null; }
+
+  /* ----- the short code other players get (18 chars of [0-9a-z]) ----- */
+  function encode(o){
+    const A = cleanOutfit(o);
+    if (isPlain(A)) return null;
+    return SLOTS.map(s => { const v = A[s]; if (!v) return '000'; const it = itemOf(v.id); return ('0' + it.n.toString(36)).slice(-2) + v.c.toString(36); }).join('');
+  }
+  function decode(code){
+    if (typeof code !== 'string' || code.length !== SLOTS.length * 3 || !/^[0-9a-z]+$/.test(code)) return null;
+    const o = emptyOutfit();
+    SLOTS.forEach((s, i) => {
+      const n = parseInt(code.slice(i * 3, i * 3 + 2), 36), c = parseInt(code.slice(i * 3 + 2, i * 3 + 3), 36);
+      const it = BY_N[n];
+      if (n && it && it.slot === s) o[s] = {id: it.id, c: colorIdx(c, it.c)};
+    });
+    return isPlain(o) ? null : o;
+  }
+  function cleanCode(code){ const o = decode(code); return o ? encode(o) : null; }
+
+  // The look you see: your own avatar with the closet outfit layered on (never saved back into rubloxAvatar).
+  function applyOutfit(av, o){
+    const a = Object.assign({}, av || {});
+    delete a.closet;
+    const A = cleanOutfit(o);
+    if (isPlain(A)) return a;
+    if (A.hat) a.hat = 'none';
+    if (A.back) a.back = null;
+    if (A.top){ const it = itemOf(A.top.id); a.shirt = colorHex(A.top.c); a.shirtPat = it.base || null; }
+    if (A.bottom){ const it = itemOf(A.bottom.id); a.pants = colorHex(A.bottom.c); a.pantsPat = it.base || null; }
+    a.closet = encode(A);
+    return a;
+  }
+  function outfitOfAv(av){ return av && typeof av.closet === 'string' ? decode(av.closet) : null; }
+
+  /* ----- 2D art (260x310 avatar design space; layers: back, top, bottom, shoes, head) ----- */
+  function shade(hex, amt){
+    const n = parseInt(String(hex).slice(1), 16) || 0;
+    const f = v => Math.max(0, Math.min(255, v + amt));
+    return '#' + ((1 << 24) | (f((n >> 16) & 255) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).slice(1);
+  }
+  function light(hex){ const n = parseInt(String(hex).slice(1), 16) || 0; return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 165; }
+  // see-through lens colour: glasses never hide the eyes
+  function tint(hex, a){ const n = parseInt(String(hex).slice(1), 16) || 0; return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function P(ctx){
+    return {
+      rect(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(x, y, w, h); },
+      blk(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(x, y, w, h); const e = Math.max(2, Math.min(w, h) * .12); ctx.fillStyle = shade(c, -35); ctx.fillRect(x + w - e, y, e, h); ctx.fillRect(x, y + h - e, w, e); ctx.fillStyle = shade(c, 40); ctx.fillRect(x, y, w - e, e * .6); },
+      circ(x, y, r, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); },
+      ell(x, y, rx, ry, rot, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill(); },
+      poly(pts, c){ ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); },
+      ring(x, y, r, w, c){ ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); },
+      line(pts, w, c){ ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); },
+      star(x, y, r, c){ ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.fill(); },
+      heart(x, y, s, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * .9); ctx.quadraticCurveTo(x - s * 1.2, y, x - s * .55, y - s * .55); ctx.quadraticCurveTo(x, y - s * .9, x, y - s * .2); ctx.quadraticCurveTo(x, y - s * .9, x + s * .55, y - s * .55); ctx.quadraticCurveTo(x + s * 1.2, y, x, y + s * .9); ctx.closePath(); ctx.fill(); },
+      starLine(x, y, r, w, c){ this.star(x, y, r, 'rgba(0,0,0,0)'); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); },
+      heartLine(x, y, s, w, c){ this.heart(x, y, s, 'rgba(0,0,0,0)'); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); },
+      flower(x, y, r, c){ for (let i = 0; i < 5; i++){ const a = i * Math.PI * 2 / 5; this.circ(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7, r * .55, c); } this.circ(x, y, r * .45, '#ffd23f'); }
+    };
+  }
+  const SPARKS = [[98, 130], [150, 136], [118, 160], [160, 176], [104, 188], [138, 192], [128, 128], [58, 140], [196, 150], [66, 176], [202, 184]];
+  function drawHat(p, it, col, av){
+    const hairUp = av && av.hair && !['combover', 'curl'].includes(av.hair);
+    switch (it.id){
+      case 'bow': p.poly([[130, 36], [100, 20], [100, 52]], col); p.poly([[130, 36], [160, 20], [160, 52]], col); p.circ(130, 36, 8, shade(col, -30)); p.rect(104, 30, 6, 12, shade(col, 40)); break;
+      case 'headband': p.blk(88, 34, 84, 10, col); p.circ(150, 36, 7, shade(col, 50)); p.circ(150, 36, 3, '#ffffff'); break;
+      case 'beanie': p.blk(86, 20, 88, 26, col); p.rect(86, 40, 88, 10, shade(col, -25)); for (let x = 92; x < 172; x += 10) p.rect(x, 40, 3, 10, shade(col, -45)); p.circ(130, 14, 11, '#f4f5fa'); p.circ(127, 11, 4, '#ffffff'); break;
+      case 'sunhat': p.ell(130, 42, 66, 10, 0, col); p.blk(96, 16, 68, 28, col); p.rect(96, 34, 68, 7, '#ffffff'); p.flower(152, 36, 8, '#ff6fb5'); break;
+      case 'flowercrown': p.line([[90, 40], [130, 32], [170, 40]], 4, '#2ec27e'); [[96, 38], [112, 34], [130, 30], [148, 34], [164, 38]].forEach(([x, y], i) => p.flower(x, y, 8, i % 2 ? '#f4f5fa' : col)); break;
+      case 'starclips': p.star(102, 46, 9, col); p.star(158, 46, 9, col); p.circ(102, 46, 2.5, '#ffffff'); p.circ(158, 46, 2.5, '#ffffff'); break;
+      case 'buckethat': p.poly([[80, 46], [180, 46], [170, 36], [90, 36]], shade(col, -20)); p.blk(94, 14, 72, 26, col); p.rect(94, 30, 72, 5, shade(col, 40)); break;
+      case 'tiara': p.poly([[100, 40], [108, 24], [116, 36], [130, 16], [144, 36], [152, 24], [160, 40]], '#dfe6f5'); p.rect(100, 36, 60, 6, '#c6cde0'); p.circ(130, 26, 5, col); p.circ(110, 32, 3, col); p.circ(150, 32, 3, col); p.circ(128, 24, 1.6, '#ffffff'); break;
+    }
+    void hairUp;
+  }
+  function drawTop(p, it, col, av){
+    const all = [[50, 118, 34, 80], [176, 118, 34, 80], [86, 116, 88, 88]];
+    const ink = light(col) ? '#1d2340' : '#ffffff';
+    switch (it.id){
+      case 'tee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); p.rect(86, 196, 88, 8, shade(col, -20)); break;
+      case 'stripetee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); break;
+      case 'hoodie': p.line([[120, 124], [118, 146]], 3, '#f4f5fa'); p.line([[140, 124], [142, 146]], 3, '#f4f5fa'); p.blk(104, 168, 52, 26, shade(col, -18)); p.rect(86, 196, 88, 8, shade(col, -30)); break;
+      case 'heartsweater': p.heart(130, 158, 22, light(col) ? '#ff4d5e' : '#ffffff'); [196].forEach(y => { p.rect(86, y, 88, 8, shade(col, -25)); p.rect(50, y - 6, 34, 8, shade(col, -25)); p.rect(176, y - 6, 34, 8, shade(col, -25)); }); for (let x = 90; x < 172; x += 8) p.rect(x, 196, 2, 8, shade(col, -45)); break;
+      case 'jacket': p.rect(116, 116, 28, 88, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); p.poly([[116, 116], [104, 116], [116, 140]], shade(col, 30)); p.poly([[144, 116], [156, 116], [144, 140]], shade(col, 30)); [136, 158, 180].forEach(y => p.circ(112, y, 3.5, '#ffd23f')); p.rect(92, 170, 18, 4, shade(col, -30)); p.rect(150, 170, 18, 4, shade(col, -30)); break;
+      case 'sparkletop': SPARKS.forEach(([x, y], i) => p.star(x, y, i % 3 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
+      case 'puffvest': p.rect(50, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); p.rect(176, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); for (let y = 136; y < 204; y += 22) p.rect(86, y, 88, 4, shade(col, -30)); p.rect(128, 116, 4, 88, shade(col, -40)); break;
+      case 'pockettee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); ['#ff4d5e', '#ff9f1c', '#ffd23f', '#2ec27e', '#3a86ff', '#8b5cf6'].forEach((c, i) => p.rect(140, 146 + i * 4, 22, 4, c)); p.rect(140, 170, 22, 3, ink); break;
+    }
+    void all;
+  }
+  function drawBottom(p, it, col, av){
+    switch (it.id){
+      case 'pants': p.rect(92, 200, 76, 6, shade(col, -30)); p.rect(126, 200, 8, 30, shade(col, -30)); break;
+      case 'shorts': p.rect(92, 200, 76, 5, shade(col, -30)); break;
+      case 'tutu': [[70, 246], [78, 236]].forEach(([x, y], i) => p.poly([[88, 200], [172, 200], [260 - x, y], [x, y]], i ? shade(col, 30) : shade(col, -10))); for (let x = 84; x < 180; x += 12) p.circ(x, 236, 2, '#ffffff'); p.rect(88, 198, 84, 7, shade(col, -25)); break;
+      case 'pleatskirt': p.rect(88, 222, 84, 4, shade(col, 35)); p.rect(88, 240, 84, 3, shade(col, 35)); break;
+      case 'patchpants': p.blk(98, 236, 18, 16, '#ffd23f'); p.blk(142, 214, 18, 16, '#ff6fb5'); p.line([[100, 238], [114, 250]], 1.5, '#1d2340'); p.line([[144, 216], [158, 228]], 1.5, '#1d2340'); break;
+      case 'starleggings': [[100, 214], [116, 236], [104, 262], [144, 222], [158, 248], [146, 272]].forEach(([x, y], i) => p.star(x, y, 6, i % 2 ? '#ffd23f' : '#ffffff')); break;
+      case 'flares': p.poly([[92, 262], [128, 262], [132, 284], [86, 284]], col); p.poly([[132, 262], [168, 262], [174, 284], [128, 284]], col); p.flower(104, 222, 6, '#f4f5fa'); p.flower(156, 246, 6, '#ffd23f'); break;
+    }
+    void av;
+  }
+  function drawShoes(p, it, col){
+    const feet = [[88, 270], [128, 270]];
+    switch (it.id){
+      case 'sneakers': feet.forEach(([x, y]) => { p.blk(x, y, 44, 18, col); p.rect(x, y + 12, 44, 6, '#ffffff'); p.line([[x + 12, y + 4], [x + 22, y + 4]], 2, shade(col, -50)); }); break;
+      case 'rainboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 26, 40, 44, col); p.rect(x + 2, y - 26, 40, 6, shade(col, 35)); p.rect(x + 2, y + 13, 40, 5, shade(col, -40)); }); break;
+      case 'sparkleshoes': feet.forEach(([x, y]) => { p.blk(x, y + 2, 44, 16, col); p.star(x + 22, y + 9, 5, '#ffffff'); p.circ(x + 10, y + 7, 2, '#ffd23f'); p.circ(x + 34, y + 12, 2, '#ffd23f'); }); break;
+      case 'skates': feet.forEach(([x, y]) => { p.blk(x, y - 8, 44, 22, col); p.rect(x, y + 12, 44, 3, '#c6cde0'); p.circ(x + 10, y + 20, 5, '#ffd23f'); p.circ(x + 34, y + 20, 5, '#ffd23f'); }); break;
+      case 'slippers': feet.forEach(([x, y]) => { p.ell(x + 22, y + 10, 24, 10, 0, col); p.ell(x + 14, y - 2, 4, 9, -.3, col); p.ell(x + 30, y - 2, 4, 9, .3, col); p.circ(x + 22, y + 8, 3, '#ff6fb5'); }); break;
+      case 'hightops': feet.forEach(([x, y]) => { p.blk(x + 2, y - 14, 40, 32, col); p.rect(x, y + 12, 44, 6, '#ffffff'); p.circ(x + 22, y - 2, 6, '#ffffff'); p.star(x + 22, y - 2, 4, col); }); break;
+    }
+  }
+  function drawBack(p, it, col){
+    switch (it.id){
+      case 'backpack': p.blk(204, 124, 22, 56, col); p.blk(34, 124, 22, 56, col); break;   // peeks out past both arms
+      case 'teddypack': p.blk(34, 124, 22, 56, col); p.circ(212, 112, 14, '#c98a4b'); p.circ(202, 99, 6, '#c98a4b'); p.circ(222, 99, 6, '#c98a4b'); p.circ(207, 110, 2, '#1d2340'); p.circ(217, 110, 2, '#1d2340'); p.circ(212, 117, 3, '#7a4a22'); break;
+      case 'cape': p.poly([[86, 118], [174, 118], [204, 286], [56, 286]], col); p.poly([[86, 118], [174, 118], [180, 140], [80, 140]], shade(col, -30)); p.star(196, 270, 8, '#ffd23f'); break;
+      case 'butterfly': p.ell(60, 130, 40, 30, -.5, col); p.ell(200, 130, 40, 30, .5, col); p.ell(66, 176, 26, 20, .5, shade(col, -25)); p.ell(194, 176, 26, 20, -.5, shade(col, -25)); p.circ(54, 126, 8, '#ffffff'); p.circ(206, 126, 8, '#ffffff'); break;
+      case 'fairywings': p.poly([[100, 140], [26, 80], [40, 150]], 'rgba(255,255,255,.75)'); p.poly([[160, 140], [234, 80], [220, 150]], 'rgba(255,255,255,.75)'); p.poly([[100, 150], [40, 200], [86, 186]], col); p.poly([[160, 150], [220, 200], [174, 186]], col); p.poly([[100, 140], [34, 92], [44, 140]], col); p.poly([[160, 140], [226, 92], [216, 140]], col); break;
+    }
+  }
+  function drawFaceItem(p, it, col){
+    const L = [113, 73], R = [147, 73];
+    switch (it.id){
+      case 'roundglasses': [L, R].forEach(([x, y]) => p.ring(x, y, 12, 3.5, col)); p.line([[125, 72], [135, 72]], 3, col); break;
+      case 'starshades': [L, R].forEach(([x, y]) => { p.star(x, y, 18, tint(col, .3)); p.starLine(x, y, 18, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
+      case 'heartshades': [L, R].forEach(([x, y]) => { p.heart(x, y - 2, 14, tint(col, .3)); p.heartLine(x, y - 2, 14, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
+    }
+  }
+  // Draw one layer of the closet outfit carried in av.closet. Safe to call with any av (no code = nothing drawn).
+  function draw2d(ctx, av, layer){
+    const o = outfitOfAv(av);
+    if (!o || !ctx) return false;
+    const p = P(ctx);
+    const one = s => o[s] ? [itemOf(o[s].id), colorHex(o[s].c)] : null;
+    ctx.save();
+    try {
+      if (layer === 'back'){ const b = one('back'); if (b) drawBack(p, b[0], b[1]); }
+      else if (layer === 'top'){ const t = one('top'); if (t) drawTop(p, t[0], t[1], av); const b = one('back'); if (b && (b[0].id === 'backpack' || b[0].id === 'teddypack')){ p.rect(94, 116, 8, 60, shade(b[1], -35)); p.rect(158, 116, 8, 60, shade(b[1], -35)); } }
+      else if (layer === 'bottom'){ const b = one('bottom'); if (b) drawBottom(p, b[0], b[1], av); }
+      else if (layer === 'shoes'){ const s = one('shoes'); if (s) drawShoes(p, s[0], s[1]); }
+      else if (layer === 'head'){ const h = one('hat'); if (h) drawHat(p, h[0], h[1], av); const f = one('face'); if (f) drawFaceItem(p, f[0], f[1]); }
+    } finally { ctx.restore(); }
+    return true;
+  }
+  // Small item icon (for buttons): draws on a w x h canvas
+  function drawIcon(ctx, id, c){
+    const it = itemOf(id); if (!it || !ctx) return false;
+    const W = ctx.canvas.width, H = ctx.canvas.height, col = colorHex(colorIdx(c, it.c)), p = P(ctx);
+    const box = {hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
+    ctx.clearRect(0, 0, W, H); ctx.save();
+    const s = Math.min(W / box[2], H / box[3]); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-(box[0] + box[2] / 2), -(box[1] + box[3] / 2));
+    const fake = {hair: null, shirt0: '#f4f5fa'};
+    if (it.slot === 'top'){ [[50, 118, 34, 80], [176, 118, 34, 80], [86, 116, 88, 88]].forEach(r => p.blk(...r, col)); if (it.id === 'stripetee'){ for (let y = 124; y < 210; y += 18){ p.rect(50, y, 34, 8, 'rgba(255,255,255,.55)'); p.rect(86, y, 88, 8, 'rgba(255,255,255,.55)'); p.rect(176, y, 34, 8, 'rgba(255,255,255,.55)'); } } if (it.id === 'hoodie') p.blk(92, 106, 76, 18, shade(col, -30)); drawTop(p, it, col, fake); }
+    else if (it.slot === 'bottom'){ if (it.base === 'skirt') p.poly([[88, 198], [172, 198], [188, 252], [72, 252]], col); else if (it.base === 'shorts'){ p.blk(92, 200, 36, 40, col); p.blk(132, 200, 36, 40, col); } else { p.blk(92, 200, 36, 84, col); p.blk(132, 200, 36, 84, col); } drawBottom(p, it, col, fake); }
+    else if (it.slot === 'hat'){ p.blk(90, 42, 80, 20, '#ffd9b0'); drawHat(p, it, col, fake); }
+    else if (it.slot === 'shoes') drawShoes(p, it, col);
+    else if (it.slot === 'back'){ drawBack(p, it, col); if (it.id === 'backpack' || it.id === 'teddypack'){ p.blk(96, 112, 68, 92, col); p.rect(104, 150, 52, 22, shade(col, -25)); } }
+    else if (it.slot === 'face'){ p.rect(96, 52, 68, 40, 'rgba(255,217,176,.6)'); drawFaceItem(p, it, col); }
+    ctx.restore();
+    return true;
+  }
+
+  /* ----- 3D parts (block style, built from boxes/spheres) ----- */
+  // h = {THREE, g, legs, arms, mat(hex), TW, TD, AW, LW, G}
+  function build3d(av, h){
+    const o = outfitOfAv(av);
+    if (!o || !h || !h.THREE || !h.g) return 0;
+    const T = h.THREE, g = h.g, M = c => (typeof h.mat === 'function' ? h.mat(c) : new T.MeshLambertMaterial({color: c}));
+    const TW = h.TW || .96, TD = h.TD || .5, AW = h.AW || .4, LW = h.LW || .44;
+    let n = 0;
+    const add = (mesh, x, y, z, parent) => { mesh.position.set(x, y, z); (parent || g).add(mesh); n++; mesh.userData.closet = true; return mesh; };
+    const bx = (w, hh, d, c, x, y, z, parent) => add(new T.Mesh(new T.BoxGeometry(w, hh, d), M(c)), x, y, z, parent);
+    const sp = (r, c, x, y, z, parent) => add(new T.Mesh(new T.SphereGeometry(r, 10, 8), M(c)), x, y, z, parent);
+    const cy = (r0, r1, hh, c, x, y, z, seg, parent) => add(new T.Mesh(new T.CylinderGeometry(r0, r1, hh, seg || 12), M(c)), x, y, z, parent);
+    const hairUp = av.hair && !['combover', 'curl'].includes(av.hair);
+    const top = hairUp ? 2.96 : 2.8;
+    const piece = s => o[s] ? {it: itemOf(o[s].id), c: colorHex(o[s].c)} : null;
+    const hat = piece('hat');
+    if (hat){
+      const c = hat.c;
+      if (hat.it.id === 'bow'){ const a = bx(.28, .24, .1, c, -.16, top + .06, -.05); a.rotation.z = .4; const b = bx(.28, .24, .1, c, .16, top + .06, -.05); b.rotation.z = -.4; bx(.1, .1, .12, shade(c, -30), 0, top + .06, -.05); }
+      else if (hat.it.id === 'headband'){ bx(.9, .1, .9, c, 0, top - .12, 0); sp(.07, shade(c, 50), .3, top - .1, .4); }
+      else if (hat.it.id === 'beanie'){ bx(.92, .28, .92, c, 0, top + .04, 0); bx(.94, .1, .94, shade(c, -25), 0, top - .12, 0); sp(.13, '#f4f5fa', 0, top + .26, 0); }
+      else if (hat.it.id === 'sunhat'){ cy(.75, .75, .05, c, 0, top - .02, 0, 20); cy(.36, .42, .3, c, 0, top + .15, 0, 16); cy(.43, .43, .06, '#ffffff', 0, top + .05, 0, 16); sp(.07, '#ff6fb5', .3, top + .08, .3); }
+      else if (hat.it.id === 'flowercrown'){ for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; sp(.09, i % 2 ? '#f4f5fa' : c, Math.sin(a) * .46, top - .06, Math.cos(a) * .46); } }
+      else if (hat.it.id === 'starclips'){ [-1, 1].forEach(k => { const s = bx(.14, .14, .04, c, k * .3, top - .2, .42); s.rotation.z = Math.PI / 4; }); }
+      else if (hat.it.id === 'buckethat'){ cy(.62, .7, .14, shade(c, -20), 0, top - .04, 0, 16); cy(.42, .46, .3, c, 0, top + .14, 0, 16); }
+      else if (hat.it.id === 'tiara'){ bx(.7, .08, .06, '#dfe6f5', 0, top - .04, .38); const t = bx(.14, .14, .04, '#dfe6f5', 0, top + .08, .38); t.rotation.z = Math.PI / 4; sp(.05, c, 0, top + .08, .41); }
+    }
+    const face = piece('face');
+    if (face){
+      const c = face.c, fz = .42;
+      const lens = new T.MeshLambertMaterial({color: '#ffffff', transparent: true, opacity: .25});
+      [-.17, .17].forEach(x => {
+        bx(.24, .04, .03, c, x, 2.62, fz); bx(.24, .04, .03, c, x, 2.38, fz); bx(.04, .24, .03, c, x - .12, 2.5, fz); bx(.04, .24, .03, c, x + .12, 2.5, fz);
+        if (face.it.id !== 'roundglasses'){ const l = new T.Mesh(new T.BoxGeometry(.2, .2, .01), lens); add(l, x, 2.5, fz + .01); }
+        if (face.it.id === 'starshades'){ const s = bx(.1, .1, .03, c, x + (x < 0 ? -.14 : .14), 2.66, fz); s.rotation.z = Math.PI / 4; }
+        if (face.it.id === 'heartshades'){ sp(.05, c, x - .06, 2.66, fz); sp(.05, c, x + .06, 2.66, fz); }
+      });
+      bx(.1, .03, .03, c, 0, 2.55, fz);
+      bx(.03, .03, .4, c, -.42, 2.58, .22); bx(.03, .03, .4, c, .42, 2.58, .22);
+    }
+    const topP = piece('top');
+    if (topP){
+      const c = topP.c, id = topP.it.id;
+      if (id === 'hoodie'){ bx(TW * .5, .08, .04, '#f4f5fa', 0, 1.9, TD / 2 + .02); }
+      if (id === 'heartsweater'){ bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
+      if (id === 'puffvest'){ [1.25, 1.5, 1.75].forEach(y => bx(TW + .06, .06, TD + .06, shade(c, -30), 0, y, 0)); if (h.arms) h.arms.forEach(a => a.children[0] && (a.children[0].material = M(av.shirt0 || '#f4f5fa'))); }
+      if (id === 'jacket'){ [-1, 1].forEach(k => bx(.16, .5, .04, shade(c, 30), k * .2, 1.78, TD / 2 + .02)); }
+    }
+    const bot = piece('bottom');
+    if (bot){
+      const c = bot.c, id = bot.it.id, G = !!h.G;
+      if (id === 'tutu'){ cy(G ? .6 : .66, G ? 1.0 : 1.06, .22, shade(c, 30), 0, .86, 0, 14); cy(G ? .58 : .64, G ? .9 : .96, .2, c, 0, .7, 0, 14); }
+      if (id === 'pleatskirt'){ cy(G ? .76 : .82, G ? .77 : .83, .04, shade(c, 35), 0, .56, 0, 8); }
+      if (id === 'flares' && h.legs) h.legs.forEach(L => cy(LW * .55, LW * .85, .28, c, 0, -.86, 0, 8, L));
+      if (id === 'patchpants' && h.legs){ bx(.18, .16, .02, '#ffd23f', 0, -.6, LW / 2 + .01, h.legs[0]); bx(.18, .16, .02, '#ff6fb5', 0, -.3, LW / 2 + .01, h.legs[1]); }
+      if (id === 'starleggings' && h.legs) h.legs.forEach((L, i) => [-.25, -.6].forEach((y, j) => { const s = bx(.1, .1, .02, (i + j) % 2 ? '#ffd23f' : '#ffffff', 0, y, LW / 2 + .01, L); s.rotation.z = Math.PI / 4; }));
+      if (id === 'pants' && h.legs) h.legs.forEach(L => bx(LW + .02, .06, LW + .02, shade(c, -30), 0, -.03, 0, L));
+    }
+    const sh = piece('shoes');
+    if (sh && h.legs){
+      const c = sh.c, id = sh.it.id;
+      h.legs.forEach(L => {
+        if (id === 'rainboots'){ bx(LW + .08, .5, LW + .08, c, 0, -.76, 0, L); bx(LW + .1, .06, LW + .1, shade(c, 35), 0, -.52, 0, L); }
+        else if (id === 'hightops'){ bx(LW + .08, .34, LW + .16, c, 0, -.84, .04, L); bx(LW + .1, .08, LW + .2, '#ffffff', 0, -.98, .04, L); }
+        else if (id === 'skates'){ bx(LW + .08, .3, LW + .16, c, 0, -.86, .04, L); [-.14, .14].forEach(z => { const w = cy(.07, .07, LW, '#ffd23f', 0, -1.04, z + .04, 10, L); w.rotation.z = Math.PI / 2; }); }
+        else if (id === 'slippers'){ bx(LW + .12, .2, LW + .26, c, 0, -.92, .06, L); sp(.07, c, -.1, -.78, .22, L); sp(.07, c, .1, -.78, .22, L); }
+        else { bx(LW + .08, .2, LW + .2, c, 0, -.92, .05, L); bx(LW + .1, .06, LW + .22, id === 'sparkleshoes' ? '#ffd23f' : '#ffffff', 0, -.99, .05, L); }
+      });
+    }
+    const back = piece('back');
+    if (back){
+      const c = back.c, id = back.it.id, bz = -(TD / 2);
+      if (id === 'backpack' || id === 'teddypack'){
+        bx(.62, .72, .26, c, 0, 1.5, bz - .13); bx(.46, .26, .08, shade(c, -25), 0, 1.36, bz - .29);
+        [-1, 1].forEach(k => bx(.08, .7, .06, shade(c, -35), k * .22, 1.55, TD / 2 + .01));
+        if (id === 'teddypack'){ sp(.17, '#c98a4b', 0, 1.98, bz - .16); sp(.07, '#c98a4b', -.13, 2.1, bz - .16); sp(.07, '#c98a4b', .13, 2.1, bz - .16); }
+      } else if (id === 'cape'){
+        const cp = bx(TW + .08, 1.5, .04, c, 0, 1.2, bz - .05); cp.rotation.x = .08;
+      } else if (id === 'butterfly' || id === 'fairywings'){
+        const fairy = id === 'fairywings';
+        const wingM = new T.MeshLambertMaterial({color: c, transparent: fairy, opacity: fairy ? .8 : 1});
+        [-1, 1].forEach(k => {
+          const up = new T.Mesh(fairy ? new T.BoxGeometry(.32, .95, .03) : new T.SphereGeometry(.42, 12, 8), wingM); if (!fairy) up.scale.set(1, .8, .08); up.rotation.z = k * (fairy ? -.7 : -.35); add(up, k * .42, 1.82, bz - .12);
+          const lo = new T.Mesh(fairy ? new T.BoxGeometry(.24, .6, .03) : new T.SphereGeometry(.3, 12, 8), wingM); if (!fairy) lo.scale.set(1, .8, .08); lo.rotation.z = k * (fairy ? .9 : .4); add(lo, k * .34, 1.35, bz - .1);
+        });
+      }
+    }
+    return n;
+  }
+
+  return {KEY, PRICE_MAX, SLOT_COUNT, SLOTS, TABS, COLORS, ITEMS, itemOf, colorHex, priceOf, isFree,
+    emptyOutfit, cleanOutfit, isPlain, sameOutfit, outfitItems, setPiece, togglePiece, setColor,
+    fresh, cleanState, owns, unowned, costOf, buy, wear, saveSlot, loadSlot,
+    encode, decode, cleanCode, applyOutfit, outfitOfAv, draw2d, drawIcon, build3d};
+});
 const DEF = {head:'#ffd23f', shirt:'#3a86ff', pants:'#2d2d2d', hat:'none', hair:null, hairColor:'#6b3e1f', ears:null, tail:null, back:null, brow:null, extra:null, shirtPat:null, pantsPat:null, face:'smile', anim:'default', body:'classic', lash:null};
 const HAIRCOLORS = ['#6b3e1f','#2b1d14','#f2c14e','#d9601f','#ff6fb5','#3a86ff','#8b5cf6','#2ec27e','#f4f4f4','#ff4d5e'];
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } }
@@ -4178,7 +4734,9 @@ function drawPants(ctx, av){
 // draws a character in a 260x310 design space (scales to any canvas size)
 function drawAvatar(ctx, av, opts = {}){
   if (av && av.extra) av = fixAv(Object.assign({}, av));
-  av = Object.assign({}, DEF, av); if (av.hat === 'pumpkin') av.hair = null;
+  av = Object.assign({}, DEF, av);
+  if (av.closet && typeof ClosetRules !== 'undefined') av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet));   // GB-38: closet outfit (yours or another player's)
+  if (av.hat === 'pumpkin') av.hair = null;
   const W = ctx.canvas.width, H = ctx.canvas.height;
   ctx.clearRect(0, 0, W, H);
   ctx.save();
@@ -4193,16 +4751,17 @@ function drawAvatar(ctx, av, opts = {}){
   if (opts.layer !== 'body'){
     if (av.back === 'wings') drawWings(ctx); else if (av.back === 'bat') drawBatWings(ctx); else if (av.back === 'cane') drawCane(ctx);
     if (av.tail && TAILS[av.tail]) TAILS[av.tail](ctx);
+    if (typeof closetLayer === 'function') closetLayer(ctx, av, 'back');
     hairBack(ctx, av);
   }
   if (opts.layer === 'back'){ ctx.restore(); return; }
   const girl = av.body === 'girl', boy = av.body === 'boy', sxk = k => { ctx.translate(130, 0); ctx.scale(k, 1); ctx.translate(-130, 0); };
-  ctx.save(); if (girl) sxk(.9); else if (boy) sxk(1.08); drawPants(ctx, av); ctx.restore();
+  ctx.save(); if (girl) sxk(.9); else if (boy) sxk(1.08); drawPants(ctx, av); if (typeof closetLayer === 'function'){ closetLayer(ctx, av, 'bottom'); closetLayer(ctx, av, 'shoes'); } ctx.restore();
   ctx.save();
   if (boy) sxk(1.1);
   if (girl){ sxk(.86); ctx.save(); ctx.beginPath(); ctx.rect(40, 100, 46, 120); ctx.rect(174, 100, 46, 120);
     ctx.moveTo(86, 100); ctx.lineTo(174, 100); ctx.lineTo(174, 146); ctx.lineTo(165, 180); ctx.lineTo(171, 208); ctx.lineTo(89, 208); ctx.lineTo(95, 180); ctx.lineTo(86, 146); ctx.closePath(); ctx.clip(); }
-  drawShirt(ctx, av);
+  drawShirt(ctx, av); if (typeof closetLayer === 'function') closetLayer(ctx, av, 'top');
   if (girl) ctx.restore();
   block(ctx, 52, 192, 30, 22, av.head); block(ctx, 178, 192, 30, 22, av.head);
   ctx.restore();
@@ -4264,6 +4823,7 @@ function drawAvatar(ctx, av, opts = {}){
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(112, 28, 36, 6); ctx.fillStyle = '#2ec27e'; ctx.fillRect(120, 14, 20, 5);
     ctx.fillStyle = '#ff6fb5'; ctx.beginPath(); ctx.arc(130, 0, 8, 0, Math.PI*2); ctx.fill();
   } else if (typeof drawLookHat === 'function') drawLookHat(ctx, av);
+  if (typeof closetLayer === 'function') closetLayer(ctx, av, 'head');
   ctx.restore();
 }
 /* ---------- faces ---------- */
@@ -4572,7 +5132,7 @@ function drawAnimThumbs(now){
   });
 }
 function drawChip(){
-  drawAvatar($('#chipAv').getContext('2d'), avatar, {headOnly:true});
+  drawAvatar($('#chipAv').getContext('2d'), typeof closetWorn === 'function' ? closetWorn(avatar) : avatar, {headOnly:true});
   $('#chipName').textContent = player ? player.name : 'Player';
 }
 
@@ -4593,7 +5153,7 @@ function buildAvatarEditor(){
   });
   $$('.hat').forEach(b => b.classList.toggle('sel', b.dataset.hat === draft.hat));
 }
-function drawBig(){ drawAvatar($('#bigAv').getContext('2d'), draft); }
+function drawBig(){ drawAvatar($('#bigAv').getContext('2d'), typeof closetWorn === 'function' ? closetWorn(draft) : draft); if (typeof clsAvNote === 'function') try { clsAvNote(); } catch (e){} }
 $$('.hat').forEach(b => b.onclick = () => { draft.hat = b.dataset.hat; $$('.hat').forEach(x => x.classList.toggle('sel', x === b)); drawBig(); });
 $('#randBtn').onclick = () => {
   const r = () => COLORS[Math.floor(Math.random()*COLORS.length)];
@@ -14854,27 +15414,43 @@ function drawElevator(ctx){
     {id:'toybox', name:'Toybox Town', emoji:'🧸', blurb:'Giant alphabet blocks, a toy train and two ramps.',
       sky:'#9fdcff', fog:'#cdeeff', floor:'#ffe9a8', floor2:'#ffd77a', wall:'#ff7aa8', cols:['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c'], S:30,
       cover:[[0,0,6,6,3,3],[-12,-10,4,4,4,0],[12,10,4,4,4,1],[-12,12,8,2,2.4,2],[12,-12,8,2,2.4,4],[-22,0,2,8,3,5],[22,0,2,8,3,5],[0,-20,10,2,2.2,1],[0,20,10,2,2.2,0],[-6,8,2,2,5,4],[6,-8,2,2,5,2],[-20,-20,4,4,2,3],[20,20,4,4,2,3]],
-      ramps:[[0,3,3,'z',6,'#ffca3a'],[0,-3,3,'-z',6,'#ffca3a']]},
+      ramps:[[0,3,3,'z',6,'#ffca3a'],[0,-3,3,'-z',6,'#ffca3a']], hill:[-8,0]},
     {id:'gumdrop', name:'Gumdrop Factory', emoji:'🍬', blurb:'Candy machines, conveyor crates and gumdrop towers.',
       sky:'#ffd1f0', fog:'#ffe6f6', floor:'#fff0f7', floor2:'#ffd6ea', wall:'#c77dff', cols:['#ff70a6','#ff9770','#ffd670','#70d6ff','#e9ff70','#b8f2e6'], S:30,
       cover:[[-8,0,4,14,3,0],[8,0,4,14,3,3],[0,-14,12,3,2.4,1],[0,14,12,3,2.4,2],[-20,-14,5,5,5,4],[20,14,5,5,5,4],[-20,14,3,3,3,5],[20,-14,3,3,3,5],[0,0,3,3,6,1],[-14,-24,6,2,2,3],[14,24,6,2,2,0]],
-      ramps:[]},
+      ramps:[], hill:[0,8]},
     {id:'frosty', name:'Frostbite Fort Yard', emoji:'❄️', blurb:'Snow fort walls, igloos and a frozen pond.',
       sky:'#d8f1ff', fog:'#eef9ff', floor:'#f7fbff', floor2:'#e4f3ff', wall:'#9ed8ff', cols:['#ffffff','#cfe9ff','#a7d8ff','#e8f6ff','#bde0fe','#ffffff'], S:30,
       cover:[[-14,-14,10,1.6,1.8,0],[14,14,10,1.6,1.8,0],[-14,14,1.6,10,1.8,1],[14,-14,1.6,10,1.8,1],[0,0,5,5,2.6,2],[-22,0,4,4,3,3],[22,0,4,4,3,3],[0,-22,4,4,3,4],[0,22,4,4,3,4],[-6,-6,2,2,1.4,5],[6,6,2,2,1.4,5],[6,-6,2,2,1.4,5],[-6,6,2,2,1.4,5]],
-      ramps:[]},
+      ramps:[], hill:[-7,0]},
     {id:'starhop', name:'Starhop Station', emoji:'🚀', blurb:'A space station with glowing crates and a sky deck.',
       sky:'#2b2f72', fog:'#3a3f8f', floor:'#c9d3ff', floor2:'#aab8ff', wall:'#7b61ff', cols:['#7ae7ff','#ff6bd6','#ffe66d','#9bff8a','#b388ff','#ff9e5e'], S:30,
       cover:[[0,0,10,10,4,4],[-16,-16,4,8,3,0],[16,16,4,8,3,1],[-16,16,8,4,3,2],[16,-16,8,4,3,3],[-24,-6,2,6,4,5],[24,6,2,6,4,5],[-6,-24,6,2,2,0],[6,24,6,2,2,1]],
-      ramps:[[0,5,4,'z',8,'#7ae7ff'],[0,-5,4,'-z',8,'#7ae7ff']]},
+      ramps:[[0,5,4,'z',8,'#7ae7ff'],[0,-5,4,'-z',8,'#7ae7ff']], hill:[-9,0]},
     {id:'jungle', name:'Jungle Jumble Temple', emoji:'🌴', blurb:'Mossy temple steps, stone blocks and leafy hideouts.',
       sky:'#bff3d0', fog:'#dcf9e6', floor:'#8fd18a', floor2:'#7bc275', wall:'#5e8c4a', cols:['#b5a27a','#9c8a62','#6cbf5b','#d9c89b','#4fa34a','#c2b07f'], S:30,
       cover:[[0,0,12,12,1.5,0],[0,0,8,8,3,3],[0,0,4,4,4.5,0],[-18,-8,4,4,3,1],[18,8,4,4,3,1],[-10,18,6,3,2.2,2],[10,-18,6,3,2.2,2],[-22,20,3,3,4,4],[22,-20,3,3,4,4],[-20,-22,5,2,2,5],[20,22,5,2,2,5]],
-      ramps:[]},
+      ramps:[], hill:[-8,0]},
     {id:'bubble', name:'Bubblebath Bay', emoji:'🛁', blurb:'Giant soap bars, rubber-duck rocks and a bath-tub wall.',
       sky:'#c6f2ff', fog:'#e3faff', floor:'#e8fbff', floor2:'#cdf3ff', wall:'#ffd166', cols:['#ffd166','#ff8fab','#90e0ef','#caffbf','#ffc6ff','#fdffb6'], S:30,
       cover:[[-10,-6,7,3,2,1],[10,6,7,3,2,1],[0,-16,3,7,2.6,2],[0,16,3,7,2.6,2],[-20,10,4,4,3.5,0],[20,-10,4,4,3.5,0],[-18,-20,6,2,2,3],[18,20,6,2,2,3],[0,0,4,4,1.2,4],[-24,-4,2,6,3,5],[24,4,2,6,3,5]],
-      ramps:[]}
+      ramps:[], hill:[0,0]},
+    {id:'pizza', name:'Pepperoni Plaza', emoji:'🍕', blurb:'Stacks of pizza boxes, a big oven and a cheesy fountain.',
+      sky:'#ffe3b3', fog:'#fff1d9', floor:'#f6d7a7', floor2:'#eec48a', wall:'#d62828', cols:['#d62828','#f6bd60','#ffffff','#84a59d','#f28482','#9c6644'], S:30,
+      cover:[[0,0,6,6,1.6,1],[-12,-12,6,4,3,0],[12,12,6,4,3,0],[-12,12,3,6,2.4,2],[12,-12,3,6,2.4,2],[-22,-2,4,10,3.4,5],[22,2,4,10,3.4,5],[0,-21,8,3,2.2,3],[0,21,8,3,2.2,3],[-6,14,2,2,4,4],[6,-14,2,2,4,4],[-20,22,4,3,2,1],[20,-22,4,3,2,1]],
+      ramps:[], hill:[0,0]},
+    {id:'dino', name:'Dino Dig Site', emoji:'🦕', blurb:'Giant fossil bones, dusty rocks and a dig pit lookout.',
+      sky:'#ffd8a8', fog:'#ffe8cc', floor:'#e9c46a', floor2:'#dfb456', wall:'#a0522d', cols:['#f4f1de','#8d6e63','#e07a5f','#81b29a','#b08968','#ddb892'], S:30,
+      cover:[[0,0,8,2,2.6,0],[0,6,2,6,2.2,0],[0,-6,2,6,2.2,0],[-14,-10,6,6,3.4,1],[14,10,6,6,3.4,1],[-16,14,2,10,2,4],[16,-14,2,10,2,4],[-24,-16,4,4,4.5,5],[24,16,4,4,4.5,5],[8,18,5,3,2.4,2],[-8,-18,5,3,2.4,2],[22,-4,3,3,1.6,3],[-22,4,3,3,1.6,3]],
+      ramps:[], hill:[0,-14]},
+    {id:'castle', name:'Cloudtop Castle', emoji:'☁️', blurb:'Castle walls on the clouds with towers in every corner.',
+      sky:'#cfe8ff', fog:'#e8f3ff', floor:'#f4f7ff', floor2:'#e3ebff', wall:'#9aa5c4', cols:['#c9d1e8','#8e9ac0','#ffd6e0','#ffe9a8','#b8e0d2','#f6f6f6'], S:30,
+      cover:[[-20,-20,6,6,6,1],[20,20,6,6,6,1],[-20,20,6,6,6,1],[20,-20,6,6,6,1],[0,-12,14,2,2.6,0],[0,12,14,2,2.6,0],[-12,0,2,10,2.6,0],[12,0,2,10,2.6,0],[0,0,4,4,1.4,2],[-6,-22,3,3,2.2,3],[6,22,3,3,2.2,3],[22,0,3,4,2,4],[-22,0,3,4,2,4]],
+      ramps:[], hill:[0,0]},
+    {id:'arcade', name:'Neon Arcade', emoji:'🕹️', blurb:'Glowing game cabinets, prize counters and a bumper-car pit.',
+      sky:'#2a1b4f', fog:'#3b2a6b', floor:'#3d2e70', floor2:'#2f2360', wall:'#ff4fd8', cols:['#ff4fd8','#3df5ff','#fff04d','#7cff6b','#ff8a3d','#b18cff'], S:30,
+      cover:[[-10,-16,2,6,3.6,0],[-6,-16,2,6,3.6,1],[6,16,2,6,3.6,2],[10,16,2,6,3.6,3],[-18,6,8,3,2.2,4],[18,-6,8,3,2.2,4],[0,0,10,1.4,1.4,5],[-22,-22,5,5,2.8,1],[22,22,5,5,2.8,0],[16,12,3,3,4,2],[-16,-12,3,3,4,3],[0,-24,6,2,2,5],[0,24,6,2,2,5]],
+      ramps:[], hill:[0,0]}
   ];
   const BL_SPAWNS = [[-26,-26],[26,26],[-26,26],[26,-26],[0,-27],[0,27],[-27,0],[27,0]];
 
@@ -14926,7 +15502,9 @@ function drawElevator(ctx){
     {name:'Captain Crumble', emoji:'🍪', av:{head:'#8d5524', shirt:'#ff9f1c', pants:'#2d2d2d', hair:'short', hairColor:'#1d1d1d', hat:'party', face:'grin', anim:'ninja'}},
     {name:'Pixel Pip', emoji:'👾', av:{head:'#7bd389', shirt:'#8b5cf6', pants:'#2f6b3a', hair:'spiky', hairColor:'#ffd23f', face:'shades', anim:'robot'}},
     {name:'Mango Max', emoji:'🥭', av:{head:'#f1c27d', shirt:'#ffca3a', pants:'#1982c4', hair:'spiky', hairColor:'#ff595e', face:'tongue', anim:'bouncy'}},
-    {name:'Bubbles McGee', emoji:'🫧', av:{head:'#ffe0bd', shirt:'#70d6ff', pants:'#3a86ff', hair:'bun', hairColor:'#ff70a6', face:'grin', anim:'ninja'}}
+    {name:'Bubbles McGee', emoji:'🫧', av:{head:'#ffe0bd', shirt:'#70d6ff', pants:'#3a86ff', hair:'bun', hairColor:'#ff70a6', face:'grin', anim:'ninja'}},
+    {name:'Ziggy Zoom', emoji:'⚡', av:{head:'#ffe0bd', shirt:'#fff04d', pants:'#3a0ca3', hair:'curly', hairColor:'#3df5ff', hat:'propeller', face:'grin', anim:'bouncy'}},
+    {name:'Pudding Pete', emoji:'🍮', av:{head:'#c68642', shirt:'#f6bd60', pants:'#9c6644', hat:'backcap', face:'smile', anim:'robot'}}
   ];
 
   const num = (v, lo, hi, d) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -14950,7 +15528,7 @@ function drawElevator(ctx){
     return {level, blasters, skins};
   }
   function blFresh(){
-    return {v:BL_VER, xp:0, cur:'handgun', equip:{handgun:'classic'}, bought:[], map:'toybox', diff:'normal', day:'', coinsDay:0, matches:0, wins:0, tags:0, best:0, seenLevel:1};
+    return {v:BL_VER, xp:0, cur:'handgun', equip:{handgun:'classic'}, bought:[], map:'toybox', diff:'normal', day:'', coinsDay:0, matches:0, wins:0, tags:0, best:0, seenLevel:1, mode:'ffa', outfit:'me', emote:'dance', ownOut:[], ownEmo:[]};
   }
   function blLoad(raw){
     const s = blFresh();
@@ -14972,6 +15550,12 @@ function drawElevator(ctx){
     s.matches = Math.floor(num(raw.matches, 0, 1e6, 0)); s.wins = Math.floor(num(raw.wins, 0, 1e6, 0));
     s.tags = Math.floor(num(raw.tags, 0, 1e7, 0)); s.best = Math.floor(num(raw.best, 0, 999, 0));
     s.seenLevel = Math.floor(num(raw.seenLevel, 1, BL_MAX_LEVEL, 1));
+    // v2 fields (optional; older saves simply do not have them)
+    s.mode = typeof raw.mode === 'string' && BL_MODES.some(m => m.id === raw.mode) ? raw.mode : 'ffa';
+    const pick = (arr, list) => Array.isArray(arr) ? arr.filter((k, i, a) => typeof k === 'string' && list.some(c => c.id === k && c.price) && a.indexOf(k) === i).slice(0, 50) : [];
+    s.ownOut = pick(raw.ownOut, BL_OUTFITS); s.ownEmo = pick(raw.ownEmo, BL_EMOTES);
+    s.outfit = typeof raw.outfit === 'string' && blCosOwned(s, 'outfit', raw.outfit, lv) ? raw.outfit : 'me';
+    s.emote = typeof raw.emote === 'string' && blCosOwned(s, 'emote', raw.emote, lv) ? raw.emote : 'dance';
     return s;
   }
   function blSkinOwned(s, blasterId, skinId, level){
@@ -15108,11 +15692,129 @@ function drawElevator(ctx){
     return '';
   }
 
+
+  // ---------- v2: modes, teams, outfits, emotes ----------
+  const BL_MODES = [
+    {id:'ffa', name:'Free-for-All', emoji:'🎯', blurb:'Everyone for themselves. First to 15 tags wins.', target:15},
+    {id:'team', name:'Team Battle', emoji:'🔴', blurb:'Red vs Blue. First team to 25 tags wins.', target:25, teams:true},
+    {id:'gungame', name:'Gun Game', emoji:'🔫', blurb:'Every tag moves you to the next gun. Finish the ladder to win!', target:10},
+    {id:'koth', name:'King of the Hill', emoji:'👑', blurb:'Stand alone in the glowing circle to score. First to 45.', target:45},
+    {id:'lms', name:'Last One Standing', emoji:'❤️', blurb:'3 lives each. Be the last one still in!', target:3}
+  ];
+  const BL_GG_LADDER = ['smg', 'rifle', 'burst', 'shotgun', 'lmg', 'marksman', 'sniper', 'launcher', 'revolver', 'handgun'];
+  const BL_HILL_R = 4.5;
+  const BL_TEAMS = {red:{id:'red', name:'Red', emoji:'🔴', color:'#ff4d5e'}, blue:{id:'blue', name:'Blue', emoji:'🔵', color:'#3d8bff'}};
+  // Character outfits: 'me' keeps your own Rublox avatar. Others swap colors / hats / ears on top of it.
+  const BL_OUTFITS = [
+    {id:'me', name:'Just Me', emoji:'🙂', free:true, av:{}},
+    {id:'ranger', name:'Space Ranger', emoji:'🚀', level:3, av:{shirt:'#e9ecf5', pants:'#5b6cff', hat:'cap', shirtPat:null}},
+    {id:'ninja', name:'Midnight Ninja', emoji:'🥷', level:5, av:{shirt:'#1d1f2b', pants:'#1d1f2b', shirtPat:'hoodie', hat:'none'}},
+    {id:'bunny', name:'Bunny Bounce', emoji:'🐰', level:7, av:{shirt:'#ffb3c6', pants:'#ffffff', ears:'bunny', tail:'bunny', hat:'none'}},
+    {id:'royal', name:'Royal Captain', emoji:'👑', level:10, av:{shirt:'#6a4c93', pants:'#ffd23f', hat:'crown'}},
+    {id:'fox', name:'Fox Racer', emoji:'🦊', level:12, av:{shirt:'#ff7f11', pants:'#3a3a3a', ears:'fox', tail:'fox', hat:'none'}},
+    {id:'chef', name:'Pizza Chef', emoji:'🍕', price:80, av:{shirt:'#ffffff', pants:'#d62828', hat:'toque'}},
+    {id:'dino', name:'Dino Hoodie', emoji:'🦖', price:100, av:{shirt:'#4caf50', pants:'#2e7d32', shirtPat:'hoodie', tail:'bear', hat:'none'}},
+    {id:'party', name:'Party Starter', emoji:'🎉', price:120, av:{shirt:'#ff70a6', pants:'#3a86ff', shirtPat:'rainbow', hat:'party'}},
+    {id:'batwing', name:'Bat Wing Hero', emoji:'🦇', price:150, av:{shirt:'#3a0ca3', pants:'#14213d', back:'bat', hat:'none'}}
+  ];
+  const BL_EMOTES = [
+    {id:'wave', name:'Big Wave', emoji:'👋', free:true},
+    {id:'dance', name:'Victory Dance', emoji:'💃', free:true},
+    {id:'flex', name:'Mega Flex', emoji:'💪', level:2},
+    {id:'spin', name:'Spin Jump', emoji:'🌀', level:4},
+    {id:'robot', name:'Robot Moves', emoji:'🤖', level:6},
+    {id:'noodle', name:'Noodle Arms', emoji:'🍝', level:9},
+    {id:'confetti', name:'Confetti Cannon', emoji:'🎉', price:60},
+    {id:'backflip', name:'Backflip', emoji:'🤸', price:90}
+  ];
+  function blMode(id){ return BL_MODES.find(m => m.id === id) || BL_MODES[0]; }
+  function blCosList(kind){ return kind === 'emote' ? BL_EMOTES : BL_OUTFITS; }
+  function blCos(kind, id){ return blCosList(kind).find(c => c.id === id) || null; }
+  function blCosOwned(s, kind, id, level){
+    const c = blCos(kind, id); if (!c) return false;
+    if (c.free) return true;
+    const lv = level == null ? blLevelInfo(s && s.xp).level : level;
+    if (c.level) return lv >= c.level;
+    const list = s && (kind === 'emote' ? s.ownEmo : s.ownOut);
+    return Array.isArray(list) && list.indexOf(id) >= 0;
+  }
+  function blCosState(s, kind, id){
+    const c = blCos(kind, id); if (!c) return {state:'none'};
+    if (blCosOwned(s, kind, id)) return {state:'owned', item:c};
+    if (c.level) return {state:'level', level:c.level, item:c};
+    return {state:'buy', price:c.price, item:c};
+  }
+  function blBuyCos(s, coins, kind, id){
+    const st = blCosState(s, kind, id);
+    if (st.state !== 'buy') return {ok:false, why:st.state, state:s, coins};
+    const c = Math.max(0, Math.floor(+coins || 0));
+    if (c < st.price) return {ok:false, why:'coins', need:st.price - c, state:s, coins:c};
+    const n = blLoad(s);
+    if (kind === 'emote'){ n.ownEmo = n.ownEmo.concat([id]); n.emote = id; } else { n.ownOut = n.ownOut.concat([id]); n.outfit = id; }
+    return {ok:true, state:n, coins:c - st.price, price:st.price};
+  }
+  function blWearCos(s, kind, id){
+    if (!blCosOwned(s, kind, id)) return {ok:false, state:s};
+    const n = blLoad(s); if (kind === 'emote') n.emote = id; else n.outfit = id; return {ok:true, state:n};
+  }
+  function blCosUnlocksAt(level){ return {outfits: BL_OUTFITS.filter(o => o.level === level).map(o => o.id), emotes: BL_EMOTES.filter(e => e.level === level).map(e => e.id)}; }
+  // teams: deterministic and balanced (sorted ids, alternating), so every player computes the same split
+  function blTeamSplit(uids){
+    const t = {}; (uids || []).slice().sort().forEach((u, i) => { t[u] = i % 2 ? 'blue' : 'red'; }); return t;
+  }
+  function blTeamBalanced(teams){ let r = 0, b = 0; Object.keys(teams || {}).forEach(k => { if (teams[k] === 'red') r++; else if (teams[k] === 'blue') b++; }); return Math.abs(r - b) <= 1; }
+  // single player: how many bots for each mode (team mode fills BOTH teams: you + bots = an even split)
+  function blModeBots(mode, diff, mpOn){
+    if (mpOn) return 0;
+    const d = blDiff(diff);
+    if (mode === 'team') return {easy:3, normal:5, hard:7}[d.id] || 5;
+    return d.bots;
+  }
+  function blGgGun(level){ return BL_GG_LADDER[Math.max(0, Math.min(BL_GG_LADDER.length - 1, level | 0))]; }
+  function blGgAdvance(level){ return Math.min(BL_GG_LADDER.length, (level | 0) + 1); }
+  // King of the Hill: who scores this tick? bodies: [{id, x, z, team?}], returns the scorer id (or team in team play) or ''.
+  function blHillScorer(bodies, hill, r, teamPlay){
+    r = r || BL_HILL_R; const h = hill || [0, 0];
+    const inside = (bodies || []).filter(b => Math.hypot(b.x - h[0], b.z - h[1]) <= r);
+    if (!inside.length) return '';
+    if (teamPlay){ const ts = new Set(inside.map(b => b.team)); return ts.size === 1 ? inside[0].team : ''; }
+    return inside.length === 1 ? inside[0].id : '';
+  }
+  // one ranking for every mode. st: {mode, scores:{id:n}, teams:{id:team}, teamScores, lives:{id:n}, outAt:{id:t}, gg:{id:level}}
+  function blRankMode(st, ids){
+    const m = st.mode || 'ffa', sc = st.scores || {};
+    const rows = (ids || []).map(id => {
+      let v = sc[id] || 0;
+      if (m === 'gungame') v = (st.gg || {})[id] || 0;
+      if (m === 'koth') v = (st.hill || {})[id] || 0;
+      if (m === 'lms') v = ((st.lives || {})[id] || 0) * 1000 + ((st.outAt || {})[id] || 0);
+      if (m === 'team'){ const t = (st.teams || {})[id]; v = ((st.teamScores || {})[t] || 0) * 1000 + (sc[id] || 0); }
+      return {id, v, tags: sc[id] || 0, team: (st.teams || {})[id]};
+    }).sort((a, b) => b.v - a.v);
+    rows.forEach((r, i) => { r.place = i > 0 && rows[i - 1].v === r.v ? rows[i - 1].place : i + 1; });
+    if (m === 'team' && rows.length){ const win = blTeamWinner(st.teamScores); rows.forEach(r => { r.place = !win ? 1 : r.team === win ? 1 : 2; }); }
+    return rows;
+  }
+  function blTeamWinner(ts){ ts = ts || {}; const r = ts.red || 0, b = ts.blue || 0; return r === b ? '' : r > b ? 'red' : 'blue'; }
+  // is the match over? returns '' or a reason
+  function blModeOver(st, elapsed){
+    const m = blMode(st.mode), time = st.time || BL_TIME;
+    if (m.id === 'ffa' && Object.keys(st.scores || {}).some(k => st.scores[k] >= m.target)) return 'target';
+    if (m.id === 'team' && ['red', 'blue'].some(t => ((st.teamScores || {})[t] || 0) >= m.target)) return 'target';
+    if (m.id === 'gungame' && Object.keys(st.gg || {}).some(k => st.gg[k] >= BL_GG_LADDER.length)) return 'target';
+    if (m.id === 'koth' && Object.keys(st.hill || {}).some(k => st.hill[k] >= m.target)) return 'target';
+    if (m.id === 'lms'){ const ids = Object.keys(st.lives || {}); const alive = ids.filter(k => st.lives[k] > 0); if (ids.length > 1 && alive.length <= 1) return 'last'; }
+    if (elapsed >= time) return 'time';
+    return '';
+  }
+
   const api = {
     BL_KEY, BL_VER, BL_MAX_LEVEL, BL_TARGET, BL_TIME, BL_HP, BL_RESPAWN, BL_SHIELD, BL_REGEN_WAIT, BL_REGEN, BL_COIN_MATCH_CAP, BL_COIN_DAY_CAP, BL_XP,
     BL_MAPS, BL_SPAWNS, BL_BLASTERS, BL_PATTERNS, BL_DIFFS, BL_BOTS,
     blBlaster, blMap, blDiff, blNeed, blLevelInfo, blUnlockedBlasters, blUnlocksAt, blSkinsFor, blFresh, blLoad, blSkinOwned, blSkinState, blBuySkin, blEquip, blSkinOf, blDayStr,
-    blMatchReward, blCanFire, blNewWeapon, blStartReload, blTickReload, blChargeDmg, blNorm, blSpreadDir, blSegBox, blSegSphere, blSegBody, blReflect, blSplashDmg, blAimError, blBotCount, blPickSpawn, blRank, blMatchOver
+    blMatchReward, blCanFire, blNewWeapon, blStartReload, blTickReload, blChargeDmg, blNorm, blSpreadDir, blSegBox, blSegSphere, blSegBody, blReflect, blSplashDmg, blAimError, blBotCount, blPickSpawn, blRank, blMatchOver,
+    BL_MODES, BL_GG_LADDER, BL_HILL_R, BL_TEAMS, BL_OUTFITS, BL_EMOTES, blMode, blCosList, blCos, blCosOwned, blCosState, blBuyCos, blWearCos, blCosUnlocksAt,
+    blTeamSplit, blTeamBalanced, blModeBots, blGgGun, blGgAdvance, blHillScorer, blRankMode, blTeamWinner, blModeOver
   };
   root.BlasterRules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -15538,7 +16240,7 @@ function drawBlaster(ctx){
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(160, 88); ctx.lineTo(160, 80); ctx.moveTo(160, 96); ctx.lineTo(160, 104); ctx.stroke();
 }
 const GAMES = [
-  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! Pick one of 6 maps, poof silly bots (or real friends) with blocky handguns, rifles and shotguns, level up to unlock 10 guns, and collect skins. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},
+  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! 10 maps and 5 modes: Free-for-All, Team Battle, Gun Game, King of the Hill and Last One Standing. Poof silly bots (or real friends) with blocky guns, level up to unlock 10 guns, and collect gun skins, outfits and victory emotes. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},
   {id:'treehouse', name:'Oakheart Treehouse', emoji:'🌳', tag:'Build a cozy original treehouse in a great oak: platforms, ladders, a slide, a zipline, rooms, and hang out with real friends.', draw: drawTreehouse, playable: true, isNew: true},
   {id:'school', name:'Afterbell School', emoji:'🏫', tag:'Locked in an original school after dark. Solve a locker code, a chalkboard riddle, and a hall pass, and slip past the Hush Warden. If it finds you, everyone is okay!', draw: drawSchool, playable: true, isNew: true},
   {id:'fieldtrip', name:'Pebblebrook Field Trip', emoji:'🚌', tag:'Afterbell School rides the bus to Pebblebrook Nature Nook. Hunt for five trail treasures with Ms. Bramble and guide Fern, then ride home.', draw: drawFieldTrip, playable: true, isNew: true},
@@ -15610,7 +16312,7 @@ const MODE_CONTROLS = {
     pad: ['Ⓧ: act / cocoa', 'RB: throw a snowball', 'LB: cycle Snugmug toppings, or open Clear Fort in the field', 'Ⓑ: hop off the sled, or cash in your skating laps', 'On a sled: left stick steers, Ⓐ hops / boosts, Ⓑ hops off', 'Fort Field: Ⓧ places a snow block, Ⓨ scoops one, LB opens Clear Fort (confirm)', 'Star Show: Ⓧ spin, Ⓐ hop, RB or Ⓨ spiral, Ⓑ ends early', 'Free Skate: Ⓐ does a spin or jump, tap 🎵 to pick Winter Waltz, Starlight Glider, Cozy Bossa Snow, or Off/Mute'], touch: ['Tap the big buttons to act', '❄️: throw a snowball', '🍭: cycle Snugmug toppings', 'On a sled: left thumb steers, ⬆️ hops / boosts, 📴 hops off', 'Fort Field: big button places a block, 🧹 scoops, 🔄 Clear Fort starts over (confirm)', 'Star Show: big button spins, ⬆️ hops, 🦢 spirals', 'On the rink, tap 🎵 Free Skate with Music to skate with no timer and pick a song'], walk: true},
   museum: {kb: ['E or F: look / talk / board the bus / pick up an owl token / gift shop', 'E on a gallery frame: hang or change your Swirl Paint art', 'Hang Art also lists Pixel Art, Sticker Studio, Comic Strips, and Sample Art'], pad: ['Ⓧ or Ⓨ: look / talk / board the bus / pick up an owl token / gift shop', 'Ⓧ on a gallery frame: hang or change your Swirl Paint art', 'Ⓑ: close the art picker'], touch: ['Tap the big action button to board, look, find owl tokens or buy a souvenir', 'Tap 🖼️ on a gallery frame to hang or change your painting, including Comic Strips'], walk: true},
   vet: {kb: ['E or Space: help / use / get in the ambulance', 'Drag or click: look'], pad: ['Ⓧ: help / use', 'Ⓐ: use when a button shows', 'Ⓑ: get out of the ambulance'], touch: ['Swipe: look', 'Tap the big buttons to help'], walk: true},
-  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun'], walk: true},
+  blaster: {kb: ['Mouse: look (click to lock)', 'Click or F: fire', 'R: reload', 'Right-click or Z: sniper zoom', '1-0, Q/E or scroll: swap gun', 'G: victory emote'], pad: ['Right stick: look', 'RT: fire', 'Ⓧ: reload', 'LT: sniper zoom', 'LB / RB: swap gun', 'Ⓨ: victory emote', 'Ⓐ: jump'], touch: ['Swipe the right side: look', '🎯: fire (hold)', '🔄: reload', '🔁: swap gun', '😎: victory emote'], walk: true},
   mermaid: {kb: ['E: act', 'Space or R: swim up', 'Shift or F: swim down'], pad: ['Ⓧ: act', 'Ⓐ, RT or RB: swim up', 'LT or LB: swim down'], touch: ['⬆️ ⬇️: swim up and down', 'Tap the big buttons to act'], walk: true},
   garden: {kb: ['E or F: plant / water / harvest / shop'], pad: ['Ⓧ: plant / water / harvest / shop'], touch: ['Tap the big action button'], walk: true},
   meadow: {kb: ['Hold E or F: charge a snack toss, let go to throw', 'E near a friend: say hi / act'], pad: ['Hold RT: charge a snack toss, let go to throw', 'Ⓧ: act'], touch: ['Hold the big button to charge, let go to throw'], walk: true},
@@ -23698,6 +24400,7 @@ requestAnimationFrame(animateLava);
   function pbDressed(){
     const id = pb.shot && pb.shot.costume;
     try { if (id && id !== 'none' && typeof CostumeRules !== 'undefined') return CostumeRules.csApply(pbAv(), id); } catch(e){}
+    try { if (typeof closetWorn === 'function') return closetWorn(pbAv()); } catch(e){}   // GB-38: your closet outfit in the booth
     return pbAv();
   }
   function pbDrawProp2d(ctx, id){
@@ -24029,6 +24732,246 @@ try { if (typeof frInit === 'function') frInit(); } catch (err) {}
 try { if (typeof chInit === 'function') chInit(); } catch (err) {}
 try { if (typeof syncTessaHomeFromLocation === 'function') syncTessaHomeFromLocation(); } catch (err) {}
 if (!player && !(typeof tessaHomeIsOpen === 'function' && tessaHomeIsOpen())) askName();
+/* GB-38: Closet runtime — hub modal with tabs, try-on, colours, 3 outfit slots, a spinning 3D preview, keyboard + controller.
+   Your look everywhere else = closetWorn(avatar). Nothing is saved or spent until you press Wear it / Buy & wear / Save. */
+var closetSt = null, clsDraft = null, clsTab = 'hat', clsSel = null, cls3 = null, clsOpenNow = false;
+function closetState(){
+  if (!closetSt){ let raw = null; try { raw = load(ClosetRules.KEY, null); } catch (e){ raw = null; } closetSt = ClosetRules.cleanState(raw); }
+  return closetSt;
+}
+function closetSave(st){ closetSt = ClosetRules.cleanState(st); try { save(ClosetRules.KEY, closetSt); } catch (e){} return closetSt; }
+function closetWorn(base){
+  try { if (typeof ClosetRules === 'undefined') return Object.assign({}, base || {}); return ClosetRules.applyOutfit(base, closetState().worn); }
+  catch (e){ return Object.assign({}, base || {}); }
+}
+// The short code other players get with your look (null = plain). Your base avatar is sent as-is, so older pages see you plain.
+function closetCode(){ try { return typeof ClosetRules === 'undefined' ? null : ClosetRules.encode(closetState().worn); } catch (e){ return null; } }
+function closetLayer(ctx, av, layer){ if (av && av.closet && typeof ClosetRules !== 'undefined') try { ClosetRules.draw2d(ctx, av, layer); } catch (e){} }
+function closetIsOpen(){ return clsOpenNow; }
+function clsEl(id){ return document.getElementById(id); }
+function clsMsg(t){ const m = clsEl('clsMsg'); if (m) m.textContent = t; }
+function clsPreviewAv(){ return ClosetRules.applyOutfit(typeof avatar !== 'undefined' ? avatar : {}, clsDraft); }
+function clsCoins(){ return typeof coins === 'number' ? coins : 0; }
+
+/* ----- spinning preview ----- */
+function cls3Stop(){
+  try { if (cls3 && cls3.raf) cancelAnimationFrame(cls3.raf); if (cls3 && cls3.unbind) cls3.unbind(); if (cls3 && cls3.renderer) cls3.renderer.dispose(); } catch (e){}
+  cls3 = null;
+}
+function cls3Start(){
+  const host = clsEl('clsPrev3'), stage = clsEl('clsStage');
+  if (!host || typeof THREE === 'undefined' || typeof window.rubloxBuildPlayer !== 'function') return false;
+  try {
+    const cssW = Math.max(160, host.clientWidth || 280), cssH = Math.max(160, host.clientHeight || 330);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    host.width = Math.round(cssW * dpr); host.height = Math.round(cssH * dpr);
+    const renderer = new THREE.WebGLRenderer({canvas: host, antialias: true, alpha: true});
+    renderer.setPixelRatio(1); renderer.setSize(host.width, host.height, false); renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, cssW / cssH, .1, 40);
+    camera.position.set(0, 2.1, 7.4); camera.lookAt(0, 1.45, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff4e0, .9); sun.position.set(3, 6, 4); scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xcfe8ff, .4); fill.position.set(-4, 2, -2); scene.add(fill);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: .45}));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    let dragging = false, lastX = 0, lastUser = 0;
+    const down = ev => { dragging = true; lastX = ev.clientX; lastUser = performance.now(); try { host.setPointerCapture(ev.pointerId); } catch (e){} ev.preventDefault(); };
+    const move = ev => { if (!dragging || !cls3) return; cls3.yaw += (ev.clientX - lastX) * .012; lastX = ev.clientX; lastUser = performance.now(); ev.preventDefault(); };
+    const up = ev => { dragging = false; try { host.releasePointerCapture(ev.pointerId); } catch (e){} };
+    host.addEventListener('pointerdown', down); host.addEventListener('pointermove', move); host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+    cls3 = {renderer, scene, camera, root: null, yaw: .5, raf: 0, spun: 0,
+      unbind(){ host.removeEventListener('pointerdown', down); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); host.removeEventListener('pointercancel', up); },
+      user(){ lastUser = performance.now(); }};
+    const tick = () => {
+      if (!cls3 || !clsOpenNow) return;
+      if (!dragging && performance.now() - lastUser > 600){ cls3.yaw += .012; cls3.spun += .012; }
+      if (cls3.root) cls3.root.rotation.y = cls3.yaw;
+      renderer.render(scene, camera);
+      cls3.raf = requestAnimationFrame(tick);
+    };
+    if (stage) stage.classList.remove('cls2d');
+    cls3Model();
+    tick();
+    return true;
+  } catch (e){ cls3Stop(); return false; }
+}
+function cls3Model(){
+  if (!cls3) return false;
+  try {
+    if (cls3.root){ cls3.scene.remove(cls3.root); cls3.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    const m = window.rubloxBuildPlayer(clsPreviewAv());
+    cls3.root = m && (m.g || m); if (!cls3.root) return false;
+    cls3.root.rotation.y = cls3.yaw; cls3.scene.add(cls3.root);
+    return true;
+  } catch (e){ return false; }
+}
+function clsPaintPreview(){
+  const c2 = clsEl('clsPrev2');
+  if (c2 && typeof drawAvatar === 'function') try { drawAvatar(c2.getContext('2d'), clsPreviewAv()); } catch (e){}
+  if (cls3) cls3Model();
+}
+function closetStick(rx){ if (cls3 && Math.abs(rx) > .12){ cls3.yaw += rx * .07; cls3.user(); } }
+
+/* ----- the panel ----- */
+function clsTabDef(){ return ClosetRules.TABS.find(t => t.id === clsTab) || ClosetRules.TABS[0]; }
+function clsRender(){
+  const st = closetState(), R = ClosetRules, tab = clsTabDef();
+  const tabs = clsEl('clsTabs');
+  if (tabs) tabs.innerHTML = R.TABS.map(t => `<button type="button" class="clstab${t.id === tab.id ? ' on' : ''}" role="tab" aria-selected="${t.id === tab.id}" data-cls-tab="${t.id}">${t.emoji} ${t.name}</button>`).join('');
+  const box = clsEl('clsItems');
+  if (box){
+    const list = R.ITEMS.filter(it => tab.slots.includes(it.slot));
+    box.innerHTML = list.map(it => {
+      const on = clsDraft[it.slot] && clsDraft[it.slot].id === it.id;
+      const own = R.owns(st, it.id);
+      const tag = R.isFree(it) ? '<small class="yours">Free</small>' : own ? '<small class="yours">✔ Yours</small>' : `<small>🪙 ${R.priceOf(it)}</small>`;
+      return `<button type="button" class="clsitem${on ? ' on' : ''}" data-cls-item="${it.id}" aria-pressed="${on ? 'true' : 'false'}" title="${it.name}"><canvas width="112" height="112" data-cls-icon="${it.id}"></canvas><span>${it.emoji} ${it.name}</span>${tag}</button>`;
+    }).join('');
+    box.querySelectorAll('canvas[data-cls-icon]').forEach(cv => { const id = cv.getAttribute('data-cls-icon'), s = R.itemOf(id); const cur = clsDraft[s.slot] && clsDraft[s.slot].id === id ? clsDraft[s.slot].c : s.c; try { R.drawIcon(cv.getContext('2d'), id, cur); } catch (e){} });
+  }
+  if (!clsSel || !tab.slots.includes(clsSel) || !clsDraft[clsSel]) clsSel = tab.slots.find(s => clsDraft[s]) || null;
+  const cb = clsEl('clsColors');
+  if (cb){
+    if (!clsSel) cb.innerHTML = '<span class="clshint">🎨 Pick something to color it!</span>';
+    else {
+      const cur = clsDraft[clsSel].c, it = R.itemOf(clsDraft[clsSel].id);
+      cb.innerHTML = `<span class="clshint">🎨 ${it.name}:</span>` + R.COLORS.map((c, i) => `<button type="button" class="clssw${i === cur ? ' on' : ''}" data-cls-color="${i}" style="background:${c.hex}" aria-label="${c.name}" title="${c.name}" aria-pressed="${i === cur}"></button>`).join('');
+    }
+  }
+  const sl = clsEl('clsSlots');
+  if (sl){
+    sl.innerHTML = st.slots.map((o, i) => `<div class="clsslot"><canvas width="88" height="104" data-cls-slotcv="${i}"></canvas><b>Outfit ${i + 1}</b><button type="button" class="clssave" data-cls-save="${i}">💾 Save</button><button type="button" class="clsload" data-cls-load="${i}"${o ? '' : ' disabled'}>👕 Try</button></div>`).join('');
+    sl.querySelectorAll('canvas[data-cls-slotcv]').forEach(cv => { const o = st.slots[+cv.getAttribute('data-cls-slotcv')]; const ctx = cv.getContext('2d'); try { if (o) drawAvatar(ctx, ClosetRules.applyOutfit(avatar, o), {noShadow: true}); else { ctx.clearRect(0, 0, cv.width, cv.height); ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('➕', cv.width / 2, cv.height / 2 + 14); } } catch (e){} });
+  }
+  const cost = R.costOf(st, clsDraft), wear = clsEl('clsWear');
+  if (wear){
+    const same = R.sameOutfit(clsDraft, st.worn);
+    wear.textContent = cost ? `🛒 Buy & wear · 🪙 ${cost}` : same ? '✅ Wearing it!' : '✅ Wear it';
+  }
+  const cn = clsEl('clsCoins'); if (cn) cn.textContent = clsCoins();
+  clsPaintPreview();
+}
+function clsPick(id){
+  const it = ClosetRules.itemOf(id); if (!it) return;
+  clsDraft = ClosetRules.togglePiece(clsDraft, id);
+  clsSel = clsDraft[it.slot] ? it.slot : null;
+  const st = closetState();
+  if (clsDraft[it.slot]) clsMsg(ClosetRules.owns(st, id) ? `Trying on ${it.emoji} ${it.name}!` : `Trying on ${it.emoji} ${it.name} — 🪙 ${ClosetRules.priceOf(it)} to keep it.`);
+  else clsMsg(`Took off ${it.emoji} ${it.name}.`);
+  if (typeof SND !== 'undefined' && SND.click) try { SND.click(); } catch (e){}
+  clsRender();
+}
+function clsColor(i){ if (!clsSel) return; clsDraft = ClosetRules.setColor(clsDraft, clsSel, i); clsMsg('🎨 ' + ClosetRules.COLORS[ClosetRules.cleanOutfit(clsDraft)[clsSel].c].name + '!'); clsRender(); }
+function clsSetTab(id, dir){
+  const T = ClosetRules.TABS; let i = T.findIndex(t => t.id === (id || clsTab));
+  if (dir) i = (i + dir + T.length) % T.length;
+  if (i < 0) i = 0;
+  clsTab = T[i].id; clsSel = null; clsRender();
+}
+function closetWearDraft(){
+  let st = closetState();
+  const cost = ClosetRules.costOf(st, clsDraft);
+  if (cost){
+    const r = ClosetRules.buy(st, clsDraft, clsCoins());
+    if (!r.ok){ clsMsg(`🪙 You need ${r.need} more coins for that outfit. Play games to earn more!`); const b = document.querySelector('#closetModal .mbox'); if (b){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return false; }
+    st = closetSave(r.state);
+    if (typeof setCoins === 'function') setCoins(Math.max(0, Math.min(clsCoins(), r.coins)));
+  }
+  const w = ClosetRules.wear(st, clsDraft);
+  if (!w.ok){ clsMsg('Buy it first!'); return false; }
+  closetSave(w.state);
+  clsMsg(ClosetRules.isPlain(clsDraft) ? '🧺 Back to your plain clothes!' : (cost ? `🛍️ Bought and wearing it! (−🪙 ${cost})` : '👗 Outfit on! You will wear it in the games too.'));
+  if (typeof refreshLook === 'function') try { refreshLook(); } catch (e){}
+  clsAvNote();
+  clsRender();
+  if (!ClosetRules.isPlain(clsDraft) && typeof confetti === 'function') try { confetti(); } catch (e){}
+  return true;
+}
+function clsSaveSlot(i){
+  const r = ClosetRules.saveSlot(closetState(), i, clsDraft);
+  if (!r.ok){ clsMsg(r.reason === 'unowned' ? '🛒 Buy the new pieces first, then save the outfit.' : 'Hmm, that slot did not work.'); return false; }
+  closetSave(r.state); clsMsg(ClosetRules.isPlain(clsDraft) ? `🧺 Outfit ${i + 1} cleared.` : `💾 Saved as Outfit ${i + 1}!`); clsRender(); return true;
+}
+function clsLoadSlot(i){ const o = ClosetRules.loadSlot(closetState(), i); if (!o) return false; clsDraft = o; clsSel = null; clsMsg(`👕 Trying on Outfit ${i + 1} — press Wear it to keep it on.`); clsRender(); return true; }
+function clsPlain(){ clsDraft = ClosetRules.emptyOutfit(); clsSel = null; clsMsg('🧺 Plain clothes — press Wear it to go plain.'); clsRender(); }
+function clsCtrlToggle(force){
+  const m = clsEl('clsCtrl'), b = clsEl('clsCtrlBtn'); if (!m) return;
+  const show = force == null ? m.hidden : !!force;
+  m.hidden = !show; if (b) b.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if (show) try { m.scrollIntoView({block: 'nearest'}); } catch (e){}
+}
+function closetOpen(){
+  if (typeof ClosetRules === 'undefined') return false;
+  const modal = clsEl('closetModal'); if (!modal) return false;
+  clsDraft = ClosetRules.cleanOutfit(closetState().worn); clsSel = null;
+  clsOpenNow = true;
+  modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false');
+  clsCtrlToggle(false);
+  clsMsg('Tap clothes to try them on — nothing changes until you wear it.');
+  const stage = clsEl('clsStage');
+  clsRender();
+  if (!cls3Start() && stage) stage.classList.add('cls2d');
+  return true;
+}
+function closetClose(){
+  const modal = clsEl('closetModal');
+  clsOpenNow = false; cls3Stop();
+  if (modal){ modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); }
+  clsDraft = null;
+  return true;
+}
+function clsAvNote(){ const n = clsEl('clsAvNote'); if (n) n.hidden = !closetState().worn; }
+// Controller extras while the closet is open (menus already move the highlight / press A / B).
+function closetPad(s){
+  if (!clsOpenNow) return false;
+  if (s.jp[1] && clsEl('clsCtrl') && !clsEl('clsCtrl').hidden){ clsCtrlToggle(false); return true; }
+  closetStick(s.rx || 0);
+  if (s.jp[4]){ clsSetTab(null, -1); return true; }
+  if (s.jp[5]){ clsSetTab(null, 1); return true; }
+  if (s.jp[2]){ closetWearDraft(); return true; }
+  if (s.jp[3]){ clsCtrlToggle(); return true; }
+  return false;
+}
+function closetBind(){
+  if (window.__closetBound) return; window.__closetBound = true;
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    const opener = t.closest('#hubClosetBtn, #avClosetBtn, #clsAvOpen');
+    if (opener){ closetOpen(); return; }
+    if (!clsOpenNow || !t.closest('#closetModal')) return;
+    let b;
+    if ((b = t.closest('[data-cls-tab]'))) return clsSetTab(b.getAttribute('data-cls-tab'));
+    if ((b = t.closest('[data-cls-item]'))) return clsPick(b.getAttribute('data-cls-item'));
+    if ((b = t.closest('[data-cls-color]'))) return clsColor(+b.getAttribute('data-cls-color'));
+    if ((b = t.closest('[data-cls-save]'))) return clsSaveSlot(+b.getAttribute('data-cls-save'));
+    if ((b = t.closest('[data-cls-load]'))) return clsLoadSlot(+b.getAttribute('data-cls-load'));
+    if (t.closest('#clsWear')) return closetWearDraft();
+    if (t.closest('#clsPlain')) return clsPlain();
+    if (t.closest('#clsCtrlBtn')) return clsCtrlToggle();
+    if (t.closest('#clsX')) return closetClose();
+    if (t.id === 'closetModal') return closetClose();
+  });
+  document.addEventListener('keydown', e => {
+    if (!clsOpenNow) return;
+    const k = e.key;
+    if (k === 'Escape'){ if (clsEl('clsCtrl') && !clsEl('clsCtrl').hidden) clsCtrlToggle(false); else closetClose(); e.preventDefault(); e.stopPropagation(); return; }
+    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+    if (k === 'q' || k === 'Q'){ clsSetTab(null, -1); e.preventDefault(); e.stopPropagation(); }
+    else if (k === 'e' || k === 'E'){ clsSetTab(null, 1); e.preventDefault(); e.stopPropagation(); }
+    else if (k === 'Enter' && !(e.target && e.target.closest && e.target.closest('#closetModal button'))){ closetWearDraft(); e.preventDefault(); }
+  }, true);
+  clsAvNote();
+}
+if (typeof window !== 'undefined'){
+  window.closetOpen = closetOpen; window.closetClose = closetClose; window.closetIsOpen = closetIsOpen; window.closetPad = closetPad;
+  window.closetWorn = closetWorn; window.closetState = closetState; window.closetWearDraft = closetWearDraft;
+  window.__closetFace = yaw => { if (cls3){ cls3.yaw = yaw == null ? .35 : +yaw; cls3.user(); if (cls3.root) cls3.root.rotation.y = cls3.yaw; } return !!cls3; };
+  window.__closetDebug = () => ({open: clsOpenNow, tab: clsTab, sel: clsSel, draft: clsDraft && ClosetRules.encode(clsDraft), worn: closetState().worn && ClosetRules.encode(closetState().worn), coins: clsCoins(), three: !!cls3, spun: cls3 ? cls3.spun : 0, yaw: cls3 ? cls3.yaw : 0});
+}
+if (typeof document !== 'undefined'){
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', closetBind);
+  else closetBind();
+}
 </script>
 <script id="three-lib">/* three.js r150.1 (MIT) */
 /**
@@ -25180,7 +26123,9 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     return G;
   }
   function buildPlayer(av){
-    av = fixAv(Object.assign({}, DEF, av)); if (av.hat === 'pumpkin') av.hair = null;
+    av = fixAv(Object.assign({}, DEF, av));
+    if (av.closet){ if (typeof ClosetRules === 'undefined' || (running && (mode === 'fashion' || mode === 'blaster'))) delete av.closet; else av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet)); }   // GB-38: the Fashion Show and Blockshot Arena keep their own outfits
+    if (av.hat === 'pumpkin') av.hair = null;
     const g = new THREE.Group();
     const bx = (w, h, d, c, x, y, z, parent = g, material) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material || mat(c)); m.position.set(x, y, z); parent.add(m); return m; };
     const pantsCol = av.pantsPat === 'jeans' ? '#3d6fb5' : av.pants;
@@ -25205,7 +26150,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
       const sash = new THREE.Mesh(new THREE.CylinderGeometry(G ? .43 : .5, G ? .45 : .52, .12, 10), mat(av.pants)); sash.position.y = 1.04; g.add(sash);
       bx(.34, .2, .1, av.pants, 0, 1.05, -(G ? .47 : .54)); }
     // torso with your shirt design on the front
-    const shirtTex = canvasTex(176, 176, ctx => { ctx.scale(2, 2); ctx.translate(-86, -116); drawShirt(ctx, av); });
+    const shirtTex = canvasTex(176, 176, ctx => { ctx.scale(2, 2); ctx.translate(-86, -116); drawShirt(ctx, av); if (typeof closetLayer === 'function') closetLayer(ctx, av, 'top'); });
     const sm = mat(av.shirt), front = new THREE.MeshLambertMaterial({map: shirtTex});
     const torso = bx(TW, 1.0, TD, null, 0, 1.5, 0, g, [sm, sm, sm, sm, front, sm]);
     if (G){ const pa = torso.geometry.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) < 0) pa.setX(i, pa.getX(i) * .88); pa.needsUpdate = true; torso.geometry.computeVertexNormals(); }   // a gentle waist
@@ -25308,6 +26253,8 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     if (av.hat === 'burger'){ [[.44, .14, '#e8953a', 2.94], [.5, .05, '#5ec04a', 3.03], [.46, .12, '#6b3a1f', 3.1], [.47, .03, '#ffcc1a', 3.17]].forEach(([r, h, c, y]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), mat(c)); m.position.y = y; g.add(m); });
       const top = new THREE.Mesh(new THREE.SphereGeometry(.46, 14, 8, 0, Math.PI*2, 0, Math.PI/2), mat('#f2a541')); top.scale.y = .7; top.position.y = 3.18; g.add(top); }
     if (av.hat === 'party'){ const c = new THREE.Mesh(new THREE.ConeGeometry(.32, .75, 12), mat('#8b5cf6')); c.position.y = 3.18; g.add(c); ball(.1, '#ff6fb5', 0, 3.58, 0); }
+    // GB-38: closet outfit pieces (only when the look carries a closet code; the Fashion Show never passes one)
+    if (av.closet && typeof ClosetRules !== 'undefined') try { ClosetRules.build3d(av, {THREE, g, legs, arms, mat, TW, TD, AW, LW, G}); } catch (e){}
     // group the head (with hair, ears and hats) so it can tilt, and wrap everything in a pivot for flips/spins/bounces
     const headG = new THREE.Group(); headG.position.y = 2.0;
     [...g.children].forEach(o => { if (!legs.includes(o) && !arms.includes(o) && o.position.y >= 2.05){ o.position.y -= 2.0; headG.add(o); } });
@@ -25340,7 +26287,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     else if (mode === 'pets') [[-50,30,-40,3],[40,34,-10,3.5],[-20,38,40,3],[30,30,80,3.5],[-60,32,90,3]].forEach(a => cloud(...a));
     else if (mode !== 'tag' && mode !== 'obby' && mode !== 'lantern' && mode !== 'dreamhouse' && mode !== 'party' && mode !== 'snowfest' && mode !== 'cafe' && mode !== 'fish' && mode !== 'petshow' && mode !== 'petspa' && mode !== 'hunt' && mode !== 'garden' && mode !== 'meadow' && mode !== 'rides' && mode !== 'hive' && mode !== 'camp' && mode !== 'elevator') [[-30,10,40,2],[35,18,80,2.5],[-40,25,130,3],[30,8,20,1.5],[25,30,170,2.5],[-25,5,95,1.8],[0,40,230,4]].forEach(a => cloud(...a));
     // player + shadow
-    model = buildPlayer(avatar); scene.add(model.g);
+    model = buildPlayer(mode === 'fashion' || mode === 'blaster' || typeof closetWorn !== 'function' ? avatar : closetWorn(avatar)); scene.add(model.g);   // GB-38: closet outfit in the regular games
     blob = new THREE.Mesh(new THREE.CircleGeometry(.6, 20), new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: .25, depthWrite: false}));
     blob.rotation.x = -Math.PI/2; scene.add(blob);
     camera = new THREE.PerspectiveCamera(60, 1, .1, 400);
@@ -26950,9 +27897,11 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     if (a && typeof a === 'object') for (const k of Object.keys(DEF)){ const v = a[k];
       if (v === null) o[k] = null;
       else if (typeof v === 'string' && v.length <= 24 && (/^#[0-9a-f]{3,8}$/i.test(v) || /^[a-z0-9-]+$/i.test(v))) o[k] = v; }
+    if (a && typeof a === 'object' && typeof a.closet === 'string' && typeof ClosetRules !== 'undefined'){ const cc = ClosetRules.cleanCode(a.closet); if (cc) o.closet = cc; }   // GB-38: closet outfit, short checked code
     return fixAv(o);
   }
-  function myLook(){ const av = cleanAv(avatar); av.extra = av.back || av.brow || null; return {name: cleanName(player && player.name), av}; }   // 'extra' = what older pages understand
+  function myLook(){ const av = cleanAv(avatar); const cc = typeof closetCode === 'function' ? closetCode() : null; if (cc) av.closet = cc;   // GB-38: closet outfit rides along as a short checked code
+     av.extra = av.back || av.brow || null; return {name: cleanName(player && player.name), av}; }   // 'extra' = what older pages understand
   function gameName(id){ const g = GAMES.find(g => g.id === id); return g ? g.emoji + ' ' + g.name : id; }
   function mpLook(uid){
     if (uid && uid[0] === 'b'){ const L = BOT_LOOKS[+uid.slice(1)]; return L && {name: L.emoji + ' ' + L.name, short: L.emoji + ' ' + L.name.split(' ')[0], av: Object.assign({}, DEF, L.av), bot: true}; }
@@ -32795,7 +33744,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
       if (typeof model !== 'undefined' && model && typeof buildPlayer === 'function'){
         const g = model.g, pos = g.position.clone(), ry = g.rotation.y;
         psClearProps3D(); scene.remove(g);
-        model = buildPlayer(id ? CostumeRules.csApply(avatar, id) : avatar);
+        model = buildPlayer(id ? CostumeRules.csApply(avatar, id) : (typeof closetWorn === 'function' ? closetWorn(avatar) : avatar));
         model.g.position.copy(pos); model.g.rotation.y = ry; scene.add(model.g);
         psx.cosParts = null;
         if (id) psCostume3D(id);
@@ -45469,7 +46418,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
   function setTouchUI(on){ setTouchUIBase(on); if (pad.on) padTip(); }
   function padTip(){
     const t = $('#oTip'), h = t.innerHTML, i = h.indexOf('<br>');
-    const line = mode === 'blaster' ? '🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓐ jump · ☰ menu' : mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token / hang Swirl Art · Ⓑ close art picker · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
+    const line = mode === 'blaster' ? '🎮 Left stick move · right stick look · RT fire · LT zoom · Ⓧ reload · LB/RB swap · Ⓨ emote · Ⓐ jump · ☰ menu' : mode === 'dreamhouse' ? (typeof dh !== 'undefined' && dh && dh.visiting ? '🎮 Left stick move · Right stick look · Ⓐ jump · Ⓧ like the house · ☰ menu' : '🎮 Left stick move · Ⓐ jump · Ⓧ buy / carry / build · Ⓑ rotate · Ⓨ invite friends · ⓁⓇ job · ✚▼ show spots · ☰ menu') : mode === 'dance' ? '🎮 ✚ d-pad / face buttons hit arrows · ☰ menu' : mode === 'elevator' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act / shop · Ⓨ floors · Ⓑ close popups · ☰ menu' : mode === 'mansion' ? '🎮 Left stick move · Ⓐ jump · Ⓧ read / flip / unlock · Ⓨ Less scary · ☰ menu' : mode === 'shelter' ? '🎮 Left stick move · Ⓐ jump · Ⓧ rescue / care / desk · Ⓨ send home · ☰ menu' : mode === 'winter' ? '🎮 Left stick move / steer · Ⓐ jump · Ⓧ act · Ⓑ hop off or cash laps · ☰ menu' : mode === 'vet' ? '🎮 Left stick move · right stick look · Ⓐ interact · Ⓧ interact · ☰ menu' : mode === 'mermaid' ? '🎮 Left stick move · Ⓐ jump / swim up · LT/LB swim down · RT/RB swim up · Ⓧ act · ☰ menu' : mode === 'treehouse' ? '🎮 Left stick move · Ⓐ jump · Ⓧ place / ride · Ⓨ pieces · LB delete · RB undo · ☰ menu' : mode === 'school' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · Ⓨ Less scary · ☰ menu' : mode === 'fieldtrip' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'aquarium' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'farm' ? '🎮 Left stick move · Ⓐ jump · Ⓧ act · ☰ menu' : mode === 'museum' ? '🎮 Left stick move · Ⓐ jump · Ⓧ look / owl token / hang Swirl Art · Ⓑ close art picker · ☰ menu' : mode === 'haunt' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use puzzle · ☰ menu' : mode === 'stable' ? '🎮 Left stick move · Ⓐ jump · Ⓧ care / mount / show · ☰ menu' : mode === 'pethotel' ? '🎮 Left stick move · Ⓐ jump · Ⓧ check in / care / check out · ☰ menu' : mode === 'icecream' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a scoop station · Ⓑ close · ☰ menu' : mode === 'tower' ? '🎮 Left stick move · Ⓐ jump · ☰ menu' : mode === 'photostudio' ? '🎮 Ⓧ Take Photo · Ⓐ snap · LB/RB pose · ✚◀▶ backdrop · ✚▲ framing · ✚▼ angle · Ⓧ border · LT/RT shape · Ⓨ photos · Ⓑ done' : mode === 'waterpark' ? '🎮 Left stick move/steer · Ⓐ jump/paddle · Ⓧ ride · Ⓨ rides menu · ☰ menu' : mode === 'bakery' ? '🎮 Left stick move · Ⓐ jump · Ⓧ use a cake station · Ⓑ close · ☰ menu' : mode === 'petisland' ? '🎮 Left stick move · Ⓐ jump · Ⓧ ask your pet · Ⓨ journal · ☰ menu' : mode === 'autumn' ? '🎮 Left stick move · Ⓐ jump · Right stick look · ☰ menu · 🍂 jump in the leaf piles!' : mode === 'fashion' ? fsTipText().split('<br>')[0] : mode === 'hide' ? '🎮 Left stick move · Ⓐ jump · click left stick to run · Right stick look · ☰ menu' : mode === 'splash' ? '🎮 Left stick move · Ⓐ jump · RB pebble 🪨 · Ⓧ shove 👊 · LB pull a friend 🤝 · ☰ menu' : mode === 'race' ? '🎮 RT or Ⓐ go · LT or Ⓑ brake · Left stick steers · RB/Ⓧ hop & drift · LB/Ⓨ power-up · Right stick look · R3 twice: first person · ☰ menu' : mode === 'pets' ? '🎮 Left stick move · L3 run · Ⓐ jump · Ⓧ pet / use · RB 🎾 throw · LB 🍖 feed · Ⓨ 🦮 walk · Ⓑ my pets · Right stick look · R3 twice: first person · 🚗 RT gas · LT brake · stick steers' : mode === 'build' ? '🎮 Left stick move · L3 run · Ⓐ jump · Right stick look · R3 twice: first person · RT place · LT delete · LB/RB pick block · Ⓧ build/delete/paint · Ⓨ undo · D-pad ⬆ play-test · ⬇ share code · ☰ pause'
       : mode === 'meadow' ? '🎮 Left stick move · hold RT to charge, let go to toss · Ⓧ act · ☰ menu'
       : mode === 'camp' ? '🎮 Left stick move · hold Ⓧ to pick up / add logs · RB shine your light · ☰ menu'
       : mode === 'rides' ? '🎮 Left stick move · Ⓧ place · LB/RB pick a ride · Ⓨ rotate · Ⓑ hop off · ☰ menu'
@@ -45775,12 +46724,12 @@ function dhLayoutHud(){
       hunt: ['E dig · M map', '🗺️ Follow today’s clues on the map and dig up the treasure chests.'],
       party: ['E dance / sit / use', '🎉 Hang out! Dance, sit, snap a photo, or kick the ball.'],
       snowfest: ['E play a booth', '❄️ Try the snowball toss, the sled hill, the snowman yard, and the ice rink.'],
-      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap', '🎯 Tag the others to poof them out. First to 15 tags wins!'],
+      blaster: ['Click or F fire · R reload · right-click zoom · 1-0 / scroll swap · G emote', '🎯 Pick a mode: Free-for-All, Team Battle, Gun Game, King of the Hill or Last One Standing!'],
     };
     if (NEWTIP[mode]){
       const nt = NEWTIP[mode];
       $('#oTip').innerHTML = (on
-        ? (mode === 'blaster' ? '🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap' : mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' : mode === 'mermaid' ? '🕹️ Left thumb to swim · ⬆️ ⬇️ swim up and down · tap the big buttons to act' : mode === 'treehouse' ? '🕹️ Left thumb to move · tap Place, Pieces, Undo, or Delete' : mode === 'school' ? '🕹️ Left thumb to move · tap the big buttons to act or change Less scary' : mode === 'fieldtrip' ? '🕹️ Left thumb to move · tap the big buttons to board or pick things up' : mode === 'aquarium' ? '🕹️ Left thumb to move · tap the big buttons to board, look or touch gently' : mode === 'farm' ? '🕹️ Left thumb to move · tap the big buttons to feed, collect, pick or ride' : mode === 'museum' ? '🕹️ Left thumb to move · tap the big button to board, look or pick up owl tokens' : '🕹️ Left thumb to move · ⬆️ jump · tap the big buttons to act')
+        ? (mode === 'blaster' ? '🕹️ Left thumb to move · swipe to look · 🎯 fire · 🔄 reload · 🔁 swap · 😎 emote' : mode === 'vet' ? '🕹️ Left thumb to move · swipe to look · tap the big buttons to help' : mode === 'mermaid' ? '🕹️ Left thumb to swim · ⬆️ ⬇️ swim up and down · tap the big buttons to act' : mode === 'treehouse' ? '🕹️ Left thumb to move · tap Place, Pieces, Undo, or Delete' : mode === 'school' ? '🕹️ Left thumb to move · tap the big buttons to act or change Less scary' : mode === 'fieldtrip' ? '🕹️ Left thumb to move · tap the big buttons to board or pick things up' : mode === 'aquarium' ? '🕹️ Left thumb to move · tap the big buttons to board, look or touch gently' : mode === 'farm' ? '🕹️ Left thumb to move · tap the big buttons to feed, collect, pick or ride' : mode === 'museum' ? '🕹️ Left thumb to move · tap the big button to board, look or pick up owl tokens' : '🕹️ Left thumb to move · ⬆️ jump · tap the big buttons to act')
         : '⌨️ WASD move · ' + (mode === 'mermaid' ? '' : 'Space jump · ') + nt[0] + ' · Esc pause') + '<br>' + nt[1];
       return;
     }
@@ -46881,7 +47830,7 @@ function start(m = 'obby', d = null){
     else if (mode === 'shelter') banner('🐾 Welcome to Wagwell Shelter! Rescue strays, cheer them up, and match them with visiting families.');
     else if (mode === 'winter') banner('🎄 Welcome to Pinebell Village! Sled, skate, build a snow pal, and sip cocoa.');
     else if (mode === 'vet') banner('🩺 Welcome to Pawsley Vet Clinic! First-person only — walk the rooms, check the chart, and help every pal feel better.');
-    else if (mode === 'blaster') banner('🎯 Welcome to Blockshot Arena! Pick a map, grab a gun and get ready!');
+    else if (mode === 'blaster') banner('🎯 Welcome to Blockshot Arena! Pick a mode and a map, grab a gun and get ready!');
     else if (mode === 'mermaid') banner('🧜 Welcome to Glimmergill Cove! Swim up and down, collect shells, and decorate your coral home.');
     else if (mode === 'treehouse') banner('🌳 Welcome to Oakheart Treehouse! Snap on platforms, ladders, rooms, a slide and a zipline, then hang out with real friends.');
     else if (mode === 'school') banner('🏫 Afterbell School is locked after dark. Solve the puzzles and slip past the Hush Warden. If it finds you, everyone is okay.');
@@ -62227,6 +63176,118 @@ function start(m = 'obby', d = null){
     } catch (e){ return 0; }
   }
 
+  /* ----- v2: modes, teams, outfits & victory emotes ----- */
+  function blTeamOf(uid){ return bl && bl.mode === 'team' ? (bl.teams || {})[uid] || '' : ''; }
+  function blMates(a, b){ const ta = blTeamOf(a); return !!ta && ta === blTeamOf(b); }
+  function blTeamCol(t){ const T = (BLR.BL_TEAMS || {})[t]; return T ? T.color : '#ffffff'; }
+  function blOutfitAv(id){
+    const o = BLR.blCos ? BLR.blCos('outfit', id || (bl && bl.save.outfit) || 'me') : null;
+    let base = {}; try { if (typeof avatar !== 'undefined' && avatar) base = avatar; } catch (e){}
+    return Object.assign({}, DEF, base, (o && o.av) || {});
+  }
+  const BL_TAU = Math.PI * 2;
+  function blEmotePose(id, t){
+    const p = {};
+    if (id === 'wave'){ p.aRo = 2.6 + Math.sin(t * 12) * .4; p.hz = .12; p.aLo = .08; p.y = Math.abs(Math.sin(t * 3)) * .05; }
+    else if (id === 'dance'){ const w = Math.sin(t * 7); p.y = Math.abs(w) * .2; p.aLo = 1.3 + w; p.aRo = 1.3 - w; p.tilt = Math.sin(t * 3.5) * .18; p.lLo = .12 + Math.max(0, w) * .35; p.lRo = .12 + Math.max(0, -w) * .35; p.hz = -Math.sin(t * 3.5) * .2; p.spin = Math.sin(t * 1.7) * .6; }
+    else if (id === 'flex'){ const k = Math.min(1, t / .3), pump = Math.sin(t * 9) * .18; p.aLo = p.aRo = 1.5 * k; p.aL = p.aR = -1.5 * k + pump; p.lean = -.1 * k; p.lLo = p.lRo = .22 * k; p.y = -.06 * k; p.hz = Math.sin(t * 4) * .1; }
+    else if (id === 'spin'){ const c = t % 1.2, a = Math.min(1, c / .9); p.y = Math.sin(a * Math.PI) * 1.1; p.spin = a * BL_TAU * 2; p.aLo = p.aRo = 2.6; p.lL = p.lR = -.5; }
+    else if (id === 'robot'){ const st = Math.floor(t * 4) % 4, R = [[-1.57, 0, .25, .3], [0, -1.57, -.25, -.3], [-1.57, -1.57, .3, 0], [0, 0, -.3, 0]][st]; p.aL = R[0]; p.aR = R[1]; p.hz = R[2]; p.spin = R[3]; p.y = st % 2 ? .06 : 0; p.lLo = st === 2 ? .3 : 0; }
+    else if (id === 'noodle'){ const w = t * 8; p.aL = Math.sin(w) * 1.6; p.aR = Math.sin(w + 2) * 1.6; p.aLo = .8 + Math.sin(w * 1.3) * .7; p.aRo = .8 + Math.cos(w * 1.1) * .7; p.tilt = Math.sin(t * 4) * .2; p.hz = Math.sin(t * 5) * .25; p.lLo = p.lRo = .15 + Math.abs(Math.sin(w)) * .2; }
+    else if (id === 'confetti'){ const c = t % 1.6, k = Math.min(1, c / .35); p.aR = p.aL = -2.9 * k; p.aLo = p.aRo = .2; p.lean = -.15 * k; p.y = c > .4 && c < .9 ? Math.sin((c - .4) / .5 * Math.PI) * .5 : 0; }
+    else if (id === 'backflip'){ const c = t % 1.6; if (c < .3){ const k = c / .3; p.y = -.15 * k; p.lL = p.lR = -.5 * k; p.aL = p.aR = .8 * k; } else if (c < 1.1){ const a = (c - .3) / .8; p.y = Math.sin(a * Math.PI) * 1.4; p.flip = -a * BL_TAU; p.aL = p.aR = -2.8; p.lL = p.lR = -.9; } else { p.aL = p.aR = -2.9; p.aLo = p.aRo = .4; } }
+    return p;
+  }
+  function blConfettiBurst(x, y, z, n){
+    const cols = ['#ff5d73', '#ffd23f', '#4fd17a', '#47b4ff', '#a66bff', '#ff8fc8'];
+    for (let i = 0; i < (n || 36); i++){
+      const m = new THREE.Mesh(bl.geo.bit, new THREE.MeshBasicMaterial({color: cols[i % cols.length], transparent: true}));
+      m.scale.set(1, .25, 1.4); m.position.set(x, y, z); scene.add(m);
+      bl.fx.push({m, v: [(Math.random() - .5) * 7, 6 + Math.random() * 6, (Math.random() - .5) * 7], life: 1.8, max: 1.8, grav: 9, spin: true});
+    }
+    beep([500, 800, 1100], .05, 'triangle', .04);
+  }
+  function blEnsureMe3d(){
+    const key = (bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
+    if (bl.me3d && bl.me3dKey === key) return bl.me3d;
+    if (bl.me3d) scene.remove(bl.me3d.g);
+    bl.me3d = buildPlayer(blOutfitAv()); bl.me3dKey = key; bl.me3d.g.visible = false; scene.add(bl.me3d.g);
+    return bl.me3d;
+  }
+  /* the showcase: your outfit doing your emote (mid-match selfie cam, or orbiting on the results screen) */
+  function blShowcase(){
+    const now = performance.now(), dt = Math.min(.05, (now - (bl.showClock || now)) / 1000); bl.showClock = now;
+    const end = bl.phase === 'end';
+    const id = end ? (bl.save.emote || 'dance') : bl.emo.id;
+    let t;
+    if (end){ bl.endT = (bl.endT || 0) + dt; t = bl.endT; blFxStep(dt); } else t = bl.emo.t;
+    const M = blEnsureMe3d(); M.g.visible = true;
+    const x = P.x, y = P.y, z = P.z; M.g.position.set(x, y, z);
+    let cx, cy, cz, ly;
+    const wide = camera.aspect > 1.25;
+    if (end){ const a = Math.sin(t * .5) * .9 + (bl.endYaw || 0), D = wide ? 5.2 : Math.min(11, 4.6 / Math.max(.42, camera.aspect)); cx = x + Math.sin(a) * D; cz = z + Math.cos(a) * D; cy = y + (wide ? 2.4 : 3.2); ly = wide ? y + 1.5 : y - D * .14; M.g.rotation.y = bl.endYaw || 0; }
+    else { cx = x - Math.sin(cam.yaw) * 5; cz = z - Math.cos(cam.yaw) * 5; cy = y + 2.7; ly = y + 1.6; M.g.rotation.y = Math.atan2(cx - x, cz - z); }
+    try { applyPose(dt, blEmotePose(id, t), M); } catch (e){}
+    if (id === 'confetti'){ const c = t % 1.6, pc = (t - dt) % 1.6; if (c >= .45 && (pc < .45 || pc > c)) blConfettiBurst(x, y + 3.4, z, end ? 40 : 28); }
+    camera.position.set(cx, cy, cz); camera.lookAt(x, ly, z);
+    if (end && wide) camera.rotateY(-.3);   // the results panel sits on the right, so keep the dancer on the left
+    if (bl.baseFov != null && Math.abs(camera.fov - bl.baseFov) > .2){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
+    $('#obby').classList.remove('blscope');
+  }
+  function blEmote(){
+    if (!bl || bl.phase !== 'play' || !bl.me || bl.me.out > 0 || bl.ready > 0 || bl.emo) return;
+    const id = bl.save.emote || 'dance';
+    bl.emo = {id, t: 0, dur: 2.4}; bl.held = false;
+    blNet({k: 'emo', e: id});
+    const E = BLR.blCos && BLR.blCos('emote', id); if (E) blFeedAdd(`${E.emoji} You did ${E.name}!`);
+  }
+  function blBubble(uid, emoji){
+    const pos = blPosOf(uid); if (!pos) return;
+    const sp = label(emoji, 'rgba(255,255,255,.85)', '#222'); sp.scale.multiplyScalar(.7); scene.add(sp);
+    bl.bubbles.push({uid, sp, t: 2.4});
+  }
+  function blHillMesh(){
+    if (bl.hillMesh){ scene.remove(bl.hillMesh); bl.hillMesh = null; }
+    if (bl.mode !== 'koth') return;
+    const h = bl.map.hill || [0, 0], R = BLR.BL_HILL_R || 4.5, g = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R, .18, 8, 48), new THREE.MeshBasicMaterial({color: '#ffffff'}));
+    ring.rotation.x = Math.PI / 2; ring.position.y = .12; g.add(ring);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({color: '#ffe14d', transparent: true, opacity: .35, depthWrite: false}));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = .05; g.add(disc);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 7, 40, 1, true), new THREE.MeshBasicMaterial({color: '#ffe14d', transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false}));
+    beam.position.y = 3.5; g.add(beam);
+    const crown = label('👑', 'rgba(0,0,0,0)', '#fff'); crown.position.y = 7.6; g.add(crown);
+    g.position.set(h[0], 0, h[1]); g.userData = {ring, disc, beam}; scene.add(g); bl.hillMesh = g;
+  }
+  function blHillBodies(){
+    const out = [], me = blMyUid();
+    if (bl.me && bl.me.out <= 0) out.push({id: me, x: P.x, z: P.z});
+    bl.bots.forEach(B => { if (B.out <= 0) out.push({id: B.uid, x: B.x, z: B.z}); });
+    if (mp.on){ const now = performance.now(); mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0)) out.push({id: uid, x: E.x, z: E.z}); }); }
+    return out;
+  }
+  function blModeState(){
+    const lives = {}; if (bl.mode === 'lms') blParticipants().forEach(u => { lives[u] = bl.lives[u] != null ? bl.lives[u] : 3; });
+    return {mode: bl.mode, scores: bl.tags, teams: bl.teams, teamScores: bl.ts, gg: bl.gg, hill: bl.hill, lives, outAt: bl.outAt, time: BLR.BL_TIME || 180};
+  }
+  function blEnsureTeams(){
+    if (bl.mode !== 'team' || mpGuest()) return;
+    blParticipants().forEach(u => { if (!bl.teams[u]){ let r = 0, b = 0; Object.values(bl.teams).forEach(t => t === 'red' ? r++ : b++); bl.teams[u] = r <= b ? 'red' : 'blue'; } });
+  }
+  function blRemoteMarks(){   // team colour tag over every friend in team play
+    const now = performance.now(), me = blMyUid(), seen = new Set();
+    if (mp.on && bl.mode === 'team'){
+      mp.ents.forEach((E, uid) => {
+        if (!E || E.m !== 'blaster' || now - E.seen > 3000 || uid === me) return;
+        const t = blTeamOf(uid); if (!t) return; seen.add(uid);
+        let R = bl.rmarks[uid];
+        if (!R || R.t !== t){ if (R) scene.remove(R.sp); const T = BLR.BL_TEAMS[t]; R = bl.rmarks[uid] = {t, sp: label(T.emoji + ' ' + (blName(uid) || ''), T.color, '#ffffff')}; R.sp.scale.multiplyScalar(.6); scene.add(R.sp); }
+        R.sp.position.set(E.x, E.y + 4.2, E.z); R.sp.visible = !(bl.remoteOut[uid] > 0);
+      });
+    }
+    Object.keys(bl.rmarks).forEach(u => { if (!seen.has(u)){ scene.remove(bl.rmarks[u].sp); delete bl.rmarks[u]; } });
+  }
+
   /* ----- skin textures for the toy blasters ----- */
   function blSkinTex(pat, base){
     const key = pat + base; bl.texCache = bl.texCache || {};
@@ -62275,13 +63336,17 @@ function start(m = 'obby', d = null){
     g.userData.muzzle = new THREE.Vector3(0, barrel[4], tipZ - .02);
     g.userData.port = new THREE.Vector3(.07, .06, -.05);
     if (fp){
-      const fm = new THREE.MeshBasicMaterial({color: '#ffd24a', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending});
+      // solid (not additive) colours with a darker rim, so the flash still pops on white or yellow floors
+      const fmat = c => new THREE.MeshBasicMaterial({color: c, depthTest: false, depthWrite: false, side: THREE.DoubleSide});
       const flash = new THREE.Group();
-      const star = new THREE.Shape(); for (let i = 0; i <= 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? .05 : .13; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) star.lineTo(px, py); else star.moveTo(px, py); }
-      const sg = new THREE.ShapeGeometry(star);
-      const f1 = new THREE.Mesh(sg, fm); flash.add(f1);
-      const f2 = new THREE.Mesh(new THREE.PlaneGeometry(.07, .3), fm); f2.rotation.x = Math.PI / 2; f2.position.z = -.12; flash.add(f2);
-      const f3 = new THREE.Mesh(new THREE.PlaneGeometry(.3, .07), fm); f3.rotation.y = Math.PI / 2; f3.position.z = -.12; flash.add(f3);
+      const starG = (ro, ri) => { const st = new THREE.Shape(); for (let i = 0; i <= 10; i++){ const a = i / 10 * Math.PI * 2, r = i % 2 ? ri : ro; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) st.lineTo(px, py); else st.moveTo(px, py); } return new THREE.ShapeGeometry(st); };
+      const f0 = new THREE.Mesh(starG(.2, .08), fmat('#e04a00')); flash.add(f0);
+      const f1 = new THREE.Mesh(starG(.16, .065), fmat('#ff9a1a')); f1.position.z = .002; flash.add(f1);
+      const fc = new THREE.Mesh(starG(.09, .045), fmat('#fff36b')); fc.position.z = .004; flash.add(fc);
+      const fw = new THREE.Mesh(new THREE.CircleGeometry(.035, 10), fmat('#ffffff')); fw.position.z = .006; flash.add(fw);
+      const fo = fmat('#ff9a1a');
+      const f2 = new THREE.Mesh(new THREE.PlaneGeometry(.08, .36), fo); f2.rotation.x = Math.PI / 2; f2.position.z = -.14; flash.add(f2);
+      const f3 = new THREE.Mesh(new THREE.PlaneGeometry(.36, .08), fo); f3.rotation.y = Math.PI / 2; f3.position.z = -.14; flash.add(f3);
       flash.position.copy(g.userData.muzzle); flash.visible = false; g.add(flash); g.userData.flash = flash;
       g.traverse(o => { if (o.isMesh) o.renderOrder = 999; });
     }
@@ -62325,7 +63390,8 @@ function start(m = 'obby', d = null){
     bl = {
       save: blLoadState(), mapSolids: [], mapMeshes: [], phase: 'pick', t: 0, left: 0, bots: [], shots: [], fx: [], decals: [],
       tags: {}, me: null, cur: 'handgun', w: {}, held: false, prevHeld: false, recoil: 0, bob: 0, gun: null, gunKey: '', hudT: 0, netT: 0, shotNetT: 0,
-      feed: [], earnedXp: 0, endInfo: null, pendingUnlocks: [], ready: 0, built: false, botFireMul: 1, lastHitT: -9, hitMarkT: 0
+      feed: [], earnedXp: 0, endInfo: null, pendingUnlocks: [], ready: 0, built: false, botFireMul: 1, lastHitT: -9, hitMarkT: 0,
+      mode: 'ffa', teams: {}, ts: {red: 0, blue: 0}, gg: {}, hill: {}, lives: {}, outAt: {}, hillT: 0, hillWho: '', emo: null, bubbles: [], rmarks: {}, loadTab: 'guns'
     };
     bl.cur = bl.save.cur || 'handgun';
     const mapId = bl.save.map || 'toybox';
@@ -62342,17 +63408,22 @@ function start(m = 'obby', d = null){
   function blResetWeapons(){
     bl.w = {};
     (BLR.BL_BLASTERS || []).forEach(b => { bl.w[b.id] = BLR.blNewWeapon(b); });
+    bl.cur = bl.save.cur || 'handgun';
     if (!blUnlocked().includes(bl.cur)) bl.cur = 'handgun';
+    if (bl.mode === 'gungame') bl.cur = BLR.blGgGun(0);
   }
   function blSwap(dir){
+    if (bl.mode === 'gungame' && bl.phase === 'play'){ blFeedAdd('🔫 Gun Game: tag someone to get the next gun!'); return; }
     const list = blUnlocked(); if (!list.length) return;
     const i = Math.max(0, list.indexOf(bl.cur));
     blSelect(list[(i + dir + list.length) % list.length]);
   }
-  function blSelect(id){
-    if (!blUnlocked().includes(id) || id === bl.cur) return;
+  function blSelect(id, force){
+    if (!force && bl.mode === 'gungame' && bl.phase === 'play') return;
+    if ((!force && !blUnlocked().includes(id)) || id === bl.cur) return;
     const w = bl.w[bl.cur]; if (w){ w.charge = 0; w.spin = 0; }
-    bl.cur = id; bl.save.cur = id; blSaveState();
+    bl.cur = id; if (!force){ bl.save.cur = id; blSaveState(); }
+    if (force && bl.w[id]) bl.w[id] = BLR.blNewWeapon(blB(id));
     bl.swapT = .25; beep([380, 520], .05, 'triangle', .04);
     blUpdateGun(); blHud(true);
   }
@@ -62422,8 +63493,8 @@ function start(m = 'obby', d = null){
     if (bl.fx.length > 220){ const f = bl.fx.shift(); scene.remove(f.m); f.m.material.dispose(); }
   }
   function blMuzzleFx(x, y, z){
-    const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ffcc44', transparent: true, opacity: .9}));
-    m.position.set(x, y, z); m.scale.setScalar(.45); scene.add(m);
+    const m = new THREE.Mesh(bl.geo.puff, new THREE.MeshBasicMaterial({color: '#ff8a00', transparent: true, opacity: 1}));
+    m.position.set(x, y, z); m.scale.setScalar(.5); scene.add(m);
     bl.fx.push({m, v: [0, 0, 0], life: .07, max: .07, grow: .6});
   }
   function blMyFire(dmgOverride){
@@ -62457,7 +63528,7 @@ function start(m = 'obby', d = null){
   function blWeaponTick(dt){
     const b = blB(bl.cur), w = bl.w[bl.cur]; if (!b || !w) return;
     (BLR.BL_BLASTERS || []).forEach(x => BLR.blTickReload(bl.w[x.id], bl.t, x));
-    const live = bl.me && bl.me.out <= 0 && bl.ready <= 0;
+    const live = bl.me && bl.me.out <= 0 && bl.ready <= 0 && !bl.emo;
     const held = live && bl.held;
     if (b.kind === 'charge'){
       if (held && BLR.blCanFire(w, bl.t, b)) w.charge = Math.min(b.charge, w.charge + dt);
@@ -62475,11 +63546,11 @@ function start(m = 'obby', d = null){
   function blTargets(forOwner){
     const out = [];
     const me = blMyUid();
-    if (bl.me && bl.me.out <= 0 && forOwner !== me) out.push({uid: me, x: P.x, y: P.y, z: P.z, kind: 'me'});
-    bl.bots.forEach(B => { if (B.out <= 0 && B.uid !== forOwner) out.push({uid: B.uid, x: B.x, y: B.y, z: B.z, kind: 'bot', B}); });
+    if (bl.me && bl.me.out <= 0 && forOwner !== me && !blMates(forOwner, me)) out.push({uid: me, x: P.x, y: P.y, z: P.z, kind: 'me'});
+    bl.bots.forEach(B => { if (B.out <= 0 && B.uid !== forOwner && !blMates(forOwner, B.uid)) out.push({uid: B.uid, x: B.x, y: B.y, z: B.z, kind: 'bot', B}); });
     if (mp.on && forOwner === me){
       const now = performance.now();
-      mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0)) out.push({uid, x: E.x, y: E.y, z: E.z, kind: 'remote'}); });
+      mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 3000 && uid !== me && !(bl.remoteOut[uid] > 0) && !blMates(me, uid) && !(bl.mode === 'lms' && bl.lives[uid] === 0)) out.push({uid, x: E.x, y: E.y, z: E.z, kind: 'remote'}); });
     }
     return out;
   }
@@ -62513,16 +63584,19 @@ function start(m = 'obby', d = null){
     const pos = blPosOf(uid);
     if (pos) blPoof(pos.x, pos.y + 1.3, pos.z, by);
     if (by && by !== uid) bl.tags[by] = (bl.tags[by] || 0) + 1;
+    blModeOnTag(uid, by);
+    const elim = bl.mode === 'lms' && bl.lives[uid] === 0;
     blFeedAdd(by === blMyUid() ? `🎯 You tagged ${blName(uid)}!` : uid === blMyUid() ? `💫 ${blName(by)} tagged you!` : `${blName(by)} tagged ${blName(uid)}`);
     if (uid === blMyUid()){
-      const M = bl.me; M.out = BLR.BL_RESPAWN || 2.4; M.hp = BLR.BL_HP || 100;
+      const M = bl.me; M.out = elim ? Infinity : BLR.BL_RESPAWN || 2.4; M.hp = BLR.BL_HP || 100; M.elim = elim; bl.emo = null;
       SND.die && SND.die();
       const sp = blNextSpawn(uid); M.spawn = sp;
-      $('#blOut').classList.add('show'); $('#blOutT').textContent = by ? blName(by) + ' tagged you out!' : 'Tagged out!';
+      $('#blOut').classList.add('show'); $('#blOutT').textContent = elim ? '💔 Out of lives! Watching the rest…' : by ? blName(by) + ' tagged you out!' : 'Tagged out!';
+      if (elim){ $('#blOutN').textContent = 'You can still cheer them on 🎉'; const sk = $('#blSkip'); if (sk) sk.classList.toggle('show', !mp.on || !!mp.host); }
       if (!fromNet && mp.on) blNet({k: 'out', u: uid, by});
     } else {
       const B = bl.bots.find(b => b.uid === uid);
-      if (B){ B.out = BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; }
+      if (B){ B.out = elim ? Infinity : BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; B.elim = elim; }
       else if (mp.on) bl.remoteOut[uid] = 1.2;
     }
     if (by === blMyUid() && uid !== by){
@@ -62534,7 +63608,22 @@ function start(m = 'obby', d = null){
   }
   function blNextSpawn(uid){
     const others = blTargets(uid).filter(t => t.uid !== uid);
-    return BLR.blPickSpawn(BLR.BL_SPAWNS, others, Math.random);
+    const t = blTeamOf(uid);
+    const pool = t ? BLR.BL_SPAWNS.filter(s => t === 'red' ? s[1] <= 0 : s[1] >= 0) : BLR.BL_SPAWNS;
+    return BLR.blPickSpawn(pool, others, Math.random);
+  }
+  function blModeOnTag(uid, by){
+    const me = blMyUid(), m = bl.mode;
+    if (m === 'team' && by && by !== uid){ const t = blTeamOf(by); if (t && t !== blTeamOf(uid)) bl.ts[t] = (bl.ts[t] || 0) + 1; }
+    if (m === 'gungame' && by && by !== uid){
+      const lv = bl.gg[by] = BLR.blGgAdvance(bl.gg[by] || 0), n = BLR.BL_GG_LADDER.length;
+      if (lv < n){
+        const gid = BLR.blGgGun(lv);
+        if (by === me){ blSelect(gid, true); const g = blB(gid); banner(`🔫 Next gun: ${g.emoji} ${g.name} (${lv + 1}/${n})`); }
+        else { const B = bl.bots.find(b => b.uid === by); if (B) blBotGun(B, blB(gid)); }
+      }
+    }
+    if (m === 'lms'){ const left = Math.max(0, (bl.lives[uid] != null ? bl.lives[uid] : 3) - 1); bl.lives[uid] = left; if (left === 0){ bl.outAt[uid] = bl.t; blFeedAdd(`💔 ${blName(uid)} ${uid === me ? 'are' : 'is'} out of lives!`); } }
   }
   function blPoof(x, y, z, by){
     for (let i = 0; i < 9; i++){
@@ -62643,21 +63732,30 @@ function start(m = 'obby', d = null){
   function blSpawnBots(){
     bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
     bl.bots = [];
-    const n = BLR.blBotCount(bl.diff, mp.on);
+    const n = BLR.blModeBots ? BLR.blModeBots(bl.mode, bl.diff, mp.on) : BLR.blBotCount(bl.diff, mp.on);
     const D = BLR.blDiff(bl.diff);
     const pool = (BLR.BL_BLASTERS || []).filter(b => b.unlock <= (bl.diff === 'easy' ? 3 : bl.diff === 'normal' ? 7 : 10) && b.kind !== 'sniper');
     for (let i = 0; i < n; i++){
       const L = BLR.BL_BOTS[i % BLR.BL_BOTS.length];
       const model = buildPlayer(Object.assign({}, DEF, L.av)); scene.add(model.g);
-      const wb = pool[(i * 3 + 1) % pool.length];
-      const gun = blMakeGun(wb, 'classic', false); gun.scale.setScalar(1.7); gun.position.set(.45, 1.55, .6); gun.rotation.y = Math.PI; model.g.add(gun);
-      const tagL = label(L.emoji + ' ' + L.name, 'rgba(0,0,0,.55)', '#ffffff'); tagL.scale.multiplyScalar(.6); scene.add(tagL);
-      const sp = BLR.BL_SPAWNS[(i + 3) % BLR.BL_SPAWNS.length];
-      bl.bots.push({uid: 'bot' + i, name: L.name, emoji: L.emoji, model, tagL, pack: (L.av && L.av.anim) || 'default', wb, w: BLR.blNewWeapon(wb),
+      const wb = bl.mode === 'gungame' ? blB(BLR.blGgGun(0)) : pool[(i * 3 + 1) % pool.length];
+      const team = bl.mode === 'team' ? (i % 2 ? 'red' : 'blue') : '';
+      if (team) bl.teams['bot' + i] = team;
+      const T = team && BLR.BL_TEAMS[team];
+      if (T){ const ring = new THREE.Mesh(new THREE.RingGeometry(.75, 1.05, 24), new THREE.MeshBasicMaterial({color: T.color, side: THREE.DoubleSide})); ring.rotation.x = -Math.PI / 2; ring.position.y = .06; model.g.add(ring); }
+      const tagL = label((T ? T.emoji + ' ' : L.emoji + ' ') + L.name, T ? T.color : 'rgba(0,0,0,.55)', '#ffffff'); tagL.scale.multiplyScalar(.6); scene.add(tagL);
+      const sp = team ? blNextSpawn('bot' + i) : BLR.BL_SPAWNS[(i + 3) % BLR.BL_SPAWNS.length];
+      bl.bots.push({uid: 'bot' + i, name: L.name, emoji: L.emoji, model, tagL, pack: (L.av && L.av.anim) || 'default', wb, w: BLR.blNewWeapon(wb), team,
         x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, onGround: false, face: 0, walk: 0, airT: 0, coyote: 0, jumped: false,
         hp: D.hp, maxHp: D.hp, out: 0, shield: 1, lastHurt: -9, think: Math.random() * .3, dir: [0, 1], want: .6, wander: Math.random() * 6.28,
         goal: null, target: null, seeT: 0, strafe: Math.random() < .5 ? 1 : -1, strafeT: 1, stuckT: 0, lastPos: [sp[0], sp[1]], angry: null, rng: Math.random});
+      blBotGun(bl.bots[bl.bots.length - 1], wb);
     }
+  }
+  function blBotGun(B, wb){
+    if (B.gunM){ B.model.g.remove(B.gunM); }
+    const gun = blMakeGun(wb, 'classic', false); gun.scale.setScalar(1.7); gun.position.set(.45, 1.55, .6); gun.rotation.y = Math.PI; B.model.g.add(gun);
+    B.gunM = gun; B.wb = wb; B.w = BLR.blNewWeapon(wb);
   }
   function blLos(a, b){
     for (const box of solids){
@@ -62688,6 +63786,11 @@ function start(m = 'obby', d = null){
       const k = d > ideal + 3 ? 1 : d < ideal - 3 ? -1 : 0;
       want = [dx / d * k + (-dz / d) * B.strafe * .8, dz / d * k + (dx / d) * B.strafe * .8];
       B.face = Math.atan2(dx, dz);
+      if (bl.mode === 'koth'){ const h = bl.map.hill || [0, 0], hx = h[0] - B.x, hz = h[1] - B.z, hd = Math.hypot(hx, hz) || 1; if (hd > 3) want = [want[0] * .5 + hx / hd, want[1] * .5 + hz / hd]; }
+    } else if (bl.mode === 'koth'){
+      const h = bl.map.hill || [0, 0];
+      if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.z) < 1.5 || Math.random() < .04) B.goal = [h[0] + (Math.random() - .5) * 5, h[1] + (Math.random() - .5) * 5];
+      const dx = B.goal[0] - B.x, dz = B.goal[1] - B.z, d = Math.hypot(dx, dz) || 1; want = d < 1 ? [0, 0] : [dx / d, dz / d];
     } else {
       if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.z) < 2.5 || Math.random() < .03) B.goal = [(Math.random() * 2 - 1) * (S - 4), (Math.random() * 2 - 1) * (S - 4)];
       const dx = B.goal[0] - B.x, dz = B.goal[1] - B.z, d = Math.hypot(dx, dz) || 1; want = [dx / d, dz / d];
@@ -62713,7 +63816,7 @@ function start(m = 'obby', d = null){
       B.out -= dt;
       if (B.out <= 0){
         const sp = blNextSpawn(B.uid); Object.assign(B, {x: sp[0], y: 1, z: sp[1], vx: 0, vy: 0, vz: 0, hp: B.maxHp, shield: BLR.BL_SHIELD || 1.6, target: null, seeT: 0});
-        B.model.g.visible = true; B.tagL.visible = true; B.w = BLR.blNewWeapon(B.wb);
+        B.model.g.visible = true; B.tagL.visible = true; B.w = BLR.blNewWeapon(B.wb); B.out = 0;
       }
       return;
     }
@@ -62800,35 +63903,55 @@ function start(m = 'obby', d = null){
   }
   function blRenderPick(){
     const guest = mpGuest();
+    const curMode = BLR.blMode(bl.save.mode || 'ffa');
+    const modes = BLR.BL_MODES.map(m => `<button type="button" class="blmd${curMode.id === m.id ? ' on' : ''}" data-mode="${m.id}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b></button>`).join('');
+    const teamNote = curMode.id === 'team' ? (mp.on ? ' Teams are auto-balanced.' : ' Bots fill both teams.') : '';
+    const modeHtml = `<div class="blsub">Mode</div><div class="blmds">${modes}</div><div class="blmdnote">${curMode.emoji} ${curMode.blurb}${teamNote}</div><div class="blsub">Map</div>`;
     const maps = BLR.BL_MAPS.map(m => `<button type="button" class="blmap${(bl.save.map || 'toybox') === m.id ? ' on' : ''}" data-map="${m.id}" style="--mc:${m.cols[0]};--mc2:${m.cols[1]}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b><span>${m.blurb}</span></button>`).join('');
     const diffs = mp.on ? `<div class="blnote">👫 Playing with friends: real players only, no bots. ${guest ? 'Waiting for the host to start…' : 'Press Start when everyone is ready!'}</div>`
       : `<div class="bldiffs"><span>Bots:</span>` + Object.values(BLR.BL_DIFFS).map(d => `<button type="button" class="bldiff${(bl.save.diff || 'normal') === d.id ? ' on' : ''}" data-diff="${d.id}">${d.emoji} ${d.name}</button>`).join('') + '</div>';
-    $('#blPickBody').innerHTML = blLevelHtml() + `<div class="blmaps">${maps}</div>` + diffs;
+    $('#blPickBody').innerHTML = blLevelHtml() + modeHtml + `<div class="blmaps">${maps}</div>` + diffs;
     $('#blStart').style.display = guest ? 'none' : '';
+    $('#blPickBody').querySelectorAll('.blmd').forEach(b => b.onclick = () => { bl.save.mode = b.dataset.mode; blSaveState(); beep([660], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.blmap').forEach(b => b.onclick = () => { bl.save.map = b.dataset.map; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.bldiff').forEach(b => b.onclick = () => { bl.save.diff = b.dataset.diff; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
   }
   function blStartPressed(){
     if (mpGuest()) return;
     const map = bl.save.map || 'toybox';
-    if (mp.on) blNet({k: 'go', map});
     blBegin(map);
+    if (mp.on) blNet({k: 'go', map, mode: bl.mode, teams: bl.teams});
   }
-  function blBegin(mapId){
+  function blBegin(mapId, net){
     if (bl.builtMap !== mapId) blBuildMap(mapId);
     bl.diff = bl.save.diff || 'normal';
+    bl.mode = BLR.blMode(net && net.mode ? net.mode : (bl.save.mode || 'ffa')).id;
+    bl.ts = {red: 0, blue: 0}; bl.gg = {}; bl.hill = {}; bl.lives = {}; bl.outAt = {}; bl.hillT = 0; bl.hillWho = ''; bl.emo = null; bl.endT = 0;
+    bl.bubbles.forEach(b => scene.remove(b.sp)); bl.bubbles = [];
+    if (bl.me3d) bl.me3d.g.visible = false;
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
+    bl.teams = {};
+    if (bl.mode === 'team'){
+      if (net && net.teams) bl.teams = blCleanTeams(net.teams);
+      else if (mp.on){ const now = performance.now(), ids = [blMyUid()]; mp.ents.forEach((E, uid) => { if (E && E.m === 'blaster' && now - E.seen < 5000 && uid !== blMyUid()) ids.push(uid); }); bl.teams = BLR.blTeamSplit(ids); }
+      else bl.teams[blMyUid()] = 'red';
+    }
     blPanel('blPick', false); blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false);
     bl.shots.forEach(s => { scene.remove(s.m); s.m.material.dispose(); }); bl.shots = [];
     bl.tags = {}; bl.myTags = 0; bl.remoteOut = {}; bl.feed = []; $('#blFeed').innerHTML = '';
     bl.t = 0; bl.left = BLR.BL_TIME || 180; bl.ready = 2.2; bl.phase = 'play'; bl.ended = false;
     bl.me = {hp: BLR.BL_HP || 100, out: 0, shield: (BLR.BL_SHIELD || 1.6) + 2.2, lastHurt: -9};
     blResetWeapons(); blUpdateGun(); blSpawnBots();
-    const sp = BLR.blPickSpawn(BLR.BL_SPAWNS, bl.bots.map(B => ({x: B.x, z: B.z})), Math.random);
+    if (bl.mode === 'lms') blParticipants().forEach(u => { bl.lives[u] = 3; });
+    blHillMesh();
+    const myTeam = blTeamOf(blMyUid());
+    const sp = BLR.blPickSpawn(myTeam ? BLR.BL_SPAWNS.filter(s => myTeam === 'red' ? s[1] < 0 : s[1] > 0) : BLR.BL_SPAWNS, bl.bots.filter(B => !blMates(blMyUid(), B.uid)).map(B => ({x: B.x, z: B.z})), Math.random);
     blPlaceMe(sp);
     checkpoints[0].spawn = {x: sp[0], y: 1, z: sp[1]};
     choosing = false; over = false;
     $('#blBox').style.display = ''; $('#obby').classList.add('blplay');
-    banner(`🎯 ${bl.map.emoji} ${bl.map.name}! First to ${BLR.BL_TARGET} tags wins!`);
+    { const Md = BLR.blMode(bl.mode), T = myTeam && BLR.BL_TEAMS[myTeam]; banner(`${Md.emoji} ${Md.name} on ${bl.map.emoji} ${bl.map.name}! ${T ? 'You are on ' + T.emoji + ' ' + T.name + '. ' : ''}${Md.blurb}`); }
+    $('#obby').classList.toggle('blgg', bl.mode === 'gungame');
     big('Ready…');
     try { $('#oTip').style.display = 'none'; } catch (e){}
     blHud(true);
@@ -62846,17 +63969,19 @@ function start(m = 'obby', d = null){
   function blCheckEnd(){
     if (bl.phase !== 'play' || bl.ended) return;
     if (mpGuest()) return;   // the host calls the end in multiplayer
-    if (BLR.blMatchOver(Object.keys(bl.tags).map(k => ({id: k, tags: bl.tags[k]})), (BLR.BL_TIME || 180) - bl.left)) blEndMatch();
+    if (BLR.blModeOver(blModeState(), (BLR.BL_TIME || 180) - bl.left)) blEndMatch();
   }
   function blEndMatch(hostRows){
     if (bl.ended) return;
-    bl.ended = true; bl.phase = 'end'; over = true; bl.held = false; big(''); $('#obby').classList.remove('blplay');
-    if (mp.on && mp.host) blNet({k: 'end', tags: bl.tags});
-    if (hostRows && typeof hostRows === 'object') bl.tags = hostRows;
+    bl.ended = true; bl.phase = 'end'; over = true; bl.held = false; big(''); $('#obby').classList.remove('blplay', 'blgg');
+    if (mp.on && mp.host) blNet(Object.assign({k: 'end'}, blNetState()));
+    if (hostRows && typeof hostRows === 'object') blApplyNetState(hostRows);
+    bl.emo = null; bl.endT = 0; bl.showClock = 0; bl.endYaw = cam.yaw + Math.PI;
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e){}
     $('#blOut').classList.remove('show');
-    const rows = BLR.blRank(blParticipants().map(u => ({id: u, tags: bl.tags[u] || 0})));
-    const me = blMyUid(), place = rows.findIndex(r => r.id === me) + 1;
+    const st = blModeState(), rows = BLR.blRankMode(st, blParticipants());
+    const me = blMyUid(), myRow = rows.find(r => r.id === me), place = myRow ? myRow.place : rows.length;
     const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true}, Date.now());
     const before = bl.save;
     bl.save = res.state; blSaveState();
@@ -62864,11 +63989,18 @@ function start(m = 'obby', d = null){
     if (place === 1){ SND.win && SND.win(); confetti(); blAch('bl:win'); } else SND.cp && SND.cp();
     if (BLR.blLevelInfo(bl.save.xp).level >= 5) blAch('bl:lvl5');
     const medal = ['🥇', '🥈', '🥉'];
-    $('#blEndTitle').textContent = place === 1 ? '🏆 You win the round!' : `You came ${place}${['st', 'nd', 'rd'][place - 1] || 'th'}!`;
-    $('#blEndBoard').innerHTML = rows.map((r, i) => `<div class="blrow${r.id === me ? ' you' : ''}"><span>${medal[i] || i + 1}</span><span>${mpEsc(blName(r.id))}</span><span>${r.tags} 🎯</span></div>`).join('');
+    const winT = bl.mode === 'team' ? BLR.blTeamWinner(bl.ts) : '';
+    $('#blEndTitle').textContent = bl.mode === 'team' ? (winT ? `${BLR.BL_TEAMS[winT].emoji} ${BLR.BL_TEAMS[winT].name} team wins!${place === 1 ? ' 🏆' : ''}` : '🤝 It\'s a tie!')
+      : bl.mode === 'lms' && place === 1 ? '🏆 Last one standing!' : place === 1 ? '🏆 You win the round!' : `You came ${place}${['st', 'nd', 'rd'][place - 1] || 'th'}!`;
+    const val = r => bl.mode === 'gungame' ? `🔫 ${Math.min(BLR.BL_GG_LADDER.length, (bl.gg[r.id] || 0))}/${BLR.BL_GG_LADDER.length}` : bl.mode === 'koth' ? `👑 ${bl.hill[r.id] || 0}` : bl.mode === 'lms' ? `❤️ ${st.lives[r.id] || 0} · ${r.tags} 🎯` : `${r.tags} 🎯`;
+    const teamHead = bl.mode === 'team' ? `<div class="blteamsc"><span style="color:${blTeamCol('red')}">🔴 Red ${bl.ts.red || 0}</span><span style="color:${blTeamCol('blue')}">${bl.ts.blue || 0} Blue 🔵</span></div>` : '';
+    $('#blEndBoard').innerHTML = teamHead + rows.map((r, i) => `<div class="blrow${r.id === me ? ' you' : ''}"${r.team ? ` style="border-left:5px solid ${blTeamCol(r.team)}"` : ''}><span>${bl.mode === 'team' ? (r.team ? BLR.BL_TEAMS[r.team].emoji : '') : medal[r.place - 1] || r.place}</span><span>${mpEsc(blName(r.id))}</span><span>${val(r)}</span></div>`).join('');
     const capNote = res.capped ? ' <em>(daily coin limit reached, come back tomorrow!)</em>' : '';
     $('#blEndStats').innerHTML = `+${res.xp} XP · +${res.coins} 🪙${capNote}` + blLevelHtml();
     bl.pendingUnlocks = res.unlocks || [];
+    { const E = BLR.blCos('emote', bl.save.emote || 'dance'), O = BLR.blCos('outfit', bl.save.outfit || 'me'); $('#blEndStats').innerHTML += `<div class="blshowtag">${O ? O.emoji + ' ' + O.name : ''} · ${E ? E.emoji + ' ' + E.name : ''}</div>`; }
+    if (bl.gun) bl.gun.visible = false;
+    $('#blBox').style.display = 'none';
     blPanel('blEnd', true);
     if (bl.pendingUnlocks.length) setTimeout(() => { if (bl && bl.phase === 'end') blShowUnlock(); }, 600);
     try { window.rubloxPadFocus && window.rubloxPadFocus($('#blAgain')); } catch (e){}
@@ -62887,6 +64019,9 @@ function start(m = 'obby', d = null){
     const cards = [];
     (u.blasters || []).forEach(id => { const b = blB(id); cards.push(`<div class="blucard"><em style="background:${b.color}">${b.emoji}</em><b>NEW GUN: ${b.name}</b><span>${b.blurb}</span>${blStats(b)}</div>`); });
     (u.skins || []).forEach(key => { const [bid, sid] = key.split(':'); const b = blB(bid), p = blSkinPat(sid); cards.push(`<div class="blucard sk"><em style="background:${BL_SKIN_CSS[sid] ? BL_SKIN_CSS[sid](b.color) : b.color}"></em><b>New skin: ${p.name}</b><span>for the ${b.name}</span></div>`); });
+    const cu = BLR.blCosUnlocksAt ? BLR.blCosUnlocksAt(u.level) : {outfits: [], emotes: []};
+    cu.outfits.forEach(id => { const o = BLR.blCos('outfit', id); cards.push(`<div class="blucard sk"><em style="${blOutfitBg(o)}">${o.emoji}</em><b>New outfit: ${o.name}</b><span>Wear it from 🎒 Loadout</span></div>`); });
+    cu.emotes.forEach(id => { const e = BLR.blCos('emote', id); cards.push(`<div class="blucard sk"><em style="background:#ffe9a8">${e.emoji}</em><b>New emote: ${e.name}</b><span>Pick it in 🎒 Loadout</span></div>`); });
     $('#blUnTitle').textContent = `🎉 Level ${u.level}!`;
     $('#blUnBody').innerHTML = cards.join('') || '<div class="blnote">Nice work!</div>';
     bl.unlockEquip = (u.blasters || [])[0] || null;
@@ -62902,7 +64037,40 @@ function start(m = 'obby', d = null){
     blRenderLoad(); blPanel('blLoad', true);
     try { window.rubloxPadFocus && window.rubloxPadFocus($('#blLoadClose')); } catch (e){}
   }
+  function blOutfitBg(o){ const a = Object.assign({}, DEF, (o && o.av) || {}); const sh = o && o.id === 'me' ? blOutfitAv('me').shirt : a.shirt, pa = o && o.id === 'me' ? blOutfitAv('me').pants : a.pants; return `background:linear-gradient(${sh} 0 58%, ${pa} 58%)`; }
   function blRenderLoad(){
+    const tab = bl.loadTab || 'guns';
+    const tabs = `<div class="bltabs">${[['guns', '🔫 Guns'], ['outfit', '🧍 Outfits'], ['emote', '💃 Emotes']].map(([k, n]) => `<button type="button" class="bltab${tab === k ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>`;
+    if (tab !== 'guns') return blRenderCos(tab, tabs);
+    blRenderGuns(tabs);
+  }
+  function blBindTabs(){ $('#blLoadBody').querySelectorAll('.bltab').forEach(b => b.onclick = () => { bl.loadTab = b.dataset.tab; beep([600], .04, 'triangle', .03); blRenderLoad(); }); }
+  function blRenderCos(kind, tabs){
+    const list = BLR.blCosList(kind), cur = kind === 'emote' ? bl.save.emote || 'dance' : bl.save.outfit || 'me';
+    const cards = list.map(c => {
+      const st = BLR.blCosState(bl.save, kind, c.id).state, on = cur === c.id;
+      const tag = on ? '✅ On' : st === 'owned' ? (kind === 'emote' ? 'Pick' : 'Wear') : st === 'buy' ? `🪙 ${c.price}` : `⭐ Lv ${c.level}`;
+      const bg = kind === 'emote' ? 'background:#ffe9a8' : blOutfitBg(c);
+      return `<button type="button" class="blcos${on ? ' on' : ''} st-${st}" data-cos="${c.id}"><em style="${bg}">${st === 'level' ? '🔒' : c.emoji}</em><b>${c.name}</b><span>${tag}</span></button>`;
+    }).join('');
+    const hint = kind === 'emote' ? 'Your emote plays on the results screen. In a match press 😎 (G key / Ⓨ on a pad) to show it off!' : 'Your outfit shows up on the results screen and when you emote.';
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${blLevel()}</div>${tabs}<div class="blnote">${hint}</div><div class="blcoss">${cards}</div><div class="blmsg" id="blLoadMsg"></div>`;
+    blBindTabs();
+    $('#blLoadBody').querySelectorAll('.blcos').forEach(b => b.onclick = () => blCosClick(kind, b.dataset.cos));
+  }
+  function blCosClick(kind, id){
+    const st = BLR.blCosState(bl.save, kind, id), msg = t => { const m = $('#blLoadMsg'); if (m) m.textContent = t; };
+    const c = st.item;
+    if (st.state === 'owned'){ bl.save = BLR.blWearCos(bl.save, kind, id).state; blSaveState(); blRenderLoad(); msg(kind === 'emote' ? `${c.emoji} ${c.name} is your emote!` : `${c.emoji} Looking great!`); return; }
+    if (st.state === 'buy'){
+      const r = BLR.blBuyCos(bl.save, coins, kind, id);
+      if (!r.ok){ blRenderLoad(); msg(r.why === 'coins' ? `You need ${r.need} more coins. Win rounds to earn more!` : 'Not available yet.'); return; }
+      setCoins(r.coins); bl.save = r.state; blSaveState(); SND.coin && SND.coin();
+      blRenderLoad(); msg(`Unlocked ${c.emoji} ${c.name}! 🎉`); return;
+    }
+    msg(`Reach level ${st.level} to unlock ${c.name}.`);
+  }
+  function blRenderGuns(tabs){
     const L = blLevel(), sel = blB(bl.loadSel) || blB('handgun');
     const list = BLR.BL_BLASTERS.map(b => {
       const ok = b.unlock <= L;
@@ -62915,13 +64083,14 @@ function start(m = 'obby', d = null){
       return `<button type="button" class="blskin${on ? ' on' : ''} st-${st}" data-skin="${sk.id}"><em style="background:${BL_SKIN_CSS[sk.id] ? BL_SKIN_CSS[sk.id](sel.color) : sel.color}"></em><b>${sk.name}</b><span>${tag}</span></button>`;
     }).join('');
     const ok = sel.unlock <= L;
-    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${L}</div><div class="blguns">${list}</div>` +
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${L}</div>${tabs}<div class="blguns">${list}</div>` +
       `<div class="blsel"><div class="blselhead"><em style="background:${sel.color}">${sel.emoji}</em><div><b>${sel.name}</b><span>${ok ? sel.blurb : 'Unlocks at level ' + sel.unlock}</span></div></div>${blStats(sel)}` +
       (ok ? `<button type="button" class="blequip${bl.cur === sel.id ? ' on' : ''}" id="blEquipGun">${bl.cur === sel.id ? '✅ Holding this one' : '🎯 Use this gun'}</button>` : '') +
       `<div class="blskins">${skins}</div><div class="blmsg" id="blLoadMsg"></div></div>`;
     const body = $('#blLoadBody');
+    blBindTabs();
     body.querySelectorAll('.blgun').forEach(b => b.onclick = () => { bl.loadSel = b.dataset.gun; blRenderLoad(); });
-    const eq = $('#blEquipGun'); if (eq) eq.onclick = () => { if (bl.phase === 'play') blSelect(sel.id); else { bl.cur = sel.id; bl.save.cur = sel.id; blSaveState(); } blRenderLoad(); };
+    const eq = $('#blEquipGun'); if (eq) eq.onclick = () => { if (bl.phase === 'play' && bl.mode === 'gungame'){ bl.save.cur = sel.id; blSaveState(); } else if (bl.phase === 'play') blSelect(sel.id); else { bl.cur = sel.id; bl.save.cur = sel.id; blSaveState(); } blRenderLoad(); };
     body.querySelectorAll('.blskin').forEach(b => b.onclick = () => blSkinClick(sel.id, b.dataset.skin));
   }
   function blSkinClick(bid, sid){
@@ -62949,13 +64118,29 @@ function start(m = 'obby', d = null){
     if (M.out > 0){
       M.out -= dt;
       P.x = M.spawn[0]; P.z = M.spawn[1]; P.vx = P.vz = 0;
-      $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
+      if (!M.elim) $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
       if (M.out <= 0){ M.out = 0; M.shield = BLR.BL_SHIELD || 1.6; blPlaceMe(M.spawn); $('#blOut').classList.remove('show'); }
     } else {
       M.shield = Math.max(0, M.shield - dt);
       if (bl.t - M.lastHurt > (BLR.BL_REGEN_WAIT || 4)) M.hp = Math.min(BLR.BL_HP || 100, M.hp + (BLR.BL_REGEN || 25) * dt);
       const S = bl.map.S - .5; P.x = Math.max(-S, Math.min(S, P.x)); P.z = Math.max(-S, Math.min(S, P.z));
     }
+    if (bl.emo){ bl.emo.t += dt; P.vx = P.vz = 0; if (bl.emo.t >= bl.emo.dur || M.out > 0) bl.emo = null; }
+    if (bl.mode === 'koth' && bl.ready <= 0){
+      bl.hillT += dt;
+      if (bl.hillT >= 1){
+        bl.hillT -= 1;
+        if (!mpGuest()){
+          const bodies = blHillBodies(), h = bl.map.hill || [0, 0], R = BLR.BL_HILL_R || 4.5;
+          bl.hillN = bodies.filter(b => Math.hypot(b.x - h[0], b.z - h[1]) <= R).length;
+          const who = BLR.blHillScorer(bodies, h, R, false); bl.hillWho = who;
+          if (who){ bl.hill[who] = (bl.hill[who] || 0) + 1; if (who === blMyUid()) beep([880], .04, 'triangle', .03); }
+        }
+      }
+      const HM = bl.hillMesh; if (HM){ const c = bl.hillWho === blMyUid() ? '#4fd17a' : bl.hillWho ? '#ffb43a' : bl.hillN > 1 ? '#ff5d73' : '#ffffff'; HM.userData.ring.material.color.set(c); HM.userData.ring.rotation.z += dt * .6; }
+    }
+    bl.bubbles = bl.bubbles.filter(b => { b.t -= dt; const p = blPosOf(b.uid); if (b.t <= 0 || !p){ scene.remove(b.sp); return false; } b.sp.position.set(p.x, p.y + 4.6 + (2.4 - b.t) * .2, p.z); return true; });
+    blRemoteMarks();
     blWeaponTick(dt);
     bl.bots.forEach(B => blBotStep(B, dt));
     blAnimBots(dt);
@@ -62967,7 +64152,7 @@ function start(m = 'obby', d = null){
     bl.hitMarkT = Math.max(0, bl.hitMarkT - dt);
     bl.recoil = Math.max(0, bl.recoil - dt * .6);
     bl.swapT = Math.max(0, (bl.swapT || 0) - dt);
-    if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blNet({k: 'sc', tags: bl.tags, left: Math.round(bl.left), map: bl.builtMap}); } }
+    if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blEnsureTeams(); blNet(Object.assign({k: 'sc', left: Math.round(bl.left), map: bl.builtMap}, blNetState())); } }
     bl.hudT -= dt; if (bl.hudT <= 0) blHud();
     blCheckEnd();
   }
@@ -62983,9 +64168,17 @@ function start(m = 'obby', d = null){
     const m = Math.floor(bl.left / 60), s = Math.floor(bl.left % 60);
     $('#blTime').textContent = `⏱️ ${m}:${String(s).padStart(2, '0')}`;
     const me = blMyUid(), mine = bl.tags[me] || 0;
-    $('#blScore').textContent = `🎯 ${mine} / ${BLR.BL_TARGET}`;
-    let lead = null, ln = -1; Object.keys(bl.tags).forEach(u => { if (bl.tags[u] > ln){ ln = bl.tags[u]; lead = u; } });
-    $('#blLead').textContent = lead && ln > 0 ? (lead === me ? '👑 You lead!' : `👑 ${blName(lead)} ${ln}`) : '';
+    const Md = BLR.blMode(bl.mode);
+    const leadOf = o => { let l = null, n = -1; Object.keys(o).forEach(u => { if (o[u] > n){ n = o[u]; l = u; } }); return [l, n]; };
+    const leadTxt = (o, unit) => { const [l, n] = leadOf(o); return l && n > 0 ? (l === me ? '👑 You lead!' : `👑 ${blName(l)} ${unit(n)}`) : ''; };
+    let sc = `🎯 ${mine} / ${Md.target}`, ld = leadTxt(bl.tags, n => n);
+    if (bl.mode === 'team'){ const t = blTeamOf(me), T = BLR.BL_TEAMS[t]; sc = `🔴 ${bl.ts.red || 0} : ${bl.ts.blue || 0} 🔵 (to ${Md.target})`; ld = T ? `You're ${T.emoji} ${T.name}` : ''; }
+    else if (bl.mode === 'gungame'){ const n = BLR.BL_GG_LADDER.length; sc = `🔫 Gun ${Math.min(n, (bl.gg[me] || 0) + 1)} / ${n}`; ld = leadTxt(bl.gg, v => 'gun ' + Math.min(n, v + 1)); }
+    else if (bl.mode === 'koth'){ sc = `👑 ${bl.hill[me] || 0} / ${Md.target}`; ld = bl.hillWho === me ? '⛰️ You hold the hill!' : bl.hillWho ? `⛰️ ${blName(bl.hillWho)} holds the hill` : leadTxt(bl.hill, v => v); }
+    else if (bl.mode === 'lms'){ const lv = bl.lives[me] != null ? bl.lives[me] : 3, alive = blParticipants().filter(u => (bl.lives[u] != null ? bl.lives[u] : 3) > 0).length; sc = `❤️ ${'❤'.repeat(lv) || '0'} lives`; ld = `🧍 ${alive} still in`; }
+    $('#blScore').textContent = sc;
+    $('#blLead').textContent = ld;
+    const tb = $('#blTop'); if (tb){ const t = blTeamOf(me); tb.style.borderBottom = t ? `4px solid ${blTeamCol(t)}` : ''; }
     if (b && w){
       $('#blWName').textContent = b.emoji + ' ' + b.name;
       $('#blAmmoN').textContent = w.reloading ? '🔄 Reloading…' : `${w.ammo} / ${b.mag}`;
@@ -62998,6 +64191,10 @@ function start(m = 'obby', d = null){
   /* viewmodel follows the camera (kept out of the camera's own children so other modes are untouched) */
   function blView(){
     if (!bl || !bl.gun || mode !== 'blaster') return;
+    const showing = bl.phase === 'end' || (bl.phase === 'play' && !!bl.emo);
+    $('#obby').classList.toggle('blemo', showing);
+    if (showing){ bl.gun.visible = false; blShowcase(); return; }
+    bl.showClock = 0; if (bl.me3d) bl.me3d.g.visible = false;
     const show = bl.phase === 'play' && bl.me && bl.me.out <= 0;
     bl.gun.visible = show;
     if (!show) return;
@@ -63031,7 +64228,8 @@ function start(m = 'obby', d = null){
     }
     if (e.code === 'KeyF'){ bl.held = down; return true; }
     if (e.code === 'KeyZ'){ bl.zoomed = down; return true; }
-    if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE)$/.test(e.code);
+    if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE|KeyG)$/.test(e.code);
+    if (e.code === 'KeyG'){ blEmote(); return true; }
     if (e.code === 'KeyR'){ blReload(); return true; }
     if (e.code === 'KeyQ'){ blSwap(-1); return true; }
     if (e.code === 'KeyE'){ blSwap(1); return true; }
@@ -63046,6 +64244,7 @@ function start(m = 'obby', d = null){
     bl.padZoom = (s.v[6] || 0) > .5; bl.zoomed = bl.padZoom || bl.rmb || false;
     bl.held = bl.padHeld || bl.mouseHeld || bl.touchHeld || false;
     if (jp[2]) blReload();
+    if (jp[3]) blEmote();
     if (jp[4]) blSwap(-1);
     if (jp[5]) blSwap(1);
     return true;
@@ -63080,11 +64279,13 @@ function start(m = 'obby', d = null){
     hold('#blFire', () => { if (!bl) return; bl.touchHeld = true; bl.held = true; $('#blFire').classList.add('on'); }, () => { if (!bl) return; bl.touchHeld = false; bl.held = !!(bl.padHeld || bl.mouseHeld); $('#blFire').classList.remove('on'); });
     hold('#blReload', () => bl && bl.phase === 'play' && blReload());
     hold('#blSwap', () => bl && bl.phase === 'play' && blSwap(1));
+    hold('#blEmo', () => bl && bl.phase === 'play' && blEmote());
+    { const sk = $('#blSkip'); if (sk) sk.onclick = () => { if (bl && bl.phase === 'play' && (!mp.on || mp.host)) blEndMatch(); }; }
     $('#blStart').onclick = () => blStartPressed();
     $('#blPickLoad').onclick = () => blLoadOpen();
     $('#blPickHome').onclick = () => { try { stop(); } catch (e){} };
     $('#blLoadClose').onclick = () => { blPanel('blLoad', false); if (bl && bl.phase === 'pick') blRenderPick(); };
-    $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap}); };
+    $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap, mode: bl.mode, teams: bl.teams}); };
     $('#blEndMaps').onclick = () => blPickOpen();
     $('#blEndLoad').onclick = () => blLoadOpen();
     $('#blEndHome').onclick = () => { try { stop(); } catch (e){} };
@@ -63096,6 +64297,18 @@ function start(m = 'obby', d = null){
   function blNet(msg){ if (!mp.on) return; msg.t = 'bla'; msg.from = mp.me; try { mpSend(msg); } catch (e){} }
   const blNum = (v, lo, hi, d = 0) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
   function blCleanTags(o){ const t = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 16).forEach(k => { if (typeof k === 'string' && k.length <= 12) t[k] = Math.round(blNum(o[k], 0, 99)); }); return t; }
+  function blCleanTeams(o){ const t = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 16).forEach(k => { if (k.length <= 12 && (o[k] === 'red' || o[k] === 'blue')) t[k] = o[k]; }); return t; }
+  function blNetState(){ return {tags: bl.tags, mode: bl.mode, teams: bl.teams, ts: bl.ts, gg: bl.gg, hill: bl.hill, hw: bl.hillWho || '', lives: bl.lives, outAt: bl.outAt}; }
+  function blApplyNetState(d){
+    bl.tags = blCleanTags(d.tags);
+    if (d.teams) bl.teams = blCleanTeams(d.teams);
+    if (d.ts) bl.ts = Object.assign({red: 0, blue: 0}, blCleanTags(d.ts));
+    if (d.gg){ const g = blCleanTags(d.gg); const me = blMyUid(); if (bl.mode === 'gungame' && g[me] != null && g[me] !== (bl.gg[me] || 0) && g[me] < BLR.BL_GG_LADDER.length) blSelect(BLR.blGgGun(g[me]), true); bl.gg = g; }
+    if (d.hill) bl.hill = blCleanTags(d.hill);
+    if (typeof d.hw === 'string') bl.hillWho = d.hw.slice(0, 12);
+    if (d.lives) bl.lives = blCleanTags(d.lives);
+    if (d.outAt) bl.outAt = blCleanTags(d.outAt);
+  }
   function blFromNet(g, d){   // host got a message from a guest: trust its sender id, pass it on to everyone else, then handle it
     if (!d || typeof d !== 'object') return;
     d.from = g && g.uid ? g.uid : d.from;
@@ -63109,13 +64322,15 @@ function start(m = 'obby', d = null){
     const from = typeof d.from === 'string' ? d.from.slice(0, 12) : '';
     const me = blMyUid();
     if (from === me) return;
-    if (d.k === 'go'){ const map = blMapOf(d.map).id; bl.save.map = map; blBegin(map); return; }
+    const netMode = typeof d.mode === 'string' ? BLR.blMode(d.mode).id : 'ffa';
+    if (d.k === 'go'){ const map = blMapOf(d.map).id; bl.save.map = map; bl.save.mode = netMode; blBegin(map, {mode: netMode, teams: d.teams}); return; }
     if (d.k === 'sc'){
-      bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left);
-      if (bl.phase === 'pick' && !$('#blLoad').classList.contains('show')){ const map = blMapOf(d.map).id; blBegin(map); bl.tags = blCleanTags(d.tags); bl.left = blNum(d.left, 0, 600, bl.left); }
+      if (bl.phase === 'pick' && !$('#blLoad').classList.contains('show')){ const map = blMapOf(d.map).id; blBegin(map, {mode: netMode, teams: d.teams}); }
+      if (bl.phase === 'play'){ blApplyNetState(d); bl.left = blNum(d.left, 0, 600, bl.left); }
       return;
     }
-    if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(blCleanTags(d.tags)); return; }
+    if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(d); return; }
+    if (d.k === 'emo'){ const E = BLR.blCos('emote', typeof d.e === 'string' ? d.e : ''); if (E && bl.phase === 'play') blBubble(from, E.emoji); return; }
     if (bl.phase !== 'play') return;
     if (d.k === 'shot'){
       const b = blB(d.w); if (!b || !Array.isArray(d.o) || !Array.isArray(d.d)) return;
@@ -63129,7 +64344,8 @@ function start(m = 'obby', d = null){
   }
 
   function blasterStop(){
-    $('#obby').classList.remove('blmode', 'blplay');
+    $('#obby').classList.remove('blmode', 'blplay', 'blgg', 'blemo');
+    { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     ['blPick', 'blLoad', 'blEnd', 'blUnlock'].forEach(id => blPanel(id, false));
     const box = $('#blBox'); if (box) box.style.display = 'none';
     const o = $('#blOut'); if (o) o.classList.remove('show');
@@ -63139,6 +64355,9 @@ function start(m = 'obby', d = null){
       bl.decals.forEach(d => { scene.remove(d.m); });
       bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
       if (bl.gun) scene.remove(bl.gun);
+      if (bl.me3d) scene.remove(bl.me3d.g);
+      if (bl.hillMesh) scene.remove(bl.hillMesh);
+      bl.bubbles.forEach(b => scene.remove(b.sp)); Object.keys(bl.rmarks).forEach(u => scene.remove(bl.rmarks[u].sp));
       if (bl.baseFov != null){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
       $('#obby').classList.remove('blscope');
       bl.held = false; bl.phase = 'off';
@@ -63147,9 +64366,21 @@ function start(m = 'obby', d = null){
   }
   try {
     window.blDebug = {
-      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
+      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, mode: bl.mode, teams: Object.assign({}, bl.teams), ts: Object.assign({}, bl.ts), gg: Object.assign({}, bl.gg), hill: Object.assign({}, bl.hill), hillWho: bl.hillWho, lives: Object.assign({}, bl.lives), emo: bl.emo && bl.emo.id, outfit: bl.save.outfit, emote: bl.save.emote, showcase: !!(bl.me3d && bl.me3d.g.visible), ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
       pickMap: id => { bl.save.map = id; blRenderPick(); },
-      start: (map, diff) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; blStartPressed(); },
+      start: (map, diff, md) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; if (md) bl.save.mode = md; blStartPressed(); },
+      pickMode: id => { bl.save.mode = id; blRenderPick(); },
+      emote: () => blEmote(),
+      tagBot: (i, by) => { const B = bl.bots[i]; if (B && B.out <= 0) blTagged(B.uid, by || blMyUid()); },
+      tagMe: by => blTagged(blMyUid(), by || 'bot0'),
+      wear: (kind, id) => { const r = BLR.blWearCos(bl.save, kind, id); if (r.ok){ bl.save = r.state; blSaveState(); } return r.ok; },
+      loadTab: t => { bl.loadTab = t; blLoadOpen(); },
+      hill: () => bl.map.hill,
+      botTeams: () => bl.bots.map(B => B.team),
+      setTeamScore: (t, n) => { bl.ts[t] = n; },
+      setGun: n => { const me = blMyUid(); bl.gg[me] = n; blSelect(BLR.blGgGun(n), true); },
+      botHp: i => bl.bots[i] && bl.bots[i].hp,
+      flash: () => { bl.flashT = 5; },
       skipReady: () => { if (bl) bl.ready = .001; },
       fire: () => blMyFire(),
       hold: on => { if (bl) bl.held = !!on; },
@@ -63713,6 +64944,7 @@ function start(m = 'obby', d = null){
     dhDebugGroup: () => !!(dh && dh._debugGroup),
     dhTestId: () => (typeof dhTestFixtureId === 'function' ? dhTestFixtureId() : ''),
     solidsN: () => (solids || []).length,
+    closetParts: () => { let n = 0; try { if (model && model.g) model.g.traverse(o => { if (o.userData && o.userData.closet) n++; }); } catch (e){} return n; },   // GB-38
     anim: () => ({emote: emote && emote.id, pose: lastPose, pack: avatar.anim, face: avatar.face, airT: P.airT, jumped: P.jumped, climbing: P.climbing, touchUI, lowq: LOWQ, joy: {...joy},
       pivot: model && [model.pivot.position.y, model.pivot.rotation.x, model.pivot.rotation.y], armR: model && [model.arms[1].rotation.x, model.arms[1].rotation.z]}),
   };
@@ -63819,7 +65051,7 @@ function start(m = 'obby', d = null){
       return true;
     } catch (e){ avUnmountPreview3D(); return false; }
   }
-  try { if (typeof window !== 'undefined'){ window.avMountPreview3D = avMountPreview3D; window.avUnmountPreview3D = avUnmountPreview3D; } } catch (e){}
+  try { if (typeof window !== 'undefined'){ window.avMountPreview3D = avMountPreview3D; window.avUnmountPreview3D = avUnmountPreview3D; window.rubloxBuildPlayer = av => buildPlayer(Object.assign({}, typeof DEF !== 'undefined' ? DEF : {}, av || {})); } } catch (e){}
 
 
 
@@ -63933,6 +65165,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (c.root && c.root.id === 'tessaHome'){ const cards = list.filter(e => e.classList.contains('tccard')); return cards[0] || list[0]; }
     if (c.root && c.root.id === 'dhJukePick'){ return list.find(e => e.classList.contains('on')) || list.find(e => e.id === 'dhJukePlay') || list[0]; }
     if (c.kind === 'page'){ const main = list.filter(e => e.closest('main') && inView(e.getBoundingClientRect())); return main[0] || list.find(e => e.matches('nav button.active')) || list[0]; }
+    if (c.root && c.root.id === 'closetModal'){ const it = list.find(e => e.classList.contains('clsitem')); if (it) return it; }
     if (c.root && c.root.id === 'resetModal'){ const no = list.find(e => e.id === 'resetCancel'); if (no) return no; }
     return list.find(e => e.matches('.big.green') && e.style.display !== 'none') || list[0];
   }
@@ -63979,7 +65212,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
   }
   function closeOf(c){
     const id = c.root.id;
-    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhJukePick: '#dhJukeX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', wnWrap: '#wnWrapX', wnFortAsk: '#wnFortAskX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
+    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhJukePick: '#dhJukeX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', closetModal: '#clsX', wnWrap: '#wnWrapX', wnFortAsk: '#wnFortAskX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
     if (id === 'rcPick'){ const b = document.querySelector('#rcBack'); if (b && !b.hidden) return b; }   // B in the ride list = back to the modes
     if (map[id]) return document.querySelector(map[id]);
     return null;
@@ -64047,6 +65280,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     const pauseCtrl = c.kind === 'panel' && c.root && c.root.id === 'oPausePanel' ? document.getElementById('pCtrlBtn') : null;
     if (pauseCtrl && s.jp[3]){ pauseCtrl.click(); setFocus(pauseCtrl); return; }
     if (pauseCtrl && s.jp[1] && document.getElementById('pCtrl').classList.contains('show')){ pauseCtrl.click(); setFocus(pauseCtrl); return; }
+    if (c.root && c.root.id === 'closetModal' && typeof window.closetPad === 'function' && window.closetPad(s)) return;   // GB-38: LB/RB sections, right stick spin, X wear, Y controls
     if (s.jp[1]){
       if (typeof avPrevIsOpen === 'function' && avPrevIsOpen()){ if (typeof avPrevCancel === 'function') avPrevCancel(); return; }
       return back(c);

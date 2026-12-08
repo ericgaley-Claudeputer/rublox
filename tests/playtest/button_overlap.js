@@ -92,9 +92,12 @@ const overlapFn = (screen) => {
   // only the game's own controls count, and only the top-most open panel (a panel opened over the results
   // card hides the card's buttons).
   const inGame = /^blaster-/.test(screen);
-  const topPanelEl = inGame ? (() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return e && e.closest ? e.closest('.opanel.show') : null; })() : null;
+  const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
+  // GB-38: modal screens (the Closet) sit over a backdrop, so only the modal's own controls count.
+  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : null;
   const vis = [];
   for (const el of raw) {
+    if (inModal && !inModal.contains(el)) continue;
     if (inGame && !(el.closest && el.closest('#obby'))) continue;
     if (inGame && el.closest('.opanel') && el.closest('.opanel') !== topPanelEl) continue;
     if (!isShown(el)) continue;
@@ -243,10 +246,24 @@ function fail(msg, extra) {
         await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
         await p.waitForTimeout(200);
       } },
-      { name: 'blaster-loadout', setup: async () => {
+      { name: 'blaster-team-play', setup: async () => {
+        await p.evaluate(() => { blDebug.start('pizza', 'normal', 'team'); blDebug.skipReady(); });
+        await p.waitForTimeout(1600);
+        await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'blaster-end', setup: async () => {
         await p.evaluate(() => { blDebug.endNow(); });
         await p.waitForTimeout(900);
+        await p.evaluate(() => { document.getElementById('blUnlock').classList.remove('show'); });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-loadout', setup: async () => {
         await p.evaluate(() => { document.getElementById('blUnlock').classList.remove('show'); blDebug.openLoad('handgun'); });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-outfits', setup: async () => {
+        await p.evaluate(() => { blDebug.loadTab('outfit'); });
         await p.waitForTimeout(400);
       } },
       { name: 'swirl-home', setup: async () => {
@@ -363,6 +380,18 @@ function fail(msg, extra) {
         await p.waitForFunction(() => window.SGApp);
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); SGApp.setTab('items'); });
         await p.waitForTimeout(300);
+      } },
+      { name: 'hub-closet', setup: async () => {   // GB-38
+        await p.goto(L.hubUrl(url));
+        await p.waitForSelector('#grid .card, .hero, #welcome', { timeout: 20000 });
+        const nm = await p.$('#nameIn');
+        if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); window.scrollTo(0, 0); closetOpen(); });
+        await p.waitForTimeout(500);
+      } },
+      { name: 'hub-closet-extras-controls', setup: async () => {
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); clsSetTab('extra'); clsPick('butterfly'); clsPick('starshades'); document.getElementById('clsCtrlBtn').click(); });
+        await p.waitForTimeout(400);
       } }
     ];
 
