@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Headless playtest for Marble Run Maker.
-//   node tests/playtest/critter_courier.js [--mobile] [--pad] [--out=/workspace/rublox-shots/surprise3]
+//   node tests/playtest/critter_courier.js [--mobile] [--pad] [--out=/workspace/rublox-shots/marble2]
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k)); if (!a) return d; const i = a.indexOf('='); return i < 0 ? true : a.slice(i + 1); };
-const OUT = arg('out', '/workspace/rublox-shots/surprise3');
+const OUT = arg('out', '/workspace/rublox-shots/marble2');
 const MOBILE = !!arg('mobile', false), PAD = !!arg('pad', false);
 fs.mkdirSync(OUT, { recursive: true });
 const tag = PAD ? 'pad' : MOBILE ? 'phone' : 'desk';
@@ -165,6 +165,47 @@ const SIZES = [
   await p.waitForTimeout(300);
   await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-gallery.png') });
   await p.click('#galleryClose');
+
+  // New gadgets: palette has them, placing + portal twins via Flip
+  const palette = await p.$$eval('#gPieces .optBtn', bs => bs.map(b => b.dataset.tool));
+  for (const k of ['fan', 'trampoline', 'portal', 'spinner', 'booster']) if (!palette.includes(k)) fail('palette missing ' + k, palette);
+  await p.click('#gPieces [data-tool="portal"]');
+  await boardTap(4, 1);
+  await boardTap(5, 4);
+  await boardTap(0, 3);
+  s = await st();
+  let ports = s.run.pieces.filter(x => x.kind === 'portal');
+  if (ports.length !== 3) fail('3 portals placed', ports);
+  const portAt = (c) => ports.find(x => x.c === c);
+  if (portAt(4).pair !== portAt(5).pair || portAt(0).pair === portAt(4).pair) fail('portal pairing', ports);
+  // select the lone portal with the cursor and Flip it into the first pair
+  await p.evaluate(() => { MRApp.setTool('star'); });
+  // move cursor by keyboard to (0,3)
+  await p.evaluate(() => { const c = MRApp.getState().cursor; });
+  for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 8; i++) await p.keyboard.press('ArrowUp');
+  for (let i = 0; i < 3; i++) await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('f');
+  s = await st();
+  ports = s.run.pieces.filter(x => x.kind === 'portal');
+  const cnt = {}; ports.forEach(x => { cnt[x.pair] = (cnt[x.pair] || 0) + 1; });
+  const lone = ports.find(x => x.c === 0 && x.r === 3);
+  if (!lone || cnt[lone.pair] !== 2 || Object.values(cnt).some(n => n > 2)) fail('flip re-pairs lone portal', { cursor: s.cursor, ports });
+  await p.evaluate(() => { MRApp.setTool('fan'); MRApp.place(4, 2); MRApp.setTool('spinner'); MRApp.place(5, 2); MRApp.setTool('trampoline'); MRApp.place(5, 6); MRApp.setTool('booster'); MRApp.place(0, 5); MRApp.setTool('ramp'); });
+  await p.waitForTimeout(300);
+  await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-gadgets.png') });
+  // remove the gadgets again so the starter drop below is unchanged
+  await p.evaluate(() => {
+    MRApp.setTool('erase');
+    [[4, 1], [5, 4], [0, 3], [4, 2], [5, 2], [5, 6], [0, 5]].forEach(([c, r]) => MRApp.place(c, r));
+    MRApp.setTool('ramp');
+  });
+  s = await st();
+  if (s.run.pieces.some(x => ['fan', 'portal', 'spinner', 'trampoline', 'booster'].includes(x.kind))) fail('erase gadgets', s.run.pieces);
+
+  // top bar never scrolls sideways
+  const hdr = await p.evaluate(() => { const h = document.querySelector('header'); const bad = [...h.querySelectorAll('button, a')].filter(b => { const r = b.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length; return { sw: h.scrollWidth, cw: h.clientWidth, bad }; });
+  if (hdr.sw > hdr.cw + 1 || hdr.bad) fail('top bar scrolls sideways', hdr);
 
   // Drop the starter run
   await p.evaluate(() => MRApp.setDropCol(0));
