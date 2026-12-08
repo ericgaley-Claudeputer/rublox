@@ -90,6 +90,13 @@
       emoji: '🔵',
       tag: 'Build a bouncy track of ramps, mushrooms and loops, then drop a marble and watch it roll into the basket!',
       href: 'marble-run/'
+    },
+    {
+      id: 'dance-party',
+      name: 'Critter Dance Party',
+      emoji: '💃',
+      tag: 'Tap the arrows to the beat and boogie with Pip, Nib, Luma and Coco to three happy little songs!',
+      href: 'dance-party/'
     }
   ];
   function otherGameHref(g){
@@ -667,6 +674,57 @@
     ctx.beginPath(); ctx.moveTo(px - 8, py + 2); ctx.quadraticCurveTo(px, py - 8, px + 8, py - 1); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(px - 4, py - 5, 2.6, 0, 7); ctx.fill();
   }
+  function drawDanceThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#3a1c71'); bg.addColorStop(0.65, '#8a3ee0'); bg.addColorStop(1, '#ff7ac0');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    // spotlight beams
+    ['#ff8fc7', '#7ae0ff', '#ffe27a'].forEach((c, i) => {
+      ctx.globalAlpha = 0.2; ctx.fillStyle = c;
+      const x = w * (0.2 + i * 0.3);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 26 + (i - 1) * 14, h); ctx.lineTo(x + 26 + (i - 1) * 14, h); ctx.closePath(); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // disco floor
+    const fy = h * 0.66, cols = 10, tw = w / cols, th = (h - fy) / 3;
+    for (let r = 0; r < 3; r++) for (let q = 0; q < cols; q++){
+      ctx.fillStyle = (q + r) % 3 === 0 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.12)';
+      ctx.fillRect(q * tw + 1, fy + r * th + 1, tw - 2, th - 2);
+    }
+    // mirror ball
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h * 0.1); ctx.stroke();
+    const mg = ctx.createRadialGradient(w * 0.5 - 3, h * 0.17 - 3, 1, w * 0.5, h * 0.17, 14);
+    mg.addColorStop(0, '#fff'); mg.addColorStop(1, '#9db4ff');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.17, 14, 0, 7); ctx.fill();
+    // falling hearts in lanes
+    const lc = ['#ff5d9e', '#34c7ee', '#f2c230', '#46d36b'];
+    [[0, 0.3], [1, 0.46], [2, 0.36], [3, 0.52]].forEach(n => {
+      const x = w * (0.32 + n[0] * 0.12), y = h * n[1];
+      ctx.fillStyle = lc[n[0]]; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + 5, y); ctx.lineTo(x - 2, y - 5); ctx.lineTo(x - 2, y + 5); ctx.closePath(); ctx.fill();
+    });
+    // dancing critters
+    function critter(cx, cy, s, col, ear, arm){
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(cx, cy + 2, s * 0.5, s * 0.12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = col;
+      if (ear === 'bunny'){ ctx.beginPath(); ctx.ellipse(cx - s * 0.2, cy - s * 1.35, s * 0.11, s * 0.3, -0.15, 0, 7); ctx.ellipse(cx + s * 0.2, cy - s * 1.35, s * 0.11, s * 0.3, 0.15, 0, 7); ctx.fill(); }
+      if (ear === 'kitty'){ ctx.beginPath(); ctx.moveTo(cx - s * 0.4, cy - s * 1); ctx.lineTo(cx - s * 0.1, cy - s * 1.02); ctx.lineTo(cx - s * 0.36, cy - s * 1.4); ctx.moveTo(cx + s * 0.4, cy - s * 1); ctx.lineTo(cx + s * 0.1, cy - s * 1.02); ctx.lineTo(cx + s * 0.36, cy - s * 1.4); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(cx, cy - s * 0.55, s * 0.5, s * 0.52, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx - s * 0.52, cy - s * (0.62 + arm), s * 0.1, s * 0.22, -0.5, 0, 7); ctx.ellipse(cx + s * 0.52, cy - s * (0.62 + (0.3 - arm)), s * 0.1, s * 0.22, 0.5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3a2d4a'; ctx.beginPath(); ctx.arc(cx - s * 0.17, cy - s * 0.66, s * 0.055, 0, 7); ctx.arc(cx + s * 0.17, cy - s * 0.66, s * 0.055, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#3a2d4a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy - s * 0.5, s * 0.1, 0.1, Math.PI - 0.1); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,111,181,.55)'; ctx.beginPath(); ctx.ellipse(cx - s * 0.3, cy - s * 0.54, s * 0.07, s * 0.045, 0, 0, 7); ctx.ellipse(cx + s * 0.3, cy - s * 0.54, s * 0.07, s * 0.045, 0, 0, 7); ctx.fill();
+    }
+    critter(w * 0.16, h * 0.92, h * 0.3, '#ffd93d', 'chick', 0.25);
+    critter(w * 0.84, h * 0.92, h * 0.3, '#ffc2d1', 'bunny', 0.05);
+    critter(w * 0.3, h * 0.82, h * 0.2, '#ff8fab', 'kitty', 0.15);
+    critter(w * 0.7, h * 0.82, h * 0.2, '#2ec4b6', 'bird', 0.2);
+    // sparkle notes
+    ctx.fillStyle = '#fff27a'; ctx.font = 'bold ' + Math.round(h * 0.13) + 'px sans-serif';
+    ctx.fillText('♪', w * 0.06, h * 0.3); ctx.fillText('♫', w * 0.9, h * 0.26);
+  }
   function drawOtherGameThumb(g, ctx, w, h){
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
     if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
@@ -677,6 +735,7 @@
     if (g && g.id === 'snow-globe-maker') return drawSnowGlobeThumb(ctx, w, h);
     if (g && g.id === 'critter-courier') return drawCritterCourierThumb(ctx, w, h);
     if (g && g.id === 'marble-run') return drawMarbleRunThumb(ctx, w, h);
+    if (g && g.id === 'dance-party') return drawDanceThumb(ctx, w, h);
     if (g && g.id === 'star-maker') return drawStarMakerThumb(ctx, w, h);
     if (g && g.id === 'slime-lab') return drawSlimeLabThumb(ctx, w, h);
     if (g && g.id === 'comic-maker') return drawComicMakerThumb(ctx, w, h);
@@ -957,6 +1016,25 @@
     } catch (e){}
     return 0;
   }
+  function tessaDanceStars(store){
+    try {
+      let raw = tessaStorageGet(store, 'critterDanceV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !raw.best || typeof raw.best !== 'object') return 0;
+      let total = 0;
+      ['sunny', 'moon', 'candy'].forEach(id => {
+        let m = 0;
+        ['easy', 'fancy'].forEach(d => {
+          const b = raw.best[id + ':' + d];
+          const n = b && Number.isFinite(+b.stars) ? Math.max(0, Math.min(3, Math.round(+b.stars))) : 0;
+          if (n > m) m = n;
+        });
+        total += m;
+      });
+      return total;
+    } catch (e){}
+    return 0;
+  }
   function tessaCountsFromStore(store){
     const counts = {
       coins: tessaCoinCount(store),
@@ -978,6 +1056,7 @@
       courierStars: tessaCritterCourierStars(store),
       marbleRuns: tessaMarbleRunCount(store),
       marbleStars: tessaMarbleRunStars(store),
+      danceStars: tessaDanceStars(store),
       swirl: null
     };
     if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
@@ -1070,6 +1149,9 @@
       if (counts.marbleStars > 0) bits.push('<span class="tcbadge">⭐ ' + counts.marbleStars + ' best</span>');
       if (counts.marbleRuns > 0) bits.push('<span class="tcbadge">🔵 ' + counts.marbleRuns + ' run' + (counts.marbleRuns === 1 ? '' : 's') + '</span>');
       if (!counts.marbleStars && !counts.marbleRuns) bits.push('<span class="tcbadge tcbadge-empty">🔵 Build a run!</span>');
+    } else if (g && g.id === 'dance-party'){
+      if (counts.danceStars > 0) bits.push('<span class="tcbadge">⭐ ' + counts.danceStars + ' dance star' + (counts.danceStars === 1 ? '' : 's') + '</span>');
+      else bits.push('<span class="tcbadge tcbadge-empty">💃 Dance!</span>');
     }
     return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
   }
@@ -1477,8 +1559,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawCritterCourierThumb, drawMarbleRunThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaCritterCourierCount, tessaCritterCourierStars, tessaMarbleRunCount, tessaMarbleRunStars, tessaBadgeHtml, tessaCountsFromStore, tessaGreeting, tessaCreationTotal, tessaLeadText,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawCritterCourierThumb, drawMarbleRunThumb, drawDanceThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaCritterCourierCount, tessaCritterCourierStars, tessaMarbleRunCount, tessaMarbleRunStars, tessaDanceStars, tessaBadgeHtml, tessaCountsFromStore, tessaGreeting, tessaCreationTotal, tessaLeadText,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild
