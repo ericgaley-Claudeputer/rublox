@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%237b2ff7%27/%3E%3Ccircle cx=%2750%27 cy=%2756%27 r=%2728%27 fill=%27%23ffd93d%27/%3E%3Ccircle cx=%2740%27 cy=%2750%27 r=%274%27 fill=%27%23333%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%274%27 fill=%27%23333%27/%3E%3Cpath d=%27M42 64 Q50 72 58 64%27 stroke=%27%23333%27 stroke-width=%273%27 fill=%27none%27/%3E%3Ccircle cx=%2780%27 cy=%2722%27 r=%278%27 fill=%27%23ff6fb5%27/%3E%3C/svg%3E">
+<title>Critter Dance Party</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(170deg, #3a1c71, #7b2ff7 55%, #ff6fb5);
+    color: #fff;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    height: 100vh; height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header, #pads {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  }
+  header {
+    background: linear-gradient(90deg, #ff6fb5, #7b2ff7 60%, #3a86ff);
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    position: relative; z-index: 20;
+  }
+  header h1 { margin: 0 6px 0 0; font-size: 20px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; flex-shrink: 0; }
+  .hint { margin: 0; font-size: 12px; opacity: .95; white-space: nowrap; }
+  @media (max-width: 1500px) { .hint { display: none; } }
+  a.rubloxBack {
+    text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    background: #fff; color: #333; font: inherit; font-size: 15px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; box-shadow: 0 3px 0 #0003;
+    min-height: 44px; flex-shrink: 0;
+  }
+  button {
+    border: none; border-radius: 14px; padding: 7px 12px; font-size: 15px;
+    font-family: inherit; font-weight: 800; cursor: pointer; background: #fff; color: #3a2d4a;
+    box-shadow: 0 3px 0 #0003; min-height: 44px; min-width: 44px; flex-shrink: 0; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  button.active { background: #ffe066; transform: translateY(2px); box-shadow: 0 1px 0 #0003; }
+  button:disabled { opacity: .55; }
+  button.navfocus, a.rubloxBack.navfocus, button:focus-visible, a.rubloxBack:focus-visible {
+    outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #c77dff;
+  }
+  #stageWrap { flex: 1; min-height: 0; min-width: 0; position: relative; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #3a2d4a; color: #fff;
+    padding: 8px 16px; border-radius: 18px; font-size: 16px; z-index: 30; display: none; max-width: 90%; text-align: center; pointer-events: none; }
+  #pads {
+    background: #1d0f3acc; padding: 8px 10px; justify-content: center;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .padBtn { flex: 1 1 0; max-width: 150px; min-height: 56px; font-size: 26px; color: #fff; text-shadow: 1px 1px 0 #0005; box-shadow: 0 5px 0 #0004; }
+  .padBtn[data-lane="0"] { background: #ff5d9e; }
+  .padBtn[data-lane="1"] { background: #34c7ee; }
+  .padBtn[data-lane="2"] { background: #f2c230; }
+  .padBtn[data-lane="3"] { background: #46d36b; }
+  .padBtn:active, .padBtn.down { transform: translateY(4px); box-shadow: 0 1px 0 #0004; }
+  .modal { display: none; position: absolute; inset: 0; background: #1d0f3aaa; z-index: 40; align-items: center; justify-content: center;
+    padding: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; color: #3a2d4a; border-radius: 22px; padding: 14px 16px; max-width: min(640px, 100%);
+    width: 100%; max-height: 100%; overflow: auto; box-shadow: 0 8px 24px #0006; text-align: center; }
+  .modal h2 { margin: 0 0 6px; font-size: 24px; }
+  .modal h3 { margin: 8px 0 6px; font-size: 16px; }
+  .modal p { margin: 6px 0; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .songBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 150px; padding: 8px 12px; }
+  .songBtn small { font-size: 13px; opacity: .85; }
+  .songBtn .st { font-size: 18px; letter-spacing: 2px; }
+  #goBtn { background: linear-gradient(180deg, #ff8fc7, #ff4fa0); color: #fff; font-size: 20px; padding: 8px 26px; text-shadow: 1px 1px 0 #0004; }
+  #resultStars { font-size: 44px; letter-spacing: 6px; }
+  #resultText { font-size: 18px; font-weight: 800; }
+  @media (max-width: 700px), (max-height: 700px) {
+    header h1 { font-size: 16px; }
+    a.rubloxBack { padding: 6px 9px; font-size: 13px; }
+    .hint { display: none; }
+  }
+  @media (max-width: 700px) { header h1 { display: none; } }
+  @media (max-width: 520px) { .lbl { display: none; } }
+  @media (max-height: 520px) {
+    header, #pads { padding-top: 4px; padding-bottom: 4px; }
+    a.rubloxBack, button { min-height: 38px; padding: 4px 9px; font-size: 13px; }
+    .padBtn { min-height: 44px; font-size: 22px; }
+    .modal { padding: 6px; }
+    .modal .box { padding: 8px 12px; }
+    .modal h2 { font-size: 19px; margin-bottom: 2px; }
+    .modal h3 { margin: 4px 0 2px; font-size: 13px; }
+    .songBtn { min-width: 128px; padding: 4px 8px; }
+    .row { margin: 3px 0; }
+    #resultStars { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="rubloxBack" href="../" id="homeLink">🏠 Tessa's Home</a>
+  <h1>💃 Critter Dance Party</h1>
+  <button type="button" id="muteBtn" aria-label="Music on or off"><span id="muteIcon">🔊</span><span class="lbl"> Music</span></button>
+  <button type="button" id="pauseBtn" aria-label="Pause">⏸️<span class="lbl"> Pause</span></button>
+  <button type="button" id="helpBtn" aria-label="Help">❓<span class="lbl"> Help</span></button>
+  <p class="hint">D-pad / X A Y B hit the arrows · Start pause · B home</p>
+</header>
+<div id="stageWrap">
+  <canvas id="stage"></canvas>
+  <div id="toast" role="status"></div>
+  <div class="modal open" id="menuPop"><div class="box">
+    <h2>💃 Critter Dance Party</h2>
+    <h3>Pick a song</h3>
+    <div class="row" id="songRow"></div>
+    <h3>How fancy?</h3>
+    <div class="row" id="diffRow">
+      <button type="button" data-nav data-diff="easy">😊 Easy</button>
+      <button type="button" data-nav data-diff="fancy">✨ Fancy</button>
+    </div>
+    <h3>Your dancer</h3>
+    <div class="row" id="leadRow"></div>
+    <div class="row"><button type="button" id="goBtn" data-nav>💃 Dance!</button></div>
+  </div></div>
+  <div class="modal" id="pausePop"><div class="box">
+    <h2>⏸️ Paused</h2>
+    <div class="row">
+      <button type="button" data-nav id="resumeBtn">▶️ Keep dancing</button>
+      <button type="button" data-nav id="restartBtn">🔁 Start over</button>
+      <button type="button" data-nav id="quitBtn">🎵 Pick a song</button>
+    </div>
+  </div></div>
+  <div class="modal" id="resultPop"><div class="box">
+    <h2 id="resultTitle">Great dancing!</h2>
+    <div id="resultStars">⭐⭐⭐</div>
+    <p id="resultText"></p>
+    <p id="resultNums"></p>
+    <div class="row">
+      <button type="button" data-nav id="againBtn">🔁 Dance again</button>
+      <button type="button" data-nav id="songsBtn">🎵 Pick a song</button>
+    </div>
+  </div></div>
+  <div class="modal" id="helpPop"><div class="box">
+    <h2>❓ How to dance</h2>
+    <p>Hearts float down the arrow lanes. Tap the matching arrow when a heart reaches the glowing circles!</p>
+    <p>📱 Tap the big arrow buttons · ⌨️ Arrow keys or W A S D · 🎮 D-pad, or X A Y B</p>
+    <p>You can't lose — the more hearts you catch, the more stars you earn (up to ⭐⭐⭐ on each song).</p>
+    <div class="row"><button type="button" data-nav id="helpClose">✅ Got it</button></div>
+  </div></div>
+</div>
+<div id="pads">
+  <button type="button" class="padBtn" data-lane="0" aria-label="Left">◀</button>
+  <button type="button" class="padBtn" data-lane="1" aria-label="Down">▼</button>
+  <button type="button" class="padBtn" data-lane="2" aria-label="Up">▲</button>
+  <button type="button" class="padBtn" data-lane="3" aria-label="Right">▶</button>
+</div>
+<script>
+// ----- BEGIN DANCE_PARTY -----
+// Critter Dance Party: all songs, charts and art are original. Optional save key: critterDanceV1.
+const DC_STORAGE_KEY = 'critterDanceV1';
+const DC_LEAD_IN_BEATS = 4;
+const DC_LANES = 4;
+const DC_LEADS = [
+  { id: 'pip', name: 'Pip', kind: 'chick', color: '#ffd93d', emoji: '🐥' },
+  { id: 'nib', name: 'Nib', kind: 'bunny', color: '#ffc2d1', emoji: '🐰' },
+  { id: 'luma', name: 'Luma', kind: 'bird', color: '#2ec4b6', emoji: '🐦' },
+  { id: 'coco', name: 'Coco', kind: 'kitty', color: '#ff8fab', emoji: '🐱' }
+];
+const DC_DIFFS = ['easy', 'fancy'];
+// Each bar is 8 eighth-note slots; digits are lanes (0 left, 1 down, 2 up, 3 right), '.' is a rest.
+const DC_SONGS = [
+  { id: 'sunny', name: 'Sunny Hop', emoji: '☀️', bpm: 100, base: 48, lanes: [72, 76, 79, 81], drums: 'bounce',
+    prog: [[0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj'], [0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj']],
+    A: ['0...1...', '2...3...', '0.1.2.3.', '3...2...', '1.0.1.2.', '3.2.1.0.', '0.1.0.1.', '2.3.2...'],
+    B: ['0.1.2.3.', '3.2.1.0.', '0.0.1.1.', '2.2.3.3.', '0.1.2.3.', '3.2.1.0.', '01.23.01', '2.3.2.3.'] },
+  { id: 'moon', name: 'Moonlight Shuffle', emoji: '🌙', bpm: 84, base: 45, lanes: [69, 72, 74, 76], drums: 'soft',
+    prog: [[0, 'min'], [5, 'min'], [7, 'maj'], [0, 'min'], [0, 'min'], [5, 'min'], [7, 'maj'], [0, 'min']],
+    A: ['0.....1.', '2.....3.', '1...2...', '3...0...', '0..1..2.', '3..2..1.', '0...1...', '2.......'],
+    B: ['0.1...2.', '3.2...1.', '0.1.2.3.', '3.2.1.0.', '1...2...', '3...2...', '0.1.2.1.', '0.......'] },
+  { id: 'candy', name: 'Candy Disco', emoji: '🍬', bpm: 118, base: 50, lanes: [74, 78, 81, 83], drums: 'disco',
+    prog: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj'], [0, 'maj'], [7, 'maj'], [9, 'min'], [7, 'maj']],
+    A: ['0.1.2.3.', '3.2.1.0.', '0.2.1.3.', '3.1.2.0.', '0123.321', '0.1.2.3.', '3.2.1.0.', '0.1.2.3.'],
+    B: ['0.1.2.3.', '0123.3.2', '2.1.0.1.', '2301.0.3', '0.3.0.3.', '1.2.1.2.', '0123.210', '3.2.1.0.'] }
+];
+const DC_FORM = ['A', 'B', 'A'];
+function dcSong(id) { return DC_SONGS.find(s => s.id === id) || DC_SONGS[0]; }
+function dcWindows(diff) {
+  const k = diff === 'fancy' ? 1 : 1.3;
+  return { perfect: 0.07 * k, great: 0.13 * k, ok: 0.2 * k };
+}
+function dcFallTime(diff) { return diff === 'fancy' ? 1.5 : 1.8; }
+function dcBarCount() { return DC_FORM.length * 8; }
+function dcChart(songId, diff) {
+  const song = dcSong(songId), beat = 60 / song.bpm, notes = [];
+  let bar = 0;
+  DC_FORM.forEach(ph => {
+    song[ph].forEach(str => {
+      for (let slot = 0; slot < 8; slot++) {
+        const ch = str.charAt(slot);
+        if (ch === '.' || ch === '') continue;
+        if (diff !== 'fancy' && slot % 2 === 1) continue;
+        const lane = +ch;
+        if (!(lane >= 0 && lane < DC_LANES)) continue;
+        notes.push({ t: (DC_LEAD_IN_BEATS + bar * 4 + slot / 2) * beat, lane, state: 0, j: '' });
+      }
+      bar++;
+    });
+  });
+  return notes;
+}
+function dcSongLength(songId) {
+  const song = dcSong(songId), beat = 60 / song.bpm;
+  return (DC_LEAD_IN_BEATS + dcBarCount() * 4) * beat;
+}
+function dcNewSim(songId, diff) {
+  const d = DC_DIFFS.indexOf(diff) >= 0 ? diff : 'easy';
+  const notes = dcChart(songId, d);
+  return {
+    songId: dcSong(songId).id, diff: d, t: 0, notes,
+    score: 0, combo: 0, maxCombo: 0, weight: 0,
+    counts: { perfect: 0, great: 0, ok: 0, miss: 0 },
+    done: false, total: notes.length, lastJudge: null
+  };
+}
+const DC_JUDGE = { perfect: { base: 100, w: 1 }, great: { base: 70, w: 0.8 }, ok: { base: 40, w: 0.5 } };
+function dcMult(combo) { return 1 + Math.min(Math.floor(combo / 10), 4) * 0.25; }
+function dcPress(sim, lane) {
+  if (!sim || sim.done) return null;
+  const win = dcWindows(sim.diff);
+  let best = null, bd = 9;
+  for (const n of sim.notes) {
+    if (n.state !== 0 || n.lane !== lane) continue;
+    const d = Math.abs(n.t - sim.t);
+    if (d <= win.ok && d < bd) { best = n; bd = d; }
+  }
+  if (!best) return null;
+  const j = bd <= win.perfect ? 'perfect' : bd <= win.great ? 'great' : 'ok';
+  best.state = 1; best.j = j;
+  sim.counts[j]++;
+  sim.combo++;
+  if (sim.combo > sim.maxCombo) sim.maxCombo = sim.combo;
+  sim.score += Math.round(DC_JUDGE[j].base * dcMult(sim.combo));
+  sim.weight += DC_JUDGE[j].w;
+  sim.lastJudge = { j, lane, t: sim.t };
+  return j;
+}
+function dcStep(sim, t) {
+  if (!sim || sim.done) return sim;
+  sim.t = t;
+  const win = dcWindows(sim.diff);
+  let open = 0;
+  for (const n of sim.notes) {
+    if (n.state === 0) {
+      if (t - n.t > win.ok) { n.state = 2; n.j = 'miss'; sim.counts.miss++; sim.combo = 0; sim.lastJudge = { j: 'miss', lane: n.lane, t }; }
+      else open++;
+    }
+  }
+  if (open === 0 && t >= dcSongLength(sim.songId)) sim.done = true;
+  return sim;
+}
+function dcAccuracy(sim) { return sim.total ? sim.weight / sim.total : 0; }
+function dcStars(acc) { return acc >= 0.9 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0; }
+function dcResult(sim) {
+  const acc = dcAccuracy(sim);
+  return { songId: sim.songId, diff: sim.diff, score: sim.score, acc, stars: dcStars(acc), maxCombo: sim.maxCombo, counts: Object.assign({}, sim.counts), total: sim.total };
+}
+function dcEmptyStore() { return { v: 1, best: {}, lead: 'pip', song: 'sunny', diff: 'easy', muted: false, plays: 0 }; }
+function dcClampInt(n, lo, hi) { n = Math.round(+n); if (!Number.isFinite(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
+function dcParseStore(raw) {
+  let data = raw;
+  if (typeof raw === 'string') { try { data = JSON.parse(raw); } catch (e) { return dcEmptyStore(); } }
+  if (!data || typeof data !== 'object' || data.v !== 1) return dcEmptyStore();
+  const out = dcEmptyStore();
+  if (data.best && typeof data.best === 'object') {
+    for (const song of DC_SONGS) for (const diff of DC_DIFFS) {
+      const b = data.best[song.id + ':' + diff];
+      if (!b || typeof b !== 'object') continue;
+      const stars = dcClampInt(b.stars, 0, 3);
+      out.best[song.id + ':' + diff] = { stars, score: dcClampInt(b.score, 0, 999999), combo: dcClampInt(b.combo, 0, 9999) };
+    }
+  }
+  if (DC_LEADS.some(l => l.id === data.lead)) out.lead = data.lead;
+  if (DC_SONGS.some(s => s.id === data.song)) out.song = data.song;
+  if (DC_DIFFS.indexOf(data.diff) >= 0) out.diff = data.diff;
+  out.muted = !!data.muted;
+  out.plays = dcClampInt(data.plays, 0, 999999);
+  return out;
+}
+function dcRecord(store, res) {
+  const s = dcParseStore(JSON.stringify(store || dcEmptyStore()));
+  const key = res.songId + ':' + res.diff;
+  const prev = s.best[key] || { stars: 0, score: 0, combo: 0 };
+  const next = { stars: Math.max(prev.stars, dcClampInt(res.stars, 0, 3)), score: Math.max(prev.score, dcClampInt(res.score, 0, 999999)), combo: Math.max(prev.combo, dcClampInt(res.maxCombo, 0, 9999)) };
+  const improved = next.stars > prev.stars || next.score > prev.score;
+  s.best[key] = next;
+  s.plays = Math.min(999999, s.plays + 1);
+  return { store: s, improved, newStars: next.stars > prev.stars };
+}
+function dcSongStars(store, songId) {
+  const s = dcParseStore(JSON.stringify(store || dcEmptyStore()));
+  return Math.max((s.best[songId + ':easy'] || {}).stars || 0, (s.best[songId + ':fancy'] || {}).stars || 0);
+}
+function dcTotalStars(store) {
+  return DC_SONGS.reduce((n, song) => n + dcSongStars(store, song.id), 0);
+}
+// Backing track plan (seconds from audio start). The page turns these into Web Audio notes.
+function dcPlanMusic(songId) {
+  const song = dcSong(songId), beat = 60 / song.bpm, ev = [];
+  for (let i = 0; i < DC_LEAD_IN_BEATS; i++) ev.push({ t: i * beat, type: 'click', midi: i === DC_LEAD_IN_BEATS - 1 ? 96 : 84 });
+  const bars = dcBarCount();
+  for (let bar = 0; bar < bars; bar++) {
+    const t0 = (DC_LEAD_IN_BEATS + bar * 4) * beat;
+    const chord = song.prog[bar % song.prog.length];
+    const root = song.base + chord[0], third = root + (chord[1] === 'min' ? 3 : 4), fifth = root + 7;
+    ev.push({ t: t0, type: 'pad', midi: root + 12, dur: 4 * beat }, { t: t0, type: 'pad', midi: third + 12, dur: 4 * beat }, { t: t0, type: 'pad', midi: fifth + 12, dur: 4 * beat });
+    for (let b = 0; b < 4; b++) {
+      const bt = t0 + b * beat;
+      const up = song.drums === 'disco' ? (b % 2 === 1) : (b === 3);
+      ev.push({ t: bt, type: 'bass', midi: root - 12 + (up ? 12 : 0), dur: beat * 0.9 });
+      if (song.drums === 'disco' || b % 2 === 0) ev.push({ t: bt, type: 'kick' });
+      if (b % 2 === 1) ev.push({ t: bt, type: 'snare' });
+      ev.push({ t: bt + beat / 2, type: 'hat' });
+      if (song.drums === 'bounce' || song.drums === 'disco') ev.push({ t: bt, type: 'hat', soft: true });
+    }
+  }
+  ev.sort((a, b) => a.t - b.t);
+  return ev;
+}
+// ----- END DANCE_PARTY -----
+
+(function () {
+  const stage = document.getElementById('stage');
+  const sctx = stage.getContext('2d');
+  const wrap = document.getElementById('stageWrap');
+  const toastEl = document.getElementById('toast');
+  let store = dcEmptyStore();
+  let mode = 'menu';            // menu | play | pause | result | help
+  let helpFrom = 'menu';
+  let sim = null;
+  let manual = false;
+  let wallStart = 0, pauseAt = 0;
+  let ac = null, master = null, noiseBuf = null, audioNodes = [], audioStart = 0;
+  let toastTimer = 0, navIndex = 0, padPrev = new Array(17).fill(0), padRepeat = 0, padDir = 0;
+  let W = 800, H = 450, DPR = 1;
+  let fx = { pops: [], confetti: [], flash: [0, 0, 0, 0], hype: 0, shake: 0, danceT: 0, finished: false };
+  let lastResult = null;
+
+  // ---------- save ----------
+  function readStore() { try { return dcParseStore(localStorage.getItem(DC_STORAGE_KEY)); } catch (e) { return dcEmptyStore(); } }
+  function writeStore() { try { localStorage.setItem(DC_STORAGE_KEY, JSON.stringify(store)); } catch (e) {} }
+  function toast(msg) {
+    if (!msg) return;
+    toastEl.textContent = msg; toastEl.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1700);
+  }
+
+  // ---------- audio ----------
+  function ensureAudio() {
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        master = ac.createGain(); master.gain.value = store.muted ? 0 : 0.55;
+        const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+        master.connect(comp); comp.connect(ac.destination);
+        noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.25), ac.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ac.state === 'suspended' && mode !== 'pause') ac.resume();
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function keep(n) { audioNodes.push(n); return n; }
+  function tone(at, midi, dur, type, peak, lp) {
+    const o = keep(ac.createOscillator()), g = ac.createGain();
+    o.type = type; o.frequency.value = hz(midi);
+    let out = g;
+    if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); f.connect(g); } else o.connect(g);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    out.connect(master);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function drum(at, kind, soft) {
+    if (kind === 'kick') {
+      const o = keep(ac.createOscillator()), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, at); o.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+      g.gain.setValueAtTime(0.7, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + 0.28);
+    } else {
+      const s = keep(ac.createBufferSource()); s.buffer = noiseBuf;
+      const f = ac.createBiquadFilter(), g = ac.createGain();
+      f.type = kind === 'hat' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'hat' ? 7000 : 1800; f.Q.value = 0.8;
+      const pk = kind === 'hat' ? (soft ? 0.05 : 0.09) : 0.3, len = kind === 'hat' ? 0.05 : 0.14;
+      g.gain.setValueAtTime(pk, at); g.gain.exponentialRampToValueAtTime(0.001, at + len);
+      s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at + len + 0.02);
+    }
+  }
+  function startMusic(songId) {
+    stopMusic();
+    if (!ensureAudio()) return false;
+    audioStart = ac.currentTime + 0.12;
+    dcPlanMusic(songId).forEach(e => {
+      const at = audioStart + e.t;
+      if (e.type === 'click') tone(at, e.midi, 0.09, 'square', 0.12, 3000);
+      else if (e.type === 'pad') tone(at, e.midi, e.dur, 'sine', 0.045);
+      else if (e.type === 'bass') tone(at, e.midi, e.dur, 'triangle', 0.22, 700);
+      else drum(at, e.type, e.soft);
+    });
+    return true;
+  }
+  function stopMusic() {
+    audioNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+    audioNodes = [];
+  }
+  function noteSound(lane) {
+    if (!ac || store.muted || !sim) return;
+    try { tone(ac.currentTime + 0.005, dcSong(sim.songId).lanes[lane], 0.45, 'triangle', 0.2, 3500); tone(ac.currentTime + 0.005, dcSong(sim.songId).lanes[lane] + 12, 0.25, 'sine', 0.06); } catch (e) {}
+  }
+  function applyMute() {
+    if (master) master.gain.value = store.muted ? 0 : 0.55;
+    document.getElementById('muteIcon').textContent = store.muted ? '🔇' : '🔊';
+    document.querySelector('#muteBtn .lbl').textContent = store.muted ? ' Music off' : ' Music';
+  }
+
+  // ---------- clock + flow ----------
+  function songTime() {
+    if (manual) return sim ? sim.t : 0;
+    if (mode === 'pause') return (pauseAt - wallStart) / 1000;
+    return (performance.now() - wallStart) / 1000;
+  }
+  function setMode(m) {
+    mode = m;
+    ['menuPop', 'pausePop', 'resultPop', 'helpPop'].forEach(id => document.getElementById(id).classList.remove('open'));
+    const map = { menu: 'menuPop', pause: 'pausePop', result: 'resultPop', help: 'helpPop' };
+    if (map[m]) document.getElementById(map[m]).classList.add('open');
+    document.getElementById('pauseBtn').disabled = m !== 'play';
+    document.getElementById('pads').style.opacity = m === 'play' ? '1' : '.85';
+    navIndex = 0; focusNav(true);
+  }
+  function startSong(songId, diff, opts) {
+    opts = opts || {};
+    store.song = dcSong(songId).id; store.diff = DC_DIFFS.indexOf(diff) >= 0 ? diff : 'easy';
+    writeStore();
+    sim = dcNewSim(store.song, store.diff);
+    manual = !!opts.manual;
+    fx = { pops: [], confetti: [], flash: [0, 0, 0, 0], hype: 0, shake: 0, danceT: 0, finished: false };
+    stopMusic();
+    if (!manual) {
+      startMusic(store.song);
+      wallStart = performance.now() + 120;
+    }
+    setMode('play');
+  }
+  function pauseGame() {
+    if (mode !== 'play' || manual) { if (mode === 'play') setMode('pause'); return; }
+    pauseAt = performance.now();
+    try { if (ac && ac.state === 'running') ac.suspend(); } catch (e) {}
+    setMode('pause');
+  }
+  function resumeGame() {
+    if (mode !== 'pause') return;
+    if (!manual) {
+      wallStart += performance.now() - pauseAt;
+      try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
+    }
+    setMode('play');
+  }
+  function toMenu() {
+    stopMusic(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
+    sim = null; setMode('menu'); buildMenu();
+  }
+  function finishSong() {
+    if (fx.finished) return; fx.finished = true;
+    stopMusic();
+    const res = dcResult(sim);
+    const rec = dcRecord(store, res);
+    store = rec.store; writeStore();
+    lastResult = res;
+    const titles = ['Nice try!', 'Cute moves!', 'Super dancer!', 'Dance Party Star!'];
+    const texts = ['Dance again to catch more hearts!', 'Catch a few more hearts for the next star!', 'So close to a perfect party!', 'Everybody is cheering for you!'];
+    document.getElementById('resultTitle').textContent = titles[res.stars];
+    document.getElementById('resultStars').textContent = '⭐'.repeat(res.stars) + '☆'.repeat(3 - res.stars);
+    document.getElementById('resultText').textContent = texts[res.stars] + (rec.improved ? ' ✨ New best!' : '');
+    document.getElementById('resultNums').textContent = res.score + ' points · best streak ' + res.maxCombo + ' · ' + Math.round(res.acc * 100) + '%';
+    for (let i = 0; i < 40; i++) addConfetti();
+    setMode('result');
+  }
+  function press(lane) {
+    if (mode !== 'play' || !sim) return null;
+    if (!manual) sim.t = songTime();
+    fx.flash[lane] = 1;
+    const j = dcPress(sim, lane);
+    if (j) {
+      fx.pops.push({ txt: j === 'perfect' ? 'Perfect!' : j === 'great' ? 'Great!' : 'OK!', lane, age: 0, j });
+      fx.hype = Math.min(1, fx.hype + (j === 'perfect' ? 0.2 : 0.12));
+      noteSound(lane);
+      if (sim.combo > 0 && sim.combo % 10 === 0) { for (let i = 0; i < 24; i++) addConfetti(); toast(sim.combo + ' in a row!'); }
+    }
+    return j;
+  }
+  function stepSim(dt) {
+    if (!sim) return;
+    if (manual) sim.t += dt; else sim.t = songTime();
+    dcStep(sim, sim.t);
+    fx.hype = Math.max(0, fx.hype - dt * 0.35);
+    if (sim.done && mode === 'play') finishSong();
+  }
+
+  // ---------- menu / nav ----------
+  function buildMenu() {
+    const row = document.getElementById('songRow'); row.innerHTML = '';
+    DC_SONGS.forEach(s => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.song = s.id;
+      b.className = 'songBtn' + (store.song === s.id ? ' active' : '');
+      const st = dcSongStars(store, s.id);
+      b.innerHTML = '<span>' + s.emoji + ' ' + s.name + '</span><small>' + s.bpm + ' beats/min</small><span class="st">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</span>';
+      b.addEventListener('click', () => { store.song = s.id; writeStore(); buildMenu(); });
+      row.appendChild(b);
+    });
+    document.querySelectorAll('#diffRow [data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === store.diff));
+    const lr = document.getElementById('leadRow'); lr.innerHTML = '';
+    DC_LEADS.forEach(l => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.lead = l.id;
+      b.className = store.lead === l.id ? 'active' : '';
+      b.textContent = l.emoji + ' ' + l.name;
+      b.addEventListener('click', () => { store.lead = l.id; writeStore(); buildMenu(); });
+      lr.appendChild(b);
+    });
+    refreshNavFocus();
+  }
+  function activePanel() { return document.querySelector('.modal.open'); }
+  function navButtons() {
+    const p = activePanel(); if (!p) return [];
+    return [...p.querySelectorAll('[data-nav]')].filter(el => {
+      const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && !el.disabled;
+    });
+  }
+  function refreshNavFocus() {
+    const btns = navButtons(); if (!btns.length) return;
+    if (navIndex >= btns.length) navIndex = 0;
+    btns.forEach((b, i) => b.classList.toggle('navfocus', i === navIndex));
+  }
+  function focusNav(quiet) {
+    const btns = navButtons(); document.querySelectorAll('.navfocus').forEach(b => b.classList.remove('navfocus'));
+    if (!btns.length) return;
+    if (navIndex >= btns.length) navIndex = 0;
+    btns[navIndex].classList.add('navfocus');
+    if (!quiet) { try { btns[navIndex].focus({ preventScroll: false }); } catch (e) {} }
+    try { btns[navIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  }
+  function moveNav(dir) {
+    const btns = navButtons(); if (!btns.length) return;
+    navIndex = (navIndex + dir + btns.length) % btns.length; focusNav(false);
+  }
+  function activateNav() { const b = navButtons()[navIndex]; if (b) b.click(); }
+  function goBack() {
+    if (mode === 'menu') location.href = '../';
+    else if (mode === 'pause') resumeGame();
+    else if (mode === 'result') toMenu();
+    else if (mode === 'help') { closeHelp(); }
+  }
+  function openHelp() { if (mode === 'play') pauseGame(); helpFrom = mode; setMode('help'); }
+  function closeHelp() { setMode(helpFrom === 'pause' ? 'pause' : 'menu'); }
+
+  // ---------- art ----------
+  const LANE_COL = ['#ff5d9e', '#34c7ee', '#f2c230', '#46d36b'];
+  function layout() {
+    const portrait = H > W * 1.05;
+    const hw = portrait ? Math.min(W * 0.94, 440) : Math.min(W * 0.5, 460, H * 1.15);
+    const top = portrait ? H * 0.34 : 6;
+    const hitY = H - Math.max(46, H * 0.14);
+    return { portrait, hw, x0: (W - hw) / 2, lw: hw / DC_LANES, top, hitY, speed: 0 };
+  }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawCritter(c, kind, color, x, y, s, ph, hype, spin) {
+    const bob = Math.abs(Math.sin(ph)) * s * 0.2 * (0.5 + hype);
+    const sway = Math.sin(ph * 0.5) * 0.12 * (0.5 + hype);
+    c.save();
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y + 2, s * 0.5, s * 0.12, 0, 0, 7); c.fill();
+    c.translate(x, y - bob); c.rotate(sway);
+    if (spin) c.scale(Math.cos(ph * 0.7), 1);
+    const dark = '#3a2d4a';
+    c.fillStyle = '#ff9f43';
+    [-1, 1].forEach(sd => { c.beginPath(); c.ellipse(sd * s * 0.22, -s * 0.03, s * 0.14, s * 0.07, 0, 0, 7); c.fill(); });
+    // ears / crest behind head
+    c.fillStyle = color;
+    if (kind === 'bunny') [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.2, -s * 1.12); c.rotate(sd * (0.18 + Math.sin(ph) * 0.08)); c.beginPath(); c.ellipse(0, -s * 0.2, s * 0.11, s * 0.3, 0, 0, 7); c.fill(); c.fillStyle = '#ff8fab'; c.beginPath(); c.ellipse(0, -s * 0.2, s * 0.05, s * 0.2, 0, 0, 7); c.fill(); c.restore(); c.fillStyle = color; });
+    if (kind === 'kitty') [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(sd * s * 0.1, -s * 1.02); c.lineTo(sd * s * 0.42, -s * 1.02); c.lineTo(sd * s * 0.36, -s * 1.42); c.closePath(); c.fill(); });
+    if (kind === 'chick' || kind === 'bird') { c.strokeStyle = color; c.lineWidth = s * 0.07; c.lineCap = 'round'; [-0.12, 0, 0.12].forEach(o => { c.beginPath(); c.moveTo(o * s, -s * 1.08); c.quadraticCurveTo(o * s * 1.8, -s * 1.3, o * s * 2.4, -s * (1.22 + (kind === 'bird' ? 0.12 : 0))); c.stroke(); }); }
+    // body + head blob
+    c.fillStyle = color; c.beginPath(); c.ellipse(0, -s * 0.55, s * 0.5, s * 0.52, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(0, -s * 0.4, s * 0.3, s * 0.3, 0, 0, 7); c.fill();
+    // arms
+    const up = 0.5 + Math.sin(ph) * 0.9 * (0.5 + hype);
+    c.fillStyle = color;
+    [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.46, -s * 0.5); c.rotate(sd * (0.4 + up * 0.9 * (sd < 0 ? 1 : -1 * Math.cos(ph)))); c.beginPath(); c.ellipse(sd * s * 0.1, -s * 0.12, s * 0.1, s * 0.22, 0, 0, 7); c.fill(); c.restore(); });
+    // face
+    c.fillStyle = dark;
+    if (hype > 0.55) { c.strokeStyle = dark; c.lineWidth = s * 0.05; c.lineCap = 'round'; [-1, 1].forEach(sd => { c.beginPath(); c.arc(sd * s * 0.17, -s * 0.66, s * 0.06, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }); }
+    else [-1, 1].forEach(sd => { c.beginPath(); c.arc(sd * s * 0.17, -s * 0.66, s * 0.055, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(sd * s * 0.15, -s * 0.68, s * 0.02, 0, 7); c.fill(); c.fillStyle = dark; });
+    c.fillStyle = 'rgba(255,111,181,.55)'; [-1, 1].forEach(sd => { c.beginPath(); c.ellipse(sd * s * 0.3, -s * 0.54, s * 0.07, s * 0.045, 0, 0, 7); c.fill(); });
+    if (kind === 'chick' || kind === 'bird') { c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(-s * 0.07, -s * 0.54); c.lineTo(s * 0.07, -s * 0.54); c.lineTo(0, -s * 0.44); c.closePath(); c.fill(); }
+    else { c.strokeStyle = dark; c.lineWidth = s * 0.04; c.lineCap = 'round'; c.beginPath(); c.arc(0, -s * 0.5, s * (0.06 + hype * 0.04), 0.1, Math.PI - 0.1); c.stroke(); }
+    if (kind === 'kitty') { c.lineWidth = s * 0.025; [-1, 1].forEach(sd => [-0.04, 0.04].forEach(o => { c.beginPath(); c.moveTo(sd * s * 0.2, -s * (0.52 - o)); c.lineTo(sd * s * 0.46, -s * (0.52 - o * 3)); c.stroke(); })); }
+    c.restore();
+  }
+  function drawStar(c, x, y, r, col) {
+    c.fillStyle = col; c.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    c.closePath(); c.fill();
+  }
+  function drawHeart(c, x, y, r, col) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(x, y + r * 0.8);
+    c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.15, x, y - r * 0.4);
+    c.bezierCurveTo(x + r * 0.7, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.8); c.fill();
+  }
+  function drawArrow(c, lane, x, y, r, col, line) {
+    c.save(); c.translate(x, y); c.rotate([Math.PI, Math.PI / 2, -Math.PI / 2, 0][lane]);
+    c.beginPath(); c.moveTo(r * 0.6, 0); c.lineTo(-r * 0.2, -r * 0.55); c.lineTo(-r * 0.2, -r * 0.22); c.lineTo(-r * 0.6, -r * 0.22); c.lineTo(-r * 0.6, r * 0.22); c.lineTo(-r * 0.2, r * 0.22); c.lineTo(-r * 0.2, r * 0.55); c.closePath();
+    if (line) { c.strokeStyle = col; c.lineWidth = 3; c.stroke(); } else { c.fillStyle = col; c.fill(); }
+    c.restore();
+  }
+  function addConfetti() {
+    const cols = ['#ff5d9e', '#34c7ee', '#f2c230', '#46d36b', '#c77dff'];
+    fx.confetti.push({ x: Math.random() * W, y: -10 - Math.random() * 40, vx: (Math.random() - 0.5) * 80, vy: 80 + Math.random() * 120, r: 3 + Math.random() * 4, c: cols[(Math.random() * cols.length) | 0], rot: Math.random() * 6 });
+  }
+  function drawScene(dt) {
+    const c = sctx, L = layout();
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const song = sim ? dcSong(sim.songId) : dcSong(store.song);
+    const beat = 60 / song.bpm;
+    const t = sim ? sim.t : fx.danceT;
+    const bp = Math.max(0, t) / beat;
+    const pulse = 1 - (bp % 1);
+    fx.danceT += dt;
+    // sky + stage
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a0f5e'); g.addColorStop(0.6, '#6a2bd9'); g.addColorStop(1, '#c04bd0');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // spotlight beams
+    c.save(); c.globalAlpha = 0.16 + pulse * 0.1;
+    ['#ff8fc7', '#7ae0ff', '#ffe27a'].forEach((col, i) => {
+      const bx = W * (0.2 + i * 0.3), sw = Math.sin(fx.danceT * 0.9 + i * 2) * W * 0.12;
+      c.fillStyle = col; c.beginPath(); c.moveTo(bx, 0); c.lineTo(bx - 40 + sw, H); c.lineTo(bx + 40 + sw, H); c.closePath(); c.fill();
+    });
+    c.restore();
+    // disco floor
+    const fy = L.portrait ? L.top - H * 0.02 : H * 0.62;
+    const rows = 4, cols = 12, th = (H - fy) / rows;
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const lit = ((q + r + Math.floor(bp)) % 3) === 0;
+      c.fillStyle = lit ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.1)';
+      c.fillRect(q * (W / cols) + 1, fy + r * th + 1, W / cols - 2, th - 2);
+    }
+    // mirror ball
+    const mbx = W / 2, mby = L.portrait ? H * 0.06 : 26;
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(mbx, 0); c.lineTo(mbx, mby - 14); c.stroke();
+    const mg = c.createRadialGradient(mbx - 5, mby - 5, 2, mbx, mby, 16); mg.addColorStop(0, '#fff'); mg.addColorStop(1, '#9db4ff');
+    c.fillStyle = mg; c.beginPath(); c.arc(mbx, mby, 15, 0, 7); c.fill();
+    for (let i = 0; i < 6; i++) { const a = fx.danceT * 1.5 + i * 1.05; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(mbx + Math.cos(a) * 10 - 2, mby + Math.sin(a * 1.3) * 9 - 2, 4, 4); }
+    // critters
+    const hype = Math.min(1, fx.hype + (mode === 'result' ? 0.8 : 0.1));
+    const lead = DC_LEADS.find(l => l.id === store.lead) || DC_LEADS[0];
+    const crowd = DC_LEADS.filter(l => l.id !== lead.id);
+    const ph = fx.danceT * Math.PI * 2 * (song.bpm / 60) / 2;
+    if (L.portrait) {
+      const s = Math.min(W / 5.2, H * 0.17), y = L.top - 6 - s * 0.05;
+      [crowd[0], lead, crowd[1], crowd[2]].forEach((l, i) => drawCritter(c, l.kind, l.color, W * (0.14 + i * 0.24), y, i === 1 ? s * 1.18 : s, ph + i * 0.9, hype, l === lead && fx.hype > 0.7));
+    } else {
+      const s = Math.min((W - L.hw) / 2 / 1.9, H * 0.34, 150);
+      const lx = L.x0 / 2, rx = L.x0 + L.hw + (W - L.x0 - L.hw) / 2;
+      drawCritter(c, lead.kind, lead.color, lx, H * 0.9, s * 1.25, ph, hype, fx.hype > 0.7);
+      drawCritter(c, crowd[0].kind, crowd[0].color, lx - s * 0.2 + s * 0.9, H * 0.62, s * 0.8, ph + 1, hype, false);
+      drawCritter(c, crowd[1].kind, crowd[1].color, rx - s * 0.5, H * 0.88, s, ph + 2, hype, false);
+      drawCritter(c, crowd[2].kind, crowd[2].color, rx + s * 0.6, H * 0.6, s * 0.8, ph + 3, hype, false);
+    }
+    // highway
+    c.fillStyle = 'rgba(20,8,50,.55)'; roundRect(c, L.x0 - 4, L.top, L.hw + 8, H - L.top + 4, 14); c.fill();
+    for (let i = 0; i < DC_LANES; i++) {
+      c.fillStyle = 'rgba(255,255,255,' + (i % 2 ? 0.05 : 0.09) + ')';
+      c.fillRect(L.x0 + i * L.lw, L.top, L.lw, H - L.top);
+      const fl = fx.flash[i];
+      if (fl > 0) { c.fillStyle = LANE_COL[i]; c.globalAlpha = 0.28 * fl; c.fillRect(L.x0 + i * L.lw, L.top, L.lw, L.hitY - L.top + 16); c.globalAlpha = 1; fx.flash[i] = Math.max(0, fl - dt * 4); }
+    }
+    // hit targets
+    const rr = Math.min(L.lw * 0.42, 34);
+    for (let i = 0; i < DC_LANES; i++) {
+      const x = L.x0 + (i + 0.5) * L.lw;
+      c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(x, L.hitY, rr + 4 + pulse * 3, 0, 7); c.fill();
+      c.lineWidth = 4; c.strokeStyle = LANE_COL[i]; c.beginPath(); c.arc(x, L.hitY, rr, 0, 7); c.stroke();
+      drawArrow(c, i, x, L.hitY, rr * 0.9, LANE_COL[i], true);
+    }
+    // notes
+    if (sim) {
+      const fall = dcFallTime(sim.diff), speed = (L.hitY - L.top) / fall;
+      for (const n of sim.notes) {
+        if (n.state === 1) continue;
+        const dtn = n.t - sim.t;
+        if (dtn > fall + 0.05 || dtn < -0.3) continue;
+        const x = L.x0 + (n.lane + 0.5) * L.lw, y = L.hitY - dtn * speed;
+        if (y < L.top - rr) continue;
+        c.globalAlpha = n.state === 2 ? 0.35 : 1;
+        c.fillStyle = LANE_COL[n.lane]; c.beginPath(); c.arc(x, y, rr * 0.88, 0, 7); c.fill();
+        c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
+        drawArrow(c, n.lane, x, y, rr * 0.8, '#fff', false);
+        c.globalAlpha = 1;
+      }
+    }
+    // judgement pops
+    c.textAlign = 'center'; c.font = 'bold ' + Math.round(Math.min(26, L.lw * 0.34)) + 'px "Comic Sans MS", system-ui, sans-serif';
+    fx.pops = fx.pops.filter(p => { p.age += dt; return p.age < 0.7; });
+    fx.pops.forEach(p => {
+      const x = L.x0 + (p.lane + 0.5) * L.lw, y = L.hitY - rr - 12 - p.age * 50;
+      c.globalAlpha = 1 - p.age / 0.7; c.fillStyle = p.j === 'perfect' ? '#fff27a' : p.j === 'great' ? '#9bffb0' : '#cfe3ff';
+      c.strokeStyle = 'rgba(40,10,80,.8)'; c.lineWidth = 4; c.strokeText(p.txt, x, y); c.fillText(p.txt, x, y); c.globalAlpha = 1;
+      if (p.age < 0.2) drawStar(c, x, L.hitY, rr * (0.7 + p.age * 4), p.j === 'perfect' ? '#ffe066' : '#fff');
+    });
+    // HUD
+    if (sim) {
+      c.textAlign = 'left'; c.font = 'bold 18px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(40,10,80,.8)'; c.lineWidth = 4;
+      const hx = L.x0 + 10, hy = L.top + 24;
+      c.strokeText('⭐ ' + sim.score, hx, hy); c.fillText('⭐ ' + sim.score, hx, hy);
+      if (sim.combo >= 3) { c.textAlign = 'right'; const tx = 'x' + sim.combo; c.strokeText(tx, L.x0 + L.hw - 10, hy); c.fillText(tx, L.x0 + L.hw - 10, hy); }
+      const prog = Math.max(0, Math.min(1, sim.t / dcSongLength(sim.songId)));
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(L.x0, L.top - 0, L.hw, 5); c.fillStyle = '#ffe066'; c.fillRect(L.x0, L.top, L.hw * prog, 5);
+      if (sim.t < DC_LEAD_IN_BEATS * beat && mode === 'play') {
+        const n = Math.max(1, Math.ceil(DC_LEAD_IN_BEATS - sim.t / beat));
+        c.textAlign = 'center'; c.font = 'bold ' + Math.round(Math.min(90, H * 0.2)) + 'px "Comic Sans MS", system-ui, sans-serif';
+        c.strokeStyle = 'rgba(40,10,80,.9)'; c.lineWidth = 8; c.fillStyle = '#fff';
+        c.strokeText(String(n), W / 2, H * 0.45); c.fillText(String(n), W / 2, H * 0.45);
+      }
+    }
+    // confetti
+    fx.confetti = fx.confetti.filter(p => p.y < H + 20);
+    fx.confetti.forEach(p => {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += dt * 6;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore();
+    });
+  }
+  function fit() {
+    const r = wrap.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(200, Math.floor(r.width)); H = Math.max(120, Math.floor(r.height));
+    stage.width = Math.floor(W * DPR); stage.height = Math.floor(H * DPR);
+    draw(0);
+  }
+  function draw(dt) { try { drawScene(dt); } catch (e) { if (!draw.warned) { draw.warned = true; console.error('draw failed', e); } } }
+
+  // ---------- input ----------
+  const KEYLANE = { ArrowLeft: 0, a: 0, A: 0, ArrowDown: 1, s: 1, S: 1, ArrowUp: 2, w: 2, W: 2, ArrowRight: 3, d: 3, D: 3 };
+  window.addEventListener('keydown', ev => {
+    if (ev.repeat) { if (mode === 'play' && ev.key in KEYLANE) ev.preventDefault(); return; }
+    if (mode === 'play') {
+      if (ev.key in KEYLANE) { ev.preventDefault(); press(KEYLANE[ev.key]); const b = document.querySelector('.padBtn[data-lane="' + KEYLANE[ev.key] + '"]'); if (b) { b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 90); } }
+      else if (ev.key === 'Escape' || ev.key === 'p' || ev.key === 'P') { ev.preventDefault(); pauseGame(); }
+      return;
+    }
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); moveNav(1); }
+    else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); moveNav(-1); }
+    else if (ev.key === 'Enter' || ev.key === ' ') { if (ev.target && /^(BUTTON|A)$/.test(ev.target.tagName)) return; ev.preventDefault(); activateNav(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); goBack(); }
+  });
+  document.querySelectorAll('.padBtn').forEach(b => {
+    const lane = +b.dataset.lane;
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); b.classList.add('down'); press(lane); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, () => b.classList.remove('down')));
+    b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') ev.stopPropagation(); });
+  });
+  stage.addEventListener('pointerdown', ev => {
+    if (mode !== 'play') return;
+    const L = layout(), r = stage.getBoundingClientRect();
+    const x = ev.clientX - r.left;
+    const lane = Math.floor((x - L.x0) / L.lw);
+    if (lane >= 0 && lane < DC_LANES) { ev.preventDefault(); press(lane); }
+  });
+  function readPad(now) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0]; if (!gp) return;
+    const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const edge = i => pressed(i) && !padPrev[i];
+    if (mode === 'play') {
+      if (edge(14) || edge(2)) press(0);
+      if (edge(13) || edge(0)) press(1);
+      if (edge(12) || edge(3)) press(2);
+      if (edge(15) || edge(1)) press(3);
+      if (edge(9)) pauseGame();
+    } else {
+      let dir = 0;
+      if (pressed(15) || gp.axes[0] > 0.55 || pressed(13) || gp.axes[1] > 0.55) dir = 1;
+      else if (pressed(14) || gp.axes[0] < -0.55 || pressed(12) || gp.axes[1] < -0.55) dir = -1;
+      if (dir) {
+        if (padDir !== dir) { moveNav(dir); padRepeat = now + 350; }
+        else if (now >= padRepeat) { moveNav(dir); padRepeat = now + 110; }
+      }
+      padDir = dir;
+      if (edge(0)) activateNav();
+      if (edge(1)) goBack();
+      if (edge(9)) { if (mode === 'menu') document.getElementById('goBtn').click(); else if (mode === 'pause') resumeGame(); }
+    }
+    for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+  }
+
+  // ---------- wiring ----------
+  document.querySelectorAll('#diffRow [data-diff]').forEach(b => b.addEventListener('click', () => { store.diff = b.dataset.diff; writeStore(); buildMenu(); }));
+  document.getElementById('goBtn').addEventListener('click', () => { ensureAudio(); startSong(store.song, store.diff); });
+  document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+  document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+  document.getElementById('restartBtn').addEventListener('click', () => { startSong(store.song, store.diff, { manual }); });
+  document.getElementById('quitBtn').addEventListener('click', toMenu);
+  document.getElementById('againBtn').addEventListener('click', () => { ensureAudio(); startSong(store.song, store.diff); });
+  document.getElementById('songsBtn').addEventListener('click', toMenu);
+  document.getElementById('helpBtn').addEventListener('click', openHelp);
+  document.getElementById('helpClose').addEventListener('click', closeHelp);
+  document.getElementById('muteBtn').addEventListener('click', () => { store.muted = !store.muted; writeStore(); ensureAudio(); applyMute(); toast(store.muted ? 'Music off' : 'Music on'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pauseGame(); });
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (mode === 'play' && !manual) stepSim(dt);
+    readPad(now);
+    draw(dt);
+    requestAnimationFrame(loop);
+  }
+
+  store = readStore();
+  applyMute(); buildMenu(); setMode('menu'); fit();
+  requestAnimationFrame(loop);
+
+  window.DCApp = {
+    getStore() { return JSON.parse(JSON.stringify(store)); },
+    setStore(s) { store = dcParseStore(JSON.stringify(s)); writeStore(); applyMute(); buildMenu(); },
+    getState() { return { mode, song: sim && sim.songId, diff: sim && sim.diff, t: sim ? sim.t : 0, score: sim ? sim.score : 0, combo: sim ? sim.combo : 0, maxCombo: sim ? sim.maxCombo : 0, counts: sim ? Object.assign({}, sim.counts) : null, done: !!(sim && sim.done), total: sim ? sim.total : 0, manual, audio: !!ac, audioNodes: audioNodes.length, muted: !!store.muted }; },
+    start(songId, diff, manualMode) { startSong(songId || store.song, diff || store.diff, { manual: !!manualMode }); },
+    stepSim(dt) { if (manual) stepSim(dt); },
+    stepTo(t) { if (manual && sim) { sim.t = t; dcStep(sim, t); if (sim.done && mode === 'play') finishSong(); } },
+    press,
+    now() { return sim ? songTime() : 0; },
+    notes() { return sim ? sim.notes.map(n => ({ t: n.t, lane: n.lane, state: n.state })) : []; },
+    autoplay(missEvery) {
+      if (!manual || !sim) return null;
+      let i = 0;
+      for (const n of sim.notes) {
+        i++;
+        if (missEvery && i % missEvery === 0) continue;
+        sim.t = n.t; dcStep(sim, n.t); dcPress(sim, n.lane); fx.hype = Math.min(1, fx.hype + 0.1);
+      }
+      sim.t = dcSongLength(sim.songId) + 0.1; dcStep(sim, sim.t);
+      if (sim.done && mode === 'play') finishSong();
+      return dcResult(sim);
+    },
+    pause: pauseGame, resume: resumeGame, menu: toMenu, openHelp, closeHelp,
+    mute(v) { store.muted = !!v; writeStore(); applyMute(); },
+    last() { return lastResult; }
+  };
+})();
+</script>
+</body>
+</html>
