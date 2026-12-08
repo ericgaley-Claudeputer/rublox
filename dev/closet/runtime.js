@@ -12,7 +12,8 @@ function closetWorn(base){
 }
 // The short code other players get with your look (null = plain). Your base avatar is sent as-is, so older pages see you plain.
 function closetCode(){ try { return typeof ClosetRules === 'undefined' ? null : ClosetRules.encode(closetState().worn); } catch (e){ return null; } }
-function closetLayer(ctx, av, layer){ if (av && av.closet && typeof ClosetRules !== 'undefined') try { ClosetRules.draw2d(ctx, av, layer); } catch (e){} }
+function closetHairCode(){ try { return typeof ClosetRules === 'undefined' ? null : ClosetRules.encodeHair(closetState().worn); } catch (e){ return null; } }
+function closetLayer(ctx, av, layer){ if (av && (av.closet || av.closethair) && typeof ClosetRules !== 'undefined') try { ClosetRules.draw2d(ctx, av, layer); } catch (e){} }
 function closetIsOpen(){ return clsOpenNow; }
 function clsEl(id){ return document.getElementById(id); }
 function clsMsg(t){ const m = clsEl('clsMsg'); if (m) m.textContent = t; }
@@ -151,7 +152,13 @@ function closetWearDraft(){
   clsAvNote();
   clsRender();
   if (!ClosetRules.isPlain(clsDraft) && typeof confetti === 'function') try { confetti(); } catch (e){}
+  closetLookChanged();
   return true;
+}
+// GB-39: tell the room about a new look right away (mid-room outfit changes used to need a rejoin), and
+// redress your own character if you are in a regular game.
+function closetLookChanged(){
+  try { if (typeof window !== 'undefined' && typeof window.rubloxLookChanged === 'function') window.rubloxLookChanged(); } catch (e){}
 }
 function clsSaveSlot(i){
   const r = ClosetRules.saveSlot(closetState(), i, clsDraft);
@@ -232,7 +239,7 @@ if (typeof window !== 'undefined'){
   window.closetOpen = closetOpen; window.closetClose = closetClose; window.closetIsOpen = closetIsOpen; window.closetPad = closetPad;
   window.closetWorn = closetWorn; window.closetState = closetState; window.closetWearDraft = closetWearDraft;
   window.__closetFace = yaw => { if (cls3){ cls3.yaw = yaw == null ? .35 : +yaw; cls3.user(); if (cls3.root) cls3.root.rotation.y = cls3.yaw; } return !!cls3; };
-  window.__closetDebug = () => ({open: clsOpenNow, tab: clsTab, sel: clsSel, draft: clsDraft && ClosetRules.encode(clsDraft), worn: closetState().worn && ClosetRules.encode(closetState().worn), coins: clsCoins(), three: !!cls3, spun: cls3 ? cls3.spun : 0, yaw: cls3 ? cls3.yaw : 0});
+  window.__closetDebug = () => ({open: clsOpenNow, tab: clsTab, sel: clsSel, draft: clsDraft && ClosetRules.encode(clsDraft), draftHair: clsDraft && ClosetRules.encodeHair(clsDraft), wornHair: closetState().worn && ClosetRules.encodeHair(closetState().worn), worn: closetState().worn && ClosetRules.encode(closetState().worn), coins: clsCoins(), three: !!cls3, spun: cls3 ? cls3.spun : 0, yaw: cls3 ? cls3.yaw : 0});
 }
 if (typeof document !== 'undefined'){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', closetBind);

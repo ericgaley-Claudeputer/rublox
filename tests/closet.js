@@ -41,8 +41,8 @@ describe('closet catalog', () => {
     assert.ok(per.back + per.face >= 6, 'extras');
     assert.equal(new Set(C.ITEMS.map(i => i.id)).size, C.ITEMS.length, 'unique ids');
     assert.equal(new Set(C.ITEMS.map(i => i.n)).size, C.ITEMS.length, 'unique code numbers');
-    C.ITEMS.forEach(it => { assert.ok(it.n > 0 && it.n < 36 * 36); assert.ok(it.name && it.emoji); assert.ok(C.SLOTS.includes(it.slot)); });
-    const tabSlots = C.TABS.flatMap(t => t.slots).sort(); assert.deepEqual(tabSlots, C.SLOTS.slice().sort());
+    C.ITEMS.forEach(it => { assert.ok(it.n > 0 && it.n < 36 * 36); assert.ok(it.name && it.emoji); assert.ok(C.ALL_SLOTS.includes(it.slot)); });
+    const tabSlots = C.TABS.flatMap(t => t.slots).sort(); assert.deepEqual(tabSlots, C.ALL_SLOTS.slice().sort());
   });
   test('some free, some for coins, all under the price cap; 12 colour choices', () => {
     const free = C.ITEMS.filter(C.isFree), paid = C.ITEMS.filter(i => !C.isFree(i));
@@ -101,7 +101,7 @@ describe('closet saves', () => {
 
 describe('outfit code (multiplayer)', () => {
   test('round-trips every item and colour as 18 safe characters', () => {
-    C.ITEMS.forEach((it, i) => {
+    C.ITEMS.filter(it => it.slot !== 'hair').forEach((it, i) => {
       const o = C.setPiece(null, it.id, i % 12);
       const code = C.encode(o);
       assert.match(code, /^[0-9a-z]{18}$/); assert.ok(code.length <= 24);
@@ -136,7 +136,7 @@ describe('closet art', () => {
         const av = C.applyOutfit({head: '#ffd23f'}, C.setPiece(null, it.id, c));
         const {ctx, fills} = recorder();
         ['back', 'top', 'bottom', 'shoes', 'head'].forEach(l => C.draw2d(ctx, av, l));
-        assert.ok(fills.length + (ctx.strokes || 0) > 0, it.id + ' draws');
+        if (it.slot !== 'hair') assert.ok(fills.length + (ctx.strokes || 0) > 0, it.id + ' draws');   // GB-39: hairstyles are drawn by the avatar's own hair art
         const {ctx: hctx, fills: hf} = recorder(); C.draw2d(hctx, av, 'head');
         hf.forEach(s => [...EYES, ...MOUTH].forEach(z => { const hit = covers(s, z); if (hit) assert.ok(seeThrough(s.c), it.id + ' covers the face at ' + hit + ' with ' + s.c); }));
         const {ctx: ictx} = recorder(); assert.ok(C.drawIcon(ictx, it.id, c));
@@ -155,6 +155,7 @@ describe('closet art', () => {
       const n = C.build3d(C.applyOutfit({}, C.setPiece(null, it.id)), {THREE: T, g, legs, arms, mat: c => ({color: c})});
       if (it.slot === 'top' && !['hoodie', 'heartsweater', 'puffvest', 'jacket'].includes(it.id)) return;   // plain tops are the shirt colour + front art
       if (it.id === 'shorts') return;   // Play Shorts reuse the avatar's shorts shape in your colour
+      if (it.slot === 'hair') return;   // GB-39: hairstyles reuse the avatar's own 3D hair   // Play Shorts reuse the avatar's shorts shape in your colour
       assert.ok(n > 0, it.id + ' has 3D pieces');
     });
     made.filter(m => m.material && m.material.transparent).forEach(m => assert.ok(m.material.opacity <= .8));
@@ -180,11 +181,62 @@ describe('closet in index.html', () => {
     assert.ok(html.includes("const cc = ClosetRules.cleanCode(a.closet); if (cc) o.closet = cc;"), 'cleanAv checks the code');
     assert.ok(html.includes("function myLook(){ const av = cleanAv(avatar); const cc = typeof closetCode === 'function' ? closetCode() : null; if (cc) av.closet = cc;"), 'plain avatar + closet code to other players');
     assert.ok(html.includes("if (av.closet){ if (typeof ClosetRules === 'undefined' || (running && mode === 'fashion')) delete av.closet; else av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet)); }"), 'buildPlayer dresses anyone carrying a code, except in the Fashion Show');
-    assert.ok(html.includes("if (av.closet && typeof ClosetRules !== 'undefined') av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet));"), '2D drawings too');
+    assert.ok(html.includes("if ((av.closet || av.closethair) && typeof ClosetRules !== 'undefined') av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet));"), '2D drawings too');
     assert.ok(/fs\.fit = cleanAv\(Object\.assign\(\{\}, avatar, s\.av \|\| \{\}\)\)/.test(html), 'fashion fits still start from your plain avatar');
     assert.ok(!/function fsBuild[^\n]*closet/.test(html));
     assert.ok(!/save\('rubloxAvatar'[^\n]*closet/.test(html), 'closet never written into rubloxAvatar');
     // the logic must run before the first avatar drawing
     assert.ok(html.indexOf('root.ClosetRules = api') < html.indexOf("const DEF = {head:'#ffd23f'"));
+  });
+});
+
+describe('GB-39 hairstyles and new items', () => {
+  const OLD37 = ['bow', 'headband', 'beanie', 'sunhat', 'flowercrown', 'starclips', 'buckethat', 'tiara', 'tee', 'stripetee', 'hoodie', 'heartsweater', 'jacket', 'sparkletop', 'puffvest', 'pockettee',
+    'pants', 'shorts', 'tutu', 'pleatskirt', 'patchpants', 'starleggings', 'flares', 'sneakers', 'rainboots', 'sparkleshoes', 'skates', 'slippers', 'hightops', 'backpack', 'butterfly', 'cape', 'teddypack',
+    'fairywings', 'roundglasses', 'starshades', 'heartshades'];
+  test('the 37 original items keep their code numbers; 20+ new items incl. 10 hairstyles', () => {
+    OLD37.forEach((id, i) => { const it = C.itemOf(id); assert.ok(it, id); assert.equal(it.n, i + 1, id + ' number'); });
+    const fresh = C.ITEMS.filter(it => !OLD37.includes(it.id));
+    assert.ok(fresh.length >= 20, fresh.length + ' new');
+    assert.ok(fresh.filter(it => it.slot === 'hair').length >= 8);
+    ['top', 'bottom', 'shoes'].forEach(s => assert.ok(fresh.some(it => it.slot === s), 'new ' + s));
+    assert.ok(fresh.some(it => it.slot === 'back' || it.slot === 'face'), 'new extras');
+    assert.ok(fresh.some(C.isFree) && fresh.some(it => !C.isFree(it)), 'some free, some coins');
+    fresh.forEach(it => assert.ok(C.priceOf(it) <= C.PRICE_MAX));
+    assert.equal(C.TABS[0].id, 'hair');
+  });
+  test('clothes code stays 18 chars; hair rides in its own 3-char code; old codes still decode', () => {
+    const o = C.setPiece(C.setPiece(C.setPiece(null, 'tiara', 3), 'skates', 5), 'hairspace', 0);
+    assert.equal(C.encode(o), '0830000000r5000000');
+    assert.equal(C.encodeHair(o), '170');
+    const hairOnly = C.setPiece(null, 'hairwolf', 2);
+    assert.equal(C.encode(hairOnly), null);
+    assert.match(C.encodeHair(hairOnly), /^[0-9a-z]{3}$/);
+    C.ITEMS.filter(it => it.slot === 'hair').forEach(it => { const h = C.encodeHair(C.setPiece(null, it.id, 4)); assert.equal(C.decodeHair(h).id, it.id); assert.equal(C.decodeHair(h).c, 4); });
+    for (const bad of [null, 3, '', 'zzz', '010', '1700', '<b>']) assert.equal(C.cleanHairCode(bad), bad === '010' ? null : null, String(bad));
+  });
+  test('a closet hairstyle changes the hair and its colour; without one your own hair stays', () => {
+    const base = {hair: 'short', hairColor: '#000000', hat: 'crown'};
+    const a = C.applyOutfit(base, C.setPiece(null, 'hairbraids', 5));
+    assert.equal(a.hair, 'twinbraids'); assert.equal(a.hairColor, C.COLORS[5].hex); assert.equal(a.hat, 'crown'); assert.ok(!a.closet);
+    const b = C.applyOutfit({hair: 'short', closethair: C.encodeHair(C.setPiece(null, 'hairbun', 1))}, null);
+    assert.equal(b.hair, 'bun', 'other player carrying only a hair code');
+    const c = C.applyOutfit(base, null);
+    assert.equal(c.hair, 'short'); assert.ok(!c.closethair);
+  });
+  test('old saves (no hair) keep working; hair in a save must be owned', () => {
+    const old = {v: 1, owned: ['tiara'], worn: {hat: {id: 'tiara', c: 1}}, slots: [null, {top: {id: 'hoodie', c: 2}}, null]};
+    const st = C.cleanState(old);
+    assert.equal(st.worn.hat.id, 'tiara'); assert.equal(st.worn.hair, null); assert.equal(st.slots[1], null, 'unowned hoodie dropped as before');
+    const st2 = C.cleanState({v: 1, owned: ['hairbun'], worn: {hair: {id: 'hairbun', c: 3}}, slots: [null, null, {hair: {id: 'hairwolf'}}]});
+    assert.equal(st2.worn.hair.id, 'hairbun'); assert.equal(st2.slots[2], null);
+    assert.ok(C.owns(C.fresh(), 'hairlong'), 'free hairstyle');
+  });
+  test('mid-room look updates are wired', () => {
+    assert.ok(html.includes("{t: 'lookupd', name: myLook().name, av: myLook().av}"));
+    assert.ok(html.includes("else if (d.t === 'lookupd')"));
+    assert.ok(html.includes("case 'roster': mpSetRoster(d.roster); mpRedressAll(); mpRender(); break;"));
+    assert.ok(html.includes('closetLookChanged();'));
+    assert.ok(html.includes('cleanHairCode(a.closethair)'));
   });
 });

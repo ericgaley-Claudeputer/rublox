@@ -11,8 +11,15 @@
   const PRICE_MAX = 200;            // no closet item ever costs more than this
   const SLOT_COUNT = 3;             // saved outfit slots
   const SLOTS = ['hat', 'top', 'bottom', 'shoes', 'back', 'face'];
+  // GB-39: hairstyles are their own slot. They ride in a separate optional 3-char code (closethair), so the
+  // 18-char clothes code keeps its exact old format for older pages and the Blockshot closet outfits.
+  const HAIR = 'hair';
+  const ALL_SLOTS = SLOTS.concat([HAIR]);
+  const HAIR_STYLE = {hairlong: 'long', hairbraids: 'twinbraids', hairpigtails: 'pigtails', hairbun: 'bun', haircurly: 'curly',
+    hairspace: 'spacebuns', hairsidepony: 'sidepony', hairwolf: 'wolf', hairshag: 'shag', haircurtains: 'curtains'};
   const TABS = [
-    {id: 'hat', emoji: '🎀', name: 'Hats & Hair', slots: ['hat']},
+    {id: 'hair', emoji: '💇', name: 'Hair', slots: ['hair']},
+    {id: 'hat', emoji: '🎀', name: 'Hats', slots: ['hat']},
     {id: 'top', emoji: '👕', name: 'Tops', slots: ['top']},
     {id: 'bottom', emoji: '👖', name: 'Bottoms', slots: ['bottom']},
     {id: 'shoes', emoji: '👟', name: 'Shoes', slots: ['shoes']},
@@ -68,7 +75,35 @@
     // extras: face
     {n: 35, id: 'roundglasses',slot:'face', name: 'Round Glasses',    emoji: '👓', price: 0,   c: 11},
     {n: 36, id: 'starshades', slot: 'face', name: 'Star Shades',      emoji: '🤩', price: 60,  c: 3},
-    {n: 37, id: 'heartshades',slot: 'face', name: 'Heart Shades',     emoji: '😍', price: 60,  c: 0}
+    {n: 37, id: 'heartshades',slot: 'face', name: 'Heart Shades',     emoji: '😍', price: 60,  c: 0},
+    // GB-39 hairstyles (own slot; hair colour = the item colour)
+    {n: 38, id: 'hairlong',    slot: 'hair', name: 'Long & Sleek',     emoji: '💇‍♀️', price: 0,  c: 11},
+    {n: 39, id: 'hairbraids',  slot: 'hair', name: 'Twin Braids',      emoji: '🪢', price: 40,  c: 11},
+    {n: 40, id: 'hairpigtails',slot: 'hair', name: 'Playful Pigtails', emoji: '🎀', price: 0,   c: 11},
+    {n: 41, id: 'hairbun',     slot: 'hair', name: 'Top Bun',          emoji: '🍩', price: 50,  c: 11},
+    {n: 42, id: 'haircurly',   slot: 'hair', name: 'Bouncy Curls',     emoji: '🌀', price: 60,  c: 11},
+    {n: 43, id: 'hairspace',   slot: 'hair', name: 'Space Buns',       emoji: '🪐', price: 70,  c: 11},
+    {n: 44, id: 'hairsidepony',slot: 'hair', name: 'Side Ponytail',    emoji: '🐎', price: 40,  c: 11},
+    {n: 45, id: 'hairwolf',    slot: 'hair', name: 'Wild Wolf Cut',    emoji: '🐺', price: 80,  c: 11},
+    {n: 46, id: 'hairshag',    slot: 'hair', name: 'Messy Shag',       emoji: '🎸', price: 60,  c: 11},
+    {n: 47, id: 'haircurtains',slot: 'hair', name: 'Curtain Bangs',    emoji: '🎬', price: 50,  c: 11},
+    // GB-39 tops
+    {n: 48, id: 'butterflytee',slot: 'top', name: 'Butterfly Baby Tee', emoji: '🦋', price: 40, c: 0, base: null},
+    {n: 49, id: 'flannel',     slot: 'top', name: 'Grunge Flannel',     emoji: '🪵', price: 70, c: 1, base: null},
+    {n: 50, id: 'startee',     slot: 'top', name: 'Star Baby Tee',      emoji: '⭐', price: 0,  c: 6, base: null},
+    {n: 51, id: 'velour',      slot: 'top', name: 'Velour Zip Jacket',  emoji: '💜', price: 90, c: 8, base: null},
+    // GB-39 bottoms
+    {n: 52, id: 'baggyjeans',  slot: 'bottom', name: 'Baggy Skater Jeans', emoji: '🛹', price: 60, c: 7, base: null},
+    {n: 53, id: 'plaidskirt',  slot: 'bottom', name: 'Plaid Pleat Skirt',  emoji: '🟥', price: 50, c: 1, base: 'skirt'},
+    {n: 54, id: 'cargopants',  slot: 'bottom', name: 'Cargo Pants',        emoji: '🪖', price: 50, c: 4, base: null},
+    // GB-39 shoes
+    {n: 55, id: 'platforms',   slot: 'shoes', name: 'Platform Sneakers', emoji: '👠', price: 80, c: 10},
+    {n: 56, id: 'chunkyboots', slot: 'shoes', name: 'Chunky Boots',      emoji: '🥾', price: 70, c: 11},
+    {n: 57, id: 'maryjanes',   slot: 'shoes', name: 'Strap Mary Janes',  emoji: '🥿', price: 40, c: 11},
+    // GB-39 extras
+    {n: 58, id: 'choker',      slot: 'face', name: 'Star Choker',        emoji: '✨', price: 30, c: 11},
+    {n: 59, id: 'crossbody',   slot: 'back', name: 'Mini Crossbody Bag', emoji: '👜', price: 0,  c: 0},
+    {n: 60, id: 'shoulderpads',slot: 'back', name: 'Puffy Shoulder Bag', emoji: '👝', price: 60, c: 5}
   ];
   const BY_ID = {}, BY_N = {};
   ITEMS.forEach(it => { BY_ID[it.id] = it; BY_N[it.n] = it; });
@@ -81,11 +116,11 @@
   function isFree(it){ return !!it && priceOf(it) === 0; }
 
   /* ----- outfits: {hat:{id,c}|null, top, bottom, shoes, back, face} ----- */
-  function emptyOutfit(){ const o = {}; SLOTS.forEach(s => o[s] = null); return o; }
+  function emptyOutfit(){ const o = {}; ALL_SLOTS.forEach(s => o[s] = null); return o; }
   function cleanOutfit(raw){
     const o = emptyOutfit();
     if (!isObj(raw)) return o;
-    SLOTS.forEach(s => {
+    ALL_SLOTS.forEach(s => {
       const v = raw[s];
       if (!isObj(v)) return;
       const it = itemOf(v.id);
@@ -94,12 +129,12 @@
     });
     return o;
   }
-  function isPlain(o){ return !o || SLOTS.every(s => !o[s]); }
+  function isPlain(o){ return !o || ALL_SLOTS.every(s => !o[s]); }
   function sameOutfit(a, b){
     const A = cleanOutfit(a), B = cleanOutfit(b);
-    return SLOTS.every(s => (!A[s] && !B[s]) || (A[s] && B[s] && A[s].id === B[s].id && A[s].c === B[s].c));
+    return ALL_SLOTS.every(s => (!A[s] && !B[s]) || (A[s] && B[s] && A[s].id === B[s].id && A[s].c === B[s].c));
   }
-  function outfitItems(o){ const A = cleanOutfit(o); return SLOTS.filter(s => A[s]).map(s => itemOf(A[s].id)); }
+  function outfitItems(o){ const A = cleanOutfit(o); return ALL_SLOTS.filter(s => A[s]).map(s => itemOf(A[s].id)); }
   function setPiece(o, id, c){
     const it = itemOf(id), A = cleanOutfit(o);
     if (!it) return A;
@@ -115,7 +150,7 @@
   }
   function setColor(o, slot, c){
     const A = cleanOutfit(o);
-    if (SLOTS.includes(slot) && A[slot]) A[slot] = {id: A[slot].id, c: colorIdx(c, A[slot].c)};
+    if (ALL_SLOTS.includes(slot) && A[slot]) A[slot] = {id: A[slot].id, c: colorIdx(c, A[slot].c)};
     return A;
   }
 
@@ -130,7 +165,7 @@
     }
     const keepOwned = o => {
       const A = cleanOutfit(o);
-      SLOTS.forEach(s => { if (A[s] && !ownsIn(st, A[s].id)) A[s] = null; });
+      ALL_SLOTS.forEach(s => { if (A[s] && !ownsIn(st, A[s].id)) A[s] = null; });
       return isPlain(A) ? null : A;
     };
     st.worn = keepOwned(raw.worn);
@@ -172,7 +207,7 @@
   /* ----- the short code other players get (18 chars of [0-9a-z]) ----- */
   function encode(o){
     const A = cleanOutfit(o);
-    if (isPlain(A)) return null;
+    if (SLOTS.every(s => !A[s])) return null;   // GB-39: a hair-only outfit sends no clothes code (old format unchanged)
     return SLOTS.map(s => { const v = A[s]; if (!v) return '000'; const it = itemOf(v.id); return ('0' + it.n.toString(36)).slice(-2) + v.c.toString(36); }).join('');
   }
   function decode(code){
@@ -186,13 +221,31 @@
     return isPlain(o) ? null : o;
   }
   function cleanCode(code){ const o = decode(code); return o ? encode(o) : null; }
+  // GB-39: the hairstyle code (3 chars: item number + colour). null = your own avatar hair.
+  function encodeHair(o){
+    const A = cleanOutfit(o);
+    if (!A.hair) return null;
+    const it = itemOf(A.hair.id);
+    return ('0' + it.n.toString(36)).slice(-2) + A.hair.c.toString(36);
+  }
+  function decodeHair(code){
+    if (typeof code !== 'string' || code.length !== 3 || !/^[0-9a-z]+$/.test(code)) return null;
+    const n = parseInt(code.slice(0, 2), 36), c = parseInt(code.slice(2, 3), 36);
+    const it = n && BY_N[n];
+    return it && it.slot === HAIR ? {id: it.id, c: colorIdx(c, it.c)} : null;
+  }
+  function cleanHairCode(code){ const h = decodeHair(code); return h ? encodeHair({hair: h}) : null; }
 
   // The look you see: your own avatar with the closet outfit layered on (never saved back into rubloxAvatar).
   function applyOutfit(av, o){
     const a = Object.assign({}, av || {});
     delete a.closet;
     const A = cleanOutfit(o);
+    const hc = typeof a.closethair === 'string' ? decodeHair(a.closethair) : null;
+    delete a.closethair;
+    if (!A.hair && hc) A.hair = hc;
     if (isPlain(A)) return a;
+    if (A.hair){ const st = HAIR_STYLE[A.hair.id]; if (st){ a.hair = st; a.hairColor = colorHex(A.hair.c); } const hh = encodeHair(A); if (hh) a.closethair = hh; }
     if (A.hat) a.hat = 'none';
     if (A.back) a.back = null;
     if (A.top){ const it = itemOf(A.top.id); a.shirt = colorHex(A.top.c); a.shirtPat = it.base || null; }
@@ -200,7 +253,14 @@
     a.closet = encode(A);
     return a;
   }
-  function outfitOfAv(av){ return av && typeof av.closet === 'string' ? decode(av.closet) : null; }
+  function outfitOfAv(av){
+    const o = av && typeof av.closet === 'string' ? decode(av.closet) : null;
+    const h = av && typeof av.closethair === 'string' ? decodeHair(av.closethair) : null;
+    if (!o && !h) return null;
+    const A = o || emptyOutfit();
+    if (h && !A.hair) A.hair = h;
+    return A;
+  }
 
   /* ----- 2D art (260x310 avatar design space; layers: back, top, bottom, shoes, head) ----- */
   function shade(hex, amt){
@@ -254,6 +314,11 @@
       case 'sparkletop': SPARKS.forEach(([x, y], i) => p.star(x, y, i % 3 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
       case 'puffvest': p.rect(50, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); p.rect(176, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); for (let y = 136; y < 204; y += 22) p.rect(86, y, 88, 4, shade(col, -30)); p.rect(128, 116, 4, 88, shade(col, -40)); break;
       case 'pockettee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); ['#ff4d5e', '#ff9f1c', '#ffd23f', '#2ec27e', '#3a86ff', '#8b5cf6'].forEach((c, i) => p.rect(140, 146 + i * 4, 22, 4, c)); p.rect(140, 170, 22, 3, ink); break;
+      // GB-39
+      case 'butterflytee': [[50, 118, 34, 44], [176, 118, 34, 44]].forEach(r => p.rect(...r, av && av.head ? av.head : '#ffd9b0')); p.ring(130, 121, 9, 3, shade(col, -35)); p.ell(118, 158, 13, 8, -.5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(142, 158, 13, 8, .5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(120, 170, 9, 6, .5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.ell(140, 170, 9, 6, -.5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.rect(128, 152, 4, 22, light(col) ? '#1d2340' : '#ffffff'); break;
+      case 'flannel': { const dk = shade(col, -45), lt = 'rgba(255,255,255,.35)'; for (let y = 130; y < 204; y += 22){ p.rect(50, y, 160, 5, dk); } for (let x = 56; x < 210; x += 24){ p.rect(x, 116, 5, 88, dk); } p.rect(127, 116, 6, 88, shade(col, -60)); [140, 162, 184].forEach(y => p.circ(124, y, 3, '#f4f5fa')); p.poly([[112, 116], [98, 116], [112, 136]], shade(col, 25)); p.poly([[148, 116], [162, 116], [148, 136]], shade(col, 25)); void lt; break; }
+      case 'startee': [[50, 118, 34, 48], [176, 118, 34, 48]].forEach(r => p.rect(...r, av && av.head ? av.head : '#ffd9b0')); p.ring(130, 121, 9, 3, shade(col, -35)); p.star(130, 160, 24, light(col) ? '#8b5cf6' : '#ffd23f'); p.star(118, 148, 7, '#ffffff'); break;
+      case 'velour': p.rect(126, 116, 8, 88, '#dfe6f5'); p.rect(128, 116, 3, 88, '#aab3c9'); p.blk(128, 140, 8, 10, '#f4f5fa'); p.rect(50, 186, 34, 10, shade(col, -25)); p.rect(176, 186, 34, 10, shade(col, -25)); p.rect(86, 194, 88, 10, shade(col, -25)); p.poly([[112, 116], [100, 116], [114, 134]], shade(col, 35)); p.poly([[148, 116], [160, 116], [146, 134]], shade(col, 35)); p.heart(150, 150, 7, '#ffffff'); break;
     }
     void all;
   }
@@ -266,6 +331,10 @@
       case 'patchpants': p.blk(98, 236, 18, 16, '#ffd23f'); p.blk(142, 214, 18, 16, '#ff6fb5'); p.line([[100, 238], [114, 250]], 1.5, '#1d2340'); p.line([[144, 216], [158, 228]], 1.5, '#1d2340'); break;
       case 'starleggings': [[100, 214], [116, 236], [104, 262], [144, 222], [158, 248], [146, 272]].forEach(([x, y], i) => p.star(x, y, 6, i % 2 ? '#ffd23f' : '#ffffff')); break;
       case 'flares': p.poly([[92, 262], [128, 262], [132, 284], [86, 284]], col); p.poly([[132, 262], [168, 262], [174, 284], [128, 284]], col); p.flower(104, 222, 6, '#f4f5fa'); p.flower(156, 246, 6, '#ffd23f'); break;
+      // GB-39
+      case 'baggyjeans': p.poly([[84, 266], [128, 266], [130, 290], [80, 290]], col); p.poly([[132, 266], [176, 266], [180, 290], [130, 290]], col); p.rect(92, 200, 76, 7, shade(col, -30)); p.blk(126, 200, 8, 6, '#c6cde0'); p.line([[104, 212], [104, 280]], 2, shade(col, 35)); p.line([[156, 212], [156, 280]], 2, shade(col, 35)); p.line([[94, 222], [116, 222]], 2, '#ffd27a'); p.line([[144, 222], [166, 222]], 2, '#ffd27a'); break;
+      case 'plaidskirt': { const dk = 'rgba(20,20,40,.3)', lt = 'rgba(255,255,255,.35)'; [100, 124, 148].forEach(x => p.rect(x, 202, 5, 48, dk)); [214, 232].forEach(y => p.rect(74, y, 112, 4, dk)); [112, 136, 160].forEach(x => p.rect(x, 202, 2, 48, lt)); break; }
+      case 'cargopants': p.blk(94, 232, 22, 22, shade(col, -18)); p.blk(144, 232, 22, 22, shade(col, -18)); p.rect(94, 238, 22, 3, shade(col, -40)); p.rect(144, 238, 22, 3, shade(col, -40)); p.rect(92, 200, 76, 6, '#3a2a1a'); p.blk(126, 199, 9, 8, '#c6cde0'); break;
     }
     void av;
   }
@@ -278,6 +347,10 @@
       case 'skates': feet.forEach(([x, y]) => { p.blk(x, y - 8, 44, 22, col); p.rect(x, y + 12, 44, 3, '#c6cde0'); p.circ(x + 10, y + 20, 5, '#ffd23f'); p.circ(x + 34, y + 20, 5, '#ffd23f'); }); break;
       case 'slippers': feet.forEach(([x, y]) => { p.ell(x + 22, y + 10, 24, 10, 0, col); p.ell(x + 14, y - 2, 4, 9, -.3, col); p.ell(x + 30, y - 2, 4, 9, .3, col); p.circ(x + 22, y + 8, 3, '#ff6fb5'); }); break;
       case 'hightops': feet.forEach(([x, y]) => { p.blk(x + 2, y - 14, 40, 32, col); p.rect(x, y + 12, 44, 6, '#ffffff'); p.circ(x + 22, y - 2, 6, '#ffffff'); p.star(x + 22, y - 2, 4, col); }); break;
+      // GB-39
+      case 'platforms': feet.forEach(([x, y]) => { p.blk(x, y - 2, 44, 16, col); p.blk(x - 2, y + 12, 48, 12, '#f4f5fa'); p.rect(x - 2, y + 18, 48, 3, '#c6cde0'); p.star(x + 22, y + 6, 5, '#ff6fb5'); }); break;
+      case 'chunkyboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 30, 40, 42, col); [y - 22, y - 12, y - 2].forEach(yy => { p.line([[x + 12, yy], [x + 32, yy + 5]], 2, '#f4f5fa'); p.line([[x + 32, yy], [x + 12, yy + 5]], 2, '#f4f5fa'); }); p.blk(x - 1, y + 10, 46, 12, shade(col, -45)); }); break;
+      case 'maryjanes': feet.forEach(([x, y]) => { p.blk(x, y + 2, 44, 16, col); p.rect(x, y + 14, 44, 4, shade(col, -40)); p.rect(x + 4, y + 2, 36, 4, '#f4f5fa'); p.circ(x + 22, y + 4, 3, '#ffd23f'); }); break;
     }
   }
   function drawBack(p, it, col){
@@ -287,6 +360,9 @@
       case 'cape': p.poly([[86, 118], [174, 118], [204, 286], [56, 286]], col); p.poly([[86, 118], [174, 118], [180, 140], [80, 140]], shade(col, -30)); p.star(196, 270, 8, '#ffd23f'); break;
       case 'butterfly': p.ell(60, 130, 40, 30, -.5, col); p.ell(200, 130, 40, 30, .5, col); p.ell(66, 176, 26, 20, .5, shade(col, -25)); p.ell(194, 176, 26, 20, -.5, shade(col, -25)); p.circ(54, 126, 8, '#ffffff'); p.circ(206, 126, 8, '#ffffff'); break;
       case 'fairywings': p.poly([[100, 140], [26, 80], [40, 150]], 'rgba(255,255,255,.75)'); p.poly([[160, 140], [234, 80], [220, 150]], 'rgba(255,255,255,.75)'); p.poly([[100, 150], [40, 200], [86, 186]], col); p.poly([[160, 150], [220, 200], [174, 186]], col); p.poly([[100, 140], [34, 92], [44, 140]], col); p.poly([[160, 140], [226, 92], [216, 140]], col); break;
+      // GB-39
+      case 'crossbody': p.blk(200, 160, 30, 26, col); p.rect(200, 166, 30, 4, shade(col, -30)); p.circ(215, 174, 3, '#ffd23f'); break;
+      case 'shoulderpads': p.line([[160, 116], [176, 170]], 6, shade(col, -25)); break;   // the strap; the puffy bag is drawn in front (top layer)
     }
   }
   function drawFaceItem(p, it, col){
@@ -295,6 +371,8 @@
       case 'roundglasses': [L, R].forEach(([x, y]) => p.ring(x, y, 12, 3.5, col)); p.line([[125, 72], [135, 72]], 3, col); break;
       case 'starshades': [L, R].forEach(([x, y]) => { p.star(x, y, 18, tint(col, .3)); p.starLine(x, y, 18, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
       case 'heartshades': [L, R].forEach(([x, y]) => { p.heart(x, y - 2, 14, tint(col, .3)); p.heartLine(x, y - 2, 14, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
+      // GB-39: a choker sits on the neck, never on the face
+      case 'choker': p.rect(104, 112, 52, 6, col); p.star(130, 119, 6, '#ffd23f'); break;
     }
   }
   // Draw one layer of the closet outfit carried in av.closet. Safe to call with any av (no code = nothing drawn).
@@ -306,7 +384,7 @@
     ctx.save();
     try {
       if (layer === 'back'){ const b = one('back'); if (b) drawBack(p, b[0], b[1]); }
-      else if (layer === 'top'){ const t = one('top'); if (t) drawTop(p, t[0], t[1], av); const b = one('back'); if (b && (b[0].id === 'backpack' || b[0].id === 'teddypack')){ p.rect(94, 116, 8, 60, shade(b[1], -35)); p.rect(158, 116, 8, 60, shade(b[1], -35)); } }
+      else if (layer === 'top'){ const t = one('top'); if (t) drawTop(p, t[0], t[1], av); const bk = one('back'); if (bk && bk[0].id === 'shoulderpads'){ p.line([[100, 118], [166, 196]], 8, shade(bk[1], -25)); p.ell(166, 204, 24, 17, 0, bk[1]); p.ell(166, 198, 22, 8, 0, shade(bk[1], 25)); p.star(166, 207, 6, '#ffffff'); } if (bk && bk[0].id === 'crossbody'){ p.line([[96, 118], [176, 206]], 7, shade(bk[1], -20)); p.blk(160, 190, 34, 28, bk[1]); p.rect(160, 197, 34, 4, shade(bk[1], -35)); p.circ(177, 205, 3, '#ffd23f'); } const b = one('back'); if (b && (b[0].id === 'backpack' || b[0].id === 'teddypack')){ p.rect(94, 116, 8, 60, shade(b[1], -35)); p.rect(158, 116, 8, 60, shade(b[1], -35)); } }
       else if (layer === 'bottom'){ const b = one('bottom'); if (b) drawBottom(p, b[0], b[1], av); }
       else if (layer === 'shoes'){ const s = one('shoes'); if (s) drawShoes(p, s[0], s[1]); }
       else if (layer === 'head'){ const h = one('hat'); if (h) drawHat(p, h[0], h[1], av); const f = one('face'); if (f) drawFaceItem(p, f[0], f[1]); }
@@ -317,15 +395,26 @@
   function drawIcon(ctx, id, c){
     const it = itemOf(id); if (!it || !ctx) return false;
     const W = ctx.canvas.width, H = ctx.canvas.height, col = colorHex(colorIdx(c, it.c)), p = P(ctx);
-    const box = {hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
+    const box = {hair: [74, 0, 112, 136], hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
     ctx.clearRect(0, 0, W, H); ctx.save();
     const s = Math.min(W / box[2], H / box[3]); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-(box[0] + box[2] / 2), -(box[1] + box[3] / 2));
     const fake = {hair: null, shirt0: '#f4f5fa'};
     if (it.slot === 'top'){ [[50, 118, 34, 80], [176, 118, 34, 80], [86, 116, 88, 88]].forEach(r => p.blk(...r, col)); if (it.id === 'stripetee'){ for (let y = 124; y < 210; y += 18){ p.rect(50, y, 34, 8, 'rgba(255,255,255,.55)'); p.rect(86, y, 88, 8, 'rgba(255,255,255,.55)'); p.rect(176, y, 34, 8, 'rgba(255,255,255,.55)'); } } if (it.id === 'hoodie') p.blk(92, 106, 76, 18, shade(col, -30)); drawTop(p, it, col, fake); }
     else if (it.slot === 'bottom'){ if (it.base === 'skirt') p.poly([[88, 198], [172, 198], [188, 252], [72, 252]], col); else if (it.base === 'shorts'){ p.blk(92, 200, 36, 40, col); p.blk(132, 200, 36, 40, col); } else { p.blk(92, 200, 36, 84, col); p.blk(132, 200, 36, 84, col); } drawBottom(p, it, col, fake); }
+    else if (it.slot === 'hair'){
+      const st = HAIR_STYLE[it.id] || 'short', hv = Object.assign({}, fake, {hair: st, hairColor: col, head: '#ffd9b0'});
+      if (typeof hairBack === 'function') try { hairBack(ctx, hv); } catch (e){}
+      p.blk(90, 42, 80, 72, '#ffd9b0');
+      ctx.fillStyle = '#1d2340'; ctx.fillRect(108, 66, 10, 14); ctx.fillRect(142, 66, 10, 14);
+      ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(118, 92); ctx.quadraticCurveTo(130, 102, 142, 92); ctx.stroke();
+      if (typeof hairFront === 'function') try { hairFront(ctx, hv); } catch (e){}
+    }
     else if (it.slot === 'hat'){ p.blk(90, 42, 80, 20, '#ffd9b0'); drawHat(p, it, col, fake); }
     else if (it.slot === 'shoes') drawShoes(p, it, col);
+    else if (it.slot === 'back' && it.id === 'crossbody'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.blk(150, 180, 56, 46, col); p.rect(150, 192, 56, 6, shade(col, -30)); p.circ(178, 204, 5, '#ffd23f'); }
+    else if (it.slot === 'back' && it.id === 'shoulderpads'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.ell(168, 206, 40, 28, 0, col); p.ell(168, 196, 36, 12, 0, shade(col, 25)); p.star(168, 210, 10, '#ffffff'); }
     else if (it.slot === 'back'){ drawBack(p, it, col); if (it.id === 'backpack' || it.id === 'teddypack'){ p.blk(96, 112, 68, 92, col); p.rect(104, 150, 52, 22, shade(col, -25)); } }
+    else if (it.slot === 'face' && it.id === 'choker'){ p.rect(112, 50, 36, 40, '#ffd9b0'); p.rect(104, 66, 52, 9, col); p.star(130, 81, 9, '#ffd23f'); }
     else if (it.slot === 'face'){ p.rect(96, 52, 68, 40, 'rgba(255,217,176,.6)'); drawFaceItem(p, it, col); }
     ctx.restore();
     return true;
@@ -346,6 +435,21 @@
     const hairUp = av.hair && !['combover', 'curl'].includes(av.hair);
     const top = hairUp ? 2.96 : 2.8;
     const piece = s => o[s] ? {it: itemOf(o[s].id), c: colorHex(o[s].c)} : null;
+    // GB-39: puffier 3D curls / buns for the closet hairstyles, so they read from across the room
+    const hairIt = piece('hair');
+    if (hairIt){
+      const c = hairIt.c, id = hairIt.it.id;
+      if (id === 'haircurly'){
+        for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; sp(.2, i % 2 ? shade(c, -12) : c, Math.cos(a) * .46, 2.88 + (i % 3 === 0 ? .06 : 0), Math.sin(a) * .46); }
+        for (let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .3; sp(.2, c, Math.cos(a) * .22, 3.08, Math.sin(a) * .22); }
+      } else if (id === 'hairspace'){
+        [-1, 1].forEach(k => { sp(.3, c, k * .36, 3.14, -.04); sp(.1, shade(c, -30), k * .36, 2.9, 0); });
+      } else if (id === 'hairsidepony'){
+        [[.64, 2.62, .3], [.7, 2.22, .27], [.66, 1.86, .22]].forEach(([x, y, r]) => sp(r, c, x, y, -.08));
+      } else if (id === 'hairbun'){
+        sp(.3, c, 0, 3.2, -.08);
+      }
+    }
     const hat = piece('hat');
     if (hat){
       const c = hat.c;
@@ -362,7 +466,8 @@
     if (face){
       const c = face.c, fz = .42;
       const lens = new T.MeshLambertMaterial({color: '#ffffff', transparent: true, opacity: .25});
-      [-.17, .17].forEach(x => {
+      if (face.it.id === 'choker'){ cy(.43, .43, .07, c, 0, 2.02, 0, 16); sp(.06, '#ffd23f', 0, 1.98, .43); }
+      else [-.17, .17].forEach(x => {
         bx(.24, .04, .03, c, x, 2.62, fz); bx(.24, .04, .03, c, x, 2.38, fz); bx(.04, .24, .03, c, x - .12, 2.5, fz); bx(.04, .24, .03, c, x + .12, 2.5, fz);
         if (face.it.id !== 'roundglasses'){ const l = new T.Mesh(new T.BoxGeometry(.2, .2, .01), lens); add(l, x, 2.5, fz + .01); }
         if (face.it.id === 'starshades'){ const s = bx(.1, .1, .03, c, x + (x < 0 ? -.14 : .14), 2.66, fz); s.rotation.z = Math.PI / 4; }
@@ -378,6 +483,14 @@
       if (id === 'heartsweater'){ bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
       if (id === 'puffvest'){ [1.25, 1.5, 1.75].forEach(y => bx(TW + .06, .06, TD + .06, shade(c, -30), 0, y, 0)); if (h.arms) h.arms.forEach(a => a.children[0] && (a.children[0].material = M(av.shirt0 || '#f4f5fa'))); }
       if (id === 'jacket'){ [-1, 1].forEach(k => bx(.16, .5, .04, shade(c, 30), k * .2, 1.78, TD / 2 + .02)); }
+      // GB-39
+      if (id === 'butterflytee' || id === 'startee'){
+        if (h.arms) h.arms.forEach(a => { const m = a.children[0]; if (m){ m.material = M(av.head || '#ffd9b0'); if (m.scale) m.scale.y = .55; if (m.position) m.position.y = -.22; } });
+        if (id === 'butterflytee'){ bx(.18, .12, .02, light(c) ? '#ff6fb5' : '#ffffff', -.12, 1.55, TD / 2 + .01); bx(.18, .12, .02, light(c) ? '#ff6fb5' : '#ffffff', .12, 1.55, TD / 2 + .01); }
+        else { const st = bx(.26, .26, .02, light(c) ? '#8b5cf6' : '#ffd23f', 0, 1.55, TD / 2 + .01); st.rotation.z = Math.PI / 4; }
+      }
+      if (id === 'flannel'){ [-.26, 0, .26].forEach(x => bx(.05, 1.0, .02, shade(c, -45), x, 1.5, TD / 2 + .01)); [1.25, 1.55, 1.8].forEach(y => bx(TW + .01, .05, .02, shade(c, -45), 0, y, TD / 2 + .01)); bx(.04, 1.0, .03, shade(c, -60), 0, 1.5, TD / 2 + .015); }
+      if (id === 'velour'){ bx(.07, 1.0, .03, '#dfe6f5', 0, 1.5, TD / 2 + .01); bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); [-1, 1].forEach(k => bx(.16, .18, .04, shade(c, 35), k * .14, 1.92, TD / 2 + .02)); }
     }
     const bot = piece('bottom');
     if (bot){
@@ -388,6 +501,12 @@
       if (id === 'patchpants' && h.legs){ bx(.18, .16, .02, '#ffd23f', 0, -.6, LW / 2 + .01, h.legs[0]); bx(.18, .16, .02, '#ff6fb5', 0, -.3, LW / 2 + .01, h.legs[1]); }
       if (id === 'starleggings' && h.legs) h.legs.forEach((L, i) => [-.25, -.6].forEach((y, j) => { const s = bx(.1, .1, .02, (i + j) % 2 ? '#ffd23f' : '#ffffff', 0, y, LW / 2 + .01, L); s.rotation.z = Math.PI / 4; }));
       if (id === 'pants' && h.legs) h.legs.forEach(L => bx(LW + .02, .06, LW + .02, shade(c, -30), 0, -.03, 0, L));
+      // GB-39
+      if (id === 'baggyjeans' && h.legs) h.legs.forEach(L => { bx(LW + .12, .95, LW + .12, c, 0, -.5, 0, L); bx(LW + .16, .12, LW + .16, shade(c, -20), 0, -.9, 0, L); });
+      if (id === 'plaidskirt'){ const r0 = G ? .48 : .55, r1 = G ? .72 : .78, rr = y => r0 + (r1 - r0) * (.72 + .3 - y) / .6 + .012;
+        [0.58, 0.82].forEach(y => cy(rr(y), rr(y - .035), .035, shade(c, -40), 0, y, 0, 8));
+        for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + Math.PI / 6, q = bx(.035, .6, .02, shade(c, -40), Math.sin(a) * rr(.72), .72, Math.cos(a) * rr(.72)); q.rotation.y = a; } }
+      if (id === 'cargopants' && h.legs) h.legs.forEach(L => bx(LW * .6, .22, .06, shade(c, -18), 0, -.45, LW / 2 + .02, L));
     }
     const sh = piece('shoes');
     if (sh && h.legs){
@@ -397,6 +516,9 @@
         else if (id === 'hightops'){ bx(LW + .08, .34, LW + .16, c, 0, -.84, .04, L); bx(LW + .1, .08, LW + .2, '#ffffff', 0, -.98, .04, L); }
         else if (id === 'skates'){ bx(LW + .08, .3, LW + .16, c, 0, -.86, .04, L); [-.14, .14].forEach(z => { const w = cy(.07, .07, LW, '#ffd23f', 0, -1.04, z + .04, 10, L); w.rotation.z = Math.PI / 2; }); }
         else if (id === 'slippers'){ bx(LW + .12, .2, LW + .26, c, 0, -.92, .06, L); sp(.07, c, -.1, -.78, .22, L); sp(.07, c, .1, -.78, .22, L); }
+        else if (id === 'chunkyboots'){ bx(LW + .1, .62, LW + .1, c, 0, -.7, 0, L); bx(LW + .16, .16, LW + .26, shade(c, -45), 0, -.96, .06, L); }
+        else if (id === 'platforms'){ bx(LW + .08, .18, LW + .2, c, 0, -.86, .05, L); bx(LW + .14, .14, LW + .3, '#f4f5fa', 0, -1.0, .06, L); }
+        else if (id === 'maryjanes'){ bx(LW + .08, .16, LW + .22, c, 0, -.94, .05, L); bx(LW + .09, .04, LW * .5, '#f4f5fa', 0, -.84, .08, L); }
         else { bx(LW + .08, .2, LW + .2, c, 0, -.92, .05, L); bx(LW + .1, .06, LW + .22, id === 'sparkleshoes' ? '#ffd23f' : '#ffffff', 0, -.99, .05, L); }
       });
     }
@@ -409,6 +531,10 @@
         if (id === 'teddypack'){ sp(.17, '#c98a4b', 0, 1.98, bz - .16); sp(.07, '#c98a4b', -.13, 2.1, bz - .16); sp(.07, '#c98a4b', .13, 2.1, bz - .16); }
       } else if (id === 'cape'){
         const cp = bx(TW + .08, 1.5, .04, c, 0, 1.2, bz - .05); cp.rotation.x = .08;
+      } else if (id === 'crossbody' || id === 'shoulderpads'){
+        const strap = bx(.08, 1.25, .03, shade(c, -25), 0, 1.55, TD / 2 + .02); strap.rotation.z = -.65;
+        if (id === 'crossbody'){ bx(.34, .28, .14, c, .34, 1.12, TD / 2 + .07); bx(.34, .05, .15, shade(c, -30), .34, 1.2, TD / 2 + .07); }
+        else { const bag = sp(.26, c, .36, 1.12, TD / 2 + .08); bag.scale.set(1, .75, .6); }
       } else if (id === 'butterfly' || id === 'fairywings'){
         const fairy = id === 'fairywings';
         const wingM = new T.MeshLambertMaterial({color: c, transparent: fairy, opacity: fairy ? .8 : 1});
@@ -421,7 +547,7 @@
     return n;
   }
 
-  return {KEY, PRICE_MAX, SLOT_COUNT, SLOTS, TABS, COLORS, ITEMS, itemOf, colorHex, priceOf, isFree,
+  return {KEY, PRICE_MAX, SLOT_COUNT, SLOTS, ALL_SLOTS, HAIR_STYLE, TABS, encodeHair, decodeHair, cleanHairCode, COLORS, ITEMS, itemOf, colorHex, priceOf, isFree,
     emptyOutfit, cleanOutfit, isPlain, sameOutfit, outfitItems, setPiece, togglePiece, setColor,
     fresh, cleanState, owns, unowned, costOf, buy, wear, saveSlot, loadSlot,
     encode, decode, cleanCode, applyOutfit, outfitOfAv, draw2d, drawIcon, build3d};

@@ -47,8 +47,8 @@ const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? '  ✔ ' : '  ✘
   ok(d.three, '3D preview running');
   await p.waitForTimeout(1200);
   d = await dbg(); ok(d.spun > 0.02, 'character spins on its own (' + d.spun.toFixed(2) + ')');
-  const tabs = await p.locator('#clsTabs .clstab').count(); ok(tabs === 5, '5 sections');
-  let items = 0; for (const t of ['hat', 'top', 'bottom', 'shoes', 'extra']){ await p.evaluate(t => clsSetTab(t), t); items += await p.locator('#clsItems .clsitem').count(); }
+  const tabs = await p.locator('#clsTabs .clstab').count(); ok(tabs === 6, '6 sections (GB-39: new Hair tab)');
+  let items = 0; for (const t of ['hair', 'hat', 'top', 'bottom', 'shoes', 'extra']){ await p.evaluate(t => clsSetTab(t), t); items += await p.locator('#clsItems .clsitem').count(); }
   ok(items >= 30, items + ' items across the sections');
   await p.evaluate(() => clsSetTab('hat'));
   if (PAD){
@@ -111,6 +111,25 @@ const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? '  ✔ ' : '  ✘
   // damaged save → safe
   const dmg = await p.evaluate(() => { const st = ClosetRules.cleanState({owned: 'x', worn: {hat: {id: 'nope'}}, slots: 7}); return ClosetRules.isPlain(st.worn) && st.slots.length === 3; });
   ok(dmg, 'damaged save loads as plain');
+  // GB-39: hairstyles (separate optional closethair code), new items, old saves
+  const g39 = await p.evaluate(() => {
+    const R = ClosetRules;
+    const nw = R.ITEMS.filter(i => i.n >= 38), hair = nw.filter(i => i.slot === 'hair');
+    const old = R.cleanState({v: 1, owned: ['hoodie'], worn: {hat: null, top: {id: 'hoodie', c: 2}, bottom: null, shoes: null, back: null, face: null}, slots: [null, null, null]});
+    let o = R.setPiece(R.setPiece(R.emptyOutfit(), 'hairspace', 0), 'flannel', 1);
+    const av = R.applyOutfit({shirt: '#fff'}, o);
+    const cnt = av => { let n = 0; window.rubloxBuildPlayer(av).g.traverse(x => { if (x.userData && x.userData.closet) n++; }); return n; };
+    return {newItems: nw.length, hair: hair.length, oldWornTop: old.worn && old.worn.top && old.worn.top.id,
+      hairCode: R.encodeHair(o), clothes: R.encode(o), avHair: av.hair, avClosetHair: av.closethair,
+      hairOnly3d: cnt({closethair: R.encodeHair(R.setPiece(R.emptyOutfit(), 'haircurly', 8))}),
+      tabs: R.TABS.map(t => t.id).join(',')};
+  });
+  ok(g39.newItems >= 20 && g39.hair >= 8, 'GB-39: ' + g39.newItems + ' new items, ' + g39.hair + ' hairstyles');
+  ok(g39.oldWornTop === 'hoodie', 'GB-39: an old save (no hair) still loads its outfit');
+  ok(g39.clothes && g39.clothes.length === 18 && g39.hairCode && g39.hairCode.length === 3 && g39.avHair === 'spacebuns' && g39.avClosetHair === g39.hairCode,
+    'GB-39: 18-char clothes code unchanged, 3-char hair code ' + JSON.stringify([g39.clothes, g39.hairCode, g39.avHair]));
+  ok(g39.hairOnly3d > 0, 'GB-39: a hair-only look builds its 3D hair (' + g39.hairOnly3d + ')');
+  ok(g39.tabs.split(',')[0] === 'hair', 'GB-39: Hair tab first (' + g39.tabs + ')');
   // the outfit in a regular game
   await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); });
   await p.evaluate(() => document.querySelector('nav [data-go=games], [data-go=games]').click());
