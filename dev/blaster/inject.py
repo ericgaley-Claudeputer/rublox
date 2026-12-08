@@ -6,8 +6,8 @@ import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = "2026.11.30-34"
-OLD_BUILD = "2026.11.30-33"
+BUILD = "2026.11.30-35"
+OLD_BUILD = "2026.11.30-34"
 
 
 class InjectError(RuntimeError):
