@@ -373,6 +373,25 @@ function fail(msg, extra) {
         await p.evaluate(() => { MRApp.drop(); for (let i = 0; i < 60; i++) MRApp.stepSim(1); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
         await p.waitForTimeout(300);
       } },
+      { name: 'dance-party', setup: async () => {
+        const dp = url.replace(/\/index\.html.*/, '/dance-party/');
+        await p.goto(dp);
+        await p.waitForFunction(() => window.DCApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'dance-party-play', setup: async () => {
+        await p.evaluate(() => { DCApp.start('candy', 'fancy', true); DCApp.stepTo(10); DCApp.press(0); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'dance-party-pause', setup: async () => {
+        await p.evaluate(() => { DCApp.pause(); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'dance-party-result', setup: async () => {
+        await p.evaluate(() => { DCApp.resume(); DCApp.autoplay(0); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
