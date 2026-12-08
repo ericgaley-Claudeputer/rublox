@@ -92,7 +92,7 @@ const overlapFn = (screen) => {
   // only the game's own controls count, and only the top-most open panel (a panel opened over the results
   // card hides the card's buttons).
   const inGame = /^blaster-/.test(screen);
-  const topPanelEl = inGame ? (() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return e && e.closest ? e.closest('.opanel.show') : null; })() : null;
+  const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
   const vis = [];
   for (const el of raw) {
     if (inGame && !(el.closest && el.closest('#obby'))) continue;
@@ -243,10 +243,24 @@ function fail(msg, extra) {
         await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
         await p.waitForTimeout(200);
       } },
-      { name: 'blaster-loadout', setup: async () => {
+      { name: 'blaster-team-play', setup: async () => {
+        await p.evaluate(() => { blDebug.start('pizza', 'normal', 'team'); blDebug.skipReady(); });
+        await p.waitForTimeout(1600);
+        await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'blaster-end', setup: async () => {
         await p.evaluate(() => { blDebug.endNow(); });
         await p.waitForTimeout(900);
+        await p.evaluate(() => { document.getElementById('blUnlock').classList.remove('show'); });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-loadout', setup: async () => {
         await p.evaluate(() => { document.getElementById('blUnlock').classList.remove('show'); blDebug.openLoad('handgun'); });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-outfits', setup: async () => {
+        await p.evaluate(() => { blDebug.loadTab('outfit'); });
         await p.waitForTimeout(400);
       } },
       { name: 'swirl-home', setup: async () => {

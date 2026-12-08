@@ -23,16 +23,21 @@
 #blScope::after{top:50%;left:30%;right:30%;height:2px;transform:translateY(-1px)}
 .blscope #blScope{display:block}
 .blscope #blCross{display:none!important}
+.blemo #blCross,.blemo #blScope{display:none!important}
 #blOut{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.92);border:4px solid #1d2340;border-radius:20px;padding:12px 22px;z-index:9;pointer-events:none;text-align:center;box-shadow:4px 4px 0 #1d2340}
 #blOut.show{display:flex}#blOut .bloutpoof{font-size:42px;animation:blPoof .6s ease-out}
 #blOut b{font-size:20px;color:#1d2340}#blOut span{font-size:16px;font-weight:800;color:#6a4c93}
 @keyframes blPoof{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-#blFire,#blReload,#blSwap{display:none;position:absolute;z-index:8;border:3px solid #1d2340;border-radius:50%;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
-.blmode.blplay.touchui #blFire,.blmode.blplay.touchui #blReload,.blmode.blplay.touchui #blSwap{display:flex;align-items:center;justify-content:center}
+#blFire,#blReload,#blSwap,#blEmo{display:none;position:absolute;z-index:8;border:3px solid #1d2340;border-radius:50%;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.blmode.blplay.touchui #blFire,.blmode.blplay.touchui #blReload,.blmode.blplay.touchui #blSwap,.blmode.blplay.touchui #blEmo{display:flex;align-items:center;justify-content:center}
 .touchui #blFire{right:var(--sr);bottom:calc(var(--sb) + 104px);width:88px;height:88px;font-size:36px;background:#ff5d73}
 .touchui #blFire.on{background:#ffb3c0;transform:scale(.95)}
 .touchui #blReload{right:calc(var(--sr) + 106px);bottom:var(--sb);width:60px;height:60px;font-size:26px;background:#ffd23f}
 .touchui #blSwap{right:calc(var(--sr) + 100px);bottom:calc(var(--sb) + 118px);width:60px;height:60px;font-size:26px;background:#7ad7ff}
+.touchui #blEmo{right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 206px);width:52px;height:52px;font-size:24px;background:#c9b6ff}
+.blmode.blplay.blgg #blSwap{display:none!important}
+#blSkip{display:none;position:absolute;left:50%;top:calc(38% + 86px);transform:translateX(-50%);z-index:9;min-height:48px;padding:8px 16px;border:3px solid #1d2340;border-radius:14px;background:#ffd23f;font-weight:900;font-size:16px;box-shadow:3px 3px 0 #1d2340}
+.blmode.blplay #blSkip.show{display:block}
 .touchui.blmode #blAmmo{right:auto;left:calc(var(--sl,16px) + 4px);top:calc(var(--hudb,70px) + 38px);bottom:auto;min-width:0;align-items:flex-start;padding:3px 10px}
 .touchui.blmode #blAmmo b{font-size:13px}.touchui.blmode #blAmmo span{font-size:16px}
 .touchui #blHp{width:130px}
@@ -46,6 +51,9 @@
   .touchui #blFire{width:76px;height:76px;bottom:calc(var(--sb) + 90px);font-size:30px}
   .touchui #blReload{right:calc(var(--sr) + 92px);width:54px;height:54px}
   .touchui #blSwap{right:calc(var(--sr) + 88px);bottom:calc(var(--sb) + 100px);width:54px;height:54px}
+  .touchui #blEmo{right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 176px);width:48px;height:48px;font-size:22px}
+  .blmds{grid-template-columns:repeat(5,1fr)}
+  .blmd b{font-size:11px}
   #blTop span{font-size:13px;padding:3px 8px}
   #blFeed{display:none}
 }
@@ -107,4 +115,39 @@
 .blucard em{font-style:normal;font-size:40px;width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;border:3px solid #1d2340;animation:blPoof .5s ease-out}
 .blucard.sk em{width:110px;height:40px}
 .blucard .blstat{width:100%}
+/* v2: modes, outfits & emotes */
+.blsub + .blmds{margin-top:2px}
+.blmds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0}
+.blmd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:4px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:800;color:#1d2340;cursor:pointer}
+.blmd em{font-style:normal;font-size:20px}.blmd b{font-size:12px;line-height:1.1}
+.blmd.on{background:#fff2b3;outline:3px solid #ff70a6}
+.blmdnote{font-size:13px;font-weight:800;color:#4a4f6a;margin:2px 0 6px}
+#blPickBody > .blsub{margin:6px 0 0;text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.bltabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;flex-wrap:wrap}
+.bltab{min-height:44px;padding:4px 14px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:900;font-size:15px}
+.bltab.on{background:#ffd23f}
+.blcoss{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.blcos{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border:3px solid #1d2340;border-radius:12px;background:#fff;min-height:100px;font-size:12px}
+.blcos em{font-style:normal;font-size:24px;width:52px;height:46px;border-radius:12px;border:2px solid #1d2340;display:flex;align-items:center;justify-content:center}
+.blcos b{font-size:13px}.blcos span{font-weight:900}
+.blcos.on{background:#e3ffef;outline:3px solid #4fd17a}.blcos.st-level{opacity:.7}
+.blteamsc{display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:4px 10px;margin-bottom:4px;background:#f6f8ff;border-radius:12px}
+.blshowtag{font-size:13px;color:#6a4c93;margin-top:2px}
+.blrow > span:last-child{white-space:nowrap}
+.blrow{grid-template-columns:40px 1fr auto}
+/* results screen: the panel steps aside so your outfit + victory emote can be seen */
+#obby .opanel#blEnd.show{place-items:end center;padding-top:0;padding-bottom:calc(var(--sb,8px) + 4px);background:linear-gradient(rgba(10,14,35,0) 35%,rgba(10,14,35,.35))}
+#obby .opanel#blEnd .mbox.blbox{max-height:54vh;max-height:54dvh}
+@media (min-aspect-ratio:5/4){
+  #obby .opanel#blEnd.show{place-items:start end;padding-top:calc(var(--hudb,56px) + 6px);padding-bottom:8px;padding-right:calc(var(--sr,12px) + 4px);background:linear-gradient(90deg,rgba(10,14,35,0) 45%,rgba(10,14,35,.35))}
+  #obby .opanel#blEnd .mbox.blbox{max-height:calc(100vh - var(--hudb,56px) - 20px);max-height:calc(100dvh - var(--hudb,56px) - 20px);width:min(440px,48vw);max-width:min(440px,48vw)}
+  #blEnd .blbtns button{padding:6px 10px;font-size:14px}
+}
+#blEndBoard{min-height:64px}
+@media (max-height:500px){
+  #blEndStats .bllvl,.blshowtag{display:none}
+  #blEnd .blbtns{gap:6px;margin-top:4px;padding:4px 0 0}
+  #blEnd .blbtns button{min-height:44px;padding:4px 10px;font-size:14px}
+  #blEnd h2{font-size:20px;margin:0 0 4px}
+}
 /* ---------- /Blockshot Arena ---------- */
