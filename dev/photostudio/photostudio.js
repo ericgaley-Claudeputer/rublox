@@ -220,7 +220,7 @@
       if (typeof model !== 'undefined' && model && typeof buildPlayer === 'function'){
         const g = model.g, pos = g.position.clone(), ry = g.rotation.y;
         psClearProps3D(); scene.remove(g);
-        model = buildPlayer(id ? CostumeRules.csApply(avatar, id) : avatar);
+        model = buildPlayer(id ? CostumeRules.csApply(avatar, id) : (typeof closetWorn === 'function' ? closetWorn(avatar) : avatar));
         model.g.position.copy(pos); model.g.rotation.y = ry; scene.add(model.g);
         psx.cosParts = null;
         if (id) psCostume3D(id);

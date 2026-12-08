@@ -93,8 +93,11 @@ const overlapFn = (screen) => {
   // card hides the card's buttons).
   const inGame = /^blaster-/.test(screen);
   const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
+  // GB-38: modal screens (the Closet) sit over a backdrop, so only the modal's own controls count.
+  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : null;
   const vis = [];
   for (const el of raw) {
+    if (inModal && !inModal.contains(el)) continue;
     if (inGame && !(el.closest && el.closest('#obby'))) continue;
     if (inGame && el.closest('.opanel') && el.closest('.opanel') !== topPanelEl) continue;
     if (!isShown(el)) continue;
@@ -363,6 +366,18 @@ function fail(msg, extra) {
         await p.waitForFunction(() => window.SGApp);
         await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); SGApp.setTab('items'); });
         await p.waitForTimeout(300);
+      } },
+      { name: 'hub-closet', setup: async () => {   // GB-38
+        await p.goto(L.hubUrl(url));
+        await p.waitForSelector('#grid .card, .hero, #welcome', { timeout: 20000 });
+        const nm = await p.$('#nameIn');
+        if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); window.scrollTo(0, 0); closetOpen(); });
+        await p.waitForTimeout(500);
+      } },
+      { name: 'hub-closet-extras-controls', setup: async () => {
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.classList.remove('show'); clsSetTab('extra'); clsPick('butterfly'); clsPick('starshades'); document.getElementById('clsCtrlBtn').click(); });
+        await p.waitForTimeout(400);
       } }
     ];
 

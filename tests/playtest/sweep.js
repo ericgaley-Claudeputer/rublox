@@ -71,6 +71,8 @@ async function playOne(browser, url, id){
   const ctxOpts = MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } };
   const ctx = await browser.newContext(ctxOpts);
   await ctx.addInitScript({ path: path.join(__dirname, 'fakepad.js') });
+  // GB-38: --closet wears a free Closet outfit in every game (bow, stripy tee, shorts, sneakers, backpack, glasses)
+  if (arg('closet', false)) await ctx.addInitScript(() => { try { localStorage.setItem('rubloxClosetV1', JSON.stringify({v: 1, owned: [], slots: [null, null, null], worn: {hat: {id: 'bow', c: 0}, top: {id: 'stripetee', c: 1}, bottom: {id: 'shorts', c: 6}, shoes: {id: 'sneakers', c: 10}, back: {id: 'backpack', c: 2}, face: {id: 'roundglasses', c: 11}}})); } catch (e){} });
   const page = await ctx.newPage(); const errs = []; L.watch(page, errs);
   const tag = (MOBILE ? 'm-' : PAD ? 'p-' : 'd-') + id;
   const rep = { id, tag, errors: errs, notes: [] };
