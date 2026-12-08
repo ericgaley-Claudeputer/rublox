@@ -132,7 +132,7 @@
     return {level, blasters, skins};
   }
   function blFresh(){
-    return {v:BL_VER, xp:0, cur:'handgun', equip:{handgun:'classic'}, bought:[], map:'toybox', diff:'normal', day:'', coinsDay:0, matches:0, wins:0, tags:0, best:0, seenLevel:1, mode:'ffa', outfit:'me', emote:'dance', ownOut:[], ownEmo:[]};
+    return {v:BL_VER, xp:0, cur:'handgun', equip:{handgun:'classic'}, bought:[], map:'toybox', diff:'normal', day:'', coinsDay:0, matches:0, wins:0, tags:0, best:0, seenLevel:1, mode:'ffa', outfit:'me', emote:'dance', ownOut:[], ownEmo:[], look:'blockshot', rp:0, peak:0, streak:0, bestStreak:0, modeWins:{}, tl:[]};
   }
   function blLoad(raw){
     const s = blFresh();
@@ -160,6 +160,12 @@
     s.ownOut = pick(raw.ownOut, BL_OUTFITS); s.ownEmo = pick(raw.ownEmo, BL_EMOTES);
     s.outfit = typeof raw.outfit === 'string' && blCosOwned(s, 'outfit', raw.outfit, lv) ? raw.outfit : 'me';
     s.emote = typeof raw.emote === 'string' && blCosOwned(s, 'emote', raw.emote, lv) ? raw.emote : 'dance';
+    // v3 fields: which look to wear (my Closet outfit or a Blockshot outfit), rank points and trophy stats
+    s.look = raw.look === 'closet' ? 'closet' : 'blockshot';
+    s.rp = Math.floor(num(raw.rp, 0, BL_RP_MAX, 0)); s.peak = Math.max(s.rp, Math.floor(num(raw.peak, 0, BL_RP_MAX, 0)));
+    s.streak = Math.floor(num(raw.streak, 0, 999, 0)); s.bestStreak = Math.max(s.streak, Math.floor(num(raw.bestStreak, 0, 999, 0)));
+    s.modeWins = {}; if (isObj(raw.modeWins)) BL_MODES.forEach(m => { const v = Math.floor(num(raw.modeWins[m.id], 0, 1e6, 0)); if (v) s.modeWins[m.id] = v; });
+    s.tl = Array.isArray(raw.tl) ? raw.tl.filter((k, i, a) => typeof k === 'string' && BL_TROPHIES.some(t => t.id === k) && a.indexOf(k) === i) : [];
     return s;
   }
   function blSkinOwned(s, blasterId, skinId, level){
@@ -203,7 +209,11 @@
     const finished = r.finished !== false, won = finished && place === 1 && players > 1;
     let xp = tags * BL_XP.tag + (finished ? BL_XP.finish : 0) + (won ? BL_XP.win : (finished && place <= 3 && players > 3 ? BL_XP.top3 : 0));
     xp = Math.min(xp, 600);
-    let coins = Math.min(BL_COIN_MATCH_CAP, tags * 2 + (finished ? 3 : 0) + (won ? 10 : 0));
+    // ranked ladder (finished rounds with at least one opponent): a promotion adds a small bonus INSIDE the coin caps below
+    const ctx = {mp: !!r.mp, diff: r.diff || 'normal'};
+    const rk = finished && players > 1 ? blRankApply(n.rp, blRankDelta(place, players, ctx), ctx) : {rp: n.rp, delta: 0, promoted: false, tierUp: null, capped: false, before: blRankInfo(n.rp), after: blRankInfo(n.rp)};
+    const wantCoins = tags * 2 + (finished ? 3 : 0) + (won ? 10 : 0) + (rk.promoted ? BL_PROMO_COINS : 0);
+    let coins = Math.min(BL_COIN_MATCH_CAP, wantCoins);
     const day = blDayStr(now);
     if (n.day !== day){ n.day = day; n.coinsDay = 0; }
     coins = Math.max(0, Math.min(coins, BL_COIN_DAY_CAP - n.coinsDay));
@@ -211,10 +221,14 @@
     const before = blLevelInfo(n.xp).level;
     n.xp = Math.min(1e7, n.xp + xp);
     const after = blLevelInfo(n.xp).level;
+    n.rp = rk.rp; n.peak = Math.max(n.peak, n.rp);
+    if (finished && players > 1){ n.streak = won ? Math.min(999, n.streak + 1) : 0; n.bestStreak = Math.max(n.bestStreak, n.streak); if (won && typeof r.mode === 'string' && BL_MODES.some(m => m.id === r.mode)) n.modeWins[r.mode] = Math.min(1e6, (n.modeWins[r.mode] || 0) + 1); }
     n.matches += finished ? 1 : 0; n.wins += won ? 1 : 0; n.tags = Math.min(1e7, n.tags + tags); n.best = Math.max(n.best, tags);
     const unlocks = [];
     for (let L = before + 1; L <= after; L++) unlocks.push(blUnlocksAt(L));
-    return {state:n, xp, coins, won, before, after, unlocks, capped: coins < Math.min(BL_COIN_MATCH_CAP, tags * 2 + (finished ? 3 : 0) + (won ? 10 : 0))};
+    const had = new Set(n.tl); const fresh = blTrophies(n).filter(t => t.have && !had.has(t.id));
+    n.tl = n.tl.concat(fresh.map(t => t.id));
+    return {state:n, xp, coins, won, before, after, unlocks, capped: coins < Math.min(BL_COIN_MATCH_CAP, wantCoins), rank: rk, newTrophies: fresh};
   }
 
   // ---- combat helpers (pure) ----
@@ -412,13 +426,92 @@
     return '';
   }
 
+
+  // ---------- v3: ranked ladder + trophies ----------
+  // Rank points (RP) climb with wins and slide down a little with losses. Nothing here pays coins by itself:
+  // a promotion adds a small bonus that goes through the SAME per-match and per-day coin caps as everything else.
+  const BL_TIERS = [
+    {id:'bronze',   name:'Bronze',   emoji:'🥉', min:0,   color:'#c98a4b'},
+    {id:'silver',   name:'Silver',   emoji:'🥈', min:150, color:'#b8c2d4'},
+    {id:'gold',     name:'Gold',     emoji:'🥇', min:350, color:'#ffc933'},
+    {id:'diamond',  name:'Diamond',  emoji:'💎', min:600, color:'#5fd4ff'},
+    {id:'champion', name:'Champion', emoji:'👑', min:900, color:'#ff6fb5'}
+  ];
+  const BL_RP_MAX = 2000, BL_PROMO_COINS = 5;
+  // when you only play bots, the ladder tops out sooner (real players never have a cap)
+  const BL_BOT_RP_CAP = {easy: 349, normal: 599, hard: BL_RP_MAX};
+  const BL_ROMAN = ['', 'I', 'II', 'III'];
+  function blRankInfo(rp){
+    rp = Math.floor(num(rp, 0, BL_RP_MAX, 0));
+    let ti = 0; BL_TIERS.forEach((t, i) => { if (rp >= t.min) ti = i; });
+    const tier = BL_TIERS[ti], next = BL_TIERS[ti + 1] || null;
+    const top = ti === BL_TIERS.length - 1;
+    const width = next ? next.min - tier.min : 0, step = width / 3;
+    const div = top ? 0 : 3 - Math.min(2, Math.floor((rp - tier.min) / step));
+    const into = rp - tier.min, need = next ? width : 0;
+    const label = top ? tier.name : tier.name + ' ' + BL_ROMAN[div];
+    return {rp, tier, tierIndex: ti, next, div, label, emoji: tier.emoji, into, need, pct: next ? Math.round(into / width * 100) : 100, max: top, toNext: next ? next.min - rp : 0};
+  }
+  // points for one finished match. place 1 = best; ctx: {mp, diff}
+  function blRankDelta(place, players, ctx){
+    place = Math.floor(num(place, 1, 99, 99)); players = Math.floor(num(players, 1, 99, 1)); ctx = ctx || {};
+    if (players < 2) return 0;
+    let d;
+    if (place === 1) d = 24;
+    else if (place === 2 && players >= 4) d = 12;
+    else if (place <= Math.ceil(players / 2)) d = 4;
+    else d = -10;
+    if (!ctx.mp){
+      const k = {easy: [.5, .5], normal: [1, 1], hard: [1.3, .8]}[ctx.diff] || [1, 1];
+      d = Math.round(d * (d > 0 ? k[0] : k[1]));
+    }
+    return d;
+  }
+  // apply a delta: never below 0, never out of your current tier, and the bot cap when playing alone
+  function blRankApply(rp, delta, ctx){
+    rp = Math.floor(num(rp, 0, BL_RP_MAX, 0)); ctx = ctx || {};
+    const cur = blRankInfo(rp);
+    let n = rp + delta;
+    if (delta > 0 && !ctx.mp){ const cap = BL_BOT_RP_CAP[ctx.diff] != null ? BL_BOT_RP_CAP[ctx.diff] : BL_BOT_RP_CAP.normal; n = Math.min(n, Math.max(rp, cap)); }
+    if (delta < 0) n = Math.max(n, cur.tier.min);
+    n = Math.max(0, Math.min(BL_RP_MAX, n));
+    const after = blRankInfo(n);
+    return {rp: n, delta: n - rp, promoted: after.tierIndex > cur.tierIndex, tierUp: after.tierIndex > cur.tierIndex ? after.tier : null, capped: delta > 0 && n - rp < delta, before: cur, after};
+  }
+  // trophies are computed from your stats, so they can never be lost or faked by one odd save
+  const BL_TROPHIES = [
+    {id:'t-first-win', emoji:'🏆', name:'First Win',        desc:'Win a round.',                     goal:1,   stat:s => s.wins},
+    {id:'t-wins-5',    emoji:'🥇', name:'Five Wins',        desc:'Win 5 rounds.',                    goal:5,   stat:s => s.wins},
+    {id:'t-wins-25',   emoji:'🌟', name:'Arena Legend',     desc:'Win 25 rounds.',                   goal:25,  stat:s => s.wins},
+    {id:'t-tags-10',   emoji:'🎯', name:'10 Tag-Outs',      desc:'Poof 10 players or bots.',         goal:10,  stat:s => s.tags},
+    {id:'t-tags-100',  emoji:'💥', name:'100 Tag-Outs',     desc:'Poof 100 players or bots.',        goal:100, stat:s => s.tags},
+    {id:'t-tags-500',  emoji:'🎆', name:'Poof Master',      desc:'Poof 500 players or bots.',        goal:500, stat:s => s.tags},
+    {id:'t-matches-10',emoji:'🎮', name:'Regular',          desc:'Finish 10 rounds.',                goal:10,  stat:s => s.matches},
+    {id:'t-streak-3',  emoji:'🔥', name:'Hot Streak',       desc:'Win 3 rounds in a row.',           goal:3,   stat:s => s.bestStreak},
+    {id:'t-team',      emoji:'🔴', name:'Team Player',      desc:'Win a Team Battle.',               goal:1,   stat:s => s.modeWins.team || 0},
+    {id:'t-gungame',   emoji:'🔫', name:'Gun Master',       desc:'Win a Gun Game.',                  goal:1,   stat:s => s.modeWins.gungame || 0},
+    {id:'t-koth',      emoji:'👑', name:'Hill King',        desc:'Win King of the Hill.',            goal:1,   stat:s => s.modeWins.koth || 0},
+    {id:'t-lms',       emoji:'❤️', name:'Last Standing',    desc:'Win Last One Standing.',           goal:1,   stat:s => s.modeWins.lms || 0},
+    {id:'t-silver',    emoji:'🥈', name:'Silver Rank',      desc:'Reach Silver.',                    goal:150, stat:s => s.peak},
+    {id:'t-gold',      emoji:'🥇', name:'Gold Rank',        desc:'Reach Gold.',                      goal:350, stat:s => s.peak},
+    {id:'t-diamond',   emoji:'💎', name:'Diamond Rank',     desc:'Reach Diamond.',                   goal:600, stat:s => s.peak},
+    {id:'t-champion',  emoji:'👑', name:'Champion!',        desc:'Reach Champion.',                  goal:900, stat:s => s.peak},
+    {id:'t-level-10',  emoji:'⭐', name:'Level 10',         desc:'Reach level 10.',                  goal:10,  stat:s => blLevelInfo(s.xp).level}
+  ];
+  function blTrophies(s){
+    s = s || blFresh();
+    const st = {wins: s.wins | 0, tags: s.tags | 0, matches: s.matches | 0, bestStreak: s.bestStreak | 0, modeWins: s.modeWins || {}, peak: Math.max(s.peak | 0, s.rp | 0), xp: s.xp | 0};
+    return BL_TROPHIES.map(t => { const v = Math.max(0, Math.floor(t.stat(st))); return {id: t.id, emoji: t.emoji, name: t.name, desc: t.desc, goal: t.goal, value: Math.min(v, t.goal), have: v >= t.goal}; });
+  }
+
   const api = {
     BL_KEY, BL_VER, BL_MAX_LEVEL, BL_TARGET, BL_TIME, BL_HP, BL_RESPAWN, BL_SHIELD, BL_REGEN_WAIT, BL_REGEN, BL_COIN_MATCH_CAP, BL_COIN_DAY_CAP, BL_XP,
     BL_MAPS, BL_SPAWNS, BL_BLASTERS, BL_PATTERNS, BL_DIFFS, BL_BOTS,
     blBlaster, blMap, blDiff, blNeed, blLevelInfo, blUnlockedBlasters, blUnlocksAt, blSkinsFor, blFresh, blLoad, blSkinOwned, blSkinState, blBuySkin, blEquip, blSkinOf, blDayStr,
     blMatchReward, blCanFire, blNewWeapon, blStartReload, blTickReload, blChargeDmg, blNorm, blSpreadDir, blSegBox, blSegSphere, blSegBody, blReflect, blSplashDmg, blAimError, blBotCount, blPickSpawn, blRank, blMatchOver,
     BL_MODES, BL_GG_LADDER, BL_HILL_R, BL_TEAMS, BL_OUTFITS, BL_EMOTES, blMode, blCosList, blCos, blCosOwned, blCosState, blBuyCos, blWearCos, blCosUnlocksAt,
-    blTeamSplit, blTeamBalanced, blModeBots, blGgGun, blGgAdvance, blHillScorer, blRankMode, blTeamWinner, blModeOver
+    blTeamSplit, blTeamBalanced, blModeBots, blGgGun, blGgAdvance, blHillScorer, blRankMode, blTeamWinner, blModeOver,
+    BL_TIERS, BL_RP_MAX, BL_PROMO_COINS, BL_BOT_RP_CAP, BL_TROPHIES, blRankInfo, blRankDelta, blRankApply, blTrophies
   };
   root.BlasterRules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
