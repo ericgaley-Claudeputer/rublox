@@ -1,0 +1,29 @@
+<div class="modal" id="closetModal" role="dialog" aria-labelledby="clsTitle" aria-modal="true" aria-hidden="true">
+  <div class="mbox clsbox">
+    <h2 id="clsTitle">👗 My Closet</h2>
+    <div class="clsmain">
+      <div class="clsstage" id="clsStage">
+        <canvas id="clsPrev3" width="480" height="560" aria-label="Spinning 3D closet preview"></canvas>
+        <canvas id="clsPrev2" width="440" height="520" aria-label="Closet preview"></canvas>
+        <div class="clscoins">🪙 <b id="clsCoins">0</b></div>
+      </div>
+      <div class="clsside">
+        <div class="clstabs" id="clsTabs" role="tablist" aria-label="Closet sections"></div>
+        <div class="clsitems" id="clsItems"></div>
+        <div class="clscolors" id="clsColors" aria-label="Colors"></div>
+      </div>
+    </div>
+    <div class="clsslots" id="clsSlots" aria-label="Saved outfits"></div>
+    <p id="clsMsg" aria-live="polite">Tap clothes to try them on — nothing changes until you wear it.</p>
+    <div class="clsacts">
+      <button type="button" class="big green" id="clsWear">✅ Wear it</button>
+      <button type="button" class="big" id="clsPlain">🧺 Plain clothes</button>
+      <button type="button" class="big" id="clsCtrlBtn" aria-expanded="false">🎮 Controls</button>
+      <button type="button" class="big gray" id="clsX">Close</button>
+    </div>
+    <div class="clsctrl" id="clsCtrl" hidden>
+      <div><b>⌨️ Keyboard &amp; mouse / touch</b><br>Tap clothes to try on · Tap a color to paint it · Drag the model to spin · Q / E change section · Enter wear it · Esc close</div>
+      <div><b>🎮 Controller</b><br>D-pad / left stick move · Ⓐ pick · LB / RB change section · Right stick spin · Ⓧ wear it · Ⓨ this map · Ⓑ close</div>
+    </div>
+  </div>
+</div>

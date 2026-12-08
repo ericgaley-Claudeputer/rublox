@@ -107,7 +107,7 @@ describe('costumes in the Photo Booth and Star Snaps', () => {
       assert.match(src, /psWear\(true\); psSyncProps\(\); banner\(/);
       assert.match(src, /else \{ psClearProps3D\(\); psWear\(false\); \}/);
       assert.match(src, /function photostudioStop\(\)\{ psClearProps3D\(\); psWear\(false\); psx = null;/);
-      assert.match(src, /model = buildPlayer\(id \? CostumeRules\.csApply\(avatar, id\) : avatar\);/);
+      assert.match(src, /model = buildPlayer\(id \? CostumeRules\.csApply\(avatar, id\) : \(typeof closetWorn === 'function' \? closetWorn\(avatar\) : avatar\)\);/);   // GB-38: costume off → back to your closet outfit
       assert.match(src, /data-ps-cos="/);
       assert.match(src, /if \(c === 'KeyU' && typeof CostumeRules !== 'undefined'\)/);
       assert.match(src, /res\.costume = CostumeRules\.csClean\(o\.costume\);/);

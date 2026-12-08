@@ -95,6 +95,7 @@
   function pbDressed(){
     const id = pb.shot && pb.shot.costume;
     try { if (id && id !== 'none' && typeof CostumeRules !== 'undefined') return CostumeRules.csApply(pbAv(), id); } catch(e){}
+    try { if (typeof closetWorn === 'function') return closetWorn(pbAv()); } catch(e){}   // GB-38: your closet outfit in the booth
     return pbAv();
   }
   function pbDrawProp2d(ctx, id){
