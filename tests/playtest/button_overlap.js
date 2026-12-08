@@ -342,6 +342,20 @@ function fail(msg, extra) {
         await p.evaluate(() => { CCApp.setMode('fly'); CCApp.launch(); CCApp.teleport(1400); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
         await p.waitForTimeout(300);
       } },
+      { name: 'marble-run', setup: async () => {
+        const mr = url.replace(/\/index\.html.*/, '/marble-run/');
+        await p.goto(mr);
+        await p.waitForFunction(() => window.MRApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'marble-run-roll', setup: async () => {
+        const mr = url.replace(/\/index\.html.*/, '/marble-run/');
+        await p.goto(mr);
+        await p.waitForFunction(() => window.MRApp);
+        await p.evaluate(() => { MRApp.drop(); for (let i = 0; i < 60; i++) MRApp.stepSim(1); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
