@@ -263,7 +263,11 @@ function fail(msg, extra) {
         await p.waitForTimeout(400);
       } },
       { name: 'blaster-outfits', setup: async () => {
-        await p.evaluate(() => { blDebug.loadTab('outfit'); });
+        await p.evaluate(() => { blDebug.loadTab('outfit'); blDebug.setLook('closet'); blDebug.loadTab('outfit'); });
+        await p.waitForTimeout(400);
+      } },
+      { name: 'blaster-rank', setup: async () => {
+        await p.evaluate(() => { document.getElementById('blLoad').classList.remove('show'); blDebug.setLook('blockshot'); blDebug.openRank(); });
         await p.waitForTimeout(400);
       } },
       { name: 'swirl-home', setup: async () => {

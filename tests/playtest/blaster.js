@@ -121,7 +121,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const back = await S();
   chk('respawns with a shield', back.me.out === 0 && back.me.hp === 100 && !(await page.evaluate(() => document.querySelector('#blOut.show') !== null)), back);
   // win → rewards → unlock screen
-  await page.evaluate(() => { blDebug.setXp(240); localStorage.setItem('x', '1'); });
+  await page.evaluate(() => { blDebug.setXp(240); blDebug.resetDay(); localStorage.setItem('x', '1'); });
   const coinsBefore = await page.evaluate(() => coins);
   await page.evaluate(() => blDebug.giveTags(15));
   await wait(500);
@@ -266,6 +266,68 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await unlockOk(); await wait(1200);
   await page.screenshot({path: `${SHOTS}/${how}-win-confetti.png`});
   chk('win screen plays the Confetti Cannon in the Pizza Chef outfit', (await S()).showcase && (await S()).emote === 'confetti' && (await S()).outfit === 'chef', await S());
+
+  // ---------- v3: ranked ladder, trophies, Closet look ----------
+  await page.evaluate(() => { localStorage.setItem('rubloxBlasterV1', JSON.stringify({v: 1, xp: 99999})); try { Obby.stop && Obby.stop(); } catch (e){} }); await wait(300);
+  await page.evaluate(() => Obby.play('blaster')); await wait(1300);
+  chk('picker shows the rank chip', await page.locator('#blRankChip').isVisible());
+  if (how === 'pad'){ await page.evaluate(() => document.getElementById('blRankChip').focus()); await page.evaluate(() => __pad.set(0, 1)); await wait(150); await page.evaluate(() => __pad.set(0, 0)); await wait(400); if (!(await shown('#blRank.show'))) await tapOrClick('#blRankChip'); }
+  else await tapOrClick('#blRankChip');
+  await wait(300);
+  if (how === 'pad') chk('rank screen gets controller focus', await page.evaluate(() => document.activeElement && document.activeElement.id === 'blRankClose'));
+  chk('rank screen: progress bar, 5 tiers and the trophy shelf', await page.evaluate(() => !!document.querySelector('#blRank.show .blbar.big') && document.querySelectorAll('#blRank .bltier').length === 5 && document.querySelectorAll('#blRank .bltrophy').length >= 12));
+  await page.screenshot({path: `${SHOTS}/${how}-rank.png`});
+  await page.evaluate(() => { const b = document.querySelector('#blRank .mbox .bltrophies'); if (b) b.scrollIntoView({block: 'center'}); }); await wait(150);
+  await page.screenshot({path: `${SHOTS}/${how}-trophies.png`});
+  await tapOrClick('#blRankClose'); await wait(200);
+  chk('rank screen closes back to the picker', await shown('#blPick.show') && !(await shown('#blRank.show')));
+  // a win earns rank points + the First Win trophy, and the pop-up does not sit on the results card
+  await startMode('ffa', 'pizza');
+  await page.evaluate(() => blDebug.giveTags(15)); await wait(900);
+  await unlockOk(); await wait(1500);
+  const rk = await page.evaluate(() => ({line: (document.querySelector('#blEndStats .blranklin') || {}).textContent, notes: [...document.querySelectorAll('#blEndStats .blranknote')].map(n => n.textContent), rp: blDebug.state().rp, tro: blDebug.state().trophies}));
+  chk('winning shows rank points and a new trophy', /RP/.test(rk.line || '') && rk.rp > 0 && rk.tro >= 1 && rk.notes.some(n => /First Win/.test(n)), rk);
+  const ov = await page.evaluate(() => { const t = document.getElementById('achToast'), c = document.querySelector('#blEnd .mbox'); if (!t || !c) return {skip: true}; const a = t.getBoundingClientRect(), b = c.getBoundingClientRect(), vis = t.classList.contains('show'); const hit = vis && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; return {vis, hit, a: [a.left, a.top, a.right, a.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round)}; });
+  chk('achievement pop-up does not cover the results card', !ov.hit, ov);
+  await page.screenshot({path: `${SHOTS}/${how}-rank-end.png`});
+  await tapOrClick('#blEndRank'); await wait(300);
+  chk('end screen opens the rank screen', await shown('#blRank.show'));
+  await tapOrClick('#blRankClose'); await wait(200);
+  // Closet outfit: generic read of whatever the Closet has, toggle in the loadout, and it syncs
+  const worn = await page.evaluate(() => {
+    const R = ClosetRules, pick = slot => R.ITEMS.find(i => i.slot === slot && !i.price);
+    const o = {}; ['top', 'hat'].forEach(sl => { const it = pick(sl); if (it) o[sl] = {id: it.id, c: 3}; });
+    closetSave(Object.assign({}, closetState(), {worn: o})); return Object.keys(o);
+  });
+  chk('test closet outfit saved from generic item data', worn.length >= 1, worn);
+  await tapOrClick('#blEndLoad'); await wait(300);
+  await tapOrClick('#blLoad .bltab[data-tab="outfit"]'); await wait(200);
+  chk('outfit tab has the Closet / Blockshot toggle and keeps the Blockshot outfits', await page.evaluate(() => document.querySelectorAll('#blLoad .blsegb').length === 2 && document.querySelectorAll('#blLoad .blcos').length === 10));
+  await tapOrClick('#blLoad .blsegb[data-look="closet"]'); await wait(300);
+  const cl = await page.evaluate(() => ({look: blDebug.look(), cv: !!document.getElementById('blClosetCv'), av: blDebug.myAv().closet || null, msg: blDebug.lookMsg(), saved: JSON.parse(localStorage.getItem('rubloxBlasterV1')).look, code: closetCode()}));
+  chk('toggle to My Closet outfit: saved, previewed and sent to friends', cl.look === 'closet' && cl.cv && cl.av && cl.saved === 'closet' && cl.msg.st === 'closet' && cl.msg.c === cl.code, cl);
+  await page.screenshot({path: `${SHOTS}/${how}-closet-toggle.png`});
+  const sync = await page.evaluate(msg => { const r = blDebug.fakeRemote('gZ', msg); return r; }, cl.msg);
+  chk('a friend sees that Closet outfit (look message applied)', !!sync.closet && sync.key.startsWith('closet'), sync);
+  const back3 = await page.evaluate(() => blDebug.fakeRemote('gZ', {st: 'blockshot', o: 'ninja', c: ''}));
+  chk('and sees a Blockshot outfit when they switch back', !back3.closet && back3.shirt === '#1d1f2b', back3);
+  const junkL = await page.evaluate(() => blDebug.fakeRemote('gZ', {st: 'closet', o: 'me', c: '<script>x</script>'}));
+  chk('a junk Closet code from the network is ignored', !junkL.closet, junkL);
+  await tapOrClick('#blLoad .blsegb[data-look="blockshot"]'); await wait(200);
+  chk('toggle back to Blockshot outfits', (await page.evaluate(() => blDebug.look())) === 'blockshot');
+  await tapOrClick('#blLoad .blsegb[data-look="closet"]'); await wait(200);
+  await tapOrClick('#blLoadClose'); await wait(200);
+  await tapOrClick('#blEndMaps'); await wait(300);
+  await startMode('ffa', 'gumdrop');
+  await page.evaluate(() => blDebug.giveTags(15)); await wait(900); await unlockOk(); await wait(1500);
+  const sc = await page.evaluate(() => ({show: blDebug.state().showcase, parts: blDebug.closetParts()}));
+  chk('results screen dresses you in the Closet outfit', sc.show && sc.parts > 0, sc);
+  await page.screenshot({path: `${SHOTS}/${how}-closet-win.png`});
+  // a friend's look is put back when the arena closes (no Closet / Blockshot outfit leaking into other games)
+  const rest = await page.evaluate(() => blDebug.restoreRemotes());
+  chk("leaving the arena restores a friend's normal look", rest && !rest.closet, rest);
+  await page.evaluate(() => { try { Obby.stop && Obby.stop(); } catch (e){} }); await wait(300);
+  await page.evaluate(() => { localStorage.removeItem('rubloxClosetV1'); });
   // an old (v1) save without the new fields still loads
   await page.evaluate(() => { localStorage.setItem('rubloxBlasterV1', JSON.stringify({v: 1, xp: 900, cur: 'smg', equip: {handgun: 'classic'}, bought: [], map: 'jungle', diff: 'hard', wins: 3})); });
   await page.evaluate(() => { try { Obby.stop && Obby.stop(); } catch (e){} }); await wait(300);

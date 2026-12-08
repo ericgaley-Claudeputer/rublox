@@ -65,7 +65,7 @@
   #blTop span{font-size:13px;padding:3px 7px}
   #blFeed{top:calc(var(--hudb,70px) + 70px);max-width:60vw}
 }
-.opanel#blLoad.show{z-index:250}
+.opanel#blLoad.show,.opanel#blRank.show{z-index:250}
 .opanel#blUnlock.show{z-index:252}
 .blbox{max-width:min(760px,94vw);text-align:center}
 .blbox h2{margin:4px 0 6px}
@@ -86,7 +86,7 @@
 .opanel .mbox.blbox{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);padding-bottom:14px}
 .blbox h2,.blbox .blsub{flex:none}
 #blPickBody,#blLoadBody,#blEndBoard,#blUnBody{overflow-y:auto;min-height:0;flex:1 1 auto}
-#blEndStats{flex:none}
+#blEndStats{flex:0 1 auto;min-height:0;overflow-y:auto}
 .blbtns button{min-height:48px;padding:8px 16px;border:3px solid #1d2340;border-radius:14px;background:#fff;font-weight:900;font-size:16px}
 .blbtns .blgo{background:#ff5d73;color:#fff}
 .blcoins{font-weight:900;margin-bottom:6px}
@@ -149,5 +149,41 @@
   #blEnd .blbtns{gap:6px;margin-top:4px;padding:4px 0 0}
   #blEnd .blbtns button{min-height:44px;padding:4px 10px;font-size:14px}
   #blEnd h2{font-size:20px;margin:0 0 4px}
+}
+/* v3: Closet look toggle, ranked ladder, trophy shelf */
+.blseg{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;flex-wrap:wrap}
+.blsegb{min-height:48px;padding:6px 14px;border:3px solid #1d2340;border-radius:12px;background:#fff;font-weight:900;font-size:15px}
+.blsegb.on{background:#ffd23f}.blsegb:disabled{opacity:.5}
+.blclosetcard{display:flex;gap:10px;align-items:center;text-align:left;border:3px solid #1d2340;border-radius:16px;padding:8px;margin:4px 0 8px;background:#fff0fa}
+.blclosetcard canvas{width:78px;height:93px;flex:none;background:#fff;border-radius:12px;border:2px solid #1d2340}
+.blclosetcard b{display:block;font-size:15px}.blclosetcard span{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.blmini{color:#6a4c93}
+.blrankchip{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;width:100%;max-width:420px;margin:2px auto 6px;padding:6px 12px;border:3px solid #1d2340;border-radius:14px;background:linear-gradient(100deg,#fff 0 55%,var(--tc))}
+.blrankchip em{grid-row:1/4;font-style:normal;font-size:32px}.blrankchip b{font-size:16px}.blrankchip span{font-size:12px;font-weight:800}.blrankchip i{font-style:normal;font-size:12px;font-weight:900;color:#6a4c93}
+.blrkhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 6px}
+.blrkhead em{font-style:normal;font-size:44px;width:76px;height:76px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--tc);border:4px solid #1d2340}
+.blrkhead b{display:block;font-size:24px}.blrkhead span{font-size:13px;font-weight:800;color:#4a4f6a}
+.blbar.big{max-width:none;height:18px;margin:4px 0}
+.blrkmsg{font-weight:900;font-size:14px;margin-bottom:6px}
+.bltiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.bltier{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border:3px solid #1d2340;border-radius:12px;background:#fff;opacity:.6}
+.bltier.done{opacity:1}.bltier.on{opacity:1;background:var(--tc);outline:3px solid #ff70a6}
+.bltier em{font-style:normal;font-size:22px}.bltier b{font-size:11px}.bltier span{font-size:10px;font-weight:800}
+#blRank .blsub{text-align:left;font-size:14px;margin-top:8px}
+.bltrophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:8px;border-radius:14px;background:linear-gradient(#f3e4c8 0 100%);border:3px solid #1d2340;border-bottom-width:8px}
+.bltrophy{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border:3px solid #8d7b5a;border-radius:12px;background:#fffdf6;opacity:.75;min-height:96px}
+.bltrophy.have{opacity:1;border-color:#e0a800;background:linear-gradient(#fff7cf,#ffe9a0)}
+.bltrophy em{font-style:normal;font-size:28px}.bltrophy b{font-size:12px}.bltrophy span{font-size:11px;font-weight:900}.bltrophy small{font-size:10px;font-weight:700;color:#4a4f6a;line-height:1.1}
+.blranklin{margin-top:6px;padding:4px 10px;border-radius:12px;border:3px solid #1d2340;background:linear-gradient(100deg,#fff 0 40%,var(--tc));font-weight:900}
+.blranklin.up{color:#14683a}.blranklin.down{color:#8a2432}.blranklin span{font-size:12px}
+.blranknote{font-size:13px;font-weight:800;margin-top:4px}.blranknote.promo{color:#6a4c93}
+#blEndRank{background:#fff}
+/* the achievement pop-up used to sit on top of the results card: keep it over the character instead */
+body.blresults .achtoast{top:64px}
+@media (min-aspect-ratio:5/4){ body.blresults .achtoast{left:26%;max-width:46vw} }
+@media (max-height:500px){
+  .blrankchip{padding:3px 10px}.blrankchip i{display:none}
+  .bltrophies{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.bltrophy small{display:none}.bltrophy{min-height:70px}
+  .blrkhead em{font-size:30px;width:52px;height:52px}.blrkhead b{font-size:18px}
 }
 /* ---------- /Blockshot Arena ---------- */

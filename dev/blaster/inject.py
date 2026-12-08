@@ -6,8 +6,8 @@ import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = "2026.11.30-35"
-OLD_BUILD = "2026.11.30-34"
+BUILD = "2026.11.30-38"
+OLD_BUILD = "2026.11.30-37"
 
 
 class InjectError(RuntimeError):
@@ -183,6 +183,8 @@ def main():
 
     for a, b in TEXT_UPGRADES:
         html = html.replace(a, b)
+    # v3: Blockshot may now show a Closet outfit (the player picks it in the loadout); only the Fashion Show still drops it
+    html = replace_once(html, "(running && (mode === 'fashion' || mode === 'blaster'))) delete av.closet;", "(running && mode === 'fashion')) delete av.closet;", "closet in blaster")
     html_path.write_text(html)
     (ROOT / "version.json").write_text(json.dumps({"build": BUILD}) + "\n")
 

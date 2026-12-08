@@ -39,6 +39,52 @@
     let base = {}; try { if (typeof avatar !== 'undefined' && avatar) base = avatar; } catch (e){}
     return Object.assign({}, DEF, base, (o && o.av) || {});
   }
+  /* v3: wear Tessa's Closet outfit (read generically through ClosetRules) or a Blockshot outfit */
+  function blClosetOk(){ try { return typeof ClosetRules !== 'undefined' && typeof closetState === 'function' && typeof closetWorn === 'function'; } catch (e){ return false; } }
+  function blMyAv(){
+    let base = {}; try { if (typeof avatar !== 'undefined' && avatar) base = avatar; } catch (e){}
+    if (bl && bl.save.look === 'closet' && blClosetOk()){ try { return Object.assign({}, DEF, closetWorn(base)); } catch (e){} }
+    return blOutfitAv();
+  }
+  function blClosetCode(){ try { return blClosetOk() && typeof closetCode === 'function' ? closetCode() : null; } catch (e){ return null; } }
+  function blClosetItems(){
+    const out = [];
+    try {
+      if (!blClosetOk()) return out;
+      const o = ClosetRules.cleanOutfit(closetState().worn) || {};
+      Object.keys(o).forEach(k => { const v = o[k]; const it = v && ClosetRules.itemOf ? ClosetRules.itemOf(v.id) : null; if (it) out.push((it.emoji || '') + ' ' + it.name); });
+    } catch (e){}
+    return out;
+  }
+  function blLookMsg(){ return {k: 'look', st: bl.save.look === 'closet' ? 'closet' : 'blockshot', o: bl.save.outfit || 'me', c: bl.save.look === 'closet' ? (blClosetCode() || '') : ''}; }
+  function blSendLook(){ if (mp.on && bl) blNet(blLookMsg()); }
+  function blApplyLook(uid, d){
+    if (!uid || uid === blMyUid()) return;
+    const P0 = mp.players && mp.players.get(uid); if (!P0) return;
+    bl.origAv = bl.origAv || {};
+    if (!bl.origAv[uid]) bl.origAv[uid] = P0.av;
+    const st = d.st === 'closet' ? 'closet' : 'blockshot', oid = typeof d.o === 'string' ? d.o.slice(0, 12) : 'me', code = typeof d.c === 'string' ? d.c.slice(0, 80) : '';
+    const key = st + '|' + oid + '|' + code;
+    if (P0.blLook === key) return;
+    let av = Object.assign({}, bl.origAv[uid]); delete av.closet;
+    if (st === 'closet'){
+      const cc = typeof ClosetRules !== 'undefined' && code ? ClosetRules.cleanCode(code) : null;
+      if (cc) av = ClosetRules.applyOutfit(av, ClosetRules.decode(cc));
+    } else {
+      const o = BLR.blCos('outfit', oid); if (o && o.id !== 'me') av = Object.assign(av, o.av);
+    }
+    P0.av = av; P0.blLook = key;
+    const E = mp.ents.get(uid);
+    if (E && E.model && E.scene){ try { E.scene.remove(E.model.g); if (E.sh) E.scene.remove(E.sh); } catch (e){} E.model = null; E.scene = null; }
+  }
+  function blRestoreLooks(){
+    if (!bl || !bl.origAv) return;
+    Object.keys(bl.origAv).forEach(uid => {
+      const P0 = mp.players && mp.players.get(uid); if (P0){ P0.av = bl.origAv[uid]; delete P0.blLook; }
+      const E = mp.ents.get(uid); if (E && E.model && E.scene){ try { E.scene.remove(E.model.g); if (E.sh) E.scene.remove(E.sh); } catch (e){} E.model = null; E.scene = null; }
+    });
+    bl.origAv = {};
+  }
   const BL_TAU = Math.PI * 2;
   function blEmotePose(id, t){
     const p = {};
@@ -62,10 +108,10 @@
     beep([500, 800, 1100], .05, 'triangle', .04);
   }
   function blEnsureMe3d(){
-    const key = (bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
+    const key = (bl.save.look === 'closet' ? 'closet:' + (blClosetCode() || '') : bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
     if (bl.me3d && bl.me3dKey === key) return bl.me3d;
     if (bl.me3d) scene.remove(bl.me3d.g);
-    bl.me3d = buildPlayer(blOutfitAv()); bl.me3dKey = key; bl.me3d.g.visible = false; scene.add(bl.me3d.g);
+    bl.me3d = buildPlayer(blMyAv()); bl.me3dKey = key; bl.me3d.g.visible = false; scene.add(bl.me3d.g);
     return bl.me3d;
   }
   /* the showcase: your outfit doing your emote (mid-match selfie cam, or orbiting on the results screen) */
@@ -744,7 +790,7 @@
   }
   function blPickOpen(){
     bl.phase = 'pick'; choosing = true; over = false; big('');
-    blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false);
+    blPanel('blEnd', false); blPanel('blLoad', false); blPanel('blUnlock', false); blPanel('blRank', false); document.body.classList.remove('blresults');
     blRenderPick(); blPanel('blPick', true);
     $('#obby').classList.remove('blplay');
     try { if (typeof document.exitPointerLock === 'function' && document.pointerLockElement) document.exitPointerLock(); } catch (e){}
@@ -764,8 +810,9 @@
     const maps = BLR.BL_MAPS.map(m => `<button type="button" class="blmap${(bl.save.map || 'toybox') === m.id ? ' on' : ''}" data-map="${m.id}" style="--mc:${m.cols[0]};--mc2:${m.cols[1]}" ${guest ? 'disabled' : ''}><em>${m.emoji}</em><b>${m.name}</b><span>${m.blurb}</span></button>`).join('');
     const diffs = mp.on ? `<div class="blnote">👫 Playing with friends: real players only, no bots. ${guest ? 'Waiting for the host to start…' : 'Press Start when everyone is ready!'}</div>`
       : `<div class="bldiffs"><span>Bots:</span>` + Object.values(BLR.BL_DIFFS).map(d => `<button type="button" class="bldiff${(bl.save.diff || 'normal') === d.id ? ' on' : ''}" data-diff="${d.id}">${d.emoji} ${d.name}</button>`).join('') + '</div>';
-    $('#blPickBody').innerHTML = blLevelHtml() + modeHtml + `<div class="blmaps">${maps}</div>` + diffs;
+    $('#blPickBody').innerHTML = blLevelHtml() + blRankChipHtml() + modeHtml + `<div class="blmaps">${maps}</div>` + diffs;
     $('#blStart').style.display = guest ? 'none' : '';
+    { const rc = $('#blRankChip'); if (rc) rc.onclick = () => blRankOpen(); }
     $('#blPickBody').querySelectorAll('.blmd').forEach(b => b.onclick = () => { bl.save.mode = b.dataset.mode; blSaveState(); beep([660], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.blmap').forEach(b => b.onclick = () => { bl.save.map = b.dataset.map; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
     $('#blPickBody').querySelectorAll('.bldiff').forEach(b => b.onclick = () => { bl.save.diff = b.dataset.diff; blSaveState(); beep([600], .04, 'triangle', .03); blRenderPick(); });
@@ -781,7 +828,8 @@
     bl.diff = bl.save.diff || 'normal';
     bl.mode = BLR.blMode(net && net.mode ? net.mode : (bl.save.mode || 'ffa')).id;
     bl.ts = {red: 0, blue: 0}; bl.gg = {}; bl.hill = {}; bl.lives = {}; bl.outAt = {}; bl.hillT = 0; bl.hillWho = ''; bl.emo = null; bl.endT = 0;
-    bl.bubbles.forEach(b => scene.remove(b.sp)); bl.bubbles = [];
+    bl.bubbles.forEach(b => scene.remove(b.sp)); bl.bubbles = []; bl.lookT = 0;
+    document.body.classList.remove('blresults'); blPanel('blRank', false);
     if (bl.me3d) bl.me3d.g.visible = false;
     { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     bl.teams = {};
@@ -836,11 +884,11 @@
     $('#blOut').classList.remove('show');
     const st = blModeState(), rows = BLR.blRankMode(st, blParticipants());
     const me = blMyUid(), myRow = rows.find(r => r.id === me), place = myRow ? myRow.place : rows.length;
-    const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true}, Date.now());
+    const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true, mode: bl.mode, diff: bl.diff, mp: !!mp.on}, Date.now());
     const before = bl.save;
     bl.save = res.state; blSaveState();
     if (res.coins > 0) setCoins(coins + res.coins);
-    if (place === 1){ SND.win && SND.win(); confetti(); blAch('bl:win'); } else SND.cp && SND.cp();
+    if (place === 1 || res.rank.promoted){ SND.win && SND.win(); confetti(); if (place === 1) blAch('bl:win'); } else SND.cp && SND.cp();
     if (BLR.blLevelInfo(bl.save.xp).level >= 5) blAch('bl:lvl5');
     const medal = ['🥇', '🥈', '🥉'];
     const winT = bl.mode === 'team' ? BLR.blTeamWinner(bl.ts) : '';
@@ -852,7 +900,9 @@
     const capNote = res.capped ? ' <em>(daily coin limit reached, come back tomorrow!)</em>' : '';
     $('#blEndStats').innerHTML = `+${res.xp} XP · +${res.coins} 🪙${capNote}` + blLevelHtml();
     bl.pendingUnlocks = res.unlocks || [];
-    { const E = BLR.blCos('emote', bl.save.emote || 'dance'), O = BLR.blCos('outfit', bl.save.outfit || 'me'); $('#blEndStats').innerHTML += `<div class="blshowtag">${O ? O.emoji + ' ' + O.name : ''} · ${E ? E.emoji + ' ' + E.name : ''}</div>`; }
+    $('#blEndStats').innerHTML += blRankLine(res);
+    { const E = BLR.blCos('emote', bl.save.emote || 'dance'), O = BLR.blCos('outfit', bl.save.outfit || 'me'); $('#blEndStats').innerHTML += `<div class="blshowtag">${bl.save.look === 'closet' ? '👗 My Closet outfit' : O ? O.emoji + ' ' + O.name : ''} · ${E ? E.emoji + ' ' + E.name : ''}</div>`; }
+    document.body.classList.add('blresults');
     if (bl.gun) bl.gun.visible = false;
     $('#blBox').style.display = 'none';
     blPanel('blEnd', true);
@@ -860,6 +910,34 @@
     try { window.rubloxPadFocus && window.rubloxPadFocus($('#blAgain')); } catch (e){}
     blHud(true);
     void before;
+  }
+  /* ----- ranked ladder + trophy shelf ----- */
+  function blRankLine(res){
+    const rk = res.rank, I = rk.after;
+    if (!rk.delta && rk.before.rp === rk.after.rp && !rk.capped && res.newTrophies.length === 0 && !rk.promoted) {
+      return `<div class="blranklin" style="--tc:${I.tier.color}"><b>${I.emoji} ${I.label}</b> · ${I.rp} RP</div>`;
+    }
+    const arrow = rk.delta > 0 ? '▲' : rk.delta < 0 ? '▼' : '•';
+    let h = `<div class="blranklin ${rk.delta > 0 ? 'up' : rk.delta < 0 ? 'down' : ''}" style="--tc:${I.tier.color}"><b>${I.emoji} ${I.label}</b> · ${rk.delta > 0 ? '+' : ''}${rk.delta} RP ${arrow} <span>(${I.rp} RP)</span></div>`;
+    if (rk.promoted) h += `<div class="blranknote promo">🎉 Promoted to ${rk.tierUp.emoji} ${rk.tierUp.name}!</div>`;
+    else if (rk.capped) h += `<div class="blranknote">🤖 Bots only go so far. Play real friends to climb higher!</div>`;
+    res.newTrophies.forEach(t => { h += `<div class="blranknote promo">🏆 New trophy: ${t.emoji} ${t.name}!</div>`; });
+    return h;
+  }
+  function blRankChipHtml(){
+    const I = BLR.blRankInfo(bl.save.rp);
+    return `<button type="button" class="blrankchip" id="blRankChip" style="--tc:${I.tier.color}"><em>${I.emoji}</em><b>${I.label}</b><span>${I.rp} RP${I.max ? '' : ' · ' + I.toNext + ' to ' + I.next.name}</span><i>🏅 Ranked &amp; trophies ▸</i></button>`;
+  }
+  function blRankOpen(){ blRenderRank(); blPanel('blRank', true); setTimeout(() => { try { const b = $('#blRankClose'); if (window.rubloxPadFocus) window.rubloxPadFocus(b); else if (b) b.focus(); } catch (e){} }, 0); }
+  function blRenderRank(){
+    const I = BLR.blRankInfo(bl.save.rp), tr = BLR.blTrophies(bl.save), got = tr.filter(t => t.have).length;
+    const tiers = BLR.BL_TIERS.map((t, i) => `<div class="bltier${i === I.tierIndex ? ' on' : ''}${i < I.tierIndex ? ' done' : ''}" style="--tc:${t.color}"><em>${t.emoji}</em><b>${t.name}</b><span>${t.min}+</span></div>`).join('');
+    const bar = I.max ? '<div class="blbar big"><i style="width:100%"></i></div><div class="blrkmsg">👑 You are a Champion! Keep winning to stay on top.</div>'
+      : `<div class="blbar big"><i style="width:${I.pct}%"></i></div><div class="blrkmsg">${I.toNext} RP to ${I.next.emoji} ${I.next.name}</div>`;
+    const shelf = tr.map(t => `<div class="bltrophy${t.have ? ' have' : ''}" title="${mpEsc(t.desc)}"><em>${t.have ? t.emoji : '🔒'}</em><b>${t.name}</b><span>${t.have ? '✅ Won!' : t.value + ' / ' + t.goal}</span><small>${t.desc}</small></div>`).join('');
+    $('#blRankBody').innerHTML = `<div class="blrkhead" style="--tc:${I.tier.color}"><em>${I.emoji}</em><div><b>${I.label}</b><span>${I.rp} rank points · peak ${Math.max(bl.save.peak || 0, I.rp)}</span></div></div>${bar}<div class="bltiers">${tiers}</div>` +
+      `<div class="blnote">🏁 Win rounds to earn rank points, lose a round and you slip back a little (never out of your tier). 🤖 Alone, bots fill the match: easy bots go up to Silver, normal to Gold, hard all the way. 👫 With friends it is real players only, no limit.</div>` +
+      `<div class="blsub">🏆 Trophy shelf · ${got} / ${tr.length}</div><div class="bltrophies">${shelf}</div>`;
   }
   function blStatBar(label, v){ return `<div class="blstat"><span>${label}</span><div class="blbar"><i style="width:${Math.round(Math.max(.08, Math.min(1, v)) * 100)}%"></i></div></div>`; }
   function blStats(b){
@@ -902,24 +980,32 @@
   function blRenderCos(kind, tabs){
     const list = BLR.blCosList(kind), cur = kind === 'emote' ? bl.save.emote || 'dance' : bl.save.outfit || 'me';
     const cards = list.map(c => {
-      const st = BLR.blCosState(bl.save, kind, c.id).state, on = cur === c.id;
+      const st = BLR.blCosState(bl.save, kind, c.id).state, on = cur === c.id && !(kind === 'outfit' && bl.save.look === 'closet');
       const tag = on ? '✅ On' : st === 'owned' ? (kind === 'emote' ? 'Pick' : 'Wear') : st === 'buy' ? `🪙 ${c.price}` : `⭐ Lv ${c.level}`;
       const bg = kind === 'emote' ? 'background:#ffe9a8' : blOutfitBg(c);
       return `<button type="button" class="blcos${on ? ' on' : ''} st-${st}" data-cos="${c.id}"><em style="${bg}">${st === 'level' ? '🔒' : c.emoji}</em><b>${c.name}</b><span>${tag}</span></button>`;
     }).join('');
     const hint = kind === 'emote' ? 'Your emote plays on the results screen. In a match press 😎 (G key / Ⓨ on a pad) to show it off!' : 'Your outfit shows up on the results screen and when you emote.';
-    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${blLevel()}</div>${tabs}<div class="blnote">${hint}</div><div class="blcoss">${cards}</div><div class="blmsg" id="blLoadMsg"></div>`;
+    let seg = '', closetCard = '';
+    if (kind === 'outfit'){
+      const cl = bl.save.look === 'closet', items = blClosetItems(), ok = blClosetOk();
+      seg = `<div class="blseg"><button type="button" class="blsegb${cl ? ' on' : ''}" data-look="closet"${ok ? '' : ' disabled'}>👗 My Closet outfit</button><button type="button" class="blsegb${cl ? '' : ' on'}" data-look="blockshot">🧍 Blockshot outfits</button></div>`;
+      if (cl) closetCard = `<div class="blclosetcard"><canvas id="blClosetCv" width="104" height="124" aria-label="Your Closet outfit"></canvas><div><b>👗 You are wearing your Closet outfit</b><span>${items.length ? items.map(mpEsc).join(' · ') : 'Nothing from the Closet yet, so it is just you. Open 👗 Closet on the home screen to dress up!'}</span><span class="blmini">Your friends see it too. Pick a Blockshot outfit below to switch back.</span></div></div>`;
+    }
+    $('#blLoadBody').innerHTML = `<div class="blcoins">🪙 ${coins} coins · ⭐ Level ${blLevel()}</div>${tabs}${seg}${closetCard}<div class="blnote">${hint}</div><div class="blcoss">${cards}</div><div class="blmsg" id="blLoadMsg"></div>`;
     blBindTabs();
+    $('#blLoadBody').querySelectorAll('.blsegb').forEach(b => b.onclick = () => { if (b.disabled) return; bl.save.look = b.dataset.look === 'closet' ? 'closet' : 'blockshot'; blSaveState(); beep([600], .04, 'triangle', .03); blSendLook(); blRenderLoad(); });
+    { const cv = $('#blClosetCv'); if (cv && typeof drawAvatar === 'function'){ try { drawAvatar(cv.getContext('2d'), blMyAv(), {noShadow: true}); } catch (e){} } }
     $('#blLoadBody').querySelectorAll('.blcos').forEach(b => b.onclick = () => blCosClick(kind, b.dataset.cos));
   }
   function blCosClick(kind, id){
     const st = BLR.blCosState(bl.save, kind, id), msg = t => { const m = $('#blLoadMsg'); if (m) m.textContent = t; };
     const c = st.item;
-    if (st.state === 'owned'){ bl.save = BLR.blWearCos(bl.save, kind, id).state; blSaveState(); blRenderLoad(); msg(kind === 'emote' ? `${c.emoji} ${c.name} is your emote!` : `${c.emoji} Looking great!`); return; }
+    if (st.state === 'owned'){ const wasLook = bl.save.look; bl.save = BLR.blWearCos(bl.save, kind, id).state; if (kind === 'outfit') bl.save.look = 'blockshot'; blSaveState(); if (kind === 'outfit') blSendLook(); blRenderLoad(); msg(kind === 'emote' ? `${c.emoji} ${c.name} is your emote!` : `${c.emoji} Looking great!`); return; }
     if (st.state === 'buy'){
       const r = BLR.blBuyCos(bl.save, coins, kind, id);
       if (!r.ok){ blRenderLoad(); msg(r.why === 'coins' ? `You need ${r.need} more coins. Win rounds to earn more!` : 'Not available yet.'); return; }
-      setCoins(r.coins); bl.save = r.state; blSaveState(); SND.coin && SND.coin();
+      setCoins(r.coins); bl.save = r.state; if (kind === 'outfit') bl.save.look = 'blockshot'; blSaveState(); if (kind === 'outfit') blSendLook(); SND.coin && SND.coin();
       blRenderLoad(); msg(`Unlocked ${c.emoji} ${c.name}! 🎉`); return;
     }
     msg(`Reach level ${st.level} to unlock ${c.name}.`);
@@ -995,6 +1081,7 @@
     }
     bl.bubbles = bl.bubbles.filter(b => { b.t -= dt; const p = blPosOf(b.uid); if (b.t <= 0 || !p){ scene.remove(b.sp); return false; } b.sp.position.set(p.x, p.y + 4.6 + (2.4 - b.t) * .2, p.z); return true; });
     blRemoteMarks();
+    if (mp.on){ bl.lookT = (bl.lookT || 0) - dt; if (bl.lookT <= 0){ bl.lookT = 5; blSendLook(); } }
     blWeaponTick(dt);
     bl.bots.forEach(B => blBotStep(B, dt));
     blAnimBots(dt);
@@ -1142,6 +1229,8 @@
     $('#blAgain').onclick = () => { if (mpGuest()){ blPickOpen(); return; } blBegin(bl.save.map || bl.builtMap); if (mp.on) blNet({k: 'go', map: bl.builtMap, mode: bl.mode, teams: bl.teams}); };
     $('#blEndMaps').onclick = () => blPickOpen();
     $('#blEndLoad').onclick = () => blLoadOpen();
+    $('#blEndRank').onclick = () => blRankOpen();
+    $('#blRankClose').onclick = () => { blPanel('blRank', false); if (bl && bl.phase === 'pick') blRenderPick(); };
     $('#blEndHome').onclick = () => { try { stop(); } catch (e){} };
     $('#blUnOk').onclick = () => { blPanel('blUnlock', false); if (bl && bl.pendingUnlocks.length) blShowUnlock(); };
     $('#blUnEquip').onclick = () => { if (bl && bl.unlockEquip){ bl.cur = bl.unlockEquip; bl.save.cur = bl.cur; blSaveState(); blUpdateGun(); } blPanel('blUnlock', false); if (bl && bl.pendingUnlocks.length) blShowUnlock(); };
@@ -1184,6 +1273,7 @@
       return;
     }
     if (d.k === 'end'){ if (bl.phase === 'play') blEndMatch(d); return; }
+    if (d.k === 'look'){ blApplyLook(from, d); return; }
     if (d.k === 'emo'){ const E = BLR.blCos('emote', typeof d.e === 'string' ? d.e : ''); if (E && bl.phase === 'play') blBubble(from, E.emoji); return; }
     if (bl.phase !== 'play') return;
     if (d.k === 'shot'){
@@ -1200,7 +1290,8 @@
   function blasterStop(){
     $('#obby').classList.remove('blmode', 'blplay', 'blgg', 'blemo');
     { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
-    ['blPick', 'blLoad', 'blEnd', 'blUnlock'].forEach(id => blPanel(id, false));
+    ['blPick', 'blLoad', 'blEnd', 'blUnlock', 'blRank'].forEach(id => blPanel(id, false));
+    document.body.classList.remove('blresults');
     const box = $('#blBox'); if (box) box.style.display = 'none';
     const o = $('#blOut'); if (o) o.classList.remove('show');
     if (bl){
@@ -1210,6 +1301,7 @@
       bl.bots.forEach(B => { scene.remove(B.model.g); scene.remove(B.tagL); });
       if (bl.gun) scene.remove(bl.gun);
       if (bl.me3d) scene.remove(bl.me3d.g);
+      blRestoreLooks();
       if (bl.hillMesh) scene.remove(bl.hillMesh);
       bl.bubbles.forEach(b => scene.remove(b.sp)); Object.keys(bl.rmarks).forEach(u => scene.remove(bl.rmarks[u].sp));
       if (bl.baseFov != null){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
@@ -1220,7 +1312,7 @@
   }
   try {
     window.blDebug = {
-      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, mode: bl.mode, teams: Object.assign({}, bl.teams), ts: Object.assign({}, bl.ts), gg: Object.assign({}, bl.gg), hill: Object.assign({}, bl.hill), hillWho: bl.hillWho, lives: Object.assign({}, bl.lives), emo: bl.emo && bl.emo.id, outfit: bl.save.outfit, emote: bl.save.emote, showcase: !!(bl.me3d && bl.me3d.g.visible), ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
+      state: () => bl && {phase: bl.phase, map: bl.builtMap, diff: bl.diff, bots: bl.bots.length, tags: Object.assign({}, bl.tags), cur: bl.cur, left: bl.left, ready: bl.ready, me: bl.me && Object.assign({}, bl.me), xp: bl.save.xp, level: BLR.blLevelInfo(bl.save.xp).level, shots: bl.shots.length, choosing, over, look: bl.save.look, rp: bl.save.rp, trophies: (bl.save.tl || []).length, mode: bl.mode, teams: Object.assign({}, bl.teams), ts: Object.assign({}, bl.ts), gg: Object.assign({}, bl.gg), hill: Object.assign({}, bl.hill), hillWho: bl.hillWho, lives: Object.assign({}, bl.lives), emo: bl.emo && bl.emo.id, outfit: bl.save.outfit, emote: bl.save.emote, showcase: !!(bl.me3d && bl.me3d.g.visible), ammo: bl.w[bl.cur] && bl.w[bl.cur].ammo, gunVisible: !!(bl.gun && bl.gun.visible), solids: bl.mapSolids.length},
       pickMap: id => { bl.save.map = id; blRenderPick(); },
       start: (map, diff, md) => { if (map) bl.save.map = map; if (diff) bl.save.diff = diff; if (md) bl.save.mode = md; blStartPressed(); },
       pickMode: id => { bl.save.mode = id; blRenderPick(); },
@@ -1235,6 +1327,17 @@
       setGun: n => { const me = blMyUid(); bl.gg[me] = n; blSelect(BLR.blGgGun(n), true); },
       botHp: i => bl.bots[i] && bl.bots[i].hp,
       flash: () => { bl.flashT = 5; },
+      resetDay: () => { bl.save.coinsDay = 0; blSaveState(); },
+      setLook: v => { bl.save.look = v; blSaveState(); blSendLook(); },
+      look: () => bl.save.look,
+      lookMsg: () => blLookMsg(),
+      applyLook: (uid, d) => blApplyLook(uid, d),
+      openRank: () => blRankOpen(),
+      setRp: n => { bl.save.rp = n; bl.save.peak = Math.max(bl.save.peak || 0, n); blSaveState(); },
+      myAv: () => blMyAv(),
+      closetParts: () => { let n = 0; try { if (bl.me3d) bl.me3d.g.traverse(o => { if (o.userData && o.userData.closet) n++; }); } catch (e){} return n; },
+      fakeRemote: (uid, d) => { const had = mp.players.get(uid); if (!had) mp.players.set(uid, {name: 'Zed', av: Object.assign({}, DEF)}); blApplyLook(uid, d); const o = mp.players.get(uid); return {closet: o.av.closet || null, hat: o.av.hat, shirt: o.av.shirt, key: o.blLook}; },
+      restoreRemotes: () => { blRestoreLooks(); const o = mp.players.get('gZ'); return o ? {closet: o.av.closet || null, shirt: o.av.shirt} : null; },
       skipReady: () => { if (bl) bl.ready = .001; },
       fire: () => blMyFire(),
       hold: on => { if (bl) bl.held = !!on; },
