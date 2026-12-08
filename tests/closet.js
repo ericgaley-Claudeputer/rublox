@@ -175,11 +175,11 @@ describe('closet in index.html', () => {
   });
   test('worn outfit reaches the hub chip, regular games and multiplayer; the Fashion Show stays separate', () => {
     assert.ok(html.includes("drawAvatar($('#chipAv').getContext('2d'), typeof closetWorn === 'function' ? closetWorn(avatar) : avatar"));
-    assert.ok(html.includes("model = buildPlayer(mode === 'fashion' || typeof closetWorn !== 'function' ? avatar : closetWorn(avatar))"));
+    assert.ok(html.includes("model = buildPlayer(mode === 'fashion' || mode === 'blaster' || typeof closetWorn !== 'function' ? avatar : closetWorn(avatar))"));
     assert.ok(html.includes("ClosetRules.build3d(av, {THREE, g, legs, arms, mat, TW, TD, AW, LW, G})"));
     assert.ok(html.includes("const cc = ClosetRules.cleanCode(a.closet); if (cc) o.closet = cc;"), 'cleanAv checks the code');
     assert.ok(html.includes("function myLook(){ const av = cleanAv(avatar); const cc = typeof closetCode === 'function' ? closetCode() : null; if (cc) av.closet = cc;"), 'plain avatar + closet code to other players');
-    assert.ok(html.includes("if (av.closet){ if (typeof ClosetRules === 'undefined' || (running && mode === 'fashion')) delete av.closet; else av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet)); }"), 'buildPlayer dresses anyone carrying a code, except in the Fashion Show');
+    assert.ok(html.includes("if (av.closet){ if (typeof ClosetRules === 'undefined' || (running && (mode === 'fashion' || mode === 'blaster'))) delete av.closet; else av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet)); }"), 'buildPlayer dresses anyone carrying a code, except in the Fashion Show');
     assert.ok(html.includes("if (av.closet && typeof ClosetRules !== 'undefined') av = ClosetRules.applyOutfit(av, ClosetRules.decode(av.closet));"), '2D drawings too');
     assert.ok(/fs\.fit = cleanAv\(Object\.assign\(\{\}, avatar, s\.av \|\| \{\}\)\)/.test(html), 'fashion fits still start from your plain avatar');
     assert.ok(!/function fsBuild[^\n]*closet/.test(html));
