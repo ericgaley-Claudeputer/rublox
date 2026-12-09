@@ -143,6 +143,31 @@
     #panel .group { flex-wrap: wrap; flex-shrink: 1; min-width: 0; max-width: 100%; }
   }
 
+  /* Phones: all four tabs share one row (Name no longer drops to its own row). */
+  @media (max-width: 520px) {
+    #tabs { flex-wrap: nowrap; gap: 5px; padding-left: 6px; padding-right: 6px; }
+    #tabs .tabBtn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 13px; }
+  }
+  #levelsList { margin: 6px 0 10px; }
+  #levelsList .packHead { font-weight: 900; font-size: 17px; margin: 12px 0 6px; display: flex; justify-content: space-between; align-items: baseline; }
+  #levelsList .packHead small { font-weight: 700; opacity: .75; }
+  #levelsList .lvGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #levelsList .lvBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px;
+    background: #fff4e6; border: 2px solid #f0dcc0; font-weight: 800; color: #3a2d4a; cursor: pointer; min-height: 64px; }
+  #levelsList .lvBtn .lvNum { font-size: 20px; }
+  #levelsList .lvBtn .lvName { font-size: 12px; line-height: 1.15; text-align: center; }
+  #levelsList .lvBtn .lvStars { font-size: 13px; letter-spacing: 1px; }
+  #levelsList .lvBtn.locked { background: #ececf2; border-color: #d6d6e0; color: #8a8a9a; cursor: default; }
+  #levelsList .lvBtn.padSel { outline: 4px solid #ff7a59; outline-offset: 2px; }
+  #levelsList .pack-breezy .lvBtn { background: #eefbe6; border-color: #cfe9c0; }
+  #levelsList .pack-twinkle .lvBtn { background: #ecebff; border-color: #cfcaf5; }
+  #levelsList .lvBtn.locked { background: #ececf2; border-color: #d6d6e0; }
+  @media (max-width: 420px) { #levelsList .lvGrid { grid-template-columns: repeat(2, 1fr); } }
+  /* Phones: status text wraps to its own line instead of being cut off at the right edge. */
+  @media (max-width: 520px) {
+    #bottom { flex-wrap: wrap; row-gap: 4px; }
+    #statusMsg { flex: 1 0 100%; white-space: normal; text-align: center; }
+  }
   #goBtn { background: linear-gradient(180deg, #3ddc97, #16a37a); }
   #toolGroup { display: flex; gap: 6px; flex-shrink: 0; }
 </style>
@@ -154,12 +179,13 @@
   <h1><span aria-hidden="true">🔵</span> Marble<span class="lbl"> Run</span> Maker</h1>
   <div class="headActions">
     <button type="button" class="tool" id="muteBtn" aria-label="Music">🔊<span class="lbl"> Music</span></button>
+  <button type="button" class="tool" id="levelsBtn" aria-label="Challenges">🏆<span class="lbl"> Challenges</span></button>
   <button type="button" class="tool" id="saveBtn" aria-label="Save">💾<span class="lbl"> Save</span></button>
   <button type="button" class="tool" id="galleryBtn" aria-label="My Runs">🧺<span class="lbl"> My Runs</span></button>
   <button type="button" class="tool" id="downloadBtn" aria-label="Download PNG">⬇️<span class="lbl"> PNG</span></button>
   <button type="button" class="tool" id="helpBtn" aria-label="Help">❓<span class="lbl"> Help</span></button>
   </div>
-  <p class="hint">D-pad moves · A places · X flips · Y undo · LB/RB piece · RT drop · Start save · View my runs · B home</p>
+  <p class="hint">D-pad moves · A places · X flips · Y undo · LB/RB piece · RT drop · LT challenges · Start save · View my runs · B home</p>
 </header>
 <div id="tabs">
   <button type="button" class="tabBtn tool active" data-tab="pieces">🧩 Pieces</button>
@@ -191,8 +217,16 @@
     <div class="rowCenter">
       <button type="button" class="tool" id="againBtn">🔁 Drop again</button>
       <button type="button" class="tool" id="resultBuildBtn">🛠️ Keep building</button>
+      <button type="button" class="tool" id="nextLevelBtn" hidden>➡️ Next level</button>
+      <button type="button" class="tool" id="resultLevelsBtn" hidden>🏆 Levels</button>
       <button type="button" class="tool" id="resultClose">Close</button>
     </div>
+  </div></div>
+  <div id="levels" class="modal"><div class="box">
+    <h3>🏆 Marble Run Challenges</h3>
+    <p id="levelsSummary">Solve each puzzle with the pieces you're given. Earn a star to unlock the next one!</p>
+    <div id="levelsList"></div>
+    <div class="rowCenter"><button type="button" class="tool" id="levelsFreeBtn">🛠️ Free Build</button> <button type="button" class="tool" id="levelsClose">Close</button></div>
   </div></div>
   <div id="help" class="modal"><div class="box">
     <h3>🔵 How to build a Marble Run</h3>
@@ -206,8 +240,9 @@
     <p>⬆️ Tap the <b>top of a column</b> to move where the marble drops from.</p>
     <p>🔮 <b>Drop</b> starts the marble. In a hurry? Press 💨 <b>Puff</b> to give it a little push.</p>
     <p>⭐ 1 star for reaching the basket, 2 for half the stars, 3 for every star!</p>
-    <p>🎮 <b>Controller:</b> D-pad/stick moves · A places/removes (or drops/puffs while rolling) · X flips · Y undo · LB/RB piece · RT drop · Start save · View my runs · B home</p>
-    <p>⌨️ <b>Keyboard:</b> arrows move · Enter/Space place · F flip · Ctrl+Z undo · D drop · P puff</p>
+    <p>🏆 <b>Challenges:</b> open 🏆 Challenges to pick a puzzle. Grey pieces with a 🔒 are fixed and can't be moved. Place only the pieces you're given (the number shows how many are left), then drop the marble. Later levels unlock as you earn stars.</p>
+    <p>🎮 <b>Controller:</b> D-pad/stick moves · A places/removes (or drops/puffs while rolling) · X flips · Y undo · LB/RB piece · RT drop · LT challenges · Start save · View my runs · B home</p>
+    <p>⌨️ <b>Keyboard:</b> arrows move · Enter/Space place · F flip · Ctrl+Z undo · D drop · P puff · L challenges</p>
     <div class="rowCenter"><button type="button" class="tool" id="helpClose">Got it!</button></div>
   </div></div>
 </div>
@@ -289,15 +324,17 @@ function mrCloneRun(d){
     const k = mrCellKey(c, r); if (seen.has(k)) return; seen.add(k);
     const q = { c, r, kind: p.kind, flip: !!p.flip };
     if (p.kind === 'portal' && Number.isInteger(p.pair) && p.pair >= 0 && p.pair < 99) q.pair = p.pair;
+    if (p.locked) q.locked = true;
     out.pieces.push(q);
   });
   out.pieces.filter(p => p.kind === 'portal' && !Number.isInteger(p.pair)).forEach(p => { p.pair = mrPairForNewPortal(out); });
+  if (d.challenge) out.challenge = d.challenge;
   if (d.id) out.id = d.id;
   if (d.when) out.when = d.when;
   return out;
 }
 function mrNewId(){ return Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
-function mrEmptyStore(){ return { v: 1, runs: [], best: 0, muted: false }; }
+function mrEmptyStore(){ return { v: 1, runs: [], best: 0, muted: false, levels: {} }; }
 function mrParseStore(raw){
   const empty = mrEmptyStore();
   if (raw == null || raw === '') return empty;
@@ -305,7 +342,7 @@ function mrParseStore(raw){
     const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (!data || typeof data !== 'object' || data.v !== 1) return empty;
     return { v: 1, runs: (Array.isArray(data.runs) ? data.runs : []).filter(x => x && typeof x === 'object').map(mrCloneRun),
-      best: Math.max(0, Math.min(999, +data.best || 0)), muted: !!data.muted };
+      best: Math.max(0, Math.min(999, +data.best || 0)), muted: !!data.muted, levels: mrCleanLevels(data.levels) };
   } catch (e) { return empty; }
 }
 function mrSaveRun(store, d){
@@ -368,11 +405,17 @@ function mrNextPortalPair(run, p){
 function mrPlace(run, c, r, kind){
   if (!(c >= 0 && c < MR_COLS && r >= 0 && r < MR_ROWS)) return 'outside';
   const cur = mrPieceAt(run, c, r);
+  if (cur && cur.locked) return 'locked';
   if (kind === 'erase') {
     if (!cur) return 'nothing';
     run.pieces = run.pieces.filter(p => p !== cur); return 'removed';
   }
   if (cur && cur.kind === kind) { run.pieces = run.pieces.filter(p => p !== cur); return 'removed'; }
+  if (run.challenge) {
+    // challenge levels: only the pieces you were given, and only as many as you were given
+    const left = mrLevelLeft(run.challenge, run);
+    if (!(left[kind] > 0)) return 'nogive';
+  }
   if (cur) { cur.kind = kind; delete cur.pair; if (kind === 'portal') cur.pair = mrPairForNewPortal(run); return 'replaced'; }
   const np = { c, r, kind, flip: false };
   if (kind === 'portal') np.pair = mrPairForNewPortal(run);
@@ -380,6 +423,7 @@ function mrPlace(run, c, r, kind){
 }
 function mrFlip(run, c, r){
   const cur = mrPieceAt(run, c, r);
+  if (cur && cur.locked) return false;
   if (cur && cur.kind === 'portal') {
     // Flip on a portal moves it to the next pair colour (or starts a new pair)
     return mrNextPortalPair(run, cur);
@@ -711,6 +755,136 @@ function mrObstacles(sim, run, h){
   }
   Object.keys(sim.fx).forEach(k => { sim.fx[k] -= h; if (sim.fx[k] <= 0) delete sim.fx[k]; });
 }
+const MR_PACKS = [
+  { id: 'sunny', name: 'Sunny Slides', emoji: '☀️' },
+  { id: 'breezy', name: 'Breezy Gadgets', emoji: '🌬️' },
+  { id: 'twinkle', name: 'Twinkle Portals', emoji: '🌀' }
+];
+// Challenge levels. Pieces: [col, row, kind, flipped?, portalPair?]. fixed = locked pieces; give = pieces the player may place;
+// solution = a placement (verified by tests/marble_levels.js) that reaches the basket with every star.
+const MR_LEVELS = [
+  { id: 'sunny-1', pack: 'sunny', name: 'Catch Me!', theme: 'playroom', dropCol: 0,
+    fixed: [[1,2,'ramp'], [2,3,'ramp'], [2,4,'ramp',1], [1,5,'ramp',1], [1,6,'ramp'], [2,7,'ramp'], [2,2,'star'], [1,4,'star']],
+    give: {ramp: 1},
+    solution: [[0,1,'ramp']] },
+  { id: 'sunny-2', pack: 'sunny', name: 'Right Turn', theme: 'playroom', dropCol: 5,
+    fixed: [[4,2,'ramp',1], [3,3,'ramp',1], [3,4,'ramp'], [4,5,'ramp'], [4,6,'ramp',1], [3,7,'ramp',1], [3,2,'star'], [4,4,'star']],
+    give: {ramp: 1},
+    solution: [[5,1,'ramp',1]] },
+  { id: 'sunny-3', pack: 'sunny', name: 'Missing Middle', theme: 'meadow', dropCol: 0,
+    fixed: [[1,2,'ramp'], [2,3,'ramp'], [2,4,'ramp',1], [1,5,'ramp',1], [1,6,'ramp'], [2,2,'star'], [1,4,'star']],
+    give: {ramp: 2},
+    solution: [[0,1,'ramp'], [2,7,'ramp']] },
+  { id: 'sunny-4', pack: 'sunny', name: 'Zigzag Gaps', theme: 'meadow', dropCol: 0,
+    fixed: [[1,2,'ramp'], [2,3,'ramp'], [2,4,'ramp',1], [1,6,'ramp'], [2,2,'star'], [1,4,'star']],
+    give: {ramp: 3},
+    solution: [[0,1,'ramp'], [1,5,'ramp',1], [2,7,'ramp']] },
+  { id: 'sunny-5', pack: 'sunny', name: 'Sideways Zigzag', theme: 'candy', dropCol: 5,
+    fixed: [[3,3,'ramp',1], [3,4,'ramp'], [4,6,'ramp',1], [3,7,'ramp',1], [3,2,'star'], [4,4,'star']],
+    give: {ramp: 3},
+    solution: [[5,1,'ramp',1], [4,2,'ramp',1], [4,5,'ramp']] },
+  { id: 'sunny-6', pack: 'sunny', name: 'Big Rebuild', theme: 'candy', dropCol: 0,
+    fixed: [[0,1,'ramp'], [2,4,'ramp',1], [2,7,'ramp'], [2,2,'star'], [1,4,'star'], [0,4,'ramp',1]],
+    give: {ramp: 4},
+    solution: [[1,2,'ramp'], [2,3,'ramp'], [1,5,'ramp',1], [1,6,'ramp']] },
+  { id: 'breezy-1', pack: 'breezy', name: 'Windy Day', theme: 'meadow', dropCol: 0,
+    fixed: [[1,5,'star'], [2,6,'star']],
+    give: {fan: 1},
+    solution: [[0,3,'fan']] },
+  { id: 'breezy-2', pack: 'breezy', name: 'Bouncy Boing', theme: 'meadow', dropCol: 0,
+    fixed: [[1,3,'star'], [1,1,'star']],
+    give: {trampoline: 1},
+    solution: [[0,5,'trampoline']] },
+  { id: 'breezy-3', pack: 'breezy', name: 'Zoom Strip', theme: 'candy', dropCol: 0,
+    fixed: [[1,6,'star']],
+    give: {booster: 1},
+    solution: [[0,5,'booster']] },
+  { id: 'breezy-4', pack: 'breezy', name: 'Mushroom Bounce', theme: 'candy', dropCol: 0,
+    fixed: [[1,1,'star']],
+    give: {bumper: 1},
+    solution: [[0,3,'bumper',1]] },
+  { id: 'breezy-5', pack: 'breezy', name: 'Right-Hand Wind', theme: 'playroom', dropCol: 5,
+    fixed: [[4,5,'star'], [3,6,'star']],
+    give: {fan: 1, ramp: 1},
+    solution: [[5,3,'fan',1]] },
+  { id: 'breezy-6', pack: 'breezy', name: 'Spring and Slide', theme: 'playroom', dropCol: 5,
+    fixed: [[4,3,'star'], [4,1,'star']],
+    give: {trampoline: 1, ramp: 1},
+    solution: [[5,5,'trampoline']] },
+  { id: 'twinkle-1', pack: 'twinkle', name: 'Paddle Wheel', theme: 'night', dropCol: 0,
+    fixed: [[4,3,'star'], [5,4,'star']],
+    give: {spinner: 1},
+    solution: [[0,3,'spinner']] },
+  { id: 'twinkle-2', pack: 'twinkle', name: 'Twin Doors', theme: 'night', dropCol: 0,
+    fixed: [[3,6,'star']],
+    give: {portal: 2},
+    solution: [[0,2,'portal',0,0], [3,4,'portal',0,0]] },
+  { id: 'twinkle-3', pack: 'twinkle', name: 'Far Twin Doors', theme: 'night', dropCol: 5,
+    fixed: [[2,6,'star']],
+    give: {portal: 2},
+    solution: [[5,2,'portal',0,0], [2,4,'portal',0,0]] },
+  { id: 'twinkle-4', pack: 'twinkle', name: 'Portal Ramp', theme: 'night', dropCol: 5,
+    fixed: [[4,2,'ramp',1], [3,3,'ramp',1], [3,4,'ramp'], [4,5,'ramp'], [4,6,'ramp',1], [3,6,'star']],
+    give: {portal: 2, ramp: 1},
+    solution: [[5,1,'portal',0,0], [3,5,'portal',0,0]] },
+  { id: 'twinkle-5', pack: 'twinkle', name: 'Spin and Fan', theme: 'night', dropCol: 5,
+    fixed: [[1,3,'star'], [0,4,'star']],
+    give: {spinner: 1, fan: 1},
+    solution: [[5,3,'spinner',1]] },
+  { id: 'twinkle-6', pack: 'twinkle', name: 'Gadget Mix', theme: 'night', dropCol: 0,
+    fixed: [[0,1,'ramp'], [2,3,'ramp'], [1,5,'ramp',1], [1,6,'ramp'], [2,7,'ramp'], [2,2,'star'], [1,4,'star']],
+    give: {ramp: 2, portal: 2, fan: 1},
+    solution: [[1,2,'ramp'], [2,4,'ramp',1]] },
+];
+
+// ---------- challenge levels: helpers ----------
+function mrLevelPieces(list){
+  return (list || []).map(a => {
+    const p = { c: a[0], r: a[1], kind: a[2], flip: !!a[3] };
+    if (a[2] === 'portal' && Number.isInteger(a[4])) p.pair = a[4];
+    return p;
+  });
+}
+function mrLevelIndex(id){ return MR_LEVELS.findIndex(l => l.id === id); }
+function mrLevelById(id){ return MR_LEVELS.find(l => l.id === id) || null; }
+// Build the starting board for a level: every fixed piece is locked.
+function mrLevelRun(lv){
+  const pieces = mrLevelPieces(lv.fixed).map(p => { p.locked = true; return p; });
+  return mrCloneRun({ name: lv.name, theme: lv.theme, dropCol: lv.dropCol, pieces, challenge: lv });
+}
+// How many of each given piece the player has already placed (unlocked pieces only).
+function mrLevelLeft(lv, run){
+  const left = {};
+  Object.keys(lv.give).forEach(k => { left[k] = lv.give[k]; });
+  run.pieces.forEach(p => { if (!p.locked && left[p.kind] != null) left[p.kind]--; });
+  return left;
+}
+function mrLevelStarsOf(store, id){
+  const lv = store && store.levels;
+  const n = lv && typeof lv === 'object' ? +lv[id] : 0;
+  return n >= 1 && n <= 3 ? Math.floor(n) : 0;
+}
+// Level i unlocks once level i-1 has at least one star.
+function mrLevelUnlocked(store, i){
+  if (i <= 0) return true;
+  if (i >= MR_LEVELS.length) return false;
+  return mrLevelStarsOf(store, MR_LEVELS[i - 1].id) >= 1;
+}
+function mrRecordLevel(store, id, stars){
+  if (!store.levels || typeof store.levels !== 'object') store.levels = {};
+  const cur = mrLevelStarsOf(store, id);
+  if (stars > cur) store.levels[id] = Math.min(3, Math.floor(stars));
+  return store.levels[id] || 0;
+}
+function mrLevelTotalStars(store){ return MR_LEVELS.reduce((s, l) => s + mrLevelStarsOf(store, l.id), 0); }
+
+// Optional challenge progress: { levelId: bestStars 1..3 }. Old saves simply have no levels.
+function mrCleanLevels(src){
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  MR_LEVELS.forEach(l => { const n = Math.floor(+src[l.id]); if (n >= 1 && n <= 3) out[l.id] = n; });
+  return out;
+}
 // ----- END MARBLE_RUN -----
 </script>
 <script>
@@ -732,6 +906,9 @@ function mrObstacles(sim, run, h){
   let audioCtx = null, noteAt = 0, noteIdx = 0;
   let padPrev = [];
   let galSel = 0;
+  let challenge = null;       // current challenge level, or null in Free Build
+  let freeBackup = null;      // Free Build board kept while a challenge is open
+  let lvSel = 0;
   let resultShown = false;
   let confetti = [];
 
@@ -917,22 +1094,23 @@ function mrObstacles(sim, run, h){
   function drawTrampoline(c, p){
     const b = mrCellBox(p), key = mrCellKey(p.c, p.r);
     const sq = sim.bump[key] ? sim.bump[key] : 0;
-    const cx = (b.x0 + b.x1) / 2, matY = b.y1 - 26 + sq * 18;
+    const cx = (b.x0 + b.x1) / 2, matY = b.y1 - 30 + sq * 14;
     c.save();
     // legs
-    c.strokeStyle = '#7a5cff'; c.lineWidth = 6; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(cx - 36, matY + 4); c.lineTo(cx - 40, b.y1 - 4); c.stroke();
-    c.beginPath(); c.moveTo(cx + 36, matY + 4); c.lineTo(cx + 40, b.y1 - 4); c.stroke();
+    c.strokeStyle = '#7a5cff'; c.lineWidth = 8; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - 38, matY + 6); c.lineTo(cx - 44, b.y1 - 3); c.stroke();
+    c.beginPath(); c.moveTo(cx + 38, matY + 6); c.lineTo(cx + 44, b.y1 - 3); c.stroke();
+    c.beginPath(); c.moveTo(cx, matY + 8); c.lineTo(cx, b.y1 - 3); c.stroke();
     // springs
-    c.strokeStyle = '#b9a8ff'; c.lineWidth = 2;
-    for (let i = -3; i <= 3; i++) { const x = cx + i * 11; c.beginPath(); c.moveTo(x, matY + 5); for (let k = 1; k <= 3; k++) c.lineTo(x + (k % 2 ? 3 : -3), matY + 5 + k * 3); c.stroke(); }
-    // mat
-    c.fillStyle = '#3a2d6e'; rr(c, cx - 46, matY - 11, 92, 22, 11); c.fill();
-    c.fillStyle = '#ff6fb5'; rr(c, cx - 38, matY - 7, 76, 14, 7); c.fill();
-    c.strokeStyle = '#ffd6ec'; c.lineWidth = 3; c.beginPath(); c.ellipse(cx, matY, 40, 10, 0, 0, 7); c.stroke();
+    c.strokeStyle = '#b9a8ff'; c.lineWidth = 3;
+    for (let i = -3; i <= 3; i++) { const x = cx + i * 12; c.beginPath(); c.moveTo(x, matY + 8); for (let k = 1; k <= 3; k++) c.lineTo(x + (k % 2 ? 4 : -4), matY + 8 + k * 4); c.stroke(); }
+    // big mat
+    c.fillStyle = '#3a2d6e'; rr(c, b.x0 + 2, matY - 16, MR_CELL - 4, 32, 16); c.fill();
+    c.fillStyle = '#ff6fb5'; rr(c, b.x0 + 10, matY - 10, MR_CELL - 20, 20, 10); c.fill();
+    c.strokeStyle = '#ffd6ec'; c.lineWidth = 3; c.beginPath(); c.ellipse(cx, matY, 44, 13, 0, 0, 7); c.stroke();
     // bounce arrows above the mat
     c.fillStyle = '#7a5cff'; c.globalAlpha = 0.55 + 0.35 * Math.sin(time * 5);
-    [-22, 0, 22].forEach((dx, i) => { const y = matY - 26 - (i === 1 ? 8 : 0) - Math.sin(time * 5) * 3; c.beginPath(); c.moveTo(cx + dx - 9, y + 8); c.lineTo(cx + dx, y - 4); c.lineTo(cx + dx + 9, y + 8); c.lineTo(cx + dx, y + 3); c.closePath(); c.fill(); });
+    [-24, 0, 24].forEach((dx, i) => { const y = matY - 36 - (i === 1 ? 10 : 0) - Math.sin(time * 5) * 3; c.beginPath(); c.moveTo(cx + dx - 11, y + 10); c.lineTo(cx + dx, y - 5); c.lineTo(cx + dx + 11, y + 10); c.lineTo(cx + dx, y + 4); c.closePath(); c.fill(); });
     c.globalAlpha = 1;
     c.restore();
   }
@@ -1026,6 +1204,17 @@ function mrObstacles(sim, run, h){
     c.fillStyle = '#fff6c8'; starPath(c, -4, -5, 9); c.fill();
     c.restore();
   }
+  function drawLockBadge(c, p){
+    const b = mrCellBox(p);
+    c.save();
+    c.strokeStyle = 'rgba(90,80,120,.45)'; c.lineWidth = 3; c.setLineDash([8, 7]);
+    rr(c, b.x0 + 4, b.y0 + 4, MR_CELL - 8, MR_CELL - 8, 14); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(b.x1 - 18, b.y0 + 18, 13, 0, 7); c.fill();
+    c.font = '16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('🔒', b.x1 - 18, b.y0 + 19);
+    c.restore();
+  }
   function drawBasket(c){
     const bx = MR_W / 2, top = MR_BOARD_H - 62;
     c.save();
@@ -1078,7 +1267,7 @@ function mrObstacles(sim, run, h){
     c.font = 'bold 22px "Comic Sans MS", sans-serif'; c.textBaseline = 'middle';
     c.fillStyle = 'rgba(255,255,255,.85)'; rr(c, MR_W - 130, 12, 118, 38, 14); c.fill();
     c.fillStyle = '#3a2d4a'; c.textAlign = 'center'; c.fillText(label, MR_W - 71, 32);
-    if (sim.phase === 'roll' || sim.phase === 'idle') {
+    if ((sim.phase === 'roll' || sim.phase === 'idle') && !challenge) {
       c.fillStyle = 'rgba(255,255,255,.85)'; rr(c, 12, 12, 92, 38, 14); c.fill();
       c.fillStyle = '#3a2d4a'; c.fillText('💨 ' + sim.puffs, 58, 32);
     }
@@ -1090,6 +1279,7 @@ function mrObstacles(sim, run, h){
     drawBackground(ctx);
     drawGrid(ctx);
     run.pieces.forEach(p => drawAnyPiece(ctx, p));
+    if (challenge) run.pieces.forEach(p => { if (p.locked && p.kind !== 'star') drawLockBadge(ctx, p); });
     drawBasket(ctx);
     drawDropper(ctx);
     // trail
@@ -1127,7 +1317,12 @@ function mrObstacles(sim, run, h){
     cursor = { c, r }; showCursor = true;
     pushUndo();
     const what = mrPlace(run, c, r, tool);
-    if (what === 'nothing' || what === 'outside') { undoStack.pop(); return; }
+    if (what === 'nothing' || what === 'outside' || what === 'locked' || what === 'nogive') {
+      undoStack.pop();
+      if (what === 'locked') toast('🔒 That piece is fixed in this challenge!');
+      if (what === 'nogive') toast(challenge && challenge.give[tool] ? 'No more of those pieces. Take one back to move it!' : 'That piece isn\'t in this challenge. Pick one from the list!');
+      return;
+    }
     refreshIdle();
     sfx('place');
     syncUI();
@@ -1136,6 +1331,7 @@ function mrObstacles(sim, run, h){
     if (rolling()) return;
     const cur = mrPieceAt(run, cursor.c, cursor.r);
     if (!cur) { toast('Tap a piece first, then flip!'); return; }
+    if (cur.locked) { toast('🔒 That piece is fixed in this challenge!'); return; }
     pushUndo();
     if (!mrFlip(run, cursor.c, cursor.r)) { undoStack.pop(); toast(cur.kind === 'portal' ? 'Add a second portal to make twins!' : 'Loops and stars stay as they are!'); return; }
     refreshIdle();
@@ -1143,9 +1339,14 @@ function mrObstacles(sim, run, h){
   }
   function clearAll(){
     if (rolling() || !run.pieces.length) return;
+    if (challenge) {
+      if (!run.pieces.some(p => !p.locked)) { toast('Nothing of yours to clear!'); return; }
+      pushUndo(); run.pieces = run.pieces.filter(p => p.locked); refreshIdle(); syncUI(); toast('Cleared your pieces!'); return;
+    }
     pushUndo(); run.pieces = []; refreshIdle(); syncUI(); toast('Cleared the board!');
   }
   function setDropCol(c){
+    if (challenge) { toast('The drop spot is fixed in this challenge!'); return; }
     run.dropCol = Math.max(0, Math.min(MR_COLS - 1, c));
     refreshIdle();
     draw();
@@ -1161,6 +1362,7 @@ function mrObstacles(sim, run, h){
     syncUI();
   }
   function puff(){
+    if (challenge) return;
     if (mrPuff(sim)) { toast('💨 Puff!'); sfx('loop'); }
     else if (sim.phase !== 'roll') toast('Drop the marble first!');
     else toast('No puffs left!');
@@ -1178,8 +1380,10 @@ function mrObstacles(sim, run, h){
         const stars = e === 'basket' ? mrStars(sim.got, sim.total) : 0;
         if (e === 'basket') {
           burstConfetti(); sfx('basket');
-          if (stars > (store.best || 0)) { store.best = stars; persist(); }
+          if (challenge) { mrRecordLevel(store, challenge.id, stars); persist(); }
+          else if (stars > (store.best || 0)) { store.best = stars; persist(); }
         } else sfx('missed');
+        updateResultButtons();
         document.getElementById('resultStars').textContent = e === 'basket' ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💫';
         document.querySelector('#result h3').textContent = e === 'basket' ? '🧺 Into the basket!' : '😅 Missed the basket!';
         document.getElementById('resultText').textContent = (e === 'basket' ? 'You collected ' : 'You got ') + sim.got + ' of ' + sim.total + ' stars.' + (e === 'missed' ? ' Move a ramp to guide it in!' : '');
@@ -1196,7 +1400,7 @@ function mrObstacles(sim, run, h){
   }
   function buildTools(){
     const gp = document.getElementById('gPieces');
-    MR_PIECES.forEach(p => { const b = chip(p.emoji + ' ' + p.name, false, () => { tool = p.id; syncUI(); }); b.dataset.tool = p.id; gp.appendChild(b); });
+    MR_PIECES.forEach(p => { const b = chip(p.emoji + ' ' + p.name, false, () => { tool = p.id; syncUI(); }); b.dataset.tool = p.id; b.dataset.label = p.emoji + ' ' + p.name; gp.appendChild(b); });
     const gm = document.getElementById('gMarbles');
     MR_MARBLES.forEach(m => { const b = chip('🔮 ' + m.name, false, () => { pushUndo(); run.marble = m.id; syncUI(); }); b.dataset.marble = m.id; gm.appendChild(b); });
     const gt = document.getElementById('gTheme');
@@ -1207,21 +1411,112 @@ function mrObstacles(sim, run, h){
     document.querySelectorAll('#tabs .tabBtn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('#panel .group[data-for]').forEach(g => { g.hidden = g.dataset.for !== t; });
   }
+  // ---------- challenges ----------
+  function levelNo(lv){ return mrLevelIndex(lv.id) + 1; }
+  function startLevel(id){
+    const i = mrLevelIndex(id);
+    if (i < 0) return false;
+    if (!mrLevelUnlocked(store, i)) { toast('🔒 Earn a star on the level before to unlock this one!'); return false; }
+    if (!challenge) freeBackup = { run: mrCloneRun(run), id: runId };
+    challenge = MR_LEVELS[i];
+    run = mrLevelRun(challenge); runId = null;
+    undoStack = [];
+    const given = Object.keys(challenge.give);
+    if (!given.includes(tool) && tool !== 'erase') tool = given[0];
+    closeModals(); resetSim(); setTab('pieces'); syncUI();
+    toast('🏆 Level ' + (i + 1) + ': ' + challenge.name);
+    return true;
+  }
+  function exitChallenge(){
+    if (!challenge) return;
+    challenge = null;
+    if (freeBackup) { run = freeBackup.run; runId = freeBackup.id; freeBackup = null; }
+    undoStack = [];
+    closeModals(); resetSim(); syncUI();
+  }
+  function updateResultButtons(){
+    const next = document.getElementById('nextLevelBtn');
+    const lv = document.getElementById('resultLevelsBtn');
+    const build = document.getElementById('resultBuildBtn');
+    next.hidden = lv.hidden = !challenge;
+    build.hidden = !!challenge;
+    if (challenge) {
+      const i = mrLevelIndex(challenge.id);
+      const hasNext = i + 1 < MR_LEVELS.length && mrLevelUnlocked(store, i + 1);
+      next.hidden = !hasNext;
+      next.dataset.next = hasNext ? MR_LEVELS[i + 1].id : '';
+    }
+  }
+  function renderLevels(){
+    const list = document.getElementById('levelsList');
+    list.innerHTML = '';
+    MR_PACKS.forEach(pk => {
+      const idxs = MR_LEVELS.map((l, i) => i).filter(i => MR_LEVELS[i].pack === pk.id);
+      const got = idxs.reduce((s, i) => s + mrLevelStarsOf(store, MR_LEVELS[i].id), 0);
+      const head = document.createElement('div'); head.className = 'packHead';
+      head.innerHTML = '<span>' + pk.emoji + ' ' + pk.name + '</span><small>⭐ ' + got + ' / ' + (idxs.length * 3) + '</small>';
+      list.appendChild(head);
+      const grid = document.createElement('div'); grid.className = 'lvGrid pack-' + pk.id;
+      idxs.forEach(i => {
+        const l = MR_LEVELS[i];
+        const unlocked = mrLevelUnlocked(store, i);
+        const st = mrLevelStarsOf(store, l.id);
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'lvBtn' + (unlocked ? '' : ' locked') + (i === lvSel ? ' padSel' : '');
+        b.dataset.level = l.id; b.dataset.idx = i;
+        b.innerHTML = '<span class="lvNum">' + (unlocked ? (i + 1) : '🔒') + '</span><span class="lvName">' + l.name + '</span><span class="lvStars">' + (unlocked ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : '&nbsp;') + '</span>';
+        b.setAttribute('aria-label', 'Level ' + (i + 1) + ' ' + l.name + (unlocked ? ', ' + st + ' of 3 stars' : ', locked'));
+        b.addEventListener('click', () => { lvSel = i; startLevel(l.id); });
+        grid.appendChild(b);
+      });
+      list.appendChild(grid);
+    });
+    const total = mrLevelTotalStars(store);
+    document.getElementById('levelsSummary').textContent = 'Solve each puzzle with the pieces you\'re given. Earn a star to unlock the next one! ⭐ ' + total + ' / ' + (MR_LEVELS.length * 3);
+  }
+  function openLevels(){ closeModals(); if (challenge) lvSel = mrLevelIndex(challenge.id); renderLevels(); document.getElementById('levels').classList.add('open'); }
+  function moveLvSel(dx, dy){
+    const btns = [...document.querySelectorAll('#levelsList .lvBtn')];
+    if (!btns.length) return;
+    // grids: 3 columns (2 on narrow phones)
+    const cols = window.innerWidth <= 420 ? 2 : 3;
+    let n = lvSel + dx + dy * cols;
+    // keep vertical moves inside the same pack
+    if (dy) { const a = MR_LEVELS[lvSel].pack, b = MR_LEVELS[Math.max(0, Math.min(MR_LEVELS.length - 1, n))].pack; if (a !== b) n = lvSel; }
+    lvSel = Math.max(0, Math.min(MR_LEVELS.length - 1, n));
+    btns.forEach((b, i) => b.classList.toggle('padSel', +b.dataset.idx === lvSel));
+    const sel = btns.find(b => +b.dataset.idx === lvSel); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+  }
+
   function syncUI(){
-    document.querySelectorAll('#gPieces .optBtn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    document.querySelectorAll('#gPieces .optBtn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tool === tool);
+      const id = b.dataset.tool;
+      if (challenge) {
+        if (id === 'erase') { b.hidden = false; b.textContent = b.dataset.label; b.disabled = false; b.style.opacity = ''; return; }
+        const given = challenge.give[id] != null;
+        b.hidden = !given;
+        if (given) { const left = mrLevelLeft(challenge, run)[id]; b.textContent = b.dataset.label + ' ×' + Math.max(0, left); b.style.opacity = left > 0 ? '' : '.55'; }
+      } else { b.hidden = false; b.textContent = b.dataset.label; b.style.opacity = ''; }
+    });
     document.querySelectorAll('#gMarbles .optBtn').forEach(b => b.classList.toggle('active', b.dataset.marble === run.marble));
     document.querySelectorAll('#gTheme .optBtn').forEach(b => b.classList.toggle('active', b.dataset.theme === run.theme));
     const ni = document.getElementById('nameInput'); if (ni.value !== run.name) ni.value = run.name;
     document.getElementById('muteBtn').innerHTML = muted ? '🔇<span class="lbl"> Music</span>' : '🔊<span class="lbl"> Music</span>';
     document.getElementById('goBtn').textContent = sim.phase === 'roll' ? '🌀 Rolling…' : sim.phase === 'idle' ? '🔮 Drop!' : '🔁 Drop again';
-    document.getElementById('puffBtn').hidden = sim.phase !== 'roll';
+    document.getElementById('puffBtn').hidden = sim.phase !== 'roll' || !!challenge;
     const best = store.best || 0;
-    statusMsg.textContent = sim.phase === 'roll' ? 'Go, marble, go!' : ('Best: ' + '⭐'.repeat(best) + '☆'.repeat(Math.max(0, 3 - best)));
+    if (challenge) {
+      const st = mrLevelStarsOf(store, challenge.id);
+      statusMsg.textContent = '🏆 ' + levelNo(challenge) + '. ' + challenge.name + ' · ' + '⭐'.repeat(st) + '☆'.repeat(3 - st);
+    } else statusMsg.textContent = sim.phase === 'roll' ? 'Go, marble, go!' : ('Best: ' + '⭐'.repeat(best) + '☆'.repeat(Math.max(0, 3 - best)));
+    document.body.classList.toggle('challengeMode', !!challenge);
     draw();
   }
 
   // ---------- save / gallery ----------
   function saveCurrent(){
+    if (challenge) { toast('Challenges keep their own stars. Go to Free Build to save a run!'); return null; }
     const prev = store;
     const res = mrSaveRun(store, Object.assign({}, run, { id: runId }));
     store = res.store;
@@ -1261,7 +1556,7 @@ function mrObstacles(sim, run, h){
       list.appendChild(card);
     });
   }
-  function openGallery(){ closeModals(); renderGallery(); document.getElementById('gallery').classList.add('open'); }
+  function openGallery(){ if (challenge) { toast('My Runs is for Free Build. Open 🏆 Challenges → Free Build first!'); return; } closeModals(); renderGallery(); document.getElementById('gallery').classList.add('open'); }
   function paintGalSel(){
     const cards = [...document.querySelectorAll('#galleryList .card')];
     if (!cards.length) return;
@@ -1303,6 +1598,15 @@ function mrObstacles(sim, run, h){
     const t = ev.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     const k = ev.key;
+    if (document.getElementById('levels').classList.contains('open')) {
+      if (k === 'ArrowLeft') { ev.preventDefault(); moveLvSel(-1, 0); }
+      else if (k === 'ArrowRight') { ev.preventDefault(); moveLvSel(1, 0); }
+      else if (k === 'ArrowUp') { ev.preventDefault(); moveLvSel(0, -1); }
+      else if (k === 'ArrowDown') { ev.preventDefault(); moveLvSel(0, 1); }
+      else if (k === 'Enter' || k === ' ') { ev.preventDefault(); startLevel(MR_LEVELS[lvSel].id); }
+      else if (k === 'Escape') closeModals();
+      return;
+    }
     if (k === 'ArrowLeft') { ev.preventDefault(); moveCursor(-1, 0); }
     else if (k === 'ArrowRight') { ev.preventDefault(); moveCursor(1, 0); }
     else if (k === 'ArrowUp') { ev.preventDefault(); moveCursor(0, -1); }
@@ -1313,6 +1617,7 @@ function mrObstacles(sim, run, h){
     else if (k === 'd' || k === 'D') drop();
     else if (k === 'p' || k === 'P') puff();
     else if (k === 'm' || k === 'M') setMuted(!muted);
+    else if (k === 'l' || k === 'L') openLevels();
     else if (k === 'Escape') closeModals();
   });
   function moveCursor(dc, dr){
@@ -1321,8 +1626,9 @@ function mrObstacles(sim, run, h){
     draw();
   }
   function cycleTool(dir){
-    const i = MR_PIECES.findIndex(p => p.id === tool);
-    tool = MR_PIECES[((i + dir) % MR_PIECES.length + MR_PIECES.length) % MR_PIECES.length].id;
+    const list = challenge ? MR_PIECES.filter(p => p.id === 'erase' || challenge.give[p.id] != null) : MR_PIECES;
+    let i = list.findIndex(p => p.id === tool); if (i < 0) i = 0;
+    tool = list[((i + dir) % list.length + list.length) % list.length].id;
     syncUI();
   }
 
@@ -1335,13 +1641,24 @@ function mrObstacles(sim, run, h){
     const gal = document.getElementById('gallery').classList.contains('open');
     const res = document.getElementById('result').classList.contains('open');
     const help = document.getElementById('help').classList.contains('open');
-    if (gal || res || help) {
+    const lvl = document.getElementById('levels').classList.contains('open');
+    if (gal || res || help || lvl) {
+      if (lvl) {
+        if (edge(15)) moveLvSel(1, 0);
+        if (edge(14)) moveLvSel(-1, 0);
+        if (edge(13)) moveLvSel(0, 1);
+        if (edge(12)) moveLvSel(0, -1);
+        if (edge(0)) startLevel(MR_LEVELS[lvSel].id);
+        if (edge(3)) { if (challenge) exitChallenge(); closeModals(); }
+      }
       if (gal) {
         if (edge(15) || edge(13)) { galSel++; paintGalSel(); }
         if (edge(14) || edge(12)) { galSel--; paintGalSel(); }
         if (edge(0)) { const b = document.querySelectorAll('#galleryList .card .row button')[galSel * 2]; if (b) b.click(); }
       }
       if (res && edge(0)) { closeModals(); drop(); }
+      if (res && challenge && edge(2)) { const nb = document.getElementById('nextLevelBtn'); if (!nb.hidden && nb.dataset.next) startLevel(nb.dataset.next); }
+      if (res && challenge && edge(3)) openLevels();
       if (edge(1) || edge(8)) closeModals();
       for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
       return;
@@ -1361,6 +1678,7 @@ function mrObstacles(sim, run, h){
     if (edge(4)) cycleTool(-1);
     if (edge(5)) cycleTool(1);
     if (edge(7)) drop();
+    if (edge(6)) openLevels();
     if (edge(8)) { openGallery(); galSel = 0; paintGalSel(); }
     if (edge(9)) saveCurrent();
     if (edge(1)) location.href = '../';
@@ -1381,6 +1699,11 @@ function mrObstacles(sim, run, h){
   document.getElementById('galleryClose').addEventListener('click', closeModals);
   document.getElementById('downloadBtn').addEventListener('click', download);
   document.getElementById('muteBtn').addEventListener('click', () => setMuted(!muted));
+  document.getElementById('levelsBtn').addEventListener('click', openLevels);
+  document.getElementById('levelsClose').addEventListener('click', closeModals);
+  document.getElementById('levelsFreeBtn').addEventListener('click', () => { if (challenge) exitChallenge(); closeModals(); });
+  document.getElementById('resultLevelsBtn').addEventListener('click', openLevels);
+  document.getElementById('nextLevelBtn').addEventListener('click', ev => { const id = ev.currentTarget.dataset.next; if (id) startLevel(id); });
   document.getElementById('helpBtn').addEventListener('click', () => { closeModals(); document.getElementById('help').classList.add('open'); });
   document.getElementById('helpClose').addEventListener('click', closeModals);
   document.getElementById('againBtn').addEventListener('click', () => { closeModals(); drop(); });
@@ -1414,6 +1737,8 @@ function mrObstacles(sim, run, h){
     },
     setTool(t){ tool = t; syncUI(); }, setTab, place: useTool, flip: flipAtCursor, undo, clear: clearAll, drop, puff, setDropCol,
     save: saveCurrent, openGallery, closeModals, setMuted,
+    openLevels, startLevel, exitChallenge,
+    getChallenge(){ return challenge ? { id: challenge.id, index: mrLevelIndex(challenge.id), left: mrLevelLeft(challenge, run), levels: Object.assign({}, store.levels || {}) } : { id: null, levels: Object.assign({}, store.levels || {}) }; },
     stepSim(n){ for (let i = 0; i < (n || 1); i++) { if (sim.phase === 'roll') { mrStep(sim, run, 1 / 60); handleEvents(); } } draw(); },
     loadRun(d){ run = mrCloneRun(d); resetSim(); syncUI(); },
     fit, draw
