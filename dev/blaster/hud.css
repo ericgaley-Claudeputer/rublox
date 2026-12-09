@@ -186,4 +186,35 @@ body.blresults .achtoast{top:64px}
   .bltrophies{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.bltrophy small{display:none}.bltrophy{min-height:70px}
   .blrkhead em{font-size:30px;width:52px;height:52px}.blrkhead b{font-size:18px}
 }
+/* follow-cam while tagged out: previous / next player to watch (arrows sit at the left / right edges) */
+#blSpec{display:none;position:absolute;left:50%;top:calc(var(--hudb,70px) + 46px);transform:translateX(-50%);z-index:9;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.94);border:3px solid #1d2340;border-radius:16px;padding:4px 14px;box-shadow:3px 3px 0 #1d2340;max-width:min(70vw,420px);pointer-events:none}
+#blSpec.show{display:flex}
+#blSpec #blSpecN{font-size:17px;font-weight:900;color:#1d2340;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64vw}
+#blSpec .blSpecHint{font-size:11px;font-weight:800;color:#6a4c93;white-space:nowrap}
+.touchui #blSpec .blSpecHint,#obby.padui #blSpec .blSpecHint{display:none}
+#blSpecPrev,#blSpecNext{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:9;width:56px;height:56px;border:3px solid #1d2340;border-radius:50%;background:#7ad7ff;font-size:24px;font-weight:900;color:#1d2340;box-shadow:3px 3px 0 #1d2340;touch-action:manipulation}
+#blSpecPrev{left:calc(var(--sl,16px) + 6px)}
+#blSpecNext{right:calc(var(--sr,16px) + 6px)}
+#blSpecPrev.show,#blSpecNext.show{display:block}
+#blSpecPrev:disabled,#blSpecNext:disabled{opacity:.45}
+#blOut.blspec{top:auto;bottom:calc(var(--sb,16px) + 10px);transform:translate(-50%,0);padding:5px 14px;gap:0}
+#blOut.blspec .bloutpoof{display:none}
+#blOut.blspec b{font-size:15px}#blOut.blspec span{font-size:13px}
+#obby.blspeccing #blSkip{top:auto;left:auto;right:calc(var(--sr,16px) + 10px);bottom:calc(var(--sb,16px) + 10px);transform:none}
+.blspeccing #blCross{display:none!important}
+/* while watching: hide the gun buttons, joystick and jump (they do nothing when you are out) so the view is clear */
+.blspeccing.blplay #blFire,.blspeccing.blplay #blReload,.blspeccing.blplay #blSwap,.blspeccing.blplay #blEmo,.blspeccing .ojoy,.blspeccing .ojump,.blspeccing #blAmmo{display:none!important}
+.blspeccing #blHp{opacity:.55}
+@media (max-height:500px){
+  #blSpec{top:calc(var(--hudb,56px) + 40px);padding:2px 12px}
+  #blSpec #blSpecN{font-size:15px}
+  #blSpecPrev,#blSpecNext{width:52px;height:52px;top:44%}
+  #blOut.blspec span{display:none}
+  #blOut.blspec{bottom:calc(var(--sb,12px) + 4px);left:calc(var(--sl,16px) + 6px);transform:none}
+  #obby.blspeccing #blSkip{bottom:calc(var(--sb,12px) + 6px)}
+}
+@media (max-width:560px) and (min-height:501px){
+  #blOut.blspec{bottom:calc(var(--sb,16px) + 76px);max-width:56vw}
+  #blOut.blspec b{font-size:14px}#blOut.blspec span{font-size:12px}
+}
 /* ---------- /Blockshot Arena ---------- */

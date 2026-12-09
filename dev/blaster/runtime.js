@@ -541,6 +541,8 @@
       $('#blOut').classList.add('show'); $('#blOutT').textContent = elim ? '💔 Out of lives! Watching the rest…' : by ? blName(by) + ' tagged you out!' : 'Tagged out!';
       if (elim){ $('#blOutN').textContent = 'You can still cheer them on 🎉'; const sk = $('#blSkip'); if (sk) sk.classList.toggle('show', !mp.on || !!mp.host); }
       if (!fromNet && mp.on) blNet({k: 'out', u: uid, by});
+      blSpecStart();
+      if (blSpecOn()){ bl.feed = []; $('#blFeed').innerHTML = ''; }   // the follow-cam bar sits where the feed is: drop the 'tagged you' lines
     } else {
       const B = bl.bots.find(b => b.uid === uid);
       if (B){ B.out = elim ? Infinity : BLR.BL_RESPAWN || 2.4; B.hp = B.maxHp; B.model.g.visible = false; B.tagL.visible = false; B.elim = elim; }
@@ -928,7 +930,7 @@
     bl.emo = null; bl.endT = 0; bl.showClock = 0; bl.endYaw = cam.yaw + Math.PI;
     { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e){}
-    $('#blOut').classList.remove('show');
+    $('#blOut').classList.remove('show'); blSpecStop();
     const st = blModeState(), rows = BLR.blRankMode(st, blParticipants());
     const me = blMyUid(), myRow = rows.find(r => r.id === me), place = myRow ? myRow.place : rows.length;
     const res = BLR.blMatchReward(bl.save, {tags: bl.tags[me] || 0, place, players: rows.length, finished: true, mode: bl.mode, diff: bl.diff, mp: !!mp.on}, Date.now());
@@ -1094,6 +1096,100 @@
     msg(st === 'level' ? `Reach level ${sk.level} to unlock this skin.` : 'Unlock this gun first.');
   }
 
+  /* ----- follow-cam: when you are tagged out, watch someone who is still in (third-person, smooth) ----- */
+  function blSpecOn(){ return !!(bl && bl.phase === 'play' && bl.me && bl.me.out > 0 && bl.spec && bl.spec.uid); }
+  function blSpecAlive(uid){
+    if (!bl || uid === blMyUid()) return false;
+    if (bl.mode === 'lms' && bl.lives[uid] === 0) return false;
+    const B = bl.bots.find(b => b.uid === uid);
+    if (B) return B.out <= 0;
+    if (mp.on){ const E = mp.ents.get(uid); return !!(E && E.m === 'blaster' && performance.now() - E.seen < 5000 && !(bl.remoteOut[uid] > 0)); }
+    return false;
+  }
+  function blSpecList(){
+    const seen = new Set(), out = [];
+    bl.bots.forEach(B => seen.add(B.uid));
+    blParticipants().forEach(u => seen.add(u));
+    seen.forEach(u => { if (blSpecAlive(u)) out.push(u); });
+    return out;
+  }
+  function blSpecTarget(uid){
+    const B = bl.bots.find(b => b.uid === uid);
+    if (B) return {x: B.x, y: B.y, z: B.z, face: B.face};
+    const E = mp.on ? mp.ents.get(uid) : null;
+    if (E) return {x: E.x, y: E.y, z: E.z, face: E.face};
+    return null;
+  }
+  function blSpecStart(){
+    if (!bl || bl.phase !== 'play') return;
+    const list = blSpecList();
+    if (!list.length){ bl.spec = null; blSpecHud(); return; }
+    // start with whoever is closest, so the camera does not fly across the map
+    let best = list[0], bd = Infinity;
+    list.forEach(u => { const T = blSpecTarget(u); if (!T) return; const d = Math.hypot(T.x - P.x, T.z - P.z); if (d < bd){ bd = d; best = u; } });
+    bl.spec = {uid: best, yaw: null, pos: null, clock: 0};
+    blSpecHud();
+  }
+  function blSpecStop(){ if (bl) bl.spec = null; blSpecHud(); }
+  function blSpecCycle(dir){
+    if (!bl || bl.phase !== 'play' || !bl.me || !(bl.me.out > 0)) return false;
+    const list = blSpecList();
+    if (!list.length){ bl.spec = null; blSpecHud(); return true; }
+    const i = bl.spec ? list.indexOf(bl.spec.uid) : -1;
+    const next = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length;
+    if (!bl.spec) bl.spec = {uid: null, yaw: null, pos: null, clock: 0};
+    bl.spec.uid = list[next]; bl.spec.yaw = null;   // swing smoothly round behind the new player
+    beep([dir > 0 ? 900 : 700], .04, 'triangle', .03);
+    blSpecHud();
+    return true;
+  }
+  function blSpecTick(){   // keep following someone who is still in
+    if (!bl || bl.phase !== 'play' || !bl.me){ return; }
+    if (!(bl.me.out > 0)){ if (bl.spec) blSpecStop(); return; }
+    if (!bl.spec){ blSpecStart(); return; }
+    if (!blSpecAlive(bl.spec.uid)){
+      const list = blSpecList();
+      if (!list.length){ bl.spec = null; }
+      else { bl.spec.uid = list[0]; bl.spec.yaw = null; }
+      blSpecHud();
+    } else blSpecHud(true);
+  }
+  function blSpecHud(soft){
+    const on = blSpecOn();
+    const o = $('#blOut'); if (o) o.classList.toggle('blspec', on);
+    const row = $('#blSpec'); if (row) row.classList.toggle('show', on);
+    [$('#blSpecPrev'), $('#blSpecNext')].forEach(b => { if (b) b.classList.toggle('show', on); });
+    $('#obby').classList.toggle('blspeccing', on);
+    if (!on) return;
+    const n = $('#blSpecN'); if (n){ const t = '👀 Watching ' + blName(bl.spec.uid); if (n.textContent !== t) n.textContent = t; }
+    if (!soft){ const c = blSpecList().length; [$('#blSpecPrev'), $('#blSpecNext')].forEach(b => { if (b) b.disabled = c < 2; }); }
+  }
+  function blSpecCam(){
+    const S = bl.spec, T = S && blSpecTarget(S.uid);
+    if (!T) return;
+    const now = performance.now(), dt = Math.min(.1, Math.max(0, (now - (S.clock || now)) / 1000)); S.clock = now;
+    const tx = T.x, ty = T.y + 3.1, tz = T.z;   // aim a bit high so the player sits in the lower-middle, clear of the top bars
+    const face = isFinite(T.face) ? T.face : (S.yaw == null ? cam.yaw + Math.PI : S.yaw + Math.PI);
+    const want = face + Math.PI;   // behind the player
+    if (S.yaw == null) S.yaw = want;
+    let d = want - S.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    // only drift back behind when they turn a lot, so little turns don't swing the camera
+    if (Math.abs(d) > .35 || S.settling){ S.settling = Math.abs(d) > .08; S.yaw += d * (1 - Math.exp(-dt * 2.2)); }
+    const pitch = .2, cp = Math.cos(pitch), sp = Math.sin(pitch);
+    let dist = camera.aspect < .8 ? 8.5 : 6.8;
+    const sx = Math.sin(S.yaw), cz = Math.cos(S.yaw);
+    for (let s = 1.4; s <= dist; s += .3){
+      let hit = false; try { hit = !!camSolidAt(tx + sx * cp * s, ty + sp * s, tz + cz * cp * s, .3); } catch (e){}
+      if (hit){ dist = Math.max(1.4, s - .3); break; }
+    }
+    const wx = tx + sx * cp * dist, wy = ty + sp * dist, wz = tz + cz * cp * dist;
+    if (!S.pos) S.pos = {x: wx, y: wy, z: wz};
+    const k = 1 - Math.exp(-dt * 5);
+    S.pos.x += (wx - S.pos.x) * k; S.pos.y += (wy - S.pos.y) * k; S.pos.z += (wz - S.pos.z) * k;
+    camera.position.set(S.pos.x, S.pos.y, S.pos.z); camera.lookAt(tx, ty, tz);
+    if (bl.baseFov != null && Math.abs(camera.fov - bl.baseFov) > .2){ camera.fov = bl.baseFov; camera.updateProjectionMatrix(); }
+  }
+
   /* ----- per-frame ----- */
   function blUpdate(dt){
     if (!bl || bl.phase !== 'play') return;
@@ -1106,7 +1202,7 @@
       M.out -= dt;
       P.x = M.spawn[0]; P.z = M.spawn[1]; P.vx = P.vz = 0;
       if (!M.elim) $('#blOutN').textContent = `Back in ${Math.max(1, Math.ceil(M.out))}…`;
-      if (M.out <= 0){ M.out = 0; M.shield = BLR.BL_SHIELD || 1.6; blPlaceMe(M.spawn); $('#blOut').classList.remove('show'); }
+      if (M.out <= 0){ M.out = 0; M.shield = BLR.BL_SHIELD || 1.6; blPlaceMe(M.spawn); $('#blOut').classList.remove('show'); blSpecStop(); }
     } else {
       M.shield = Math.max(0, M.shield - dt);
       if (bl.t - M.lastHurt > (BLR.BL_REGEN_WAIT || 4)) M.hp = Math.min(BLR.BL_HP || 100, M.hp + (BLR.BL_REGEN || 25) * dt);
@@ -1138,6 +1234,7 @@
     bl.feed.forEach(f => f.t -= dt);
     if (bl.feed.length && bl.feed[bl.feed.length - 1].t <= 0){ bl.feed.pop(); $('#blFeed').innerHTML = bl.feed.map(f => `<div>${mpEsc(f.text)}</div>`).join(''); }
     bl.hitMarkT = Math.max(0, bl.hitMarkT - dt);
+    blSpecTick();
     bl.recoil = Math.max(0, bl.recoil - dt * .6);
     bl.swapT = Math.max(0, (bl.swapT || 0) - dt);
     if (mp.on && mp.host){ bl.netT -= dt; if (bl.netT <= 0){ bl.netT = 1; blEnsureTeams(); blNet(Object.assign({k: 'sc', left: Math.round(bl.left), map: bl.builtMap}, blNetState())); } }
@@ -1182,6 +1279,7 @@
     const showing = bl.phase === 'end' || (bl.phase === 'play' && !!bl.emo);
     $('#obby').classList.toggle('blemo', showing);
     if (showing){ bl.gun.visible = false; blShowcase(); return; }
+    if (blSpecOn() && !menuOpen && !paused){ bl.gun.visible = false; bl.showClock = 0; if (bl.me3d) bl.me3d.g.visible = false; blSpecCam(); return; }
     bl.showClock = 0; if (bl.me3d) bl.me3d.g.visible = false;
     const show = bl.phase === 'play' && bl.me && bl.me.out <= 0;
     bl.gun.visible = show;
@@ -1214,6 +1312,7 @@
       if (down && e.code === 'Enter' && bl.phase === 'pick' && !mpGuest() && !$('#blLoad').classList.contains('show')){ blStartPressed(); return true; }
       return false;
     }
+    if (bl.me && bl.me.out > 0 && /^(KeyQ|KeyE|ArrowLeft|ArrowRight)$/.test(e.code)){ if (down && !e.repeat) blSpecCycle(e.code === 'KeyQ' || e.code === 'ArrowLeft' ? -1 : 1); return true; }   // follow-cam: watch the previous / next player
     if (e.code === 'KeyF'){ bl.held = down; return true; }
     if (e.code === 'KeyZ'){ bl.zoomed = down; return true; }
     if (!down) return /^(Digit\d|KeyR|KeyQ|KeyE|KeyG)$/.test(e.code);
@@ -1233,6 +1332,11 @@
     bl.held = bl.padHeld || bl.mouseHeld || bl.touchHeld || false;
     if (jp[2]) blReload();
     if (jp[3]) blEmote();
+    if (bl.me && bl.me.out > 0){   // follow-cam: LB/RB or D-pad left/right
+      if (jp[4] || jp[14]) blSpecCycle(-1);
+      if (jp[5] || jp[15]) blSpecCycle(1);
+      return true;
+    }
     if (jp[4]) blSwap(-1);
     if (jp[5]) blSwap(1);
     return true;
@@ -1268,6 +1372,8 @@
     hold('#blReload', () => bl && bl.phase === 'play' && blReload());
     hold('#blSwap', () => bl && bl.phase === 'play' && blSwap(1));
     hold('#blEmo', () => bl && bl.phase === 'play' && blEmote());
+    hold('#blSpecPrev', () => blSpecCycle(-1));
+    hold('#blSpecNext', () => blSpecCycle(1));
     { const sk = $('#blSkip'); if (sk) sk.onclick = () => { if (bl && bl.phase === 'play' && (!mp.on || mp.host)) blEndMatch(); }; }
     $('#blStart').onclick = () => blStartPressed();
     $('#blPickLoad').onclick = () => blLoadOpen();
@@ -1336,6 +1442,7 @@
 
   function blasterStop(){
     $('#obby').classList.remove('blmode', 'blplay', 'blgg', 'blemo');
+    blSpecStop();
     { const sk = $('#blSkip'); if (sk) sk.classList.remove('show'); }
     ['blPick', 'blLoad', 'blEnd', 'blUnlock', 'blRank'].forEach(id => blPanel(id, false));
     document.body.classList.remove('blresults');
@@ -1366,6 +1473,9 @@
       emote: () => blEmote(),
       tagBot: (i, by) => { const B = bl.bots[i]; if (B && B.out <= 0) blTagged(B.uid, by || blMyUid()); },
       tagMe: by => blTagged(blMyUid(), by || 'bot0'),
+      spec: () => bl && {on: blSpecOn(), uid: bl.spec && bl.spec.uid, list: bl ? blSpecList() : [], name: ($('#blSpecN') || {}).textContent || '', row: !!($('#blSpec') && $('#blSpec').classList.contains('show')), cam: {x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2)}},
+      specCycle: d => blSpecCycle(d),
+      fakeRemoteAt: (uid, x, z, face, off) => { mp.on = !off; let E = mp.ents.get(uid); if (!E){ E = {uid, x, y: 0, z, tx: x, ty: 0, tz: z, face: face || 0, tf: face || 0, v: 0, s: 0, e: '', et: 0, walk: 0}; mp.ents.set(uid, E); } Object.assign(E, {m: 'blaster', seen: performance.now(), x, z, tx: x, tz: z, face: face || 0, tf: face || 0}); mp.players.set(uid, mp.players.get(uid) || {name: 'Nora', av: Object.assign({}, DEF)}); return true; },
       wear: (kind, id) => { const r = BLR.blWearCos(bl.save, kind, id); if (r.ok){ bl.save = r.state; blSaveState(); } return r.ok; },
       loadTab: t => { bl.loadTab = t; blLoadOpen(); },
       hill: () => bl.map.hill,
