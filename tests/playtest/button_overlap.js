@@ -252,6 +252,14 @@ function fail(msg, extra) {
         await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
         await p.waitForTimeout(200);
       } },
+      { name: 'blaster-lms-followcam', setup: async () => {
+        await p.evaluate(() => { blDebug.start('toybox', 'normal', 'lms'); blDebug.skipReady(); });
+        await p.waitForTimeout(800);
+        for (let i = 0; i < 3; i++){ await p.evaluate(() => blDebug.tagMe('bot1')); await p.waitForTimeout(150); }
+        await p.waitForTimeout(900);
+        await p.evaluate(() => { const r = document.getElementById('oRot'); if (r) r.classList.remove('show'); });
+        await p.waitForTimeout(200);
+      } },
       { name: 'blaster-end', setup: async () => {
         await p.evaluate(() => { blDebug.endNow(); });
         await p.waitForTimeout(900);

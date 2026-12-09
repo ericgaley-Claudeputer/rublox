@@ -16,9 +16,9 @@ function scriptById(id){
   return m[1];
 }
 
-test('BUILD is 2026.11.30-46 and matches version.json', () => {
-  assert.ok(html.includes("const BUILD = '2026.11.30-46'"));
-  assert.strictEqual(version.build, '2026.11.30-46');
+test('BUILD is 2026.11.30-47 and matches version.json', () => {
+  assert.ok(html.includes("const BUILD = '2026.11.30-47'"));
+  assert.strictEqual(version.build, '2026.11.30-47');
 });
 
 test('start-fail overlay HTML and CSS are present', () => {
