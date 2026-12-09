@@ -9,8 +9,12 @@ const BUILD = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'
 
 test('BUILD stamp is 2026.11.30-44 in lantern files and version.json', () => {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-  assert.equal(v.build, '2026.11.30-44');
-  assert.match(HTML, /const BUILD = '2026\.11\.30-44'/);
+  assert.equal(v.build, '2026.11.30-46');
+  assert.match(HTML, /const BUILD = '2026\.11\.30-46'/);
+test('BUILD stamp is 2026.11.30-46 in lantern files and version.json', () => {
+  const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  assert.equal(v.build, '2026.11.30-46');
+  assert.match(HTML, /const BUILD = '2026\.11\.30-46'/);
 });
 
 test('Lantern Big Top is a playable GAMES card with original branding', () => {
