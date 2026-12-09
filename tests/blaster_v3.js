@@ -113,3 +113,12 @@ test('wired: closet toggle reads Closet data generically, net sync, rank screen,
   assert.ok(/\.opanel#blRank\.show/.test(css));
   assert.ok(!/blood|gore/i.test(JSON.stringify(B.BL_TROPHIES) + JSON.stringify(B.BL_TIERS)));
 });
+
+test('v4 closet hair: look message carries the optional hair code; checked, older pages fine, hats tucked', () => {
+  assert.ok(rt.includes("if (bl.save.look === 'closet') m.h = blClosetHairCode() || '';"), 'hair code sent only with the Closet look');
+  assert.ok(rt.includes('closetHairCode()'), 'reads the Closet hair code generically');
+  assert.ok(rt.includes('ClosetRules.cleanHairCode'), 'remote hair codes are checked');
+  assert.ok(rt.includes("const hasH = typeof d.h === 'string'"), 'missing h (older page) is told apart from an empty h');
+  assert.ok(rt.includes('blTuckHair('), 'tall closet hair is tucked under covering hats');
+  assert.ok(!/hair(long|braids|bun|curly|space)/.test(rt), 'no hard-coded hairstyle ids');
+});
