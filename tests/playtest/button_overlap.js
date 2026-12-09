@@ -91,7 +91,7 @@ const overlapFn = (screen) => {
   // In-game screens (Blockshot Arena): the hub page stays in the DOM under the full-screen game layer, so
   // only the game's own controls count, and only the top-most open panel (a panel opened over the results
   // card hides the card's buttons).
-  const inGame = /^blaster-/.test(screen);
+  const inGame = /^(blaster-|dreamhouse-globe-shelf)/.test(screen);
   const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
   // GB-38: modal screens (the Closet) sit over a backdrop, so only the modal's own controls count.
   const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : null;
@@ -269,6 +269,24 @@ function fail(msg, extra) {
       { name: 'blaster-rank', setup: async () => {
         await p.evaluate(() => { document.getElementById('blLoad').classList.remove('show'); blDebug.setLook('blockshot'); blDebug.openRank(); });
         await p.waitForTimeout(400);
+      } },
+      { name: 'dreamhouse-globe-shelf', setup: async () => {
+        await p.goto('about:blank');
+        await p.goto(L.hubUrl(url));
+        await p.waitForSelector('#grid .card', { timeout: 20000 });
+        const nm = await p.$('#nameIn');
+        if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
+        await p.evaluate(async () => {
+          const w = ms => new Promise(r => setTimeout(r, ms));
+          Obby.play('dreamhouse'); await w(1500); obbyDebug.skipDhIntro(); await w(500);
+          window.dhPut(dh.mine, ['globeshelf', 3, 0, 3, 0, 0], true);
+          const rec = dh.pieces[dh.mine].find(a => a[0] === 'globeshelf');
+          const mesh = dh.meshes[dh.mine][dh.pieces[dh.mine].indexOf(rec)];
+          obbyDebug.dhTo(mesh.position.x, mesh.position.z + 2.2);
+          dhGlobeShelf.setSlot(dh.mine, rec, 0, dhGlobeShelf.library()[0]);
+          dhGlobeShelf.open();
+        });
+        await p.waitForTimeout(500);
       } },
       { name: 'swirl-home', setup: async () => {
         const swirl = url.replace(/\/index\.html.*/, '/swirl-paint/');
