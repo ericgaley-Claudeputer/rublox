@@ -6,7 +6,7 @@ import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = "2026.11.30-42"
+BUILD = "2026.11.30-43"
 OLD_BUILD = "2026.11.30-41"
 
 
