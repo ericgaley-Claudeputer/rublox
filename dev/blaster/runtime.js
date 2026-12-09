@@ -41,9 +41,32 @@
   }
   /* v3: wear Tessa's Closet outfit (read generically through ClosetRules) or a Blockshot outfit */
   function blClosetOk(){ try { return typeof ClosetRules !== 'undefined' && typeof closetState === 'function' && typeof closetWorn === 'function'; } catch (e){ return false; } }
+  /* v4: hats that cover the top of the head. Under these, the puffy Closet hair extras (space buns, top bun, curls...)
+     are left off so hair doesn't poke through the hat or helmet. The avatar hat 'pumpkin' is a helmet over the whole head. */
+  const BL_COVER_CLOSET_HAT = /beanie|bucket|sun ?hat|helmet|hood/i;   // by item name, so new Closet hats are handled without listing ids
+  const BL_COVER_AV_HATS = ['pumpkin', 'cap', 'backcap', 'toque', 'burger', 'propeller', 'turkey', 'crown', 'party', 'santa', 'witch'];
+  const BL_TALL_HAIR = ['bun', 'spacebuns', 'curly', 'beehive', 'spiky'];
+  function blHatCovers(av){
+    try {
+      if (!av) return false;
+      if (BL_COVER_AV_HATS.includes(av.hat)) return true;
+      const o = typeof ClosetRules !== 'undefined' && ClosetRules.outfitOfAv ? ClosetRules.outfitOfAv(av) : null;
+      const it = o && o.hat && ClosetRules.itemOf ? ClosetRules.itemOf(o.hat.id) : null;
+      return !!(it && BL_COVER_CLOSET_HAT.test(String(it.name || '')));
+    } catch (e){ return false; }
+  }
+  /* returns a copy of the look with the Closet hair code removed but the hair style kept (unless a full helmet hides all hair) */
+  function blTuckHair(av){
+    if (!av || !av.closethair || !blHatCovers(av)) return av;
+    const a = Object.assign({}, av); delete a.closethair;
+    // tall hair styles become a plain hair cap in the same colour, so the style still shows at the sides / back under the hat
+    if (BL_TALL_HAIR.includes(a.hair)) a.hair = 'short';
+    if (a.hat === 'pumpkin') a.hair = null;   // a helmet covers the whole head
+    return a;
+  }
   function blMyAv(){
     let base = {}; try { if (typeof avatar !== 'undefined' && avatar) base = avatar; } catch (e){}
-    if (bl && bl.save.look === 'closet' && blClosetOk()){ try { return Object.assign({}, DEF, closetWorn(base)); } catch (e){} }
+    if (bl && bl.save.look === 'closet' && blClosetOk()){ try { return blTuckHair(Object.assign({}, DEF, closetWorn(base))); } catch (e){} }
     return blOutfitAv();
   }
   function blClosetCode(){ try { return blClosetOk() && typeof closetCode === 'function' ? closetCode() : null; } catch (e){ return null; } }
@@ -56,22 +79,46 @@
     } catch (e){}
     return out;
   }
-  function blLookMsg(){ return {k: 'look', st: bl.save.look === 'closet' ? 'closet' : 'blockshot', o: bl.save.outfit || 'me', c: bl.save.look === 'closet' ? (blClosetCode() || '') : ''}; }
+  function blClosetHairCode(){ try { return blClosetOk() && typeof closetHairCode === 'function' ? (closetHairCode() || null) : null; } catch (e){ return null; } }   // v4: separate optional 3-char Closet hair code
+  function blLookMsg(){ const m = {k: 'look', st: bl.save.look === 'closet' ? 'closet' : 'blockshot', o: bl.save.outfit || 'me', c: bl.save.look === 'closet' ? (blClosetCode() || '') : ''};
+    if (bl.save.look === 'closet') m.h = blClosetHairCode() || '';   // optional 3-char hair code ('' = none); older pages ignore it
+    return m; }
   function blSendLook(){ if (mp.on && bl) blNet(blLookMsg()); }
+  function blCleanHair(h){ try { return typeof h === 'string' && h.length <= 8 && typeof ClosetRules !== 'undefined' && ClosetRules.cleanHairCode ? (ClosetRules.cleanHairCode(h) || null) : null; } catch (e){ return null; } }
+  /* v4: put a Closet hairstyle (3-char code) on a look, keeping any Closet clothes already on it */
+  function blDressHair(av, hairCode){
+    if (typeof ClosetRules === 'undefined') return av;
+    let a = Object.assign({}, av); delete a.closethair;
+    if (hairCode){
+      a.closethair = hairCode;
+      if (!a.closet) a = ClosetRules.applyOutfit(a, null);   // hair-only closet look
+      else a = ClosetRules.applyOutfit(a, ClosetRules.decode(a.closet));
+      a.closethair = hairCode;
+    }
+    return blTuckHair(a);
+  }
   function blApplyLook(uid, d){
     if (!uid || uid === blMyUid()) return;
     const P0 = mp.players && mp.players.get(uid); if (!P0) return;
     bl.origAv = bl.origAv || {};
     if (!bl.origAv[uid]) bl.origAv[uid] = P0.av;
+    const orig = bl.origAv[uid];
     const st = d.st === 'closet' ? 'closet' : 'blockshot', oid = typeof d.o === 'string' ? d.o.slice(0, 12) : 'me', code = typeof d.c === 'string' ? d.c.slice(0, 80) : '';
-    const key = st + '|' + oid + '|' + code;
+    const hasH = typeof d.h === 'string', hc = hasH ? blCleanHair(d.h) : null;   // bad / junk hair code -> rejected (null)
+    const key = st + '|' + oid + '|' + code + '|' + (hasH ? 'h:' + (hc || '') : '-');
     if (P0.blLook === key) return;
-    let av = Object.assign({}, bl.origAv[uid]); delete av.closet;
+    let av = Object.assign({}, orig); delete av.closet;
+    const origHair = blCleanHair(orig.closethair);
+    delete av.closethair;
     if (st === 'closet'){
       const cc = typeof ClosetRules !== 'undefined' && code ? ClosetRules.cleanCode(code) : null;
       if (cc) av = ClosetRules.applyOutfit(av, ClosetRules.decode(cc));
+      // hair: the optional code from the look message; older pages don't send it, so fall back to the hair in their roster look
+      const hair = hasH ? hc : origHair;
+      av = blDressHair(av, hair);
     } else {
       const o = BLR.blCos('outfit', oid); if (o && o.id !== 'me') av = Object.assign(av, o.av);
+      // Blockshot outfits keep their own hats / helmets: no Closet hairstyle on top (no clipping)
     }
     P0.av = av; P0.blLook = key;
     const E = mp.ents.get(uid);
@@ -108,7 +155,7 @@
     beep([500, 800, 1100], .05, 'triangle', .04);
   }
   function blEnsureMe3d(){
-    const key = (bl.save.look === 'closet' ? 'closet:' + (blClosetCode() || '') : bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
+    const key = (bl.save.look === 'closet' ? 'closet:' + (blClosetCode() || '') + ':' + (blClosetHairCode() || '') : bl.save.outfit || 'me') + JSON.stringify((() => { try { return typeof avatar !== 'undefined' ? avatar : {}; } catch (e){ return {}; } })());
     if (bl.me3d && bl.me3dKey === key) return bl.me3d;
     if (bl.me3d) scene.remove(bl.me3d.g);
     bl.me3d = buildPlayer(blMyAv()); bl.me3dKey = key; bl.me3d.g.visible = false; scene.add(bl.me3d.g);
@@ -1336,7 +1383,7 @@
       setRp: n => { bl.save.rp = n; bl.save.peak = Math.max(bl.save.peak || 0, n); blSaveState(); },
       myAv: () => blMyAv(),
       closetParts: () => { let n = 0; try { if (bl.me3d) bl.me3d.g.traverse(o => { if (o.userData && o.userData.closet) n++; }); } catch (e){} return n; },
-      fakeRemote: (uid, d) => { const had = mp.players.get(uid); if (!had) mp.players.set(uid, {name: 'Zed', av: Object.assign({}, DEF)}); blApplyLook(uid, d); const o = mp.players.get(uid); return {closet: o.av.closet || null, hat: o.av.hat, shirt: o.av.shirt, key: o.blLook}; },
+      fakeRemote: (uid, d) => { const had = mp.players.get(uid); if (!had) mp.players.set(uid, {name: 'Zed', av: Object.assign({}, DEF)}); blApplyLook(uid, d); const o = mp.players.get(uid); return {closet: o.av.closet || null, hair: o.av.closethair || null, hairStyle: o.av.hair || null, hat: o.av.hat, shirt: o.av.shirt, key: o.blLook}; },
       restoreRemotes: () => { blRestoreLooks(); const o = mp.players.get('gZ'); return o ? {closet: o.av.closet || null, shirt: o.av.shirt} : null; },
       skipReady: () => { if (bl) bl.ready = .001; },
       fire: () => blMyFire(),

@@ -313,6 +313,30 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   chk('and sees a Blockshot outfit when they switch back', !back3.closet && back3.shirt === '#1d1f2b', back3);
   const junkL = await page.evaluate(() => blDebug.fakeRemote('gZ', {st: 'closet', o: 'me', c: '<script>x</script>'}));
   chk('a junk Closet code from the network is ignored', !junkL.closet, junkL);
+  // v4: Closet hairstyle rides in the optional hair code, on your own character and for friends
+  const hs = await page.evaluate(() => {
+    const R = ClosetRules, hair = R.ITEMS.find(i => i.slot === 'hair');
+    const top = R.ITEMS.find(i => i.slot === 'top');
+    const bow = R.ITEMS.find(i => i.slot === 'hat' && !/beanie|bucket|sun ?hat/i.test(i.name));
+    closetSave({owned: R.ITEMS.map(i => i.id), worn: Object.assign({hair: {id: hair.id, c: 11}, top: {id: top.id, c: 2}}, bow ? {hat: {id: bow.id, c: 0}} : {})});
+    blDebug.setLook('closet');
+    const msg = blDebug.lookMsg(), my = blDebug.myAv();
+    const fr = blDebug.fakeRemote('gH', msg);
+    const junk = blDebug.fakeRemote('gJ', {st: 'closet', o: 'me', c: msg.c, h: '<x>'});
+    const junk2 = blDebug.fakeRemote('gK', {st: 'closet', o: 'me', c: msg.c, h: 'zzz'});
+    const oldMsg = {st: 'closet', o: 'me', c: msg.c};   // an older page sends no hair field
+    Obby.mp.players.set('gO', {name: 'Old', av: Object.assign({}, DEF, {closethair: msg.h})});
+    const old = blDebug.fakeRemote('gO', oldMsg);
+    const bs = blDebug.fakeRemote('gB', {st: 'blockshot', o: 'ranger', c: '', h: msg.h});
+    const hairOnly = blDebug.fakeRemote('gY', {st: 'closet', o: 'me', c: '', h: msg.h});
+    return {hairId: hair.id, code: msg.h, myHair: my.closethair || null, myStyle: my.hair, fr, junk, junk2, old, bs, hairOnly};
+  });
+  chk('Closet hairstyle is on your own Arena character and in the look message', !!hs.code && hs.myHair === hs.code && !!hs.myStyle, hs);
+  chk('a friend sees that Closet hairstyle', hs.fr.hair === hs.code && !!hs.fr.hairStyle, hs.fr);
+  chk('a hair-only Closet look (no clothes) still shows the hair', hs.hairOnly.hair === hs.code, hs.hairOnly);
+  chk('junk hair codes from the network are rejected', !hs.junk.hair && !hs.junk2.hair, [hs.junk, hs.junk2]);
+  chk('older pages (no hair field) still work: hair comes from their roster look', hs.old.hair === hs.code, hs.old);
+  chk('Blockshot outfits do not get the Closet hairstyle on top (no hat clipping)', !hs.bs.hair && hs.bs.hat === 'cap', hs.bs);
   await tapOrClick('#blLoad .blsegb[data-look="blockshot"]'); await wait(200);
   chk('toggle back to Blockshot outfits', (await page.evaluate(() => blDebug.look())) === 'blockshot');
   await tapOrClick('#blLoad .blsegb[data-look="closet"]'); await wait(200);
