@@ -7,9 +7,6 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
 
 describe('Reset a game is wired into Settings', () => {
-  test('BUILD is 2026.11.30-44 and matches version.json', () => {
-    assert.ok(html.includes("const BUILD = '2026.11.30-46'"));
-    assert.equal(version.build, '2026.11.30-46');
   test('BUILD is 2026.11.30-46 and matches version.json', () => {
     assert.ok(html.includes("const BUILD = '2026.11.30-46'"));
     assert.equal(version.build, '2026.11.30-46');

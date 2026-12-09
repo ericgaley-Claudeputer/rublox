@@ -265,9 +265,6 @@ test('history key is new and version is bumped', () => {
   assert.ok(src.includes("const BUILD = '2026.11.30-46'"));
   const v = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
   assert.strictEqual(v.build, '2026.11.30-46');
-  assert.ok(src.includes("const BUILD = '2026.11.30-46'"));
-  const v = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
-  assert.strictEqual(v.build, '2026.11.30-46');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
