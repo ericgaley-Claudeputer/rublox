@@ -103,6 +103,14 @@
     #panel input[type=text] { min-height: 36px; }
     .sw { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
   }
+  #gRoute .routeBtn, #gPilot .pilotBtn { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; }
+  #gRoute .routeBtn small, #gPilot .pilotBtn small { font-size: 11px; font-weight: 700; opacity: .8; max-width: 150px; white-space: normal; text-align: center; }
+  #gRoute .routeBtn.locked, #gPilot .pilotBtn.locked { opacity: .6; }
+  /* Phones: the seven workshop tabs wrap onto two rows instead of scrolling sideways. */
+  @media (max-width: 560px) {
+    #tabs { flex-wrap: wrap; overflow-x: hidden; row-gap: 6px; padding-left: 6px; padding-right: 6px; }
+    #tabs .tabBtn { flex: 1 1 22%; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 13px; justify-content: center; }
+  }
 </style>
 </head>
 <body>
@@ -125,6 +133,7 @@
   <button type="button" class="tabBtn tool" data-tab="colors">🎨 Colors</button>
   <button type="button" class="tabBtn tool" data-tab="pilot">🐻 Pilot</button>
   <button type="button" class="tabBtn tool" data-tab="trail">🌈 Trail</button>
+  <button type="button" class="tabBtn tool" data-tab="route">🗺️ Route</button>
   <button type="button" class="tabBtn tool" data-tab="sky">🌅 Sky</button>
   <button type="button" class="tabBtn tool" data-tab="name">🏷️ Name</button>
 </div>
@@ -133,6 +142,7 @@
   <div class="group" id="gColors" data-for="colors" hidden></div>
   <div class="group" id="gPilot" data-for="pilot" hidden></div>
   <div class="group" id="gTrail" data-for="trail" hidden></div>
+  <div class="group" id="gRoute" data-for="route" hidden></div>
   <div class="group" id="gSky" data-for="sky" hidden></div>
   <div class="group" id="gName" data-for="name" hidden>
     <input id="nameInput" type="text" maxlength="24" placeholder="Plane name" aria-label="Plane name">
@@ -164,7 +174,9 @@
     <p>🔁 Press <b>A while gliding</b> (or ↓ / S) for a <b>swoop-back loop</b>. You have a few each run — use them to come back for a missed ring!</p>
     <p>💨 Wind puffs push you up or down. 🎁 Mystery boxes give a friendly helper: 🎈 balloon (floats), 🧲 magnet (pulls you to rings), 🛡️ bubble (bouncy).</p>
     <p>⭐ 1 star for finishing, 2 for half the rings, 3 for every ring!</p>
-    <p>🎮 <b>Controller:</b> stick/D-pad up or hold A = climb · Y = swoop back · LB/RB = wind · X = workshop/fly · Y = check time · Start = save · View = planes · B = home</p>
+    <p>🗺️ <b>Routes:</b> open the 🗺️ Route tab to pick a delivery route: 🗼 Lighthouse Bay, 🌸 Blossom Valley, 🍎 Autumn Orchard, 🏔️ Snowy Peaks and ✨ Firefly Marsh. Each has its own scenery.</p>
+    <p>🐻 <b>New pilots:</b> 🦉 Owl, 🦆 Duck, 🦔 Hedgehog and 🐼 Panda each have a small perk. New routes and pilots unlock with ⭐ <b>delivery stars</b>: every wind level and route adds its best stars once, so replaying can't farm more.</p>
+    <p>🎮 <b>Controller:</b> stick/D-pad up or hold A = climb · Y = swoop back · LB/RB = wind · LT/RT = route · X = workshop/fly · Y = check time · Start = save · View = planes · B = home</p>
     <p>⌨️ <b>Keyboard:</b> Space / ↑ = climb · ↓ = swoop back · 1–5 wind · Enter = start / fly again</p>
     <div class="rowCenter"><button type="button" class="tool" id="helpClose">Got it!</button></div>
   </div></div>
@@ -210,7 +222,12 @@ const CC_PILOTS = [
   { id: 'cat', name: 'Cat', emoji: '🐱' },
   { id: 'frog', name: 'Frog', emoji: '🐸' },
   { id: 'penguin', name: 'Penguin', emoji: '🐧' },
-  { id: 'fox', name: 'Fox', emoji: '🦊' }
+  { id: 'fox', name: 'Fox', emoji: '🦊' },
+  // new pilots (courier2): each has a small perk, unlocked with delivery stars (see CC_STAR_UNLOCKS)
+  { id: 'owl', name: 'Owl', emoji: '🦉', perk: 'Night Eyes: +1 swoop-back each flight', swoops: 1 },
+  { id: 'duck', name: 'Duck', emoji: '🦆', perk: 'Floaty Feathers: glides down more slowly', glide: 0.78 },
+  { id: 'hedgehog', name: 'Hedgehog', emoji: '🦔', perk: 'Cozy Helpers: mystery-box helpers last 3 s longer', giftBonus: 3 },
+  { id: 'panda', name: 'Panda', emoji: '🐼', perk: 'Gentle Paws: rings count from a little farther away', ringBonus: 10 }
 ];
 const CC_TRAILS = [
   { id: 'sparkle', name: 'Sparkles', emoji: '✨' },
@@ -232,6 +249,23 @@ const CC_WINDS = [
   { level: 4, name: 'Gusty' },
   { level: 5, name: 'Wild' }
 ];
+// Delivery routes (courier2). The classic route keeps the Sky tab; new routes bring their own place and scenery.
+// wind = the route's own wind level (1-5). unlock = delivery stars needed (sum of best stars on every route).
+const CC_ROUTES = [
+  { id: 'classic', name: 'Breezy Meadow', emoji: '🌼', wind: 1, unlock: 0 },
+  { id: 'lighthouse', name: 'Lighthouse Bay', emoji: '🗼', wind: 2, unlock: 0,
+    sky: { top: '#8fd3ff', bottom: '#e6f7ff', ground: '#f3dfae' }, water: '#4aa8e0' },
+  { id: 'blossom', name: 'Blossom Valley', emoji: '🌸', wind: 2, unlock: 2,
+    sky: { top: '#ffd1ea', bottom: '#fff1f7', ground: '#a9dc8f' } },
+  { id: 'autumn', name: 'Autumn Orchard', emoji: '🍎', wind: 3, unlock: 4,
+    sky: { top: '#ffc98a', bottom: '#fff0cf', ground: '#d9a24f' } },
+  { id: 'snowy', name: 'Snowy Peaks', emoji: '🏔️', wind: 3, unlock: 6,
+    sky: { top: '#bcd8f5', bottom: '#f4f9ff', ground: '#ffffff' } },
+  { id: 'firefly', name: 'Firefly Marsh', emoji: '✨', wind: 4, unlock: 9,
+    sky: { top: '#2c2a63', bottom: '#6f6aa8', ground: '#2f4a4a' }, night: true }
+];
+// pilot id -> delivery stars needed
+const CC_STAR_UNLOCKS = { owl: 3, duck: 5, hedgehog: 8, panda: 12 };
 // original bouncy mail-route tune (semitones from C5)
 const CC_MELODY = [0, 4, 7, 9, 7, 4, 5, 2, 4, 7, 11, 9, 7, 5, 4, 2, 0, 2, 4, 5, 7, 5, 4, 0];
 
@@ -249,7 +283,7 @@ function ccCloneDesign(d){
   return out;
 }
 function ccNewId(){ return Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
-function ccEmptyStore(){ return { v: 1, designs: [], best: { stars: [0, 0, 0, 0, 0], rings: [0, 0, 0, 0, 0] }, muted: false }; }
+function ccEmptyStore(){ return { v: 1, designs: [], best: { stars: [0, 0, 0, 0, 0], rings: [0, 0, 0, 0, 0] }, muted: false, routes: {} }; }
 function ccParseStore(raw){
   const empty = ccEmptyStore();
   if (raw == null || raw === '') return empty;
@@ -261,7 +295,7 @@ function ccParseStore(raw){
     if (data.best && typeof data.best === 'object') {
       ['stars', 'rings'].forEach(k => { if (Array.isArray(data.best[k])) for (let i = 0; i < 5; i++) best[k][i] = Math.max(0, Math.min(99, +data.best[k][i] || 0)); });
     }
-    return { v: 1, designs, best, muted: !!data.muted };
+    return { v: 1, designs, best, muted: !!data.muted, routes: ccCleanRoutes(data.routes) };
   } catch (e) { return empty; }
 }
 function ccSaveDesign(store, d){
@@ -308,7 +342,31 @@ function ccBuildRoute(wind){
   for (let i = 0; i < pn; i++) {
     puffs.push({ x: 1400 + rnd() * (CC_ROUTE - 3000), y: 120 + rnd() * (CC_H - 280), dir: rnd() < 0.5 ? -1 : 1, r: 46 + rnd() * 30 });
   }
-  return { wind, rings, gifts, puffs };
+  return { wind, rings, gifts, puffs, seedOff: 0 };
+}
+// New routes: same ring rules, but their own seeded layout so each place flies differently.
+function ccBuildRouteFor(routeId, wind){
+  const route = ccRouteById(routeId);
+  if (route.id === 'classic') return ccBuildRoute(wind);
+  wind = ccClampWind(wind == null ? route.wind : wind);
+  const idx = CC_ROUTES.indexOf(route);
+  const rnd = ccRng(5000 + idx * 131 + wind * 17);
+  const rings = [], gifts = [], puffs = [];
+  const n = Math.floor((CC_ROUTE - 2200) / CC_RING_SPACING);
+  let prevY = CC_H / 2;
+  for (let i = 0; i < n; i++) {
+    const x = 1500 + i * CC_RING_SPACING;
+    const swing = 70 + wind * 32;
+    let y = CC_H / 2 + (rnd() * 2 - 1) * swing;
+    if (Math.abs(y - prevY) < 40 && wind >= 3) y += (y > prevY ? 1 : -1) * 60;
+    y = Math.max(110, Math.min(CC_H - 130, y));
+    prevY = y;
+    rings.push({ x, y, r: CC_RING_R, got: false, missed: false, hue: (i * 47) % 360 });
+    if (i % 3 === 1) gifts.push({ x: x + CC_RING_SPACING * 0.5, y: Math.max(120, Math.min(CC_H - 140, CC_H - y + (rnd() - 0.5) * 80)), got: false, kind: ['balloon', 'magnet', 'bubble'][Math.floor(rnd() * 3)] });
+  }
+  const pn = wind * 3;
+  for (let i = 0; i < pn; i++) puffs.push({ x: 1400 + rnd() * (CC_ROUTE - 3000), y: 120 + rnd() * (CC_H - 280), dir: rnd() < 0.5 ? -1 : 1, r: 46 + rnd() * 30 });
+  return { wind, rings, gifts, puffs, route: route.id };
 }
 function ccStars(got, total){
   if (total <= 0) return 1;
@@ -317,12 +375,14 @@ function ccStars(got, total){
   return 1;
 }
 
-function ccNewFlight(wind){
-  const route = ccBuildRoute(wind);
+function ccNewFlight(wind, routeId, pilot){
+  const route = ccBuildRouteFor(routeId || 'classic', wind);
+  const perk = ccPilotPerk(pilot);
   return {
-    wind: route.wind, phase: 'ready', x: 0, y: CC_H / 2, vy: 0, tilt: 0,
+    wind: route.wind, route: route.route || 'classic', pilot: pilot || null, perk,
+    phase: 'ready', x: 0, y: CC_H / 2, vy: 0, tilt: 0,
     rings: route.rings, gifts: route.gifts, puffs: route.puffs,
-    got: 0, total: route.rings.length, swoops: 2 + Math.ceil(route.wind / 2),
+    got: 0, total: route.rings.length, swoops: 2 + Math.ceil(route.wind / 2) + (perk.swoops || 0),
     dir: 1, loop: 0, loopT: 0, loopFrom: 0, hold: false, boost: 1,
     powers: { balloon: 0, magnet: 0, bubble: 0 }, time: 0, trail: [], events: []
   };
@@ -345,6 +405,7 @@ function ccStep(f, dt, input){
   const climb = input.climb ? -1 : 1;
   let targetVy = climb < 0 ? -330 : 210;
   if (f.powers.balloon > 0) targetVy = climb < 0 ? -330 : 40;
+  else if (climb > 0 && f.perk && f.perk.glide) targetVy *= f.perk.glide;
   for (const p of f.puffs) {
     const dx = (p.x - f.x), dy = p.y - f.y;
     if (Math.abs(dx) < p.r + 40 && Math.abs(dy) < p.r + 30) targetVy += p.dir * (60 + f.wind * 25);
@@ -375,13 +436,13 @@ function ccStep(f, dt, input){
   for (const r of f.rings) {
     if (r.got) continue;
     const crossed = (f.prevX == null) ? false : (f.prevX < r.x && f.x >= r.x) || (f.prevX > r.x && f.x <= r.x);
-    if (crossed && Math.abs(f.y - r.y) < r.r - 14) { r.got = true; r.missed = false; f.got++; f.events.push('ring'); }
+    if (crossed && Math.abs(f.y - r.y) < r.r - 14 + ((f.perk && f.perk.ringBonus) || 0)) { r.got = true; r.missed = false; f.got++; f.events.push('ring'); }
     // a ring floats away once it is far behind on a forward pass
     if (!r.got && f.loop === 0 && r.x < camX - 260) { if (!r.missed) { r.missed = true; f.events.push('miss'); } }
   }
   f.prevX = f.x;
   for (const g of f.gifts) {
-    if (!g.got && Math.abs(g.x - f.x) < 60 && Math.abs(g.y - f.y) < 60) { g.got = true; f.powers[g.kind] = 7; f.events.push('gift:' + g.kind); }
+    if (!g.got && Math.abs(g.x - f.x) < 60 && Math.abs(g.y - f.y) < 60) { g.got = true; f.powers[g.kind] = 7 + ((f.perk && f.perk.giftBonus) || 0); f.events.push('gift:' + g.kind); }
   }
   f.trail.push({ x: f.x - 60, y: f.y + 6, life: 1 });
   if (f.trail.length > 40) f.trail.shift();
@@ -390,6 +451,47 @@ function ccStep(f, dt, input){
   return f;
 }
 function ccCamX(f){ return f.x - CC_PLANE_X; }
+
+// ---------- delivery routes & unlocks (courier2) ----------
+// Optional store.routes = { routeId: { stars: 0-3, rings: n } } for the new routes; classic keeps store.best (per wind).
+function ccCleanRoutes(src){
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  CC_ROUTES.forEach(r => {
+    if (r.id === 'classic') return;
+    const v = src[r.id];
+    if (!v || typeof v !== 'object') return;
+    const stars = Math.max(0, Math.min(3, Math.floor(+v.stars || 0)));
+    const rings = Math.max(0, Math.min(99, Math.floor(+v.rings || 0)));
+    if (stars > 0 || rings > 0) out[r.id] = { stars, rings };
+  });
+  return out;
+}
+function ccRouteById(id){ return CC_ROUTES.find(r => r.id === id) || CC_ROUTES[0]; }
+function ccRouteBest(store, id){
+  if (id === 'classic') {
+    // classic route: each wind level adds its best stars once (capped, so no farming)
+    let stars = 0, rings = 0;
+    for (let i = 0; i < 5; i++) { stars += Math.max(0, Math.min(3, (store.best && store.best.stars[i]) || 0)); rings = Math.max(rings, (store.best && store.best.rings[i]) || 0); }
+    return { stars, rings };
+  }
+  const v = store.routes && store.routes[id];
+  return { stars: v ? v.stars : 0, rings: v ? v.rings : 0 };
+}
+// Delivery stars: every wind level / route adds its best stars once, so replaying never adds more (no farming). Max 30.
+function ccDeliveryStars(store){ return CC_ROUTES.reduce((s, r) => s + ccRouteBest(store, r.id).stars, 0); }
+function ccRouteUnlocked(store, id){ return ccDeliveryStars(store) >= ccRouteById(id).unlock; }
+function ccPilotUnlocked(store, id){ return ccDeliveryStars(store) >= (CC_STAR_UNLOCKS[id] || 0); }
+function ccRecordRoute(store, id, stars, rings){
+  if (id === 'classic') return false;
+  if (!store.routes || typeof store.routes !== 'object') store.routes = {};
+  const cur = ccRouteBest(store, id);
+  const better = stars > cur.stars || (stars === cur.stars && rings > cur.rings);
+  if (better || rings > cur.rings) store.routes[id] = { stars: Math.max(cur.stars, stars), rings: Math.max(cur.rings, rings) };
+  return better;
+}
+function ccPilotPerk(id){ return CC_PILOTS.find(p => p.id === id) || {}; }
+
 // ----- END CRITTER_COURIER -----
 
 (function(){
@@ -401,6 +503,7 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
   let design = ccNewDesign();
   let designId = null;
   let mode = 'workshop', tab = 'body', wind = 1;
+  let routeId = 'classic';
   let flight = ccNewFlight(1);
   let undoStack = [];
   let muted = !!store.muted;
@@ -481,12 +584,20 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
   }
   function drawPilot(c, id, x, y, s){
     c.save(); c.translate(x, y); c.scale(s, s);
-    const col = { bear: '#b57a4b', bunny: '#f7f1ea', cat: '#f2a65a', frog: '#7ccf6a', penguin: '#33405e', fox: '#f28b3c' }[id] || '#b57a4b';
+    const col = { bear: '#b57a4b', bunny: '#f7f1ea', cat: '#f2a65a', frog: '#7ccf6a', penguin: '#33405e', fox: '#f28b3c', owl: '#c9a27a', duck: '#ffe27a', hedgehog: '#d8b48c', panda: '#ffffff' }[id] || '#b57a4b';
+    // hedgehog spikes behind the head
+    if (id === 'hedgehog') {
+      c.fillStyle = '#7a5236';
+      for (let i = 0; i < 9; i++) { const a = Math.PI + (i / 8) * Math.PI; const x0 = Math.cos(a) * 17, y0 = 2 + Math.sin(a) * 17; c.beginPath(); c.moveTo(Math.cos(a - 0.18) * 18, 2 + Math.sin(a - 0.18) * 18); c.lineTo(Math.cos(a) * 31, 2 + Math.sin(a) * 31); c.lineTo(Math.cos(a + 0.18) * 18, 2 + Math.sin(a + 0.18) * 18); c.closePath(); c.fill(); }
+    }
     // ears
     c.fillStyle = col;
     if (id === 'bunny') { c.beginPath(); c.ellipse(-9, -30, 5, 16, -0.2, 0, 7); c.ellipse(9, -30, 5, 16, 0.2, 0, 7); c.fill(); }
     else if (id === 'cat' || id === 'fox') { c.beginPath(); c.moveTo(-20, -12); c.lineTo(-14, -30); c.lineTo(-4, -18); c.moveTo(20, -12); c.lineTo(14, -30); c.lineTo(4, -18); c.fill(); }
     else if (id === 'frog') { c.beginPath(); c.arc(-12, -16, 8, 0, 7); c.arc(12, -16, 8, 0, 7); c.fill(); }
+    else if (id === 'owl') { c.beginPath(); c.moveTo(-20, -12); c.lineTo(-17, -32); c.lineTo(-6, -19); c.moveTo(20, -12); c.lineTo(17, -32); c.lineTo(6, -19); c.fill(); }
+    else if (id === 'panda') { c.fillStyle = '#2b2b33'; c.beginPath(); c.arc(-15, -15, 8, 0, 7); c.arc(15, -15, 8, 0, 7); c.fill(); }
+    else if (id === 'duck' || id === 'hedgehog') { /* no ears */ }
     else { c.beginPath(); c.arc(-15, -15, 8, 0, 7); c.arc(15, -15, 8, 0, 7); c.fill(); }
     // aviator cap
     c.fillStyle = '#8a5a3b';
@@ -495,6 +606,8 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     // head
     c.fillStyle = col; c.beginPath(); c.arc(0, 2, 20, 0, 7); c.fill();
     if (id === 'penguin') { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, 8, 13, 12, 0, 0, 7); c.fill(); }
+    if (id === 'panda') { c.fillStyle = '#2b2b33'; c.beginPath(); c.ellipse(-8, -2, 6.5, 8, -0.3, 0, 7); c.ellipse(8, -2, 6.5, 8, 0.3, 0, 7); c.fill(); }
+    if (id === 'owl') { c.fillStyle = '#f6e7cf'; c.beginPath(); c.arc(-8, -2, 8.5, 0, 7); c.arc(8, -2, 8.5, 0, 7); c.fill(); }
     // goggles
     c.strokeStyle = '#5a3a22'; c.lineWidth = 3;
     c.fillStyle = '#bfe9ffcc';
@@ -503,8 +616,15 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     c.beginPath(); c.moveTo(-1, -3); c.lineTo(1, -3); c.stroke();
     // eyes + smile
     c.fillStyle = '#222'; c.beginPath(); c.arc(-8, -2, 2.4, 0, 7); c.arc(8, -2, 2.4, 0, 7); c.fill();
-    c.fillStyle = id === 'fox' || id === 'bunny' ? '#ff9bb3' : '#6b4226';
-    c.beginPath(); c.ellipse(0, 7, 4, 3, 0, 0, 7); c.fill();
+    if (id === 'duck') {
+      c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(-9, 6); c.quadraticCurveTo(0, 2, 9, 6); c.quadraticCurveTo(0, 15, -9, 6); c.closePath(); c.fill();
+      c.strokeStyle = '#c96f00'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-7, 7); c.lineTo(7, 7); c.stroke();
+    } else if (id === 'owl') {
+      c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(-4, 4); c.lineTo(4, 4); c.lineTo(0, 11); c.closePath(); c.fill();
+    } else {
+      c.fillStyle = id === 'fox' || id === 'bunny' ? '#ff9bb3' : '#6b4226';
+      c.beginPath(); c.ellipse(0, 7, 4, 3, 0, 0, 7); c.fill();
+    }
     c.strokeStyle = '#5a3a22'; c.lineWidth = 2; c.beginPath(); c.arc(0, 9, 6, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
     // scarf flying back
     c.fillStyle = '#ff5d73';
@@ -528,15 +648,46 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
       // flame
       c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(-70, -12); c.quadraticCurveTo(-100 - Math.sin(time * 20) * 8, 0, -70, 12); c.closePath(); c.fill();
     } else if (d.body === 'biplane') {
-      c.fillStyle = trim; rr(c, -60, -50, 110, 14, 7); c.fill(); c.strokeStyle = outline; c.lineWidth = 3; c.stroke();
-      c.fillStyle = body; c.beginPath(); c.ellipse(0, 6, 72, 26, 0, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = trim; rr(c, -60, 26, 100, 14, 7); c.fill(); c.stroke();
+      // classic biplane side view: fuselage with a rounded nose, tail fin + stabilizer at the back,
+      // two stacked wings joined by struts, spinning propeller at the nose
+      const wing = (x0, y0, w) => { c.fillStyle = trim; rr(c, x0, y0, w, 13, 6.5); c.fill(); c.strokeStyle = outline; c.lineWidth = 3; c.stroke(); };
+      // tail (behind the fuselage): small rounded vertical fin + horizontal stabilizer
+      c.fillStyle = trim; c.strokeStyle = outline; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-50, -10); c.quadraticCurveTo(-74, -16, -80, -44); c.quadraticCurveTo(-64, -44, -52, -26); c.lineTo(-40, -16); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-46, 0); c.lineTo(-92, -6); c.quadraticCurveTo(-100, 2, -90, 8); c.lineTo(-46, 12); c.closePath(); c.fill(); c.stroke();
+      // lower wing (behind fuselage a little)
+      wing(-52, 20, 118);
+      // fuselage
+      c.fillStyle = body; c.strokeStyle = outline; c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(-70, -14); c.lineTo(40, -20);
+      c.quadraticCurveTo(72, -18, 74, 2);
+      c.quadraticCurveTo(72, 22, 40, 22);
+      c.lineTo(-70, 14); c.quadraticCurveTo(-80, 0, -70, -14);
+      c.closePath(); c.fill(); c.stroke();
+      // cockpit opening
+      c.fillStyle = '#5a3a22'; c.beginPath(); c.ellipse(-6, -18, 20, 6, 0, 0, 7); c.fill();
+      // struts between the wings
       c.strokeStyle = '#6b4a2a'; c.lineWidth = 4;
-      [-40, 30].forEach(px => { c.beginPath(); c.moveTo(px, -38); c.lineTo(px, 28); c.stroke(); });
-      c.fillStyle = trim; c.beginPath(); c.moveTo(-60, -10); c.lineTo(-92, -44); c.lineTo(-80, -6); c.closePath(); c.fill();
-      c.strokeStyle = outline; c.lineWidth = 3; c.stroke();
-      // propeller
-      c.save(); c.translate(74, 6); c.rotate(time * 25); c.fillStyle = '#ffe9a8'; c.beginPath(); c.ellipse(0, 0, 5, 30, 0, 0, 7); c.fill(); c.restore();
+      [-34, 34].forEach(px => { c.beginPath(); c.moveTo(px, -62); c.lineTo(px + 4, 22); c.stroke(); });
+      // upper wing
+      wing(-50, -70, 122);   // clearly above the pilot's head, so the two wings read as a biplane
+      // nose + propeller
+      c.fillStyle = '#8a8f99'; c.beginPath(); c.arc(74, 2, 7, 0, 7); c.fill();
+      // spinning propeller: a soft round motion-blur disc with a slim blade sweeping inside it
+      c.save(); c.translate(82, 2);
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.ellipse(0, 0, 6, 34, 0, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.stroke();
+      const bl = Math.cos(time * 22) * 32;
+      c.strokeStyle = '#ffe9a8'; c.lineWidth = 4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, -bl); c.lineTo(0, bl); c.stroke();
+      c.restore();
+      c.fillStyle = '#5a5f69'; c.beginPath(); c.arc(82, 2, 5, 0, 7); c.fill();
+      // wheels
+      c.strokeStyle = '#6b4a2a'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(20, 30); c.lineTo(14, 44); c.moveTo(40, 30); c.lineTo(44, 44); c.stroke();
+      c.fillStyle = '#3a2d4a'; [14, 44].forEach(wx => { c.beginPath(); c.arc(wx, 48, 8, 0, 7); c.fill(); });
+      c.fillStyle = '#cfd3dc'; [14, 44].forEach(wx => { c.beginPath(); c.arc(wx, 48, 3, 0, 7); c.fill(); });
     } else if (d.body === 'glider') {
       c.fillStyle = body;
       c.beginPath(); c.moveTo(90, 4); c.lineTo(-70, -44); c.lineTo(-40, 6); c.lineTo(-70, 40); c.closePath(); c.fill();
@@ -559,7 +710,7 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     c.strokeStyle = '#a7773f'; c.lineWidth = 2; c.stroke();
     c.beginPath(); c.moveTo(-34, 20); c.lineTo(-19, 28); c.lineTo(-4, 20); c.stroke();
     // pilot on top
-    const py = d.body === 'biplane' ? -62 : d.body === 'rocket' ? -36 : -38;
+    const py = d.body === 'biplane' ? -30 : d.body === 'rocket' ? -36 : -38;
     drawPilot(c, d.pilot, d.body === 'rocket' ? -6 : -8, py, 0.95);
     c.restore();
   }
@@ -576,12 +727,16 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
       c.restore();
     });
   }
+  // route scenery (courier2): new routes bring their own sky colours and places
+  function routeScenery(){ const r = ccRouteById(routeId); return r.id === 'classic' ? null : r; }
   function drawSky(c, skyId, camX, w, h, noHills){
-    const s = ccPick(CC_SKIES, skyId);
+    const rs = routeScenery();
+    const s = rs ? rs.sky : ccPick(CC_SKIES, skyId);
+    const night = rs ? !!rs.night : skyId === 'night';
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, s.top); g.addColorStop(1, s.bottom);
     c.fillStyle = g; c.fillRect(0, 0, w, h);
-    if (skyId === 'night') {
+    if (night) {
       c.fillStyle = '#fff';
       for (let i = 0; i < 40; i++) { const x = ((i * 137) % w) - (camX * 0.05) % w; c.globalAlpha = 0.5 + 0.5 * Math.sin(time * 2 + i); c.beginPath(); c.arc((x + w) % w, (i * 53) % (h * 0.55), 1.5, 0, 7); c.fill(); }
       c.globalAlpha = 1;
@@ -600,12 +755,131 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
         c.beginPath(); c.arc(x, y, 34, 0, 7); c.arc(x + 36, y - 16, 42, 0, 7); c.arc(x + 78, y, 32, 0, 7); c.fill();
       }
     }
+    // extra sky life on tall (portrait) views, so the sky above the flight lane isn't empty
+    if (h > CC_H + 150) drawSkyLife(c, camX, w, h, night, rs);
     // rolling hills
     if (noHills) return;
+    drawGroundScenery(c, skyId, camX, w, h);
+  }
+  // Route places (lighthouse, trees, peaks...), the sea or the rolling hills, down to the bottom edge h.
+  function drawGroundScenery(c, skyId, camX, w, h){
+    const rs = routeScenery();
+    const s = rs ? rs.sky : ccPick(CC_SKIES, skyId);
+    if (rs) drawRouteBackdrop(c, rs, camX, w, h);
+    if (rs && rs.id === 'lighthouse') { drawSea(c, rs, camX, w, h); return; }
     c.fillStyle = s.ground;
     c.beginPath(); c.moveTo(0, h);
     for (let x = 0; x <= w; x += 20) { const wx = x + camX * 0.6; c.lineTo(x, h - 46 - Math.sin(wx / 260) * 18 - Math.sin(wx / 97) * 6); }
     c.lineTo(w, h); c.closePath(); c.fill();
+  }
+
+  function cloud(c, x, y, k){
+    c.beginPath(); c.arc(x, y, 34 * k, 0, 7); c.arc(x + 36 * k, y - 16 * k, 42 * k, 0, 7); c.arc(x + 78 * k, y, 32 * k, 0, 7); c.fill();
+  }
+  function drawSkyLife(c, camX, w, h, night, rs){
+    c.save();
+    // more cloud rows spread through the tall sky
+    const rows = Math.min(4, Math.floor((h - CC_H) / 260) + 1);
+    for (let r = 0; r < rows; r++) {
+      const par = 0.08 + r * 0.05, gap = 640 + r * 90;
+      c.fillStyle = night ? 'rgba(200,200,255,.18)' : 'rgba(255,255,255,' + (0.45 + r * 0.1) + ')';
+      for (let i = -1; i < w / gap + 2; i++) {
+        const x = i * gap - ((camX * par) % gap) + (r % 2) * 260 + 80;
+        const y = 300 + r * 230 + ((i + r) % 2) * 60;
+        if (y > h - 260) continue;
+        cloud(c, x, y, 0.8 + (r % 2) * 0.3);
+      }
+    }
+    // little flying friends: birds by day, glowing fireflies / stars at night
+    const par = 0.25, gap = 520;
+    for (let i = -1; i < w / gap + 2; i++) {
+      const x = i * gap - ((camX * par) % gap) + 200;
+      const y = 380 + ((i * 173) % Math.max(120, h - CC_H - 200)) + Math.sin(time * 1.5 + i) * 14;
+      if (night) {
+        c.fillStyle = '#fff3a0'; c.globalAlpha = 0.5 + 0.5 * Math.sin(time * 3 + i);
+        c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.globalAlpha = 1;
+      } else {
+        c.strokeStyle = 'rgba(60,60,90,.55)'; c.lineWidth = 4; c.lineCap = 'round';
+        const flap = Math.sin(time * 6 + i) * 8;
+        c.beginPath(); c.moveTo(x - 18, y - flap); c.quadraticCurveTo(x - 8, y - 8, x, y); c.quadraticCurveTo(x + 8, y - 8, x + 18, y - flap); c.stroke();
+      }
+    }
+    // a drifting hot-air balloon carrying a letter
+    if (!night) {
+      const bx = ((w * 0.7 - camX * 0.12) % (w + 300) + w + 300) % (w + 300) - 150;
+      const by = 520 + Math.sin(time * 0.8) * 18;
+      if (by < h - 300) {
+        c.fillStyle = '#ff8fb1'; c.beginPath(); c.arc(bx, by, 42, Math.PI, 0); c.lineTo(bx + 16, by + 50); c.lineTo(bx - 16, by + 50); c.closePath(); c.fill();
+        c.fillStyle = '#ffe066'; c.beginPath(); c.moveTo(bx - 14, by - 39); c.quadraticCurveTo(bx, by - 10, bx + 14, by - 39); c.lineTo(bx + 6, by + 50); c.lineTo(bx - 6, by + 50); c.closePath(); c.fill();
+        c.strokeStyle = '#8a5a3b'; c.lineWidth = 2; c.beginPath(); c.moveTo(bx - 14, by + 50); c.lineTo(bx - 12, by + 66); c.moveTo(bx + 14, by + 50); c.lineTo(bx + 12, by + 66); c.stroke();
+        c.fillStyle = '#c98a52'; rr(c, bx - 16, by + 66, 32, 22, 4); c.fill();
+      }
+    }
+    c.restore();
+  }
+  function drawSea(c, rs, camX, w, h){
+    const top = h - 120;
+    c.fillStyle = rs.water; c.fillRect(0, top, w, 120);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
+    for (let row = 0; row < 3; row++) {
+      c.beginPath();
+      for (let x = 0; x <= w; x += 16) { const y = top + 24 + row * 32 + Math.sin((x + camX * 0.5) / 60 + row + time) * 5; if (x === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.stroke();
+    }
+    // sandy beach strip at the very bottom
+    c.fillStyle = rs.sky.ground; c.fillRect(0, h - 26, w, 26);
+  }
+  function drawRouteBackdrop(c, rs, camX, w, h){
+    c.save();
+    const groundY = h - (rs.id === 'lighthouse' ? 120 : 50);
+    const par = 0.45, gap = 1500;
+    for (let i = -1; i < w / gap + 3; i++) {
+      const x = i * gap - ((camX * par) % gap) + 300;
+      const k = i + Math.floor(camX * par / gap);
+      if (rs.id === 'lighthouse') {
+        // lighthouse on a rocky islet, sailboats
+        c.fillStyle = '#9aa3ad'; c.beginPath(); c.ellipse(x, groundY + 20, 150, 40, 0, Math.PI, 0); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 34, groundY); c.lineTo(x - 22, groundY - 230); c.lineTo(x + 22, groundY - 230); c.lineTo(x + 34, groundY); c.closePath(); c.fill();
+        c.fillStyle = '#e5544b';
+        for (let b = 0; b < 3; b++) { const y0 = groundY - 40 - b * 70; c.beginPath(); c.moveTo(x - 32 + b * 3, y0); c.lineTo(x - 30 + b * 3, y0 - 34); c.lineTo(x + 30 - b * 3, y0 - 34); c.lineTo(x + 32 - b * 3, y0); c.closePath(); c.fill(); }
+        c.fillStyle = '#ffe066'; c.fillRect(x - 24, groundY - 262, 48, 32);
+        c.fillStyle = '#e5544b'; c.beginPath(); c.moveTo(x - 30, groundY - 262); c.lineTo(x, groundY - 292); c.lineTo(x + 30, groundY - 262); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,240,150,' + (0.18 + 0.1 * Math.sin(time * 2)) + ')';
+        c.beginPath(); c.moveTo(x + 24, groundY - 250); c.lineTo(x + 300, groundY - 290); c.lineTo(x + 300, groundY - 215); c.closePath(); c.fill();
+        const sx = x + 520;
+        c.fillStyle = '#8a5a3b'; rr(c, sx - 50, groundY + 30, 100, 18, 8); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(sx, groundY + 26); c.lineTo(sx, groundY - 70); c.lineTo(sx + 56, groundY + 20); c.closePath(); c.fill();
+      } else if (rs.id === 'blossom') {
+        // blossom trees and falling petals
+        c.fillStyle = '#8a5a3b'; c.fillRect(x - 10, groundY - 120, 20, 120);
+        c.fillStyle = '#ffb3d9'; [[0, -170, 70], [-55, -135, 52], [55, -135, 52], [0, -120, 50]].forEach(d => { c.beginPath(); c.arc(x + d[0], groundY + d[1], d[2], 0, 7); c.fill(); });
+        c.fillStyle = '#ffd6ec'; c.beginPath(); c.arc(x - 20, groundY - 185, 30, 0, 7); c.fill();
+      } else if (rs.id === 'autumn') {
+        // orchard trees with apples, pumpkins
+        c.fillStyle = '#7a4a2a'; c.fillRect(x - 12, groundY - 130, 24, 130);
+        c.fillStyle = '#f29b38'; [[0, -180, 78], [-60, -140, 56], [60, -140, 56]].forEach(d => { c.beginPath(); c.arc(x + d[0], groundY + d[1], d[2], 0, 7); c.fill(); });
+        c.fillStyle = '#e03a3a'; [[-30, -170], [25, -200], [50, -140], [-55, -130]].forEach(d => { c.beginPath(); c.arc(x + d[0], groundY + d[1], 9, 0, 7); c.fill(); });
+        c.fillStyle = '#f28b1c'; c.beginPath(); c.ellipse(x + 220, groundY - 6, 34, 24, 0, 0, 7); c.fill();
+        c.fillStyle = '#4f8a3a'; c.fillRect(x + 216, groundY - 40, 8, 14);
+      } else if (rs.id === 'snowy') {
+        // snowy mountain and pines
+        c.fillStyle = '#8fa8cc'; c.beginPath(); c.moveTo(x - 320, groundY); c.lineTo(x - 60, groundY - 330); c.lineTo(x + 220, groundY); c.closePath(); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 128, groundY - 244); c.lineTo(x - 60, groundY - 330); c.lineTo(x + 14, groundY - 240); c.lineTo(x - 30, groundY - 262); c.lineTo(x - 80, groundY - 236); c.closePath(); c.fill();
+        [300, 400].forEach((dx, j) => { const px = x + dx, ph = 150 - j * 30; c.fillStyle = '#6b4a2a'; c.fillRect(px - 7, groundY - 20, 14, 20); c.fillStyle = '#2f7a55'; for (let t = 0; t < 3; t++) { const yy = groundY - 20 - t * ph / 3; c.beginPath(); c.moveTo(px - 50 + t * 10, yy); c.lineTo(px, yy - ph / 2.2); c.lineTo(px + 50 - t * 10, yy); c.closePath(); c.fill(); } });
+      } else if (rs.id === 'firefly') {
+        // reeds, lily pads, glowing fireflies
+        c.strokeStyle = '#3f6b4a'; c.lineWidth = 6; c.lineCap = 'round';
+        for (let j = 0; j < 7; j++) { const rx = x - 200 + j * 60; c.beginPath(); c.moveTo(rx, groundY + 30); c.quadraticCurveTo(rx + 10, groundY - 60, rx + (j % 2 ? 26 : -20), groundY - 130 - (j % 3) * 20); c.stroke(); }
+        c.fillStyle = '#6b4a2a'; [[-200, -150], [40, -110]].forEach(d => { c.beginPath(); c.ellipse(x + d[0] + 12, groundY + d[1] - 10, 7, 20, 0, 0, 7); c.fill(); });
+        for (let j = 0; j < 10; j++) {
+          const fx = x - 300 + ((j * 97) % 800), fy = groundY - 120 - ((j * 53) % 260) + Math.sin(time * 1.3 + j) * 12;
+          c.fillStyle = '#eaff8a'; c.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(time * 2.2 + j * 1.7));
+          c.beginPath(); c.arc(fx, fy, 6, 0, 7); c.fill();
+        }
+        c.globalAlpha = 1;
+      }
+    }
+    c.restore();
   }
   function drawRing(c, r, camX){
     const x = r.x - camX;
@@ -710,7 +984,7 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     const px = f.x - camX;
     if (f.powers.bubble > 0) { c.strokeStyle = '#ffffffcc'; c.fillStyle = '#bfe9ff44'; c.lineWidth = 4; c.beginPath(); c.arc(px, f.y, 120, 0, 7); c.fill(); c.stroke(); }
     if (f.powers.balloon > 0) { c.fillStyle = '#ff6fb5'; c.beginPath(); c.ellipse(px - 10, f.y - 150, 34, 42, 0, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(px - 10, f.y - 108); c.lineTo(px - 10, f.y - 40); c.stroke(); }
-    drawPlane(c, design, px, f.y, 1, f.tilt + spin, f.dir);
+    drawPlane(c, design, px, f.y, flightZoom(), f.tilt + spin, f.dir);
 
     if (f.phase === 'ready') {
       c.fillStyle = 'rgba(255,255,255,.9)'; rr(c, CC_W / 2 - 300, CC_H / 2 - 90, 600, 170, 26); c.fill();
@@ -724,7 +998,9 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     const f = flight;
     hud(c, '⭕ ' + f.got + ' / ' + f.total, 20, 36);
     hud(c, '🔁 ' + f.swoops, CC_W / 2, 36, 'center');
-    hud(c, '💨 ' + ccPick(CC_WINDS.map(w => ({ id: String(w.level), name: w.name })), String(f.wind)).name, CC_W - 20, 36, 'right');
+    const wname = ccPick(CC_WINDS.map(w => ({ id: String(w.level), name: w.name })), String(f.wind)).name;
+    const fr = ccRouteById(f.route || 'classic');
+    hud(c, (fr.id === 'classic' ? '💨 ' : fr.emoji + ' ') + (fr.id === 'classic' ? wname : fr.name), CC_W - 20, 36, 'right');
     // progress bar
     const prog = Math.max(0, Math.min(1, f.x / CC_ROUTE));
     c.fillStyle = 'rgba(255,255,255,.7)'; rr(c, CC_W * 0.2, 68, CC_W * 0.6, 12, 6); c.fill();
@@ -736,15 +1012,39 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
   }
   // Portrait phones get a taller view (extra sky above/below the flight lane) so the game fills the screen.
   let viewW = CC_W, viewH = CC_H;
+  // Portrait phones: zoom into the flight so the plane, rings and scenery look bigger.
+  // The camera keeps the plane CC_PLANE_X units from the left; the zoom is capped so there is still
+  // plenty of sky ahead to see the next ring.
+  function flightZoom(){
+    if (typeof viewH !== 'number') return 1;
+    return Math.max(1, Math.min(1.9, viewH / CC_H));
+  }
   function draw(){
     const k = canvas.width / viewW;
     // tall views anchor the flight lane toward the bottom so the ground stays at the bottom
     const ox = (viewW - CC_W) / 2, oy = mode === 'workshop' ? Math.max(0, viewH - CC_H) : Math.max(0, (viewH - CC_H) * 0.45);
     const extended = viewH > CC_H + 1 || viewW > CC_W + 1;
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    if (extended) drawSky(ctx, design.sky, mode === 'workshop' ? time * 40 : ccCamX(flight), viewW, viewH, mode === 'workshop');
+    const z = mode === 'fly' ? flightZoom() : 1;
+    const zoomLane = z > 1;
+    let oyZ = 0, tx = 0;
+    // zoomed portrait flight: the ground / sea / route places are drawn inside the zoomed flight lane
+    // (bigger, right under the plane) instead of as a small strip at the bottom of the tall view
+    if (extended) drawSky(ctx, design.sky, mode === 'workshop' ? time * 40 : ccCamX(flight), viewW, viewH, mode === 'workshop' || zoomLane);
     ctx.save();
-    ctx.setTransform(k, 0, 0, k, ox * k, oy * k);
+    if (z > 1) {
+      // centre the flight lane in the tall view, so the extra sky is split above and below instead of one big empty band
+      oyZ = Math.max(0, (viewH - CC_H * z) / 2);
+      tx = Math.min(0, Math.max(-120, 360 - CC_PLANE_X * z));   // zoomed plane sits a bit right of its usual spot, but the left edge keeps some room for scenery
+      ctx.setTransform(k * z, 0, 0, k * z, tx * k, oyZ * k);
+    } else ctx.setTransform(k, 0, 0, k, ox * k, oy * k);
+    if (zoomLane) {
+      const camX = ccCamX(flight);
+      const bottomW = (viewH - oyZ) / z + 4;   // bottom of the tall view, in flight-lane units
+      ctx.save(); ctx.beginPath(); ctx.rect(-tx / z - 4, -oyZ / z - 4, viewW / z + 8, bottomW + oyZ / z + 8); ctx.clip();
+      drawGroundScenery(ctx, design.sky, camX, CC_W, bottomW);
+      ctx.restore();
+    }
     if (mode === 'workshop') drawWorkshop(ctx, !extended); else drawFlight(ctx, !extended);
     ctx.restore();
     if (mode === 'fly') {
@@ -793,13 +1093,43 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     const sep = document.createElement('span'); sep.className = 'sep'; gc.appendChild(sep);
     mkSw('trim', 'Trim');
     const gp = document.getElementById('gPilot');
-    CC_PILOTS.forEach(p => gp.appendChild(chip(p.emoji + ' ' + p.name, false, () => setPart('pilot', p.id))));
+    CC_PILOTS.forEach(p => {
+      const b = chip('', false, () => {
+        if (!ccPilotUnlocked(store, p.id)) { toast('🔒 ' + p.name + ' joins at ⭐ ' + CC_STAR_UNLOCKS[p.id] + ' delivery stars. You have ' + ccDeliveryStars(store) + '.'); return; }
+        setPart('pilot', p.id);
+        if (p.perk) toast(p.emoji + ' ' + p.name + ': ' + p.perk);
+      });
+      b.classList.add('pilotBtn'); b.dataset.pilot = p.id;
+      gp.appendChild(b);
+    });
+    const gr = document.getElementById('gRoute');
+    CC_ROUTES.forEach(r => {
+      const b = chip('', false, () => setRoute(r.id));
+      b.classList.add('routeBtn'); b.dataset.route = r.id;
+      gr.appendChild(b);
+    });
     const gt = document.getElementById('gTrail');
     CC_TRAILS.forEach(t => gt.appendChild(chip(t.emoji + ' ' + t.name, false, () => setPart('trail', t.id))));
     const gs = document.getElementById('gSky');
     CC_SKIES.forEach(s => gs.appendChild(chip(s.name, false, () => setPart('sky', s.id))));
     const wg = document.getElementById('windGroup');
     CC_WINDS.forEach(w => { const b = chip(w.level + ' ' + w.name, false, () => setWind(w.level)); b.dataset.wind = String(w.level); wg.appendChild(b); });
+  }
+  function setRoute(id){
+    const r = ccRouteById(id);
+    if (!ccRouteUnlocked(store, r.id)) { toast('🔒 ' + r.name + ' opens at ⭐ ' + r.unlock + ' delivery stars. You have ' + ccDeliveryStars(store) + '.'); return false; }
+    routeId = r.id;
+    if (r.id !== 'classic') wind = r.wind;
+    if (mode === 'fly' && flight.phase !== 'fly') prepareFlight();
+    syncUI();
+    return true;
+  }
+  function cycleRoute(dir){
+    const open = CC_ROUTES.filter(r => ccRouteUnlocked(store, r.id));
+    const i = open.findIndex(r => r.id === routeId);
+    const nx = open[((i + dir) % open.length + open.length) % open.length];
+    setRoute(nx.id);
+    toast(nx.emoji + ' Route: ' + nx.name);
   }
   function setWind(n){
     wind = ccClampWind(n);
@@ -818,7 +1148,25 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     panel.style.display = mode === 'workshop' ? '' : 'none';
     document.getElementById('undoBtn').style.display = mode === 'workshop' ? '' : 'none';
     document.querySelectorAll('#gBody .optBtn').forEach((b, i) => b.classList.toggle('active', CC_BODIES[i].id === design.body));
-    document.querySelectorAll('#gPilot .optBtn').forEach((b, i) => b.classList.toggle('active', CC_PILOTS[i].id === design.pilot));
+    const stars = ccDeliveryStars(store);
+    document.querySelectorAll('#gPilot .pilotBtn').forEach((b, i) => {
+      const p = CC_PILOTS[i];
+      const open = ccPilotUnlocked(store, p.id);
+      b.classList.toggle('active', p.id === design.pilot);
+      b.classList.toggle('locked', !open);
+      const html = '<span>' + (open ? '' : '🔒 ') + p.emoji + ' ' + p.name + '</span>' + (p.perk ? '<small>' + (open ? p.perk : '⭐ ' + CC_STAR_UNLOCKS[p.id] + ' to unlock') + '</small>' : '');
+      if (b.innerHTML !== html) b.innerHTML = html;
+    });
+    document.querySelectorAll('#gRoute .routeBtn').forEach((b, i) => {
+      const r = CC_ROUTES[i];
+      const open = ccRouteUnlocked(store, r.id);
+      const best = ccRouteBest(store, r.id);
+      b.classList.toggle('active', r.id === routeId);
+      b.classList.toggle('locked', !open);
+      const sub = !open ? '🔒 ⭐ ' + r.unlock + ' to unlock' : (r.id === 'classic' ? 'Original route · wind 1–5' : 'Wind ' + r.wind + ' · ' + '⭐'.repeat(best.stars) + '☆'.repeat(3 - best.stars));
+      const html = '<span>' + r.emoji + ' ' + r.name + '</span><small>' + sub + '</small>';
+      if (b.innerHTML !== html) b.innerHTML = html;
+    });
     document.querySelectorAll('#gTrail .optBtn').forEach((b, i) => b.classList.toggle('active', CC_TRAILS[i].id === design.trail));
     document.querySelectorAll('#gSky .optBtn').forEach((b, i) => b.classList.toggle('active', CC_SKIES[i].id === design.sky));
     document.querySelectorAll('#gColors .sw').forEach(b => b.classList.toggle('active', (b.dataset.color && b.dataset.color === design.color) || (b.dataset.trim && b.dataset.trim === design.trim)));
@@ -827,13 +1175,14 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     document.getElementById('muteBtn').textContent = muted ? '🔇 Music' : '🔊 Music';
     const go = document.getElementById('goBtn');
     go.textContent = mode === 'workshop' ? "✈️ Let's Fly!" : (flight.phase === 'fly' ? '🏁 Land' : flight.phase === 'done' ? '🔁 Fly again' : '🚀 Launch!');
-    const bestStars = (store.best.stars[wind - 1] || 0);
-    statusMsg.textContent = mode === 'workshop' ? 'Build your plane, then fly the mail route!' : ('Best at this wind: ' + '⭐'.repeat(bestStars) + '☆'.repeat(3 - bestStars));
+    const bestStars = routeId === 'classic' ? (store.best.stars[wind - 1] || 0) : ccRouteBest(store, routeId).stars;
+    const rt = ccRouteById(routeId);
+    statusMsg.textContent = mode === 'workshop' ? ('🗺️ ' + rt.emoji + ' ' + rt.name + ' · ⭐ ' + stars + ' delivery stars') : ('Best on this route: ' + '⭐'.repeat(bestStars) + '☆'.repeat(3 - bestStars));
     draw();
   }
 
   // ---------- modes & flight ----------
-  function prepareFlight(){ flight = ccNewFlight(wind); }
+  function prepareFlight(){ flight = ccNewFlight(wind, routeId, design.pilot); }
   function setMode(m){
     if (m !== 'workshop' && m !== 'fly') return;
     if (mode === 'fly' && m === 'workshop') { /* keep */ }
@@ -856,10 +1205,21 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
   function finishRun(){
     const stars = ccStars(flight.got, flight.total);
     const w = flight.wind - 1;
-    const newBest = stars > (store.best.stars[w] || 0) || (stars === (store.best.stars[w] || 0) && flight.got > (store.best.rings[w] || 0));
-    if (newBest) { store.best.stars[w] = Math.max(store.best.stars[w] || 0, stars); store.best.rings[w] = Math.max(store.best.rings[w] || 0, flight.got); persist(); }
+    const beforeStars = ccDeliveryStars(store);
+    let newBest;
+    if (flight.route && flight.route !== 'classic') {
+      newBest = ccRecordRoute(store, flight.route, stars, flight.got);
+      if (newBest) persist();
+    } else {
+      newBest = stars > (store.best.stars[w] || 0) || (stars === (store.best.stars[w] || 0) && flight.got > (store.best.rings[w] || 0));
+      if (newBest) { store.best.stars[w] = Math.max(store.best.stars[w] || 0, stars); store.best.rings[w] = Math.max(store.best.rings[w] || 0, flight.got); persist(); }
+    }
+    const unlockedNow = [];
+    CC_ROUTES.forEach(r => { if (r.unlock > beforeStars && r.unlock <= ccDeliveryStars(store)) unlockedNow.push(r.emoji + ' ' + r.name); });
+    CC_PILOTS.forEach(p => { const u = CC_STAR_UNLOCKS[p.id] || 0; if (u > beforeStars && u <= ccDeliveryStars(store)) unlockedNow.push(p.emoji + ' ' + p.name); });
     document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-    document.getElementById('resultText').textContent = 'You flew through ' + flight.got + ' of ' + flight.total + ' rings!' + (newBest ? ' New best! 🎉' : '');
+    const fr = ccRouteById(flight.route || 'classic');
+    document.getElementById('resultText').textContent = fr.emoji + ' ' + fr.name + ': you flew through ' + flight.got + ' of ' + flight.total + ' rings!' + (newBest ? ' New best! 🎉' : '') + (unlockedNow.length ? ' 🔓 Unlocked: ' + unlockedNow.join(', ') + '!' : '');
     document.getElementById('result').classList.add('open');
     sfx('done');
     syncUI();
@@ -997,8 +1357,9 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
       if (edge(3) && flight.phase === 'fly') ccSwoop(flight); // Y swoops back
       if (edge(4)) setWind(wind - 1);
       if (edge(5)) setWind(wind + 1);
+      if (flight.phase !== 'fly') { if (edge(6)) cycleRoute(-1); if (edge(7)) cycleRoute(1); }
     } else {
-      if (edge(0)) { const order = ['body', 'colors', 'pilot', 'trail', 'sky', 'name']; setTab(order[(order.indexOf(tab) + 1) % order.length]); }
+      if (edge(0)) { const order = ['body', 'colors', 'pilot', 'trail', 'route', 'sky', 'name']; setTab(order[(order.indexOf(tab) + 1) % order.length]); }
       if (edge(3)) undo();
       if (edge(4) || edge(5)) cycleOption(edge(5) ? 1 : -1);
     }
@@ -1009,6 +1370,14 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
     for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
   }
   function cycleOption(dir){
+    if (tab === 'route') {
+      const i = CC_ROUTES.findIndex(r => r.id === routeId);
+      for (let k = 1; k <= CC_ROUTES.length; k++) {
+        const r = CC_ROUTES[((i + dir * k) % CC_ROUTES.length + CC_ROUTES.length) % CC_ROUTES.length];
+        if (ccRouteUnlocked(store, r.id)) { setRoute(r.id); break; }
+      }
+      return;
+    }
     const map = { body: ['body', CC_BODIES], pilot: ['pilot', CC_PILOTS], trail: ['trail', CC_TRAILS], sky: ['sky', CC_SKIES], colors: ['color', CC_COLORS], name: ['body', CC_BODIES] };
     const [key, list] = map[tab] || map.body;
     const i = list.findIndex(x => x.id === design[key]);
@@ -1060,12 +1429,12 @@ function ccCamX(f){ return f.x - CC_PLANE_X; }
 
   window.CCApp = {
     getState(){
-      return { mode, tab, wind, muted, designId, design: ccCloneDesign(design), undo: undoStack.length,
+      return { mode, tab, wind, route: routeId, muted, designId, design: ccCloneDesign(design), undo: undoStack.length,
         saved: store.designs.length, best: JSON.parse(JSON.stringify(store.best)),
-        flight: { phase: flight.phase, x: flight.x, y: flight.y, vy: flight.vy, dir: flight.dir, loop: flight.loop, swoops: flight.swoops, got: flight.got, total: flight.total, powers: Object.assign({}, flight.powers),
+        flight: { route: flight.route, phase: flight.phase, x: flight.x, y: flight.y, vy: flight.vy, dir: flight.dir, loop: flight.loop, swoops: flight.swoops, got: flight.got, total: flight.total, powers: Object.assign({}, flight.powers),
           rings: flight.rings.map(r => ({ x: r.x, y: r.y, got: r.got, missed: r.missed })), gifts: flight.gifts.map(g => ({ x: g.x, y: g.y, got: g.got, kind: g.kind })) } };
     },
-    setMode, setTab, setWind, setPart, undo, save: saveCurrent, openGallery, closeModals, launch, land, download,
+    setMode, setTab, setWind, setRoute, setPart, undo, save: saveCurrent, openGallery, closeModals, launch, land, download,
     swoop(){ return ccSwoop(flight); },
     setMuted,
     teleport(x, y){ flight.x = x; flight.prevX = x; if (y != null) flight.y = y; },
