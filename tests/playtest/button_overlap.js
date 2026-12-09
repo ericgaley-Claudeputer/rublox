@@ -396,6 +396,25 @@ function fail(msg, extra) {
         await p.evaluate(() => { DCApp.resume(); DCApp.autoplay(0); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
         await p.waitForTimeout(300);
       } },
+      { name: 'peekaboo-pals', setup: async () => {
+        const pp = url.replace(/\/index\.html.*/, '/peekaboo-pals/');
+        await p.goto(pp);
+        await p.waitForFunction(() => window.PPApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'peekaboo-pals-play', setup: async () => {
+        await p.evaluate(() => { PPApp.start('pond', 3); PPApp.tapWorld(10, 10); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'peekaboo-pals-zoom', setup: async () => {
+        await p.evaluate(() => { PPApp.setZoom(2); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'peekaboo-pals-result', setup: async () => {
+        await p.evaluate(() => { PPApp.setZoom(1); PPApp.findAll(false); });
+        await p.waitForTimeout(1800);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
