@@ -16,7 +16,7 @@
   const HAIR = 'hair';
   const ALL_SLOTS = SLOTS.concat([HAIR]);
   const HAIR_STYLE = {hairlong: 'long', hairbraids: 'twinbraids', hairpigtails: 'pigtails', hairbun: 'bun', haircurly: 'curly',
-    hairspace: 'spacebuns', hairsidepony: 'sidepony', hairwolf: 'wolf', hairshag: 'shag', haircurtains: 'curtains'};
+    hairspace: 'spacebuns', hairsidepony: 'sidepony', hairwolf: 'wolf', hairshag: 'shag', haircurtains: 'curtains', advhair: 'sidepony'};
   const TABS = [
     {id: 'hair', emoji: '💇', name: 'Hair', slots: ['hair']},
     {id: 'hat', emoji: '🎀', name: 'Hats', slots: ['hat']},
@@ -103,7 +103,17 @@
     // GB-39 extras
     {n: 58, id: 'choker',      slot: 'face', name: 'Star Choker',        emoji: '✨', price: 30, c: 11},
     {n: 59, id: 'crossbody',   slot: 'back', name: 'Mini Crossbody Bag', emoji: '👜', price: 0,  c: 0},
-    {n: 60, id: 'shoulderpads',slot: 'back', name: 'Puffy Shoulder Bag', emoji: '👝', price: 60, c: 5}
+    {n: 60, id: 'shoulderpads',slot: 'back', name: 'Puffy Shoulder Bag', emoji: '👝', price: 60, c: 5},
+    // Advent Calendar gifts (adv: 1): only appear in the Closet once their Advent door is opened; never sold for coins.
+    {n: 61, id: 'advbeanie',   slot: 'hat',    name: 'Snowflake Pom Beanie',  emoji: '❄️', price: 120, c: 6,  adv: 1},
+    {n: 62, id: 'advjester',   slot: 'hat',    name: 'Jingle Jester Hat',     emoji: '🔔', price: 120, c: 1,  adv: 1},
+    {n: 63, id: 'advsweater',  slot: 'top',    name: 'Snowflake Sweater',     emoji: '🎿', price: 120, c: 7,  base: null, adv: 1},
+    {n: 64, id: 'advleggings', slot: 'bottom', name: 'Peppermint Leggings',   emoji: '🍬', price: 120, c: 1,  base: null, adv: 1},
+    {n: 65, id: 'advboots',    slot: 'shoes',  name: 'Fluffy Snow Boots',     emoji: '🥾', price: 120, c: 7,  adv: 1},
+    {n: 66, id: 'advhair',     slot: 'hair',   name: 'Frosty Side Pony',      emoji: '🧊', price: 120, c: 10, adv: 1},
+    {n: 67, id: 'advscarf',    slot: 'face',   name: 'Candy Stripe Scarf',    emoji: '🧣', price: 120, c: 1,  adv: 1},
+    {n: 68, id: 'advcape',     slot: 'back',   name: 'Aurora Cape',           emoji: '🌌', price: 150, c: 8,  adv: 1},
+    {n: 69, id: 'advcrown',    slot: 'hat',    name: 'Wishing Star Crown',    emoji: '🌟', price: 150, c: 3,  adv: 1}
   ];
   const BY_ID = {}, BY_N = {};
   ITEMS.forEach(it => { BY_ID[it.id] = it; BY_N[it.n] = it; });
@@ -182,6 +192,7 @@
     const S = cleanState(st), have = Math.max(0, Math.floor(Number(coins) || 0));
     const need = unowned(S, o);
     if (!need.length) return {ok: true, state: S, coins: have, spent: 0, bought: []};
+    if (need.some(it => it.adv)) return {ok: false, reason: 'advent', state: S, coins: have, spent: 0, bought: []};   // Advent gifts are opened, never bought
     const cost = need.reduce((n, it) => n + priceOf(it), 0);
     if (cost > have) return {ok: false, reason: 'coins', state: S, coins: have, spent: 0, need: cost - have, bought: []};
     need.forEach(it => { if (!S.owned.includes(it.id)) S.owned.push(it.id); });
@@ -298,6 +309,9 @@
       case 'flowercrown': p.line([[90, 40], [130, 32], [170, 40]], 4, '#2ec27e'); [[96, 38], [112, 34], [130, 30], [148, 34], [164, 38]].forEach(([x, y], i) => p.flower(x, y, 8, i % 2 ? '#f4f5fa' : col)); break;
       case 'starclips': p.star(102, 46, 9, col); p.star(158, 46, 9, col); p.circ(102, 46, 2.5, '#ffffff'); p.circ(158, 46, 2.5, '#ffffff'); break;
       case 'buckethat': p.poly([[80, 46], [180, 46], [170, 36], [90, 36]], shade(col, -20)); p.blk(94, 14, 72, 26, col); p.rect(94, 30, 72, 5, shade(col, 40)); break;
+      case 'advbeanie': p.blk(86, 20, 88, 26, col); p.rect(86, 40, 88, 10, '#f4f5fa'); for (let x = 92; x < 172; x += 10) p.rect(x, 40, 3, 10, shade('#f4f5fa', -25)); [[104, 31], [130, 28], [156, 31]].forEach(([x, y]) => { p.line([[x - 5, y], [x + 5, y]], 2, '#ffffff'); p.line([[x, y - 5], [x, y + 5]], 2, '#ffffff'); p.line([[x - 3.5, y - 3.5], [x + 3.5, y + 3.5]], 2, '#ffffff'); p.line([[x - 3.5, y + 3.5], [x + 3.5, y - 3.5]], 2, '#ffffff'); }); p.circ(130, 12, 13, '#f4f5fa'); p.circ(126, 8, 4, '#ffffff'); break;
+      case 'advjester': p.rect(90, 38, 80, 8, '#ffd23f'); p.poly([[90, 40], [74, 22], [66, 28], [78, 12], [108, 28], [118, 40]], col); p.poly([[170, 40], [186, 22], [194, 28], [182, 12], [152, 28], [142, 40]], shade(col, -35)); p.poly([[112, 40], [130, 14], [148, 40]], shade(col, 35)); p.circ(78, 12, 6, '#ffd23f'); p.circ(182, 12, 6, '#ffd23f'); p.circ(130, 14, 6, '#ffd23f'); p.circ(77, 10, 2, '#ffffff'); p.circ(181, 10, 2, '#ffffff'); break;
+      case 'advcrown': p.poly([[94, 44], [94, 22], [110, 34], [130, 12], [150, 34], [166, 22], [166, 44]], col); p.rect(94, 38, 72, 8, shade(col, -30)); p.star(130, 30, 9, '#ffffff'); p.circ(103, 40, 3, '#ff4d5e'); p.circ(157, 40, 3, '#3a86ff'); p.circ(130, 41, 3, '#2ec27e'); break;
       case 'tiara': p.poly([[100, 40], [108, 24], [116, 36], [130, 16], [144, 36], [152, 24], [160, 40]], '#dfe6f5'); p.rect(100, 36, 60, 6, '#c6cde0'); p.circ(130, 26, 5, col); p.circ(110, 32, 3, col); p.circ(150, 32, 3, col); p.circ(128, 24, 1.6, '#ffffff'); break;
     }
     void hairUp;
@@ -314,6 +328,7 @@
       case 'sparkletop': SPARKS.forEach(([x, y], i) => p.star(x, y, i % 3 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
       case 'puffvest': p.rect(50, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); p.rect(176, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); for (let y = 136; y < 204; y += 22) p.rect(86, y, 88, 4, shade(col, -30)); p.rect(128, 116, 4, 88, shade(col, -40)); break;
       case 'pockettee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); ['#ff4d5e', '#ff9f1c', '#ffd23f', '#2ec27e', '#3a86ff', '#8b5cf6'].forEach((c, i) => p.rect(140, 146 + i * 4, 22, 4, c)); p.rect(140, 170, 22, 3, ink); break;
+      case 'advsweater': { const wh = light(col) ? '#3a86ff' : '#ffffff'; [136, 190].forEach(y => { for (let x = 92; x < 170; x += 14){ p.poly([[x, y], [x + 5, y - 5], [x + 10, y], [x + 5, y + 5]], wh); } }); const cx = 130, cy = 164; [[0, 1], [1, 0], [.7, .7], [.7, -.7]].forEach(([dx, dy]) => p.line([[cx - dx * 18, cy - dy * 18], [cx + dx * 18, cy + dy * 18]], 3, wh)); p.circ(cx, cy, 4, wh); p.rect(86, 200, 88, 4, shade(col, -25)); p.rect(50, 190, 34, 8, '#f4f5fa'); p.rect(176, 190, 34, 8, '#f4f5fa'); break; }
       // GB-39
       case 'butterflytee': [[50, 118, 34, 44], [176, 118, 34, 44]].forEach(r => p.rect(...r, av && av.head ? av.head : '#ffd9b0')); p.ring(130, 121, 9, 3, shade(col, -35)); p.ell(118, 158, 13, 8, -.5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(142, 158, 13, 8, .5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(120, 170, 9, 6, .5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.ell(140, 170, 9, 6, -.5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.rect(128, 152, 4, 22, light(col) ? '#1d2340' : '#ffffff'); break;
       case 'flannel': { const dk = shade(col, -45), lt = 'rgba(255,255,255,.35)'; for (let y = 130; y < 204; y += 22){ p.rect(50, y, 160, 5, dk); } for (let x = 56; x < 210; x += 24){ p.rect(x, 116, 5, 88, dk); } p.rect(127, 116, 6, 88, shade(col, -60)); [140, 162, 184].forEach(y => p.circ(124, y, 3, '#f4f5fa')); p.poly([[112, 116], [98, 116], [112, 136]], shade(col, 25)); p.poly([[148, 116], [162, 116], [148, 136]], shade(col, 25)); void lt; break; }
@@ -332,6 +347,7 @@
       case 'starleggings': [[100, 214], [116, 236], [104, 262], [144, 222], [158, 248], [146, 272]].forEach(([x, y], i) => p.star(x, y, 6, i % 2 ? '#ffd23f' : '#ffffff')); break;
       case 'flares': p.poly([[92, 262], [128, 262], [132, 284], [86, 284]], col); p.poly([[132, 262], [168, 262], [174, 284], [128, 284]], col); p.flower(104, 222, 6, '#f4f5fa'); p.flower(156, 246, 6, '#ffd23f'); break;
       // GB-39
+      case 'advleggings': [92, 132].forEach(x => [214, 232, 250, 268, 286].forEach(y => p.rect(x, y, 36, 6, 'rgba(255,255,255,.9)'))); p.rect(92, 200, 76, 6, shade(col, -30)); break;
       case 'baggyjeans': p.poly([[84, 266], [128, 266], [130, 290], [80, 290]], col); p.poly([[132, 266], [176, 266], [180, 290], [130, 290]], col); p.rect(92, 200, 76, 7, shade(col, -30)); p.blk(126, 200, 8, 6, '#c6cde0'); p.line([[104, 212], [104, 280]], 2, shade(col, 35)); p.line([[156, 212], [156, 280]], 2, shade(col, 35)); p.line([[94, 222], [116, 222]], 2, '#ffd27a'); p.line([[144, 222], [166, 222]], 2, '#ffd27a'); break;
       case 'plaidskirt': { const dk = 'rgba(20,20,40,.3)', lt = 'rgba(255,255,255,.35)'; [100, 124, 148].forEach(x => p.rect(x, 202, 5, 48, dk)); [214, 232].forEach(y => p.rect(74, y, 112, 4, dk)); [112, 136, 160].forEach(x => p.rect(x, 202, 2, 48, lt)); break; }
       case 'cargopants': p.blk(94, 232, 22, 22, shade(col, -18)); p.blk(144, 232, 22, 22, shade(col, -18)); p.rect(94, 238, 22, 3, shade(col, -40)); p.rect(144, 238, 22, 3, shade(col, -40)); p.rect(92, 200, 76, 6, '#3a2a1a'); p.blk(126, 199, 9, 8, '#c6cde0'); break;
@@ -350,6 +366,7 @@
       // GB-39
       case 'platforms': feet.forEach(([x, y]) => { p.blk(x, y - 2, 44, 16, col); p.blk(x - 2, y + 12, 48, 12, '#f4f5fa'); p.rect(x - 2, y + 18, 48, 3, '#c6cde0'); p.star(x + 22, y + 6, 5, '#ff6fb5'); }); break;
       case 'chunkyboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 30, 40, 42, col); [y - 22, y - 12, y - 2].forEach(yy => { p.line([[x + 12, yy], [x + 32, yy + 5]], 2, '#f4f5fa'); p.line([[x + 32, yy], [x + 12, yy + 5]], 2, '#f4f5fa'); }); p.blk(x - 1, y + 10, 46, 12, shade(col, -45)); }); break;
+      case 'advboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 20, 40, 38, col); p.ell(x + 22, y - 21, 26, 9, 0, '#f4f5fa'); p.circ(x + 8, y - 24, 5, '#ffffff'); p.circ(x + 36, y - 24, 5, '#ffffff'); p.rect(x, y + 13, 44, 5, '#f4f5fa'); p.star(x + 22, y - 2, 4, '#ffffff'); }); break;
       case 'maryjanes': feet.forEach(([x, y]) => { p.blk(x, y + 2, 44, 16, col); p.rect(x, y + 14, 44, 4, shade(col, -40)); p.rect(x + 4, y + 2, 36, 4, '#f4f5fa'); p.circ(x + 22, y + 4, 3, '#ffd23f'); }); break;
     }
   }
@@ -357,6 +374,7 @@
     switch (it.id){
       case 'backpack': p.blk(204, 124, 22, 56, col); p.blk(34, 124, 22, 56, col); break;   // peeks out past both arms
       case 'teddypack': p.blk(34, 124, 22, 56, col); p.circ(212, 112, 14, '#c98a4b'); p.circ(202, 99, 6, '#c98a4b'); p.circ(222, 99, 6, '#c98a4b'); p.circ(207, 110, 2, '#1d2340'); p.circ(217, 110, 2, '#1d2340'); p.circ(212, 117, 3, '#7a4a22'); break;
+      case 'advcape': p.poly([[86, 118], [174, 118], [210, 286], [50, 286]], col); p.poly([[86, 118], [174, 118], [182, 142], [78, 142]], shade(col, -30)); p.poly([[58, 252], [202, 252], [206, 280], [54, 280]], shade(col, 35)); [[76, 200], [96, 238], [188, 214], [168, 170], [58, 262], [200, 268]].forEach(([x, y], i) => p.star(x, y, i % 2 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
       case 'cape': p.poly([[86, 118], [174, 118], [204, 286], [56, 286]], col); p.poly([[86, 118], [174, 118], [180, 140], [80, 140]], shade(col, -30)); p.star(196, 270, 8, '#ffd23f'); break;
       case 'butterfly': p.ell(60, 130, 40, 30, -.5, col); p.ell(200, 130, 40, 30, .5, col); p.ell(66, 176, 26, 20, .5, shade(col, -25)); p.ell(194, 176, 26, 20, -.5, shade(col, -25)); p.circ(54, 126, 8, '#ffffff'); p.circ(206, 126, 8, '#ffffff'); break;
       case 'fairywings': p.poly([[100, 140], [26, 80], [40, 150]], 'rgba(255,255,255,.75)'); p.poly([[160, 140], [234, 80], [220, 150]], 'rgba(255,255,255,.75)'); p.poly([[100, 150], [40, 200], [86, 186]], col); p.poly([[160, 150], [220, 200], [174, 186]], col); p.poly([[100, 140], [34, 92], [44, 140]], col); p.poly([[160, 140], [226, 92], [216, 140]], col); break;
@@ -372,6 +390,7 @@
       case 'starshades': [L, R].forEach(([x, y]) => { p.star(x, y, 18, tint(col, .3)); p.starLine(x, y, 18, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
       case 'heartshades': [L, R].forEach(([x, y]) => { p.heart(x, y - 2, 14, tint(col, .3)); p.heartLine(x, y - 2, 14, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
       // GB-39: a choker sits on the neck, never on the face
+      case 'advscarf': p.rect(102, 109, 56, 11, col); [108, 124, 140].forEach(x => p.rect(x, 109, 6, 11, '#ffffff')); p.blk(136, 118, 16, 44, col); [126, 138, 150].forEach(y => p.rect(136, y, 16, 5, '#ffffff')); p.rect(136, 160, 16, 6, shade(col, -30)); break;
       case 'choker': p.rect(104, 112, 52, 6, col); p.star(130, 119, 6, '#ffd23f'); break;
     }
   }
@@ -395,7 +414,7 @@
   function drawIcon(ctx, id, c){
     const it = itemOf(id); if (!it || !ctx) return false;
     const W = ctx.canvas.width, H = ctx.canvas.height, col = colorHex(colorIdx(c, it.c)), p = P(ctx);
-    const box = {hair: [74, 0, 112, 136], hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
+    const box = it.id === 'advscarf' ? [84, 96, 92, 76] : {hair: [74, 0, 112, 136], hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
     ctx.clearRect(0, 0, W, H); ctx.save();
     const s = Math.min(W / box[2], H / box[3]); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-(box[0] + box[2] / 2), -(box[1] + box[3] / 2));
     const fake = {hair: null, shirt0: '#f4f5fa'};
@@ -414,6 +433,7 @@
     else if (it.slot === 'back' && it.id === 'crossbody'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.blk(150, 180, 56, 46, col); p.rect(150, 192, 56, 6, shade(col, -30)); p.circ(178, 204, 5, '#ffd23f'); }
     else if (it.slot === 'back' && it.id === 'shoulderpads'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.ell(168, 206, 40, 28, 0, col); p.ell(168, 196, 36, 12, 0, shade(col, 25)); p.star(168, 210, 10, '#ffffff'); }
     else if (it.slot === 'back'){ drawBack(p, it, col); if (it.id === 'backpack' || it.id === 'teddypack'){ p.blk(96, 112, 68, 92, col); p.rect(104, 150, 52, 22, shade(col, -25)); } }
+    else if (it.slot === 'face' && it.id === 'advscarf'){ p.rect(112, 96, 36, 26, '#ffd9b0'); drawFaceItem(p, it, col); }
     else if (it.slot === 'face' && it.id === 'choker'){ p.rect(112, 50, 36, 40, '#ffd9b0'); p.rect(104, 66, 52, 9, col); p.star(130, 81, 9, '#ffd23f'); }
     else if (it.slot === 'face'){ p.rect(96, 52, 68, 40, 'rgba(255,217,176,.6)'); drawFaceItem(p, it, col); }
     ctx.restore();
@@ -444,7 +464,7 @@
         for (let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .3; sp(.2, c, Math.cos(a) * .22, 3.08, Math.sin(a) * .22); }
       } else if (id === 'hairspace'){
         [-1, 1].forEach(k => { sp(.3, c, k * .36, 3.14, -.04); sp(.1, shade(c, -30), k * .36, 2.9, 0); });
-      } else if (id === 'hairsidepony'){
+      } else if (id === 'hairsidepony' || id === 'advhair'){
         [[.64, 2.62, .3], [.7, 2.22, .27], [.66, 1.86, .22]].forEach(([x, y, r]) => sp(r, c, x, y, -.08));
       } else if (id === 'hairbun'){
         sp(.3, c, 0, 3.2, -.08);
@@ -454,6 +474,9 @@
     if (hat){
       const c = hat.c;
       if (hat.it.id === 'bow'){ const a = bx(.28, .24, .1, c, -.16, top + .06, -.05); a.rotation.z = .4; const b = bx(.28, .24, .1, c, .16, top + .06, -.05); b.rotation.z = -.4; bx(.1, .1, .12, shade(c, -30), 0, top + .06, -.05); }
+      else if (hat.it.id === 'advbeanie'){ bx(.92, .28, .92, c, 0, top + .04, 0); bx(.94, .12, .94, '#f4f5fa', 0, top - .1, 0); sp(.17, '#f4f5fa', 0, top + .3, 0); [-.2, 0, .2].forEach(x => { const f = bx(.1, .1, .02, '#ffffff', x, top + .06, .47); f.rotation.z = Math.PI / 4; }); }
+      else if (hat.it.id === 'advjester'){ cy(.5, .5, .08, '#ffd23f', 0, top - .08, 0, 16); [-1, 1].forEach(k => { const horn = cy(.02, .22, .62, k < 0 ? c : shade(c, -35), k * .3, top + .22, 0, 10); horn.rotation.z = -k * .55; sp(.08, '#ffd23f', k * .56, top + .5, 0); }); const mid = cy(.02, .2, .5, shade(c, 35), 0, top + .2, 0, 10); sp(.07, '#ffd23f', 0, top + .5, 0); }
+      else if (hat.it.id === 'advcrown'){ cy(.46, .46, .1, c, 0, top - .02, 0, 16); for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2; const sp2 = bx(.1, .22, .1, c, Math.sin(a) * .42, top + .13, Math.cos(a) * .42); sp2.rotation.y = a; } const st = bx(.2, .2, .04, '#ffffff', 0, top + .16, .46); st.rotation.z = Math.PI / 4; }
       else if (hat.it.id === 'headband'){ bx(.9, .1, .9, c, 0, top - .12, 0); sp(.07, shade(c, 50), .3, top - .1, .4); }
       else if (hat.it.id === 'beanie'){ bx(.92, .28, .92, c, 0, top + .04, 0); bx(.94, .1, .94, shade(c, -25), 0, top - .12, 0); sp(.13, '#f4f5fa', 0, top + .26, 0); }
       else if (hat.it.id === 'sunhat'){ cy(.75, .75, .05, c, 0, top - .02, 0, 20); cy(.36, .42, .3, c, 0, top + .15, 0, 16); cy(.43, .43, .06, '#ffffff', 0, top + .05, 0, 16); sp(.07, '#ff6fb5', .3, top + .08, .3); }
@@ -466,7 +489,8 @@
     if (face){
       const c = face.c, fz = .42;
       const lens = new T.MeshLambertMaterial({color: '#ffffff', transparent: true, opacity: .25});
-      if (face.it.id === 'choker'){ cy(.43, .43, .07, c, 0, 2.02, 0, 16); sp(.06, '#ffd23f', 0, 1.98, .43); }
+      if (face.it.id === 'advscarf'){ cy(.45, .45, .14, c, 0, 2.0, 0, 16); [-.3, 0, .3].forEach(a => bx(.14, .15, .1, '#ffffff', Math.sin(a * 3) * .44, 2.0, Math.cos(a * 3) * .44)); bx(.16, .5, .05, c, .2, 1.74, TD / 2 + .03); [1.84, 1.72, 1.6].forEach(y => bx(.17, .06, .06, '#ffffff', .2, y, TD / 2 + .03)); }
+      else if (face.it.id === 'choker'){ cy(.43, .43, .07, c, 0, 2.02, 0, 16); sp(.06, '#ffd23f', 0, 1.98, .43); }
       else [-.17, .17].forEach(x => {
         bx(.24, .04, .03, c, x, 2.62, fz); bx(.24, .04, .03, c, x, 2.38, fz); bx(.04, .24, .03, c, x - .12, 2.5, fz); bx(.04, .24, .03, c, x + .12, 2.5, fz);
         if (face.it.id !== 'roundglasses'){ const l = new T.Mesh(new T.BoxGeometry(.2, .2, .01), lens); add(l, x, 2.5, fz + .01); }
@@ -479,6 +503,7 @@
     const topP = piece('top');
     if (topP){
       const c = topP.c, id = topP.it.id;
+      if (id === 'advsweater'){ [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach(r => { const b = bx(.34, .04, .02, light(c) ? '#3a86ff' : '#ffffff', 0, 1.55, TD / 2 + .015); b.rotation.z = r; }); bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
       if (id === 'hoodie'){ bx(TW * .5, .08, .04, '#f4f5fa', 0, 1.9, TD / 2 + .02); }
       if (id === 'heartsweater'){ bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
       if (id === 'puffvest'){ [1.25, 1.5, 1.75].forEach(y => bx(TW + .06, .06, TD + .06, shade(c, -30), 0, y, 0)); if (h.arms) h.arms.forEach(a => a.children[0] && (a.children[0].material = M(av.shirt0 || '#f4f5fa'))); }
@@ -506,6 +531,7 @@
       if (id === 'plaidskirt'){ const r0 = G ? .48 : .55, r1 = G ? .72 : .78, rr = y => r0 + (r1 - r0) * (.72 + .3 - y) / .6 + .012;
         [0.58, 0.82].forEach(y => cy(rr(y), rr(y - .035), .035, shade(c, -40), 0, y, 0, 8));
         for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + Math.PI / 6, q = bx(.035, .6, .02, shade(c, -40), Math.sin(a) * rr(.72), .72, Math.cos(a) * rr(.72)); q.rotation.y = a; } }
+      if (id === 'advleggings' && h.legs) h.legs.forEach(L => [-.22, -.46, -.7].forEach(y => bx(LW + .02, .07, LW + .02, '#ffffff', 0, y, 0, L)));
       if (id === 'cargopants' && h.legs) h.legs.forEach(L => bx(LW * .6, .22, .06, shade(c, -18), 0, -.45, LW / 2 + .02, L));
     }
     const sh = piece('shoes');
@@ -516,6 +542,7 @@
         else if (id === 'hightops'){ bx(LW + .08, .34, LW + .16, c, 0, -.84, .04, L); bx(LW + .1, .08, LW + .2, '#ffffff', 0, -.98, .04, L); }
         else if (id === 'skates'){ bx(LW + .08, .3, LW + .16, c, 0, -.86, .04, L); [-.14, .14].forEach(z => { const w = cy(.07, .07, LW, '#ffd23f', 0, -1.04, z + .04, 10, L); w.rotation.z = Math.PI / 2; }); }
         else if (id === 'slippers'){ bx(LW + .12, .2, LW + .26, c, 0, -.92, .06, L); sp(.07, c, -.1, -.78, .22, L); sp(.07, c, .1, -.78, .22, L); }
+        else if (id === 'advboots'){ bx(LW + .1, .5, LW + .1, c, 0, -.76, 0, L); bx(LW + .18, .14, LW + .18, '#f4f5fa', 0, -.52, 0, L); bx(LW + .14, .08, LW + .24, '#f4f5fa', 0, -.98, .05, L); }
         else if (id === 'chunkyboots'){ bx(LW + .1, .62, LW + .1, c, 0, -.7, 0, L); bx(LW + .16, .16, LW + .26, shade(c, -45), 0, -.96, .06, L); }
         else if (id === 'platforms'){ bx(LW + .08, .18, LW + .2, c, 0, -.86, .05, L); bx(LW + .14, .14, LW + .3, '#f4f5fa', 0, -1.0, .06, L); }
         else if (id === 'maryjanes'){ bx(LW + .08, .16, LW + .22, c, 0, -.94, .05, L); bx(LW + .09, .04, LW * .5, '#f4f5fa', 0, -.84, .08, L); }
@@ -529,7 +556,7 @@
         bx(.62, .72, .26, c, 0, 1.5, bz - .13); bx(.46, .26, .08, shade(c, -25), 0, 1.36, bz - .29);
         [-1, 1].forEach(k => bx(.08, .7, .06, shade(c, -35), k * .22, 1.55, TD / 2 + .01));
         if (id === 'teddypack'){ sp(.17, '#c98a4b', 0, 1.98, bz - .16); sp(.07, '#c98a4b', -.13, 2.1, bz - .16); sp(.07, '#c98a4b', .13, 2.1, bz - .16); }
-      } else if (id === 'cape'){
+      } else if (id === 'cape' || id === 'advcape'){
         const cp = bx(TW + .08, 1.5, .04, c, 0, 1.2, bz - .05); cp.rotation.x = .08;
       } else if (id === 'crossbody' || id === 'shoulderpads'){
         const strap = bx(.08, 1.25, .03, shade(c, -25), 0, 1.55, TD / 2 + .02); strap.rotation.z = -.65;

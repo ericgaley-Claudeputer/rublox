@@ -1722,6 +1722,71 @@ body.lh-muffled #obby{filter:saturate(.85)}
   #closetModal .clsstage{height:250px;flex-basis:220px}
   #closetModal .clsitems{max-height:none}
 }
+/* Advent Calendar (Dec 1-25 only; the whole UI is removed from the page on any other date) */
+#hubAdventBtn{background:linear-gradient(#e0475a,#b5253a);color:#fff;box-shadow:0 6px 0 #7e1425}
+#hubAdventBtn:active{box-shadow:0 2px 0 #7e1425}
+#hubAdventBtn .advbadge{display:inline-block;min-width:24px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#ffd23f;color:#5a1020;font-size:14px;font-weight:900;line-height:20px;vertical-align:middle;animation:advPulse 1.6s ease-in-out infinite}
+#hubAdventBtn .advbadge[hidden]{display:none}
+#hubAdventBtn .advy{display:none;margin-left:4px;opacity:.9}
+.gpmode #hubAdventBtn .advy{display:inline}
+@keyframes advPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+#advModal,#advReveal{z-index:60}
+#advReveal{z-index:70}
+#advModal .advbox{position:relative;max-width:560px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:16px 16px 14px;background:linear-gradient(180deg,#17325a,#0e2040);color:#fff;border:4px solid #ffd23f;text-align:center}
+#advModal .advbox h2{color:#fff;font-size:26px;margin:0 0 2px}
+#advModal .advsub{margin:0 0 10px;font-weight:800;font-size:15px;color:#cfe3ff}
+#advModal .advgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#advModal .advdoor{position:relative;min-width:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;aspect-ratio:1/.86;min-height:56px;padding:2px;border:3px solid #ffd23f;border-radius:14px;font:inherit;font-weight:900;color:#fff;cursor:pointer;touch-action:manipulation;background:linear-gradient(160deg,#2ea35e,#1b7a43)}
+#advModal .advdoor:nth-child(even){background:linear-gradient(160deg,#d63a4a,#a42334)}
+#advModal .advn{font-size:15px;line-height:1}
+#advModal .advi{font-size:24px;line-height:1.05}
+#advModal .advdoor small{font-size:11px;font-weight:800;opacity:.92;line-height:1}
+#advModal .advdoor.adv-opened{background:linear-gradient(160deg,#3b4d73,#27375a);border-color:#8fb4ff}
+#advModal .advdoor.adv-opened .advi{font-size:22px}
+#advModal .advdoor.adv-opened:after{content:"✔";position:absolute;right:4px;top:1px;font-size:13px;color:#7ee0a6}
+#advModal .advdoor.adv-locked{background:linear-gradient(160deg,#2a3550,#1d2740);border-color:#5b6b8f;color:#a8b6d4;cursor:default}
+#advModal .advdoor.adv-ready{animation:advGlow 1.4s ease-in-out infinite;border-color:#fff3a0}
+@keyframes advGlow{0%,100%{box-shadow:0 0 6px 1px rgba(255,226,120,.55)}50%{box-shadow:0 0 18px 6px rgba(255,226,120,.95)}}
+#advModal .advdoor:focus-visible{outline:4px solid #ffffff;outline-offset:2px}
+#advModal .advnote{margin:0 0 10px;font-size:14px;font-weight:700;color:#cfe3ff}
+#advModal .advacts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#advModal .advacts .big{font-size:16px;padding:10px 20px}
+#advReveal .advrbox{position:relative;overflow:hidden;max-width:440px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px 18px 16px;background:linear-gradient(180deg,#fff9ec,#ffe9ef);border:4px solid #ffd23f;text-align:center;color:#2b1a24}
+#advReveal .advrday{font-weight:900;font-size:14px;color:#b5253a;text-transform:uppercase;letter-spacing:.06em}
+#advReveal .advrem{position:relative;z-index:2;font-size:76px;line-height:1.1;margin:6px 0;display:block;animation:advPop .7s cubic-bezier(.3,1.8,.5,1)}
+#advReveal h3{position:relative;z-index:2;margin:0 0 4px;font-size:24px;color:#2b1a24}
+#advReveal p{position:relative;z-index:2;margin:4px 0;font-weight:700;font-size:15px}
+#advReveal .advrwhere{background:#fff;border:2px dashed #e0a3b0;border-radius:14px;padding:8px 10px;margin:10px 0 12px}
+#advReveal .advacts{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#advReveal .advacts .big{font-size:16px;padding:10px 20px}
+@keyframes advPop{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+#advReveal .advflake{position:absolute;top:-16px;z-index:1;pointer-events:none;color:#9fd0ff;font-size:16px;animation:advFall 2.6s linear forwards}
+#advReveal .advspark{position:absolute;z-index:1;pointer-events:none;font-size:20px;animation:advTwinkle 1.2s ease-in-out infinite}
+@keyframes advFall{to{transform:translateY(420px) rotate(240deg);opacity:.2}}
+@keyframes advTwinkle{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1.2);opacity:1}}
+@media (max-height:480px) and (orientation:landscape){
+  #advModal .advbox{padding:8px 12px}
+  #advModal .advbox h2{font-size:20px}
+  #advModal .advsub{margin-bottom:6px;font-size:13px}
+  #advModal .advgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-bottom:6px}
+  #advModal .advdoor{aspect-ratio:auto;min-height:50px;border-width:2px;border-radius:10px}
+  #advModal .advi{font-size:18px}
+  #advModal .advnote{display:none}
+  #advReveal .advrem{font-size:46px;margin:0}
+  #advReveal .advrbox{padding:10px 14px}
+  #advReveal h3{font-size:19px}
+}
+@media (max-width:420px){
+  #advModal .advbox{padding:12px 10px 10px}
+  #advModal .advgrid{gap:6px}
+  #advModal .advn{font-size:13px}
+  #advModal .advi{font-size:20px}
+  #advModal .advdoor small{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  #advModal .advdoor.adv-ready,#hubAdventBtn .advbadge,#advReveal .advrem{animation:none}
+  #advReveal .advflake,#advReveal .advspark{display:none}
+}
 </style>
 <style id="hubInkCss">
 /* Home / hub (not the in-game HUD): every title, card, button, label and tip is black.
@@ -4119,7 +4184,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const COLORS = ['#ff4d5e','#ff9f1c','#ffd23f','#2ec27e','#3a86ff','#8b5cf6','#ff6fb5','#ffffff','#2d2d2d','#8d5524','#f1c27d','#ffdbac'];
 // Bump BUILD on every deploy (version.json next to index.html must match). Old cached pages compare and refresh themselves.
-const BUILD = '2026.11.30-47';
+const BUILD = '2026.11.30-48';
 function checkUpdate(why){
   if (location.protocol === 'file:') return Promise.resolve(false);
   return fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
@@ -4153,7 +4218,7 @@ setTimeout(() => checkUpdate('start'), 600);
   const HAIR = 'hair';
   const ALL_SLOTS = SLOTS.concat([HAIR]);
   const HAIR_STYLE = {hairlong: 'long', hairbraids: 'twinbraids', hairpigtails: 'pigtails', hairbun: 'bun', haircurly: 'curly',
-    hairspace: 'spacebuns', hairsidepony: 'sidepony', hairwolf: 'wolf', hairshag: 'shag', haircurtains: 'curtains'};
+    hairspace: 'spacebuns', hairsidepony: 'sidepony', hairwolf: 'wolf', hairshag: 'shag', haircurtains: 'curtains', advhair: 'sidepony'};
   const TABS = [
     {id: 'hair', emoji: '💇', name: 'Hair', slots: ['hair']},
     {id: 'hat', emoji: '🎀', name: 'Hats', slots: ['hat']},
@@ -4240,7 +4305,17 @@ setTimeout(() => checkUpdate('start'), 600);
     // GB-39 extras
     {n: 58, id: 'choker',      slot: 'face', name: 'Star Choker',        emoji: '✨', price: 30, c: 11},
     {n: 59, id: 'crossbody',   slot: 'back', name: 'Mini Crossbody Bag', emoji: '👜', price: 0,  c: 0},
-    {n: 60, id: 'shoulderpads',slot: 'back', name: 'Puffy Shoulder Bag', emoji: '👝', price: 60, c: 5}
+    {n: 60, id: 'shoulderpads',slot: 'back', name: 'Puffy Shoulder Bag', emoji: '👝', price: 60, c: 5},
+    // Advent Calendar gifts (adv: 1): only appear in the Closet once their Advent door is opened; never sold for coins.
+    {n: 61, id: 'advbeanie',   slot: 'hat',    name: 'Snowflake Pom Beanie',  emoji: '❄️', price: 120, c: 6,  adv: 1},
+    {n: 62, id: 'advjester',   slot: 'hat',    name: 'Jingle Jester Hat',     emoji: '🔔', price: 120, c: 1,  adv: 1},
+    {n: 63, id: 'advsweater',  slot: 'top',    name: 'Snowflake Sweater',     emoji: '🎿', price: 120, c: 7,  base: null, adv: 1},
+    {n: 64, id: 'advleggings', slot: 'bottom', name: 'Peppermint Leggings',   emoji: '🍬', price: 120, c: 1,  base: null, adv: 1},
+    {n: 65, id: 'advboots',    slot: 'shoes',  name: 'Fluffy Snow Boots',     emoji: '🥾', price: 120, c: 7,  adv: 1},
+    {n: 66, id: 'advhair',     slot: 'hair',   name: 'Frosty Side Pony',      emoji: '🧊', price: 120, c: 10, adv: 1},
+    {n: 67, id: 'advscarf',    slot: 'face',   name: 'Candy Stripe Scarf',    emoji: '🧣', price: 120, c: 1,  adv: 1},
+    {n: 68, id: 'advcape',     slot: 'back',   name: 'Aurora Cape',           emoji: '🌌', price: 150, c: 8,  adv: 1},
+    {n: 69, id: 'advcrown',    slot: 'hat',    name: 'Wishing Star Crown',    emoji: '🌟', price: 150, c: 3,  adv: 1}
   ];
   const BY_ID = {}, BY_N = {};
   ITEMS.forEach(it => { BY_ID[it.id] = it; BY_N[it.n] = it; });
@@ -4319,6 +4394,7 @@ setTimeout(() => checkUpdate('start'), 600);
     const S = cleanState(st), have = Math.max(0, Math.floor(Number(coins) || 0));
     const need = unowned(S, o);
     if (!need.length) return {ok: true, state: S, coins: have, spent: 0, bought: []};
+    if (need.some(it => it.adv)) return {ok: false, reason: 'advent', state: S, coins: have, spent: 0, bought: []};   // Advent gifts are opened, never bought
     const cost = need.reduce((n, it) => n + priceOf(it), 0);
     if (cost > have) return {ok: false, reason: 'coins', state: S, coins: have, spent: 0, need: cost - have, bought: []};
     need.forEach(it => { if (!S.owned.includes(it.id)) S.owned.push(it.id); });
@@ -4435,6 +4511,9 @@ setTimeout(() => checkUpdate('start'), 600);
       case 'flowercrown': p.line([[90, 40], [130, 32], [170, 40]], 4, '#2ec27e'); [[96, 38], [112, 34], [130, 30], [148, 34], [164, 38]].forEach(([x, y], i) => p.flower(x, y, 8, i % 2 ? '#f4f5fa' : col)); break;
       case 'starclips': p.star(102, 46, 9, col); p.star(158, 46, 9, col); p.circ(102, 46, 2.5, '#ffffff'); p.circ(158, 46, 2.5, '#ffffff'); break;
       case 'buckethat': p.poly([[80, 46], [180, 46], [170, 36], [90, 36]], shade(col, -20)); p.blk(94, 14, 72, 26, col); p.rect(94, 30, 72, 5, shade(col, 40)); break;
+      case 'advbeanie': p.blk(86, 20, 88, 26, col); p.rect(86, 40, 88, 10, '#f4f5fa'); for (let x = 92; x < 172; x += 10) p.rect(x, 40, 3, 10, shade('#f4f5fa', -25)); [[104, 31], [130, 28], [156, 31]].forEach(([x, y]) => { p.line([[x - 5, y], [x + 5, y]], 2, '#ffffff'); p.line([[x, y - 5], [x, y + 5]], 2, '#ffffff'); p.line([[x - 3.5, y - 3.5], [x + 3.5, y + 3.5]], 2, '#ffffff'); p.line([[x - 3.5, y + 3.5], [x + 3.5, y - 3.5]], 2, '#ffffff'); }); p.circ(130, 12, 13, '#f4f5fa'); p.circ(126, 8, 4, '#ffffff'); break;
+      case 'advjester': p.rect(90, 38, 80, 8, '#ffd23f'); p.poly([[90, 40], [74, 22], [66, 28], [78, 12], [108, 28], [118, 40]], col); p.poly([[170, 40], [186, 22], [194, 28], [182, 12], [152, 28], [142, 40]], shade(col, -35)); p.poly([[112, 40], [130, 14], [148, 40]], shade(col, 35)); p.circ(78, 12, 6, '#ffd23f'); p.circ(182, 12, 6, '#ffd23f'); p.circ(130, 14, 6, '#ffd23f'); p.circ(77, 10, 2, '#ffffff'); p.circ(181, 10, 2, '#ffffff'); break;
+      case 'advcrown': p.poly([[94, 44], [94, 22], [110, 34], [130, 12], [150, 34], [166, 22], [166, 44]], col); p.rect(94, 38, 72, 8, shade(col, -30)); p.star(130, 30, 9, '#ffffff'); p.circ(103, 40, 3, '#ff4d5e'); p.circ(157, 40, 3, '#3a86ff'); p.circ(130, 41, 3, '#2ec27e'); break;
       case 'tiara': p.poly([[100, 40], [108, 24], [116, 36], [130, 16], [144, 36], [152, 24], [160, 40]], '#dfe6f5'); p.rect(100, 36, 60, 6, '#c6cde0'); p.circ(130, 26, 5, col); p.circ(110, 32, 3, col); p.circ(150, 32, 3, col); p.circ(128, 24, 1.6, '#ffffff'); break;
     }
     void hairUp;
@@ -4451,6 +4530,7 @@ setTimeout(() => checkUpdate('start'), 600);
       case 'sparkletop': SPARKS.forEach(([x, y], i) => p.star(x, y, i % 3 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
       case 'puffvest': p.rect(50, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); p.rect(176, 118, 34, 80, av && av.shirt0 ? av.shirt0 : '#f4f5fa'); for (let y = 136; y < 204; y += 22) p.rect(86, y, 88, 4, shade(col, -30)); p.rect(128, 116, 4, 88, shade(col, -40)); break;
       case 'pockettee': p.poly([[114, 116], [146, 116], [130, 128]], shade(col, -30)); ['#ff4d5e', '#ff9f1c', '#ffd23f', '#2ec27e', '#3a86ff', '#8b5cf6'].forEach((c, i) => p.rect(140, 146 + i * 4, 22, 4, c)); p.rect(140, 170, 22, 3, ink); break;
+      case 'advsweater': { const wh = light(col) ? '#3a86ff' : '#ffffff'; [136, 190].forEach(y => { for (let x = 92; x < 170; x += 14){ p.poly([[x, y], [x + 5, y - 5], [x + 10, y], [x + 5, y + 5]], wh); } }); const cx = 130, cy = 164; [[0, 1], [1, 0], [.7, .7], [.7, -.7]].forEach(([dx, dy]) => p.line([[cx - dx * 18, cy - dy * 18], [cx + dx * 18, cy + dy * 18]], 3, wh)); p.circ(cx, cy, 4, wh); p.rect(86, 200, 88, 4, shade(col, -25)); p.rect(50, 190, 34, 8, '#f4f5fa'); p.rect(176, 190, 34, 8, '#f4f5fa'); break; }
       // GB-39
       case 'butterflytee': [[50, 118, 34, 44], [176, 118, 34, 44]].forEach(r => p.rect(...r, av && av.head ? av.head : '#ffd9b0')); p.ring(130, 121, 9, 3, shade(col, -35)); p.ell(118, 158, 13, 8, -.5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(142, 158, 13, 8, .5, light(col) ? '#ff6fb5' : '#ffffff'); p.ell(120, 170, 9, 6, .5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.ell(140, 170, 9, 6, -.5, light(col) ? '#c9a7ff' : '#ffe0f0'); p.rect(128, 152, 4, 22, light(col) ? '#1d2340' : '#ffffff'); break;
       case 'flannel': { const dk = shade(col, -45), lt = 'rgba(255,255,255,.35)'; for (let y = 130; y < 204; y += 22){ p.rect(50, y, 160, 5, dk); } for (let x = 56; x < 210; x += 24){ p.rect(x, 116, 5, 88, dk); } p.rect(127, 116, 6, 88, shade(col, -60)); [140, 162, 184].forEach(y => p.circ(124, y, 3, '#f4f5fa')); p.poly([[112, 116], [98, 116], [112, 136]], shade(col, 25)); p.poly([[148, 116], [162, 116], [148, 136]], shade(col, 25)); void lt; break; }
@@ -4469,6 +4549,7 @@ setTimeout(() => checkUpdate('start'), 600);
       case 'starleggings': [[100, 214], [116, 236], [104, 262], [144, 222], [158, 248], [146, 272]].forEach(([x, y], i) => p.star(x, y, 6, i % 2 ? '#ffd23f' : '#ffffff')); break;
       case 'flares': p.poly([[92, 262], [128, 262], [132, 284], [86, 284]], col); p.poly([[132, 262], [168, 262], [174, 284], [128, 284]], col); p.flower(104, 222, 6, '#f4f5fa'); p.flower(156, 246, 6, '#ffd23f'); break;
       // GB-39
+      case 'advleggings': [92, 132].forEach(x => [214, 232, 250, 268, 286].forEach(y => p.rect(x, y, 36, 6, 'rgba(255,255,255,.9)'))); p.rect(92, 200, 76, 6, shade(col, -30)); break;
       case 'baggyjeans': p.poly([[84, 266], [128, 266], [130, 290], [80, 290]], col); p.poly([[132, 266], [176, 266], [180, 290], [130, 290]], col); p.rect(92, 200, 76, 7, shade(col, -30)); p.blk(126, 200, 8, 6, '#c6cde0'); p.line([[104, 212], [104, 280]], 2, shade(col, 35)); p.line([[156, 212], [156, 280]], 2, shade(col, 35)); p.line([[94, 222], [116, 222]], 2, '#ffd27a'); p.line([[144, 222], [166, 222]], 2, '#ffd27a'); break;
       case 'plaidskirt': { const dk = 'rgba(20,20,40,.3)', lt = 'rgba(255,255,255,.35)'; [100, 124, 148].forEach(x => p.rect(x, 202, 5, 48, dk)); [214, 232].forEach(y => p.rect(74, y, 112, 4, dk)); [112, 136, 160].forEach(x => p.rect(x, 202, 2, 48, lt)); break; }
       case 'cargopants': p.blk(94, 232, 22, 22, shade(col, -18)); p.blk(144, 232, 22, 22, shade(col, -18)); p.rect(94, 238, 22, 3, shade(col, -40)); p.rect(144, 238, 22, 3, shade(col, -40)); p.rect(92, 200, 76, 6, '#3a2a1a'); p.blk(126, 199, 9, 8, '#c6cde0'); break;
@@ -4487,6 +4568,7 @@ setTimeout(() => checkUpdate('start'), 600);
       // GB-39
       case 'platforms': feet.forEach(([x, y]) => { p.blk(x, y - 2, 44, 16, col); p.blk(x - 2, y + 12, 48, 12, '#f4f5fa'); p.rect(x - 2, y + 18, 48, 3, '#c6cde0'); p.star(x + 22, y + 6, 5, '#ff6fb5'); }); break;
       case 'chunkyboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 30, 40, 42, col); [y - 22, y - 12, y - 2].forEach(yy => { p.line([[x + 12, yy], [x + 32, yy + 5]], 2, '#f4f5fa'); p.line([[x + 32, yy], [x + 12, yy + 5]], 2, '#f4f5fa'); }); p.blk(x - 1, y + 10, 46, 12, shade(col, -45)); }); break;
+      case 'advboots': feet.forEach(([x, y]) => { p.blk(x + 2, y - 20, 40, 38, col); p.ell(x + 22, y - 21, 26, 9, 0, '#f4f5fa'); p.circ(x + 8, y - 24, 5, '#ffffff'); p.circ(x + 36, y - 24, 5, '#ffffff'); p.rect(x, y + 13, 44, 5, '#f4f5fa'); p.star(x + 22, y - 2, 4, '#ffffff'); }); break;
       case 'maryjanes': feet.forEach(([x, y]) => { p.blk(x, y + 2, 44, 16, col); p.rect(x, y + 14, 44, 4, shade(col, -40)); p.rect(x + 4, y + 2, 36, 4, '#f4f5fa'); p.circ(x + 22, y + 4, 3, '#ffd23f'); }); break;
     }
   }
@@ -4494,6 +4576,7 @@ setTimeout(() => checkUpdate('start'), 600);
     switch (it.id){
       case 'backpack': p.blk(204, 124, 22, 56, col); p.blk(34, 124, 22, 56, col); break;   // peeks out past both arms
       case 'teddypack': p.blk(34, 124, 22, 56, col); p.circ(212, 112, 14, '#c98a4b'); p.circ(202, 99, 6, '#c98a4b'); p.circ(222, 99, 6, '#c98a4b'); p.circ(207, 110, 2, '#1d2340'); p.circ(217, 110, 2, '#1d2340'); p.circ(212, 117, 3, '#7a4a22'); break;
+      case 'advcape': p.poly([[86, 118], [174, 118], [210, 286], [50, 286]], col); p.poly([[86, 118], [174, 118], [182, 142], [78, 142]], shade(col, -30)); p.poly([[58, 252], [202, 252], [206, 280], [54, 280]], shade(col, 35)); [[76, 200], [96, 238], [188, 214], [168, 170], [58, 262], [200, 268]].forEach(([x, y], i) => p.star(x, y, i % 2 ? 5 : 7, i % 2 ? '#ffffff' : '#ffd23f')); break;
       case 'cape': p.poly([[86, 118], [174, 118], [204, 286], [56, 286]], col); p.poly([[86, 118], [174, 118], [180, 140], [80, 140]], shade(col, -30)); p.star(196, 270, 8, '#ffd23f'); break;
       case 'butterfly': p.ell(60, 130, 40, 30, -.5, col); p.ell(200, 130, 40, 30, .5, col); p.ell(66, 176, 26, 20, .5, shade(col, -25)); p.ell(194, 176, 26, 20, -.5, shade(col, -25)); p.circ(54, 126, 8, '#ffffff'); p.circ(206, 126, 8, '#ffffff'); break;
       case 'fairywings': p.poly([[100, 140], [26, 80], [40, 150]], 'rgba(255,255,255,.75)'); p.poly([[160, 140], [234, 80], [220, 150]], 'rgba(255,255,255,.75)'); p.poly([[100, 150], [40, 200], [86, 186]], col); p.poly([[160, 150], [220, 200], [174, 186]], col); p.poly([[100, 140], [34, 92], [44, 140]], col); p.poly([[160, 140], [226, 92], [216, 140]], col); break;
@@ -4509,6 +4592,7 @@ setTimeout(() => checkUpdate('start'), 600);
       case 'starshades': [L, R].forEach(([x, y]) => { p.star(x, y, 18, tint(col, .3)); p.starLine(x, y, 18, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
       case 'heartshades': [L, R].forEach(([x, y]) => { p.heart(x, y - 2, 14, tint(col, .3)); p.heartLine(x, y - 2, 14, 3, col); }); p.line([[124, 70], [136, 70]], 3, col); break;
       // GB-39: a choker sits on the neck, never on the face
+      case 'advscarf': p.rect(102, 109, 56, 11, col); [108, 124, 140].forEach(x => p.rect(x, 109, 6, 11, '#ffffff')); p.blk(136, 118, 16, 44, col); [126, 138, 150].forEach(y => p.rect(136, y, 16, 5, '#ffffff')); p.rect(136, 160, 16, 6, shade(col, -30)); break;
       case 'choker': p.rect(104, 112, 52, 6, col); p.star(130, 119, 6, '#ffd23f'); break;
     }
   }
@@ -4532,7 +4616,7 @@ setTimeout(() => checkUpdate('start'), 600);
   function drawIcon(ctx, id, c){
     const it = itemOf(id); if (!it || !ctx) return false;
     const W = ctx.canvas.width, H = ctx.canvas.height, col = colorHex(colorIdx(c, it.c)), p = P(ctx);
-    const box = {hair: [74, 0, 112, 136], hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
+    const box = it.id === 'advscarf' ? [84, 96, 92, 76] : {hair: [74, 0, 112, 136], hat: [80, 0, 100, 60], top: [40, 108, 180, 104], bottom: [60, 194, 140, 96], shoes: [80, 236, 100, 64], back: [20, 70, 220, 220], face: [96, 52, 68, 40]}[it.slot];
     ctx.clearRect(0, 0, W, H); ctx.save();
     const s = Math.min(W / box[2], H / box[3]); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-(box[0] + box[2] / 2), -(box[1] + box[3] / 2));
     const fake = {hair: null, shirt0: '#f4f5fa'};
@@ -4551,6 +4635,7 @@ setTimeout(() => checkUpdate('start'), 600);
     else if (it.slot === 'back' && it.id === 'crossbody'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.blk(150, 180, 56, 46, col); p.rect(150, 192, 56, 6, shade(col, -30)); p.circ(178, 204, 5, '#ffd23f'); }
     else if (it.slot === 'back' && it.id === 'shoulderpads'){ p.line([[100, 118], [166, 196]], 8, shade(col, -25)); p.ell(168, 206, 40, 28, 0, col); p.ell(168, 196, 36, 12, 0, shade(col, 25)); p.star(168, 210, 10, '#ffffff'); }
     else if (it.slot === 'back'){ drawBack(p, it, col); if (it.id === 'backpack' || it.id === 'teddypack'){ p.blk(96, 112, 68, 92, col); p.rect(104, 150, 52, 22, shade(col, -25)); } }
+    else if (it.slot === 'face' && it.id === 'advscarf'){ p.rect(112, 96, 36, 26, '#ffd9b0'); drawFaceItem(p, it, col); }
     else if (it.slot === 'face' && it.id === 'choker'){ p.rect(112, 50, 36, 40, '#ffd9b0'); p.rect(104, 66, 52, 9, col); p.star(130, 81, 9, '#ffd23f'); }
     else if (it.slot === 'face'){ p.rect(96, 52, 68, 40, 'rgba(255,217,176,.6)'); drawFaceItem(p, it, col); }
     ctx.restore();
@@ -4581,7 +4666,7 @@ setTimeout(() => checkUpdate('start'), 600);
         for (let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .3; sp(.2, c, Math.cos(a) * .22, 3.08, Math.sin(a) * .22); }
       } else if (id === 'hairspace'){
         [-1, 1].forEach(k => { sp(.3, c, k * .36, 3.14, -.04); sp(.1, shade(c, -30), k * .36, 2.9, 0); });
-      } else if (id === 'hairsidepony'){
+      } else if (id === 'hairsidepony' || id === 'advhair'){
         [[.64, 2.62, .3], [.7, 2.22, .27], [.66, 1.86, .22]].forEach(([x, y, r]) => sp(r, c, x, y, -.08));
       } else if (id === 'hairbun'){
         sp(.3, c, 0, 3.2, -.08);
@@ -4591,6 +4676,9 @@ setTimeout(() => checkUpdate('start'), 600);
     if (hat){
       const c = hat.c;
       if (hat.it.id === 'bow'){ const a = bx(.28, .24, .1, c, -.16, top + .06, -.05); a.rotation.z = .4; const b = bx(.28, .24, .1, c, .16, top + .06, -.05); b.rotation.z = -.4; bx(.1, .1, .12, shade(c, -30), 0, top + .06, -.05); }
+      else if (hat.it.id === 'advbeanie'){ bx(.92, .28, .92, c, 0, top + .04, 0); bx(.94, .12, .94, '#f4f5fa', 0, top - .1, 0); sp(.17, '#f4f5fa', 0, top + .3, 0); [-.2, 0, .2].forEach(x => { const f = bx(.1, .1, .02, '#ffffff', x, top + .06, .47); f.rotation.z = Math.PI / 4; }); }
+      else if (hat.it.id === 'advjester'){ cy(.5, .5, .08, '#ffd23f', 0, top - .08, 0, 16); [-1, 1].forEach(k => { const horn = cy(.02, .22, .62, k < 0 ? c : shade(c, -35), k * .3, top + .22, 0, 10); horn.rotation.z = -k * .55; sp(.08, '#ffd23f', k * .56, top + .5, 0); }); const mid = cy(.02, .2, .5, shade(c, 35), 0, top + .2, 0, 10); sp(.07, '#ffd23f', 0, top + .5, 0); }
+      else if (hat.it.id === 'advcrown'){ cy(.46, .46, .1, c, 0, top - .02, 0, 16); for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2; const sp2 = bx(.1, .22, .1, c, Math.sin(a) * .42, top + .13, Math.cos(a) * .42); sp2.rotation.y = a; } const st = bx(.2, .2, .04, '#ffffff', 0, top + .16, .46); st.rotation.z = Math.PI / 4; }
       else if (hat.it.id === 'headband'){ bx(.9, .1, .9, c, 0, top - .12, 0); sp(.07, shade(c, 50), .3, top - .1, .4); }
       else if (hat.it.id === 'beanie'){ bx(.92, .28, .92, c, 0, top + .04, 0); bx(.94, .1, .94, shade(c, -25), 0, top - .12, 0); sp(.13, '#f4f5fa', 0, top + .26, 0); }
       else if (hat.it.id === 'sunhat'){ cy(.75, .75, .05, c, 0, top - .02, 0, 20); cy(.36, .42, .3, c, 0, top + .15, 0, 16); cy(.43, .43, .06, '#ffffff', 0, top + .05, 0, 16); sp(.07, '#ff6fb5', .3, top + .08, .3); }
@@ -4603,7 +4691,8 @@ setTimeout(() => checkUpdate('start'), 600);
     if (face){
       const c = face.c, fz = .42;
       const lens = new T.MeshLambertMaterial({color: '#ffffff', transparent: true, opacity: .25});
-      if (face.it.id === 'choker'){ cy(.43, .43, .07, c, 0, 2.02, 0, 16); sp(.06, '#ffd23f', 0, 1.98, .43); }
+      if (face.it.id === 'advscarf'){ cy(.45, .45, .14, c, 0, 2.0, 0, 16); [-.3, 0, .3].forEach(a => bx(.14, .15, .1, '#ffffff', Math.sin(a * 3) * .44, 2.0, Math.cos(a * 3) * .44)); bx(.16, .5, .05, c, .2, 1.74, TD / 2 + .03); [1.84, 1.72, 1.6].forEach(y => bx(.17, .06, .06, '#ffffff', .2, y, TD / 2 + .03)); }
+      else if (face.it.id === 'choker'){ cy(.43, .43, .07, c, 0, 2.02, 0, 16); sp(.06, '#ffd23f', 0, 1.98, .43); }
       else [-.17, .17].forEach(x => {
         bx(.24, .04, .03, c, x, 2.62, fz); bx(.24, .04, .03, c, x, 2.38, fz); bx(.04, .24, .03, c, x - .12, 2.5, fz); bx(.04, .24, .03, c, x + .12, 2.5, fz);
         if (face.it.id !== 'roundglasses'){ const l = new T.Mesh(new T.BoxGeometry(.2, .2, .01), lens); add(l, x, 2.5, fz + .01); }
@@ -4616,6 +4705,7 @@ setTimeout(() => checkUpdate('start'), 600);
     const topP = piece('top');
     if (topP){
       const c = topP.c, id = topP.it.id;
+      if (id === 'advsweater'){ [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach(r => { const b = bx(.34, .04, .02, light(c) ? '#3a86ff' : '#ffffff', 0, 1.55, TD / 2 + .015); b.rotation.z = r; }); bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
       if (id === 'hoodie'){ bx(TW * .5, .08, .04, '#f4f5fa', 0, 1.9, TD / 2 + .02); }
       if (id === 'heartsweater'){ bx(TW + .02, .1, TD + .02, shade(c, -25), 0, 1.04, 0); }
       if (id === 'puffvest'){ [1.25, 1.5, 1.75].forEach(y => bx(TW + .06, .06, TD + .06, shade(c, -30), 0, y, 0)); if (h.arms) h.arms.forEach(a => a.children[0] && (a.children[0].material = M(av.shirt0 || '#f4f5fa'))); }
@@ -4643,6 +4733,7 @@ setTimeout(() => checkUpdate('start'), 600);
       if (id === 'plaidskirt'){ const r0 = G ? .48 : .55, r1 = G ? .72 : .78, rr = y => r0 + (r1 - r0) * (.72 + .3 - y) / .6 + .012;
         [0.58, 0.82].forEach(y => cy(rr(y), rr(y - .035), .035, shade(c, -40), 0, y, 0, 8));
         for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + Math.PI / 6, q = bx(.035, .6, .02, shade(c, -40), Math.sin(a) * rr(.72), .72, Math.cos(a) * rr(.72)); q.rotation.y = a; } }
+      if (id === 'advleggings' && h.legs) h.legs.forEach(L => [-.22, -.46, -.7].forEach(y => bx(LW + .02, .07, LW + .02, '#ffffff', 0, y, 0, L)));
       if (id === 'cargopants' && h.legs) h.legs.forEach(L => bx(LW * .6, .22, .06, shade(c, -18), 0, -.45, LW / 2 + .02, L));
     }
     const sh = piece('shoes');
@@ -4653,6 +4744,7 @@ setTimeout(() => checkUpdate('start'), 600);
         else if (id === 'hightops'){ bx(LW + .08, .34, LW + .16, c, 0, -.84, .04, L); bx(LW + .1, .08, LW + .2, '#ffffff', 0, -.98, .04, L); }
         else if (id === 'skates'){ bx(LW + .08, .3, LW + .16, c, 0, -.86, .04, L); [-.14, .14].forEach(z => { const w = cy(.07, .07, LW, '#ffd23f', 0, -1.04, z + .04, 10, L); w.rotation.z = Math.PI / 2; }); }
         else if (id === 'slippers'){ bx(LW + .12, .2, LW + .26, c, 0, -.92, .06, L); sp(.07, c, -.1, -.78, .22, L); sp(.07, c, .1, -.78, .22, L); }
+        else if (id === 'advboots'){ bx(LW + .1, .5, LW + .1, c, 0, -.76, 0, L); bx(LW + .18, .14, LW + .18, '#f4f5fa', 0, -.52, 0, L); bx(LW + .14, .08, LW + .24, '#f4f5fa', 0, -.98, .05, L); }
         else if (id === 'chunkyboots'){ bx(LW + .1, .62, LW + .1, c, 0, -.7, 0, L); bx(LW + .16, .16, LW + .26, shade(c, -45), 0, -.96, .06, L); }
         else if (id === 'platforms'){ bx(LW + .08, .18, LW + .2, c, 0, -.86, .05, L); bx(LW + .14, .14, LW + .3, '#f4f5fa', 0, -1.0, .06, L); }
         else if (id === 'maryjanes'){ bx(LW + .08, .16, LW + .22, c, 0, -.94, .05, L); bx(LW + .09, .04, LW * .5, '#f4f5fa', 0, -.84, .08, L); }
@@ -4666,7 +4758,7 @@ setTimeout(() => checkUpdate('start'), 600);
         bx(.62, .72, .26, c, 0, 1.5, bz - .13); bx(.46, .26, .08, shade(c, -25), 0, 1.36, bz - .29);
         [-1, 1].forEach(k => bx(.08, .7, .06, shade(c, -35), k * .22, 1.55, TD / 2 + .01));
         if (id === 'teddypack'){ sp(.17, '#c98a4b', 0, 1.98, bz - .16); sp(.07, '#c98a4b', -.13, 2.1, bz - .16); sp(.07, '#c98a4b', .13, 2.1, bz - .16); }
-      } else if (id === 'cape'){
+      } else if (id === 'cape' || id === 'advcape'){
         const cp = bx(TW + .08, 1.5, .04, c, 0, 1.2, bz - .05); cp.rotation.x = .08;
       } else if (id === 'crossbody' || id === 'shoulderpads'){
         const strap = bx(.08, 1.25, .03, shade(c, -25), 0, 1.55, TD / 2 + .02); strap.rotation.z = -.65;
@@ -4688,6 +4780,155 @@ setTimeout(() => checkUpdate('start'), 600);
     emptyOutfit, cleanOutfit, isPlain, sameOutfit, outfitItems, setPiece, togglePiece, setColor,
     fresh, cleanState, owns, unowned, costOf, buy, wear, saveSlot, loadSlot,
     encode, decode, cleanCode, applyOutfit, outfitOfAv, draw2d, drawIcon, build3d};
+});
+
+/* Rublox Advent Calendar — 25 doors, Dec 1-25 only, then it removes itself (rewards stay forever).
+   Pure rules: dates, doors, claiming. The UI and the save wiring live in dev/advent/runtime.js.
+   Everything here (names, art ideas, rewards) is original to Rublox.
+   Save key: rubloxAdventV1 = {v:1, opened:{"2026":[1,2,...]}, coins:{"2026":N}, closet:[ids], furn:[ids]}
+   - opened: which doors were opened, per year (a door pays once per year, never twice)
+   - coins:  coins paid out per year (hard cap COIN_CAP a year)
+   - closet / furn: every reward ever unlocked. These are never removed, even after Dec 25. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.AdventRules = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  const KEY = 'rubloxAdventV1';
+  const FIRST_DAY = 1, LAST_DAY = 25, MONTH = 11;      // December (JS months are 0-based)
+  const COIN_CAP = 300;                                // most coins the calendar can ever pay in one year
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // kind: closet (a Closet item, id = closet item id) | furn (Dream House furniture id) | coins | finale (everything at once)
+  const DOORS = [
+    {day: 1,  kind: 'closet', id: 'advbeanie',   emoji: '❄️', name: 'Snowflake Pom Beanie'},
+    {day: 2,  kind: 'furn',   id: 'advtree',     emoji: '🎄', name: 'Twinkle Tree'},
+    {day: 3,  kind: 'coins',  coins: 25,          emoji: '🪙', name: 'Little Bag of Coins'},
+    {day: 4,  kind: 'closet', id: 'advsweater',  emoji: '🎿', name: 'Snowflake Sweater'},
+    {day: 5,  kind: 'furn',   id: 'advwreath',   emoji: '💚', name: 'Cozy Wreath'},
+    {day: 6,  kind: 'coins',  coins: 30,          emoji: '🪙', name: 'Jingle Jar of Coins'},
+    {day: 7,  kind: 'closet', id: 'advboots',    emoji: '🥾', name: 'Fluffy Snow Boots'},
+    {day: 8,  kind: 'furn',   id: 'advcocoa',    emoji: '☕', name: 'Hot Cocoa Mug'},
+    {day: 9,  kind: 'closet', id: 'advhair',     emoji: '🧊', name: 'Frosty Side Pony'},
+    {day: 10, kind: 'coins',  coins: 40,          emoji: '🪙', name: 'Shiny Coin Stocking'},
+    {day: 11, kind: 'furn',   id: 'advginger',   emoji: '🍪', name: 'Gingerbread House'},
+    {day: 12, kind: 'closet', id: 'advscarf',    emoji: '🧣', name: 'Candy Stripe Scarf'},
+    {day: 13, kind: 'furn',   id: 'advstocking', emoji: '🧦', name: 'Stocking Hanger'},
+    {day: 14, kind: 'coins',  coins: 35,          emoji: '🪙', name: 'Pocketful of Coins'},
+    {day: 15, kind: 'closet', id: 'advleggings', emoji: '🍬', name: 'Peppermint Leggings'},
+    {day: 16, kind: 'furn',   id: 'advpresents', emoji: '🎁', name: 'Present Stack'},
+    {day: 17, kind: 'closet', id: 'advjester',   emoji: '🔔', name: 'Jingle Jester Hat'},
+    {day: 18, kind: 'coins',  coins: 40,          emoji: '🪙', name: 'Golden Bell Coins'},
+    {day: 19, kind: 'furn',   id: 'advnutcracker', emoji: '💂', name: 'Nutty Nutcracker Pal'},
+    {day: 20, kind: 'closet', id: 'advcape',     emoji: '🌌', name: 'Aurora Cape'},
+    {day: 21, kind: 'furn',   id: 'advsnowman',  emoji: '⛄', name: 'Snow Pal'},
+    {day: 22, kind: 'coins',  coins: 50,          emoji: '🪙', name: 'Sleigh Bag of Coins'},
+    {day: 23, kind: 'furn',   id: 'advlanterns', emoji: '🏮', name: 'Starlight Lantern Trio'},
+    {day: 24, kind: 'furn',   id: 'advfireplace',emoji: '🔥', name: 'Crackly Fireplace'},
+    {day: 25, kind: 'finale', id: 'advcrown', furn: 'advstar', coins: 75, emoji: '🌟', name: 'Christmas Finale: Wishing Star'}
+  ];
+  const WHERE = {
+    closet: 'Open 👗 Closet on the home screen to wear it.',
+    furn: 'Open 🏠 Dream House Builders, then the 🛋️ Furniture Store: it is free there. Place it in your house!',
+    coins: 'It was added to your 🪙 coins.',
+    finale: 'Wear the 🌟 crown in 👗 Closet, and place the Wishing Star from the 🛋️ Furniture Store in your Dream House.'
+  };
+
+  const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const int = (n, d) => { n = Number(n); return Number.isFinite(n) ? Math.floor(n) : d; };
+
+  /* ----- dates ----- */
+  // parse 'YYYY-MM-DD' (a test/preview override); anything else = null
+  function parseISO(str){
+    if (str instanceof Date && !isNaN(str)) return {y: str.getFullYear(), m: str.getMonth(), d: str.getDate()};
+    if (typeof str !== 'string') return null;
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(str.trim());
+    if (!m) return null;
+    const y = +m[1], mo = +m[2] - 1, d = +m[3];
+    const t = new Date(y, mo, d);
+    if (t.getFullYear() !== y || t.getMonth() !== mo || t.getDate() !== d) return null;
+    return {y, m: mo, d};
+  }
+  function fromDate(dt){ return parseISO(dt instanceof Date ? dt : new Date()); }
+  // the date the calendar uses: override (string/Date) when given and valid, else the real local date
+  function today(override, now){ return parseISO(override) || fromDate(now instanceof Date ? now : new Date()); }
+  function isActive(dt){ return !!dt && dt.m === MONTH && dt.d >= FIRST_DAY && dt.d <= LAST_DAY; }   // month === 11 && 1 <= day <= 25
+  function dateLabel(day){ return MONTH_NAMES[MONTH] + ' ' + day; }
+
+  /* ----- save ----- */
+  function fresh(){ return {v: 1, opened: {}, coins: {}, closet: [], furn: []}; }
+  function doorOf(day){ return DOORS.find(d => d.day === day) || null; }
+  const CLOSET_IDS = DOORS.filter(d => d.kind === 'closet' || d.kind === 'finale').map(d => d.id);
+  const FURN_IDS = DOORS.filter(d => d.kind === 'furn').map(d => d.id).concat(DOORS.filter(d => d.kind === 'finale').map(d => d.furn));
+  function clean(raw){
+    const st = fresh();
+    if (!isObj(raw)) return st;
+    if (isObj(raw.opened)) Object.keys(raw.opened).forEach(y => {
+      if (!/^\d{4}$/.test(y) || !Array.isArray(raw.opened[y])) return;
+      const days = [...new Set(raw.opened[y].map(n => int(n, 0)).filter(n => n >= FIRST_DAY && n <= LAST_DAY))].sort((a, b) => a - b);
+      if (days.length) st.opened[y] = days;
+    });
+    if (isObj(raw.coins)) Object.keys(raw.coins).forEach(y => { if (/^\d{4}$/.test(y)) st.coins[y] = Math.max(0, Math.min(COIN_CAP, int(raw.coins[y], 0))); });
+    if (Array.isArray(raw.closet)) st.closet = [...new Set(raw.closet.filter(id => CLOSET_IDS.includes(id)))];
+    if (Array.isArray(raw.furn)) st.furn = [...new Set(raw.furn.filter(id => FURN_IDS.includes(id)))];
+    return st;
+  }
+  function openedIn(st, y){ const S = clean(st); return S.opened[String(y)] || []; }
+  function isOpened(st, y, day){ return openedIn(st, y).includes(day); }
+  function hasClosetItem(st, id){ return clean(st).closet.includes(id); }
+  function hasFurn(st, id){ return clean(st).furn.includes(id); }
+  function coinsPaid(st, y){ return clean(st).coins[String(y)] || 0; }
+
+  /* ----- doors ----- */
+  // 'opened' | 'ready' | 'locked' | 'gone' (the whole calendar is gone outside Dec 1-25)
+  function doorState(st, dt, day){
+    if (!isActive(dt) || !doorOf(day)) return 'gone';
+    if (isOpened(st, dt.y, day)) return 'opened';
+    return day <= dt.d ? 'ready' : 'locked';
+  }
+  function readyCount(st, dt){ if (!isActive(dt)) return 0; let n = 0; for (let d = FIRST_DAY; d <= LAST_DAY; d++) if (doorState(st, dt, d) === 'ready') n++; return n; }
+  function nextReady(st, dt){ if (!isActive(dt)) return 0; for (let d = FIRST_DAY; d <= LAST_DAY; d++) if (doorState(st, dt, d) === 'ready') return d; return 0; }
+  function summary(st, dt){
+    const o = {opened: 0, ready: 0, locked: 0};
+    if (!isActive(dt)) return o;
+    for (let d = FIRST_DAY; d <= LAST_DAY; d++){ const s = doorState(st, dt, d); o[s] = (o[s] || 0) + 1; }
+    return o;
+  }
+
+  // Open a door. Marks it opened in the returned state FIRST, so a crash can never pay twice.
+  // result.pay = coins the caller must add (through setCoins); closet/furn lists what was unlocked.
+  function open(st, dt, day){
+    const S = clean(st);
+    day = int(day, 0);
+    const door = doorOf(day);
+    if (!isActive(dt)) return {ok: false, reason: 'gone', state: S};
+    if (!door) return {ok: false, reason: 'nodoor', state: S};
+    if (day > dt.d) return {ok: false, reason: 'locked', state: S};
+    const y = String(dt.y);
+    if ((S.opened[y] || []).includes(day)) return {ok: false, reason: 'opened', state: S};
+    S.opened[y] = (S.opened[y] || []).concat(day).sort((a, b) => a - b);
+    const out = {ok: true, door, day, pay: 0, closet: [], furn: [], state: S};
+    const give = door.kind === 'closet' || door.kind === 'finale' ? door.id : null;
+    if (give){ if (!S.closet.includes(give)) S.closet.push(give); out.closet.push(give); }
+    const fu = door.kind === 'furn' ? door.id : door.kind === 'finale' ? door.furn : null;
+    if (fu){ if (!S.furn.includes(fu)) S.furn.push(fu); out.furn.push(fu); }
+    if (door.kind === 'coins' || door.kind === 'finale'){
+      const have = S.coins[y] || 0;
+      const pay = Math.max(0, Math.min(int(door.coins, 0), COIN_CAP - have));
+      S.coins[y] = have + pay; out.pay = pay;
+    }
+    return out;
+  }
+  function describe(door){
+    if (!door) return '';
+    if (door.kind === 'coins') return '+' + door.coins + ' 🪙 coins';
+    if (door.kind === 'finale') return door.name + ' + 👑 crown + ' + door.coins + ' 🪙';
+    return door.name;
+  }
+
+  return {KEY, FIRST_DAY, LAST_DAY, MONTH, COIN_CAP, DOORS, WHERE, CLOSET_IDS, FURN_IDS,
+    parseISO, fromDate, today, isActive, dateLabel, fresh, clean, doorOf, openedIn, isOpened, hasClosetItem, hasFurn, coinsPaid,
+    doorState, readyCount, nextReady, summary, open, describe};
 });
 const DEF = {head:'#ffd23f', shirt:'#3a86ff', pants:'#2d2d2d', hat:'none', hair:null, hairColor:'#6b3e1f', ears:null, tail:null, back:null, brow:null, extra:null, shirtPat:null, pantsPat:null, face:'smile', anim:'default', body:'classic', lash:null};
 const HAIRCOLORS = ['#6b3e1f','#2b1d14','#f2c14e','#d9601f','#ff6fb5','#3a86ff','#8b5cf6','#2ec27e','#f4f4f4','#ff4d5e'];
@@ -25302,7 +25543,7 @@ function clsRender(){
   if (tabs) tabs.innerHTML = R.TABS.map(t => `<button type="button" class="clstab${t.id === tab.id ? ' on' : ''}" role="tab" aria-selected="${t.id === tab.id}" data-cls-tab="${t.id}">${t.emoji} ${t.name}</button>`).join('');
   const box = clsEl('clsItems');
   if (box){
-    const list = R.ITEMS.filter(it => tab.slots.includes(it.slot));
+    const list = R.ITEMS.filter(it => tab.slots.includes(it.slot) && (!it.adv || R.owns(st, it.id)));   // Advent gifts only show once opened
     box.innerHTML = list.map(it => {
       const on = clsDraft[it.slot] && clsDraft[it.slot].id === it.id;
       const own = R.owns(st, it.id);
@@ -25459,6 +25700,237 @@ if (typeof window !== 'undefined'){
 if (typeof document !== 'undefined'){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', closetBind);
   else closetBind();
+}
+
+/* ===== Rublox Advent Calendar (UI + save wiring) =====
+   Active on local December 1-25 only. On any other date every bit of it (hub button, badge, calendar, reveal) is removed
+   from the page automatically. Rewards already opened stay in the player's saves: Closet items are written into the Closet
+   save (rubloxClosetV1), Dream House furniture stays unlocked in rubloxAdventV1 (the Furniture Store keeps listing it), and
+   coins were paid once through setCoins.
+   Date override for tests/previews: ?adventDate=YYYY-MM-DD (or #adventDate=...) or window.__adventDateOverride. */
+let advSt = null, advUiOpen = false, advRevOpen = false, advRevDay = 0, advTimer = 0, advAC = null;
+function advDateNow(){
+  let ov = null;
+  try { ov = window.__adventDateOverride || null; } catch (e){}
+  if (!ov){ try { ov = new URLSearchParams(location.search).get('adventDate') || new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('adventDate'); } catch (e){} }
+  return AdventRules.today(ov);
+}
+function advState(){ if (!advSt) advSt = AdventRules.clean(load(AdventRules.KEY, null)); return advSt; }
+function advSave(st){ advSt = AdventRules.clean(st); save(AdventRules.KEY, advSt); return advSt; }
+function advHasFurn(id){ try { return AdventRules.hasFurn(advState(), id); } catch (e){ return false; } }
+function advIsActive(){ try { return AdventRules.isActive(advDateNow()); } catch (e){ return false; } }
+// keep every unlocked Closet gift in the Closet save (safe to repeat; works even after Dec 25)
+function advSyncUnlocks(){
+  try {
+    const mine = advState().closet; if (!mine.length || typeof closetState !== 'function' || typeof closetSave !== 'function') return;
+    const cs = closetState(); const miss = mine.filter(id => !cs.owned.includes(id));
+    if (miss.length){ miss.forEach(id => cs.owned.push(id)); closetSave(cs); }
+  } catch (e){}
+}
+/* ----- sound: an original little bell jingle (Web Audio, no files) ----- */
+function advChime(day, big){
+  try {
+    if (load('rubloxMute', false)) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    advAC = advAC || new AC(); if (advAC.state === 'suspended') advAC.resume();
+    const ac = advAC, t0 = ac.currentTime + .02;
+    const roots = [72, 74, 76, 77, 79], root = roots[day % 5];
+    const motifs = [[0, 4, 7, 12, 7, 12], [0, 2, 4, 7, 9, 12], [7, 4, 0, 4, 7, 16], [0, 7, 4, 12, 9, 16], [4, 7, 12, 11, 12, 16]];
+    const notes = (big ? [0, 4, 7, 12, 7, 12, 16, 19, 16, 24] : motifs[day % 5]);
+    const step = big ? .15 : .115;
+    const bell = (m, t, v, len) => {
+      const f = 440 * Math.pow(2, (m - 69) / 12);
+      [[1, v, 'sine'], [2.76, v * .35, 'sine'], [5.4, v * .12, 'sine']].forEach(([mul, vol, ty]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = ty; o.frequency.value = f * mul; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + .05);
+      });
+    };
+    notes.forEach((n, i) => bell(root + n, t0 + i * step, .09, big ? .9 : .6));
+    const end = t0 + notes.length * step;
+    [0, 4, 7].forEach((n, i) => bell(root + 12 + n, end + .02 + i * .02, .05, big ? 1.6 : 1.0));   // soft twinkle chord
+  } catch (e){}
+}
+/* ----- the hub button ----- */
+function advBtn(){ return document.getElementById('hubAdventBtn'); }
+function advPaintButton(){
+  const b = advBtn(); if (!b) return;
+  const dt = advDateNow(), n = AdventRules.readyCount(advState(), dt);
+  const bd = b.querySelector('.advbadge');
+  if (bd){ bd.textContent = n; bd.hidden = n < 1; }
+  b.setAttribute('aria-label', 'Advent Calendar' + (n ? ', ' + n + (n === 1 ? ' door' : ' doors') + ' ready to open' : ''));
+  b.title = n ? n + (n === 1 ? ' door is' : ' doors are') + ' ready to open!' : 'Open the Advent Calendar';
+}
+function advEnsureUI(){
+  if (!advBtn()){
+    const row = document.querySelector('.hero-actions');
+    if (row){
+      const b = document.createElement('button');
+      b.className = 'big'; b.id = 'hubAdventBtn'; b.type = 'button';
+      b.innerHTML = '🎄 Advent Calendar<b class="advbadge" hidden>0</b><span class="advy" aria-hidden="true">Ⓨ</span>';
+      const booth = document.getElementById('hubBoothBtn');
+      if (booth && booth.parentNode === row) booth.insertAdjacentElement('afterend', b); else row.appendChild(b);
+    }
+  }
+  if (!document.getElementById('advModal')){
+    const m = document.createElement('div');
+    m.className = 'modal'; m.id = 'advModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'advTitle'); m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = '<div class="mbox advbox"><h2 id="advTitle">🎄 Advent Calendar</h2><p class="advsub" id="advSub"></p><div class="advgrid" id="advGrid" role="group" aria-label="25 doors"></div>'
+      + '<p class="advnote" id="advNote"></p><div class="advacts"><button type="button" class="big gray" id="advX">Close</button></div></div>';
+    document.body.appendChild(m);
+  }
+  if (!document.getElementById('advReveal')){
+    const r = document.createElement('div');
+    r.className = 'modal'; r.id = 'advReveal'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-labelledby', 'advRevTitle'); r.setAttribute('aria-hidden', 'true');
+    r.innerHTML = '<div class="mbox advrbox" id="advRevBox"></div>';
+    document.body.appendChild(r);
+  }
+}
+function advRemoveUI(){
+  advUiOpen = false; advRevOpen = false;
+  ['hubAdventBtn', 'advModal', 'advReveal'].forEach(id => { const el = document.getElementById(id); if (el && el.parentNode) el.parentNode.removeChild(el); });
+}
+/* ----- the calendar ----- */
+function advRender(){
+  const grid = document.getElementById('advGrid'); if (!grid) return;
+  const R = AdventRules, dt = advDateNow(), st = advState();
+  const sm = R.summary(st, dt);
+  const sub = document.getElementById('advSub');
+  if (sub) sub.textContent = 'Today is ' + R.dateLabel(dt.d) + ' · ' + (sm.ready ? sm.ready + (sm.ready === 1 ? ' door is' : ' doors are') + ' ready!' : (sm.opened >= 25 ? 'You opened every door! 🎉' : 'All ready doors are open!')) + ' · ' + sm.opened + '/25 opened';
+  grid.innerHTML = R.DOORS.map(d => {
+    const s = R.doorState(st, dt, d.day);
+    const icon = s === 'opened' ? d.emoji : s === 'ready' ? '🎁' : '🔒';
+    const lab = s === 'opened' ? 'Door ' + d.day + ', opened: ' + R.describe(d) : s === 'ready' ? 'Door ' + d.day + ', ready to open' : 'Door ' + d.day + ', locked until ' + R.dateLabel(d.day);
+    return '<button type="button" class="advdoor adv-' + s + '" data-adv-day="' + d.day + '" data-gp aria-label="' + lab + '"' + (s === 'locked' ? ' aria-disabled="true"' : '') + '>'
+      + '<span class="advn">' + d.day + '</span><span class="advi" aria-hidden="true">' + icon + '</span>'
+      + '<small>' + (s === 'opened' ? '✔ Opened' : s === 'ready' ? 'Open!' : R.dateLabel(d.day)) + '</small></button>';
+  }).join('');
+  const note = document.getElementById('advNote');
+  if (note) note.textContent = 'Doors open on their date. Missed a day? Every earlier door is still open for you! Your gifts stay yours forever.';
+}
+function advOpenUI(){
+  if (!advIsActive()) { advRemoveUI(); return false; }
+  advEnsureUI(); advRender();
+  const m = document.getElementById('advModal'); if (!m) return false;
+  m.classList.add('show'); m.setAttribute('aria-hidden', 'false'); advUiOpen = true;
+  setTimeout(() => { try { const first = m.querySelector('.advdoor.adv-ready') || m.querySelector('.advdoor'); if (first && !document.documentElement.classList.contains('gpmode')) first.focus({preventScroll: true}); } catch (e){} }, 30);
+  return true;
+}
+function advCloseUI(){
+  const r = document.getElementById('advReveal'); if (r){ r.classList.remove('show'); r.setAttribute('aria-hidden', 'true'); } advRevOpen = false;
+  const m = document.getElementById('advModal'); if (m){ m.classList.remove('show'); m.setAttribute('aria-hidden', 'true'); }
+  advUiOpen = false;
+  const b = advBtn(); if (b) try { b.focus({preventScroll: true}); } catch (e){}
+}
+/* ----- opening a door ----- */
+function advRewardLines(door, r){
+  const out = [];
+  if (door.kind === 'closet' || door.kind === 'finale'){ const it = ClosetRules.itemOf(door.id); if (it) out.push('👗 New Closet item: ' + it.emoji + ' ' + it.name); }
+  if (door.kind === 'furn' || door.kind === 'finale'){ const id = door.kind === 'furn' ? door.id : door.furn; const f = (typeof DH_ADV_NAMES !== 'undefined' && DH_ADV_NAMES[id]) || null; out.push('🏠 New Dream House furniture: ' + (f ? f : id)); }
+  if (door.kind === 'coins' || door.kind === 'finale') out.push(r && r.pay != null ? (r.pay ? '🪙 +' + r.pay + ' coins!' : '🪙 The calendar coin limit is reached, so no extra coins this time.') : '🪙 +' + door.coins + ' coins');
+  return out;
+}
+const DH_ADV_NAMES = {advtree: '🎄 Twinkle Tree', advwreath: '💚 Cozy Wreath', advcocoa: '☕ Hot Cocoa Mug', advginger: '🍪 Gingerbread House', advstocking: '🧦 Stocking Hanger', advpresents: '🎁 Present Stack',
+  advnutcracker: '💂 Nutty Nutcracker Pal', advsnowman: '⛄ Snow Pal', advlanterns: '🏮 Starlight Lantern Trio', advfireplace: '🔥 Crackly Fireplace', advstar: '🌟 Wishing Star'};
+function advShowReveal(day, r, fresh){
+  const door = AdventRules.doorOf(day); if (!door) return;
+  advEnsureUI();
+  const box = document.getElementById('advRevBox'), host = document.getElementById('advReveal'); if (!box || !host) return;
+  const next = AdventRules.nextReady(advState(), advDateNow());
+  const lines = advRewardLines(door, fresh ? r : null).map(t => '<p>' + t + '</p>').join('');
+  const goCloset = door.kind === 'closet' || door.kind === 'finale';
+  box.innerHTML = '<div class="advrday">' + (fresh ? '🎉 Door ' + day + ' opened!' : '✔ Door ' + day + ' · ' + AdventRules.dateLabel(day)) + '</div>'
+    + '<span class="advrem" aria-hidden="true">' + door.emoji + '</span>'
+    + '<h3 id="advRevTitle">' + door.name + '</h3>' + lines
+    + '<p class="advrwhere">' + AdventRules.WHERE[door.kind] + '</p>'
+    + '<div class="advacts"><button type="button" class="big green" id="advRevOk">' + (fresh ? 'Yay! 🎉' : 'Close') + '</button>'
+    + (goCloset ? '<button type="button" class="big" id="advRevGo">👗 Open Closet</button>' : '')
+    + (fresh && next ? '<button type="button" class="big" id="advRevNext">Next door ▶</button>' : '') + '</div>';
+  host.classList.add('show'); host.setAttribute('aria-hidden', 'false'); advRevOpen = true; advRevDay = day;
+  if (fresh) advCelebrate(box, day === 25);
+}
+function advCelebrate(box, big){
+  try {
+    for (let i = 0; i < (big ? 36 : 22); i++){
+      const f = document.createElement('span'); f.className = 'advflake'; f.textContent = i % 3 ? '❄' : '✦';
+      f.style.left = (Math.random() * 100) + '%'; f.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; f.style.animationDelay = (Math.random() * .7) + 's'; f.style.fontSize = (12 + Math.random() * 14) + 'px';
+      box.appendChild(f);
+    }
+    [[12, 18], [84, 14], [8, 52], [90, 50], [20, 78], [76, 76]].forEach(([x, y], i) => {
+      const s = document.createElement('span'); s.className = 'advspark'; s.textContent = ['✨', '⭐', '💫'][i % 3];
+      s.style.left = x + '%'; s.style.top = y + '%'; s.style.animationDelay = (i * .18) + 's'; box.appendChild(s);
+    });
+    if (typeof confetti === 'function') confetti();
+  } catch (e){}
+}
+function advCloseReveal(){
+  const r = document.getElementById('advReveal'); if (r){ r.classList.remove('show'); r.setAttribute('aria-hidden', 'true'); }
+  advRevOpen = false;
+  if (advUiOpen){ advRender(); setTimeout(() => { try { const m = document.getElementById('advModal'); const d = m && (m.querySelector('[data-adv-day="' + advRevDay + '"]') || m.querySelector('.advdoor.adv-ready')); if (d) d.focus({preventScroll: true}); } catch (e){} }, 0); }
+}
+function advOpenDoor(day){
+  day = day | 0;
+  const dt = advDateNow(), st = advState();
+  const r = AdventRules.open(st, dt, day);
+  if (!r.ok){
+    if (r.reason === 'locked') toast('🔒 Door ' + day + ' opens on ' + AdventRules.dateLabel(day) + '!');
+    else if (r.reason === 'opened') advShowReveal(day, null, false);
+    else if (r.reason === 'gone') advRefresh();
+    return r;
+  }
+  advSave(r.state);                                   // saved FIRST, so a door can never pay twice
+  try {
+    if (r.closet.length){ const cs = closetState(); r.closet.forEach(id => { if (!cs.owned.includes(id)) cs.owned.push(id); }); closetSave(cs); }
+    if (r.pay > 0 && typeof setCoins === 'function' && typeof coins === 'number') setCoins(Math.min(999999, coins + r.pay));
+  } catch (e){}
+  advChime(day, day === 25);
+  advRender(); advPaintButton();
+  advShowReveal(day, r, true);
+  try { if (typeof SND !== 'undefined' && SND.coin && r.pay) SND.coin(); } catch (e){}
+  return r;
+}
+function advRefresh(){
+  try { advSyncUnlocks(); } catch (e){}
+  if (!advIsActive()){ advRemoveUI(); return false; }
+  advEnsureUI(); advPaintButton();
+  if (advUiOpen) advRender();
+  return true;
+}
+function advBind(){
+  if (window.__advBound) return; window.__advBound = true;
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#hubAdventBtn')){ advOpenUI(); return; }
+    if (advRevOpen && t.closest('#advReveal')){
+      if (t.closest('#advRevOk')){ advCloseReveal(); return; }
+      if (t.closest('#advRevGo')){ advCloseReveal(); advCloseUI(); if (typeof closetOpen === 'function') closetOpen(); return; }
+      if (t.closest('#advRevNext')){ const n = AdventRules.nextReady(advState(), advDateNow()); advCloseReveal(); if (n) advOpenDoor(n); return; }
+      if (t.id === 'advReveal') advCloseReveal();
+      return;
+    }
+    if (!advUiOpen || !t.closest('#advModal')) return;
+    const d = t.closest('[data-adv-day]'); if (d){ advOpenDoor(+d.getAttribute('data-adv-day')); return; }
+    if (t.closest('#advX') || t.id === 'advModal') advCloseUI();
+  });
+  document.addEventListener('keydown', e => {
+    if (!advUiOpen && !advRevOpen) return;
+    if (e.key === 'Escape'){ if (advRevOpen) advCloseReveal(); else advCloseUI(); e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) advRefresh(); });
+  window.addEventListener('focus', () => advRefresh());
+  advRefresh();
+  advTimer = setInterval(advRefresh, 30000);   // the calendar notices midnight on its own
+}
+// controller: Ⓨ on the home screen opens the calendar
+window.advPadY = () => { if (!advBtn() || !advIsActive() || advUiOpen || advRevOpen) return false; return advOpenUI(); };
+window.advDebug = {
+  rules: () => AdventRules, state: () => advState(), date: () => advDateNow(), refresh: advRefresh, open: advOpenDoor, openUI: advOpenUI, closeUI: advCloseUI,
+  isOpen: () => advUiOpen, revealOpen: () => advRevOpen, hasUI: () => !!(advBtn() || document.getElementById('advModal') || document.getElementById('advReveal')),
+  sync: advSyncUnlocks, reset: () => { advSt = null; try { localStorage.removeItem(AdventRules.KEY); } catch (e){} }
+};
+if (typeof document !== 'undefined'){
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', advBind);
+  else advBind();
 }
 </script>
 <script id="three-lib">/* three.js r150.1 (MIT) */
@@ -41150,6 +41622,20 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
   // Each placed 'brick' is a course segment (~0.56 x 0.45 x 0.30 m) so 6 tidy courses fill a tall wall without a huge click count.
   const DH_BRICK_W = 0.56, DH_BRICK_H = 0.45, DH_BRICK_D = 0.30, DH_COURSES = 6, DH_COURSES_LEGACY = 8;
   const DH_BRICKS_PER_CELL = 2.5, DH_SHINGLE_COLS = 4, DH_SHINGLE_ROWS = 2, DH_STUD_NEED = 8, DH_RAFTER_NEED = 4;
+  // Advent Calendar furniture (free; shown in the Furniture Store only after its Advent door is opened). Art: adventfurn module below.
+  const DH_ADV_FURN = [
+    {id: 'advtree',      e: '🎄', name: 'Twinkle Tree',          w: 1.0, h: 2.0,  d: 1.0},
+    {id: 'advwreath',    e: '💚', name: 'Cozy Wreath',           w: 0.6, h: 1.5,  d: 0.4},
+    {id: 'advcocoa',     e: '☕', name: 'Hot Cocoa Mug',         w: 0.7, h: 0.7,  d: 0.7},
+    {id: 'advginger',    e: '🍪', name: 'Gingerbread House',     w: 1.2, h: 1.15, d: 1.0},
+    {id: 'advstocking',  e: '🧦', name: 'Stocking Hanger',       w: 0.9, h: 1.35, d: 0.3},
+    {id: 'advpresents',  e: '🎁', name: 'Present Stack',         w: 0.8, h: 1.35, d: 0.8},
+    {id: 'advnutcracker',e: '💂', name: 'Nutty Nutcracker Pal',  w: 0.5, h: 1.95, d: 0.4},
+    {id: 'advsnowman',   e: '⛄', name: 'Snow Pal',              w: 0.9, h: 1.9,  d: 0.9},
+    {id: 'advlanterns',  e: '🏮', name: 'Starlight Lantern Trio',w: 1.1, h: 1.2,  d: 0.4},
+    {id: 'advfireplace', e: '🔥', name: 'Crackly Fireplace',     w: 1.7, h: 1.5,  d: 0.6},
+    {id: 'advstar',      e: '🌟', name: 'Wishing Star',          w: 0.7, h: 2.0,  d: 0.7}
+  ];
   const DH_MATS = [
     {id: 'brick',   e: '🧱', name: 'Bricks',    cost: 0,  stack: 8,  carry: 20, free: true},
     {id: 'cement',  e: '🪨', name: 'Cement',    cost: 0,  stack: 1,  carry: 2, free: true},
@@ -41171,7 +41657,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     {id: 'swirlart',e: '🖼️', name: 'Framed Painting', cost: 0, stack: 1, carry: 1, furn: true, free: true, wall: true},
     {id: 'jukebox', e: '🎵', name: 'Bossa Jukebox', cost: 0, stack: 1, carry: 1, furn: true, free: true},
     {id: 'globeshelf', e: '🔮', name: 'Snow Globe Shelf', cost: 0, stack: 1, carry: 1, furn: true, free: true}
-  ];
+  ].concat(DH_ADV_FURN.map(f => ({id: f.id, e: f.e, name: f.name, cost: 0, stack: 1, carry: 1, furn: true, free: true, adv: true})));
   // Kept so older debug hooks / tests can still see a parts list (construction kinds, not prefab walls)
   const DH_PARTS = [
     {id: 'mark', e: '📍', name: 'Stakes'}, {id: 'trench', e: '🕳️', name: 'Trench'}, {id: 'wet', e: '🪣', name: 'Wet concrete'},
@@ -41251,7 +41737,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
       jukebox: {w: 0.76, h: 1.02, d: 0.50},
       globeshelf: {w: 1.90, h: 2.06, d: 0.42}
     };
-    return boxes[id] || {w: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92, h: 0.4, d: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92};
+    return boxes[id] || (typeof dhAdvBox === 'function' && dhAdvBox(id)) || {w: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92, h: 0.4, d: (typeof DH_CELL === 'number' ? DH_CELL : 1.4) * 0.92};
   }
   function dhIsBuildSupply(id){
     const m = typeof dhMatOf === 'function' ? dhMatOf(id) : null;
@@ -42056,6 +42542,9 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     else if (id === 'globeshelf'){
       dhGsBuildShelf(g, rec, add, box, solid, M);
     }
+    else if (dhAdvIs(id)){
+      dhAdvBuild(id, g, add, box, solid, M);
+    }
     else if (id === 'swirlart'){
       const artW = 0.96, artH = 0.72, frame = 0.05, depth = 0.05;
       const wood = M.wood || dhMat('#6b4226');
@@ -42110,7 +42599,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     if (id === 'swirlart'){
       return (typeof dhArtWorld === 'function') ? dhArtWorld(plot, rec[4]|0, rec[1]|0) : {x:0,y:1.6,z:0,ry:0};
     }
-    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf','jukebox','globeshelf'].indexOf(id) >= 0;
+    const furn = ['sofa','bed','table','lamp','plant','rug','tv','shelf','jukebox','globeshelf'].indexOf(id) >= 0 || dhAdvIs(id);
     const baseY = (id === 'slab' || id === 'wet' || id === 'trench') ? (DH_SLAB_H / 2) : id === 'mark' ? .02 : furn ? DH_SLAB_H : .35;
     const w = dhCellWorld(plot, ix, iz, baseY);
     w.ry = (face || 0) * Math.PI / 2;
@@ -44686,6 +45175,139 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
   }
 
   try { window.dhGlobeShelf = {open: dhGsOpen, close: dhGsClose, near: dhGsNear, saved: dhGsSavedGlobes, library: dhGsLibrary, setSlot: dhGsSetSlot, shake: dhGsShakeAll, slots: rec => dhGsCleanSlots(rec && rec[0] === DH_GS_ID ? rec[6] : rec).slots, clean: dhGsCleanGlobe}; } catch (e){}
+  /* ===== Advent Calendar furniture for Dream House Builders =====
+     11 festive pieces (original Rublox art, built from boxes/cones/spheres). They are free furniture that only show in the
+     Furniture Store once the matching Advent door was opened (advHasFurn). They are normal floor furniture after that, so they
+     save in the house like any other piece and friends who visit see them in the host's snapshot. */
+  function dhAdvHas(id){ try { return typeof advHasFurn === 'function' && !!advHasFurn(id); } catch (e){ return false; } }
+  function dhAdvIs(id){ return DH_ADV_FURN.some(f => f.id === id); }
+  function dhAdvBox(id){ const f = DH_ADV_FURN.find(x => x.id === id); return f ? {w: f.w, h: f.h, d: f.d} : null; }
+  function dhAdvBuild(id, g, add, box, solid, M){
+    const T = THREE, mat = (c, o) => dhMat(c, o), glow = (c, i) => dhMat(c, {emissive: c, emissiveIntensity: i == null ? .6 : i});
+    const cyl = (r0, r1, h, m, x, y, z, seg) => add(new T.Mesh(new T.CylinderGeometry(r0, r1, h, seg || 12), m), x, y, z);
+    const sph = (r, m, x, y, z) => add(new T.Mesh(new T.SphereGeometry(r, 10, 8), m), x, y, z);
+    const tor = (r, t, m, x, y, z, rx) => { const o = add(new T.Mesh(new T.TorusGeometry(r, t, 8, 20), m), x, y, z); if (rx) o.rotation.x = rx; return o; };
+    const blk = (w, h, d, x, y, z) => { const s = solid(w, h, d, x, y, z, mat('#ffffff')); s.visible = false; return s; };   // walls the player bumps into, not drawn
+    const anim = []; g.userData.advAnim = anim;
+    const f = DH_ADV_FURN.find(x => x.id === id); if (f) blk(f.w * .9, f.h, f.d * .9, 0, f.h / 2, 0);
+    const wood = mat('#8a5a36'), dark = mat('#3b2a20'), red = mat('#d63a4a'), white = mat('#fffaf0'), gold = glow('#ffd23f', .5);
+    if (id === 'advtree'){
+      add(box(.4, .22, .4, mat('#b5413a')), 0, .11, 0);
+      cyl(.07, .09, .3, dark, 0, .33, 0, 8);
+      [[.6, .55, .22], [.48, .5, .72], [.34, .46, 1.18]].forEach(([r, h, y], i) => cyl(0, r, h, mat(['#1f8a4c', '#2ea35e', '#3bb86f'][i]), 0, y + .1 + h / 2 - .2, 0, 9));
+      const lights = [];
+      ['#ff4d5e', '#ffd23f', '#4cc9f0', '#ff6fb5', '#7ee0c3', '#ffd23f', '#ff4d5e', '#4cc9f0'].forEach((c, i) => {
+        const a = i * 2.4, lv = i % 3, r = [.48, .36, .24][lv], y = [.42, .9, 1.34][lv] + (i % 2) * .08;
+        lights.push(sph(.055, glow(c, .6), Math.sin(a) * r, y, Math.cos(a) * r));
+      });
+      const star = add(box(.2, .2, .06, gold), 0, 1.8, 0); star.rotation.z = Math.PI / 4; const star2 = add(box(.2, .2, .06, gold), 0, 1.8, 0);
+      anim.push(t => { lights.forEach((l, i) => { l.material.emissiveIntensity = .25 + .55 * (.5 + .5 * Math.sin(t * 3 + i * 1.3)); }); star.rotation.y = t * .8; star2.rotation.y = t * .8; });
+    }
+    else if (id === 'advwreath'){
+      add(box(.5, .05, .34, dark), 0, .025, 0); cyl(.035, .035, 1.0, wood, 0, .55, 0, 8);
+      const ring = tor(.36, .1, mat('#1f8a4c'), 0, 1.22, 0); ring.scale.set(1, 1, .6);
+      for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; sph(.07, mat(i % 2 ? '#2ea35e' : '#1c7a42'), Math.cos(a) * .36, 1.22 + Math.sin(a) * .36, .03); }
+      [[.28, 1.4], [-.2, 1.46], [.05, 1.0], [-.3, 1.12]].forEach(([x, y]) => sph(.04, mat('#d63a4a'), x, y, .09));
+      const b1 = add(box(.2, .14, .05, red), -.1, .88, .09); b1.rotation.z = .5; const b2 = add(box(.2, .14, .05, red), .1, .88, .09); b2.rotation.z = -.5; add(box(.07, .07, .06, mat('#a02634')), 0, .88, .1);
+      const tails = [add(box(.07, .28, .03, red), -.06, .7, .09), add(box(.07, .28, .03, red), .06, .7, .09)]; tails[0].rotation.z = .2; tails[1].rotation.z = -.2;
+    }
+    else if (id === 'advcocoa'){
+      cyl(.34, .34, .04, white, 0, .02, 0, 18);
+      cyl(.24, .21, .36, mat('#e8f4ff'), 0, .22, 0, 18); cyl(.245, .245, .09, red, 0, .3, 0, 18);
+      [0, 1, 2, 3, 4, 5].forEach(i => { const a = i / 6 * Math.PI * 2; sph(.02, white, Math.cos(a) * .23, .3, Math.sin(a) * .23); });
+      tor(.12, .035, mat('#e8f4ff'), .27, .24, 0, 0).rotation.y = Math.PI / 2;
+      cyl(.2, .2, .02, mat('#6b3a1a'), 0, .4, 0, 18);
+      [[-.06, -.04], [.07, .0], [0, .08]].forEach(([x, z], i) => { const m = add(box(.11, .09, .11, white), x, .46, z); m.rotation.y = i; });
+      const steam = [0, 1, 2].map(i => cyl(.025, .04, .16, mat('#ffffff', {transparent: true, opacity: .45, depthWrite: false}), (i - 1) * .08, .6, 0, 8));
+      anim.push(t => steam.forEach((s, i) => { s.position.y = .56 + ((t * .25 + i * .33) % 1) * .3; s.material.opacity = .5 * (1 - ((t * .25 + i * .33) % 1)); }));
+    }
+    else if (id === 'advginger'){
+      add(box(1.2, .05, 1.0, white), 0, .025, 0);
+      add(box(1.0, .46, .8, mat('#b9772f')), 0, .28, 0);
+      [-1, 1].forEach(k => { const r = add(box(.72, .07, .96, mat('#8a4f22')), k * .27, .68, 0); r.rotation.z = -k * .62; add(box(.74, .03, .98, white), k * .27, .7, 0).rotation.z = -k * .62; });
+      add(box(.16, .3, .16, mat('#8a4f22')), .28, .86, -.15); add(box(.18, .04, .18, white), .28, 1.0, -.15);
+      add(box(.22, .34, .04, mat('#5a2d12')), 0, .22, .41); sph(.02, gold, .07, .22, .44);
+      [-.3, .3].forEach(x => { add(box(.2, .18, .03, glow('#ffe08a', .55)), x, .34, .41); add(box(.22, .03, .04, white), x, .45, .41); });
+      ['#ff4d5e', '#4cc9f0', '#ffd23f', '#2ec27e', '#ff6fb5'].forEach((c, i) => sph(.045, mat(c), -.38 + i * .19, .56 + (i % 2) * .04, .46));
+      [[-.5, .5], [.5, .5]].forEach(([x, z], i) => { cyl(.025, .025, .5, mat('#ffffff'), x, .3, z, 6); for (let y = .12; y < .5; y += .14) add(box(.06, .05, .06, red), x, y, z); });
+    }
+    else if (id === 'advstocking'){
+      add(box(.9, .05, .3, dark), 0, .025, 0); cyl(.035, .035, 1.25, wood, -.38, .65, 0, 8);
+      add(box(.86, .04, .04, wood), 0, 1.25, 0);
+      [[-.22, '#d63a4a'], [.08, '#2ea35e'], [.36, '#4c7be0']].forEach(([x, c]) => {
+        add(box(.1, .05, .02, mat('#d4a574')), x, 1.22, .02);
+        add(box(.2, .5, .1, mat(c)), x, .94, .03); add(box(.3, .15, .1, mat(c)), x + .05, .64, .03); add(box(.24, .09, .12, white), x, 1.14, .03);
+        sph(.03, white, x + .17, .66, .08);
+      });
+    }
+    else if (id === 'advpresents'){
+      const col = [['#4c7be0', '#ffd23f'], ['#ff6fb5', '#ffffff'], ['#2ea35e', '#d63a4a']];
+      const one = (w, h, x, y, z, i, ry) => { const b = add(box(w, h, w, mat(col[i][0])), x, y + h / 2, z); b.rotation.y = ry || 0; const r1 = add(box(w + .02, h + .02, .07, mat(col[i][1])), x, y + h / 2, z); r1.rotation.y = ry || 0; const r2 = add(box(.07, h + .02, w + .02, mat(col[i][1])), x, y + h / 2, z); r2.rotation.y = ry || 0;
+        [-1, 1].forEach(k => { const bow = add(box(.14, .08, .05, mat(col[i][1])), x + k * .07, y + h + .04, z); bow.rotation.z = k * .5; }); };
+      one(.7, .6, 0, 0, 0, 0); one(.5, .42, .06, .6, -.02, 1, .4); one(.36, .3, -.05, 1.02, 0, 2, -.3);
+      sph(.03, gold, -.05, 1.34, 0);
+    }
+    else if (id === 'advnutcracker'){
+      const blue = mat('#2c4db3'), skin = mat('#f1c27d');
+      [-.09, .09].forEach(x => { add(box(.14, .4, .16, red), x, .38, 0); add(box(.16, .1, .2, mat('#1a1a22')), x, .08, .02); });
+      add(box(.36, .5, .24, blue), 0, .85, 0); add(box(.38, .06, .26, gold), 0, .64, 0);
+      [.78, .9, 1.02].forEach(y => sph(.025, gold, 0, y, .13));
+      [-1, 1].forEach(k => { add(box(.1, .42, .12, blue), k * .25, .86, 0); sph(.06, white, k * .25, .62, 0); });
+      sph(.17, skin, 0, 1.24, 0); add(box(.22, .1, .1, white), 0, 1.15, .1);
+      [-.06, .06].forEach(x => sph(.025, mat('#1d2340'), x, 1.27, .15)); sph(.03, mat('#e08a6a'), 0, 1.21, .16);
+      cyl(.17, .15, .5, mat('#c4262e'), 0, 1.6, 0, 10); add(box(.36, .06, .3, gold), 0, 1.4, 0); sph(.05, white, 0, 1.88, 0);
+    }
+    else if (id === 'advsnowman'){
+      const snow = mat('#fafdff');
+      sph(.42, snow, 0, .42, 0); sph(.31, snow, 0, .98, 0); sph(.23, snow, 0, 1.4, 0);
+      cyl(.0, .035, .24, mat('#ff9f1c'), 0, 1.4, .3, 8).rotation.x = Math.PI / 2;
+      [-.08, .08].forEach(x => sph(.025, mat('#1d2340'), x, 1.47, .2));
+      [.9, 1.0, 1.1].forEach(y => sph(.03, mat('#1d2340'), 0, y, .3));
+      tor(.2, .045, red, 0, 1.2, 0, Math.PI / 2); add(box(.1, .3, .05, red), .12, 1.05, .2);
+      cyl(.17, .17, .03, mat('#1d2340'), 0, 1.6, 0, 14); cyl(.12, .12, .2, mat('#1d2340'), 0, 1.72, 0, 14); cyl(.125, .125, .05, red, 0, 1.64, 0, 14);
+      [-1, 1].forEach(k => { const a = add(box(.5, .035, .035, wood), k * .5, 1.05, 0); a.rotation.z = k * .4; });
+    }
+    else if (id === 'advlanterns'){
+      add(box(1.1, .06, .4, wood), 0, .03, 0);
+      const lamps = [];
+      [[-.36, .5], [0, .75], [.36, .5]].forEach(([x, h], i) => {
+        cyl(.025, .025, h - .1, dark, x, .06 + (h - .1) / 2, 0, 6);
+        cyl(.13, .1, .05, dark, x, h, 0, 8);
+        lamps.push(cyl(.12, .12, .3, glow(['#ffd98a', '#ffb38a', '#ffe9a8'][i], .6), x, h + .17, 0, 8));
+        cyl(.0, .15, .1, dark, x, h + .37, 0, 8); sph(.025, gold, x, h + .44, 0);
+      });
+      anim.push(t => lamps.forEach((l, i) => { l.material.emissiveIntensity = .4 + .3 * (.5 + .5 * Math.sin(t * 2.2 + i * 2)); }));
+    }
+    else if (id === 'advfireplace'){
+      const brick = mat('#a9432f'), brick2 = mat('#8e3626');
+      add(box(1.7, .12, .6, mat('#6e6a73')), 0, .06, .05);
+      [-1, 1].forEach(k => add(box(.34, 1.2, .5, k > 0 ? brick : brick2), k * .63, .72, 0));
+      add(box(1.7, .16, .56, wood), 0, 1.38, 0); add(box(1.0, .5, .5, brick), 0, 1.16, 0);
+      add(box(1.0, .84, .06, mat('#1d1620')), 0, .6, -.2);
+      [-.18, .12].forEach((x, i) => { const l = cyl(.07, .07, .5, wood, x, .2, 0, 8); l.rotation.z = Math.PI / 2; l.rotation.y = i * .5; });
+      const flames = [[-.18, .5, '#ff6a2b'], [0, .62, '#ffb02b'], [.18, .48, '#ff6a2b'], [0, .4, '#ffe066']].map(([x, h, c]) => cyl(0, .12, h, glow(c, .9), x, .12 + h / 2, -.02, 6));
+      const hl = add(box(.8, .02, .3, glow('#ff9f43', .5)), 0, .13, 0);
+      [-.3, 0, .3].forEach((x, i) => { add(box(.1, .28, .06, mat(['#d63a4a', '#2ea35e', '#4c7be0'][i])), x, 1.22, .28); });
+      anim.push(t => { flames.forEach((fl, i) => { const s = .85 + .25 * Math.sin(t * 7 + i * 2.1); fl.scale.set(1, s, 1); fl.rotation.z = Math.sin(t * 5 + i) * .08; }); hl.material.emissiveIntensity = .35 + .2 * Math.sin(t * 6); });
+    }
+    else if (id === 'advstar'){
+      cyl(.3, .34, .1, mat('#6f5a2a'), 0, .05, 0, 14); cyl(.07, .1, .8, mat('#c9a13a'), 0, .5, 0, 8);
+      const shape = new T.Shape(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .22 : .5; const px = Math.cos(a) * r, py = Math.sin(a) * r; i ? shape.lineTo(px, py) : shape.moveTo(px, py); } shape.closePath();
+      const geo = new T.ExtrudeGeometry(shape, {depth: .1, bevelEnabled: false});
+      const star = new T.Mesh(geo, glow('#ffd23f', .75)); add(star, 0, 1.4, -.05);
+      const orbit = [0, 1, 2, 3, 4, 5].map(i => sph(.035, glow(['#ffffff', '#ffe08a', '#bfe6ff'][i % 3], .8), 0, 1.4, 0));
+      anim.push(t => { star.rotation.y = Math.sin(t * .8) * .6; star.position.y = 1.4 + Math.sin(t * 1.6) * .05; star.material.emissiveIntensity = .55 + .3 * Math.sin(t * 3);
+        orbit.forEach((o, i) => { const a = t * 1.2 + i * 1.047; o.position.set(Math.cos(a) * .6, star.position.y + Math.sin(a * 2 + i) * .12, Math.sin(a) * .25); }); });
+    }
+  }
+  function dhAdvAnimate(dt){
+    if (!dh || !dh.meshes) return;
+    const t = (dhAdvAnimate._t = (dhAdvAnimate._t || 0) + Math.min(.05, dt || .016));
+    Object.keys(dh.meshes).forEach(k => (dh.meshes[k] || []).forEach(mesh => {
+      const list = mesh && mesh.userData && mesh.userData.advAnim; if (!list || !list.length) return;
+      list.forEach(fn => { try { fn(t); } catch (e){} });
+    }));
+  }
   function dhNearJukebox(){
     if (!dh || typeof P === 'undefined' || !P) return false;
     const plot = (typeof dhOnLot === 'function' ? (dh.mine|0) : (dh.mine|0));
@@ -44708,12 +45330,14 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     if (!dh) return false;
     if (dhBlockVisitor()) return false;
     const m = dhMatOf(id); if (!m || !m.furn) return false;
+    if (m.adv && !dhAdvHas(id)){ banner('🎄 Open its door in the Advent Calendar to unlock it!'); return false; }
     if (!dhPay(m.cost)){ banner('🪙 Need ' + m.cost + ' coins for ' + m.name); return false; }
     dh.stock[id] = (dh.stock[id] || 0) + 1;
     if (typeof dhEnsureHeld === 'function') dhEnsureHeld(id, 1);
     if (id === 'swirlart') banner('🖼️ Framed Painting is free — go inside, look at a wall, and press E to hang your Swirl Paint art');
     else if (id === 'jukebox') banner('🎵 Bossa Jukebox is free — place it in your house, or tap 🎵 Jukebox to play right now!');
     else if (id === 'globeshelf') banner('🔮 Snow Globe Shelf is free — place it in your house, then walk up and press E to put your snow globes on it');
+    else if (m.adv) banner(m.e + ' ' + m.name + ' is your Advent gift — go into your house and press E to place it');
     else banner(m.e + ' Bought a ' + m.name + ' — go into your house and press E to place it');
     dhSave(); dhHud(); dhBar(); dhRenderShop();
     return true;
@@ -44773,10 +45397,10 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
   }
   function dhRenderShop(){
     const el = $('#dhShop'); if (!el || !dh) return;
-    const furn = DH_MATS.filter(m => m.furn).map(m => {
+    const furn = DH_MATS.filter(m => m.furn && (!m.adv || dhAdvHas(m.id))).map(m => {
       const n = dh.stock[m.id] | 0;
       const price = (m.cost > 0) ? (m.cost + '🪙') : 'Free';
-      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : (m.id === 'jukebox' ? ' · play your Bossa Beat Box songs' : '');
+      const extra = m.id === 'swirlart' ? ' · hang your Swirl Paint art' : (m.id === 'jukebox' ? ' · play your Bossa Beat Box songs' : (m.adv ? ' · 🎄 Advent gift' : ''));
       return '<button class="dhsitem" data-dhbuy="' + m.id + '" data-gp><span class="dhe">' + m.e + '</span><b>' + m.name + '</b><small>' + price + extra + (n ? ' · have ' + n : '') + '</small></button>';
     }).join('');
     el.innerHTML = '<div class="dhsbox"><div class="dhshead"><h3>🛋️ Furniture Store</h3><button class="dhb" id="dhShopX">Close</button></div><div class="dhsbody"><p class="dhsbank">🪙 ' + Math.floor(dh.bank) + ' coins · earned from build milestones</p><div class="dhsgrid">' + furn + '</div></div></div>';
@@ -45948,6 +46572,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
     dhFadeOccludingTrees();
     dhFadeYardSign();
     if (typeof dhGsAnimate === 'function') dhGsAnimate(dt);
+    if (typeof dhAdvAnimate === 'function') dhAdvAnimate(dt);
     if (dhNeedRetarget(dhGfxLow() ? 10 : 20) || !dh.aim) dh.aim = dhAimCell();
     // cure wet concrete
     (dh.pieces[dh.mine] || []).slice().forEach(rec => {
@@ -46869,7 +47494,7 @@ if (!on && typeof mode !== 'undefined' && mode === 'blaster'){ on = true; if (fp
       return '<button class="dhb' + (dh.job === j && dh.tool === 'place' ? ' on' : '') + '" data-dhjob="' + j + '">' + lab + '</button>';
     }).join('') + '<button class="dhb' + (dh.tool === 'delete' ? ' on' : '') + '" data-dhtool="delete">🗑️</button><button class="dhb" id="dhDumpBtn">📦 Dump</button><button class="dhb" id="dhSpotBtn" title="Show remaining spots">✨ Spots</button><button class="dhb" id="dhYardBtn">📦 Supply Yard</button><button class="dhb" id="dhShopBtn">🛋️ Furniture</button><button class="dhb" id="dhUpBtn">🔧 Upgrades</button><button class="dhb" id="dhInviteBtn" type="button">📣 Invite friends</button></div>';
     const cols = dh.job === 'paint' ? ('<div class="dhcols">' + DH_PAINT.map((c, i) => '<button class="dhc' + (dh.color === i ? ' on' : '') + '" data-dhcol="' + i + '" style="background:' + c.col + '" title="' + c.name + '"></button>').join('') + '</div>') : '';
-    const inv = '<div class="dinv">' + DH_MATS.filter(m => !m.nosale).map(m => {
+    const inv = '<div class="dinv">' + DH_MATS.filter(m => !m.nosale && (!m.adv || dhAdvHas(m.id) || dhInvCount(m.id) > 0)).map(m => {
       const n = dhInvCount(m.id);
       return '<span class="dhi" data-dhid="' + m.id + '">' + m.e + '<b>' + n + '</b></span>';
     }).join('') + [dh.carry, dh.bag].filter(Boolean).map(rec => '<span class="dhi on">🧺 ' + rec.n + ' ' + rec.id + '</span>').join('') + '</div>';
@@ -66276,6 +66901,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
     if (c.root && c.root.id === 'tcTheme'){ const on = list.find(e => e.classList.contains('on')) || list.find(e => e.classList.contains('tcPreset')); return on || list[0]; }
     if (c.root && c.root.id === 'tessaHome'){ const cards = list.filter(e => e.classList.contains('tccard')); return cards[0] || list[0]; }
     if (c.root && c.root.id === 'dhJukePick'){ return list.find(e => e.classList.contains('on')) || list.find(e => e.id === 'dhJukePlay') || list[0]; }
+    if (c.root && c.root.id === 'advModal'){ return list.find(e => e.classList.contains('adv-ready')) || list.find(e => e.classList.contains('advdoor')) || list[0]; }
     if (c.kind === 'page'){ const main = list.filter(e => e.closest('main') && inView(e.getBoundingClientRect())); return main[0] || list.find(e => e.matches('nav button.active')) || list[0]; }
     if (c.root && c.root.id === 'closetModal'){ const it = list.find(e => e.classList.contains('clsitem')); if (it) return it; }
     if (c.root && c.root.id === 'resetModal'){ const no = list.find(e => e.id === 'resetCancel'); if (no) return no; }
@@ -66324,7 +66950,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
   }
   function closeOf(c){
     const id = c.root.id;
-    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhJukePick: '#dhJukeX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', closetModal: '#clsX', wnWrap: '#wnWrapX', wnFortAsk: '#wnFortAskX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
+    const map = {tcTheme: '#tcThemeX', muArtPick: '#muArtX', dhJukePick: '#dhJukeX', dhArtPick: '#dhArtX', avBooth: '#avBoothX', closetModal: '#clsX', advModal: '#advX', advReveal: '#advRevOk', wnWrap: '#wnWrapX', wnFortAsk: '#wnFortAskX', lvlModal: '#lvClose', setModal: '#setOk', resetModal: '#resetCancel', soonModal: '#soonOk', oPausePanel: '#oResume', dhResetModal: '#dhResetNo', oSlots: '#oSlotsClose', oDiff: '#oExit3', oWin: '#oHome', oLose: '#oHome2', oTagEnd: '#oTagHome', rcPick: '#rcHome', rcFin: '#rcFinHome', spPick: '#spHome', hsPick: '#hsHome', hsEnd: '#hsHome2', fsPick: '#fsExplore', fsEnd: '#fsHome2', fsWard: '#fsWardClose', piPanel: '#piClose', bkPanel: '#bkClose', wpPanel: '#wpClose', psGal: '#psGalClose', icPanel: '#icClose', sbPick: '#sbPickClose', bShare: '#bShareClose', bTestEnd: '#bTestBack', spEnd: '#spHome2', spCode: '#spCodeX', pNamePanel: '#pNameX', pShopPanel: '#pShopClose', pWardPanel: '#pWardClose', pTrickPanel: '#pTrickClose', pAdoptPanel: '#pAdoptBack', pPetsPanel: '#pPetsClose', pIndexPanel: '#pIndexClose', pReturnPanel: '#pRetNo'};
     if (id === 'rcPick'){ const b = document.querySelector('#rcBack'); if (b && !b.hidden) return b; }   // B in the ride list = back to the modes
     if (map[id]) return document.querySelector(map[id]);
     return null;
@@ -66410,6 +67036,7 @@ try { if (typeof window !== 'undefined') window.Obby = Obby; } catch (e){}
       const btn = root && root.querySelector('[data-act="preview"]');
       if (btn){ btn.click(); return; }
     }
+    if (s.jp[3] && c.kind === 'page' && typeof window.advPadY === 'function' && window.advPadY()) return;   // Advent Calendar: Ⓨ opens it from the home screen
     if (s.jp[2] && c.kind === 'emotes') return back(c);
     if (s.jp[2] && c.root && c.root.id === 'fsWard') return back(c);   // Ⓧ toggles the Fashion Show wardrobe
     if (s.jp[9]){
