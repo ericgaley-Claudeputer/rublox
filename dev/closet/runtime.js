@@ -87,7 +87,7 @@ function clsRender(){
   if (tabs) tabs.innerHTML = R.TABS.map(t => `<button type="button" class="clstab${t.id === tab.id ? ' on' : ''}" role="tab" aria-selected="${t.id === tab.id}" data-cls-tab="${t.id}">${t.emoji} ${t.name}</button>`).join('');
   const box = clsEl('clsItems');
   if (box){
-    const list = R.ITEMS.filter(it => tab.slots.includes(it.slot));
+    const list = R.ITEMS.filter(it => tab.slots.includes(it.slot) && (!it.adv || R.owns(st, it.id)));   // Advent gifts only show once opened
     box.innerHTML = list.map(it => {
       const on = clsDraft[it.slot] && clsDraft[it.slot].id === it.id;
       const own = R.owns(st, it.id);

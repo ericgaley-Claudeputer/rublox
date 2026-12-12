@@ -1,0 +1,65 @@
+/* Advent Calendar (Dec 1-25 only; the whole UI is removed from the page on any other date) */
+#hubAdventBtn{background:linear-gradient(#e0475a,#b5253a);color:#fff;box-shadow:0 6px 0 #7e1425}
+#hubAdventBtn:active{box-shadow:0 2px 0 #7e1425}
+#hubAdventBtn .advbadge{display:inline-block;min-width:24px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#ffd23f;color:#5a1020;font-size:14px;font-weight:900;line-height:20px;vertical-align:middle;animation:advPulse 1.6s ease-in-out infinite}
+#hubAdventBtn .advbadge[hidden]{display:none}
+#hubAdventBtn .advy{display:none;margin-left:4px;opacity:.9}
+.gpmode #hubAdventBtn .advy{display:inline}
+@keyframes advPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+#advModal,#advReveal{z-index:60}
+#advReveal{z-index:70}
+#advModal .advbox{position:relative;max-width:560px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:16px 16px 14px;background:linear-gradient(180deg,#17325a,#0e2040);color:#fff;border:4px solid #ffd23f;text-align:center}
+#advModal .advbox h2{color:#fff;font-size:26px;margin:0 0 2px}
+#advModal .advsub{margin:0 0 10px;font-weight:800;font-size:15px;color:#cfe3ff}
+#advModal .advgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#advModal .advdoor{position:relative;min-width:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;aspect-ratio:1/.86;min-height:56px;padding:2px;border:3px solid #ffd23f;border-radius:14px;font:inherit;font-weight:900;color:#fff;cursor:pointer;touch-action:manipulation;background:linear-gradient(160deg,#2ea35e,#1b7a43)}
+#advModal .advdoor:nth-child(even){background:linear-gradient(160deg,#d63a4a,#a42334)}
+#advModal .advn{font-size:15px;line-height:1}
+#advModal .advi{font-size:24px;line-height:1.05}
+#advModal .advdoor small{font-size:11px;font-weight:800;opacity:.92;line-height:1}
+#advModal .advdoor.adv-opened{background:linear-gradient(160deg,#3b4d73,#27375a);border-color:#8fb4ff}
+#advModal .advdoor.adv-opened .advi{font-size:22px}
+#advModal .advdoor.adv-opened:after{content:"✔";position:absolute;right:4px;top:1px;font-size:13px;color:#7ee0a6}
+#advModal .advdoor.adv-locked{background:linear-gradient(160deg,#2a3550,#1d2740);border-color:#5b6b8f;color:#a8b6d4;cursor:default}
+#advModal .advdoor.adv-ready{animation:advGlow 1.4s ease-in-out infinite;border-color:#fff3a0}
+@keyframes advGlow{0%,100%{box-shadow:0 0 6px 1px rgba(255,226,120,.55)}50%{box-shadow:0 0 18px 6px rgba(255,226,120,.95)}}
+#advModal .advdoor:focus-visible{outline:4px solid #ffffff;outline-offset:2px}
+#advModal .advnote{margin:0 0 10px;font-size:14px;font-weight:700;color:#cfe3ff}
+#advModal .advacts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#advModal .advacts .big{font-size:16px;padding:10px 20px}
+#advReveal .advrbox{position:relative;overflow:hidden;max-width:440px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:22px 18px 16px;background:linear-gradient(180deg,#fff9ec,#ffe9ef);border:4px solid #ffd23f;text-align:center;color:#2b1a24}
+#advReveal .advrday{font-weight:900;font-size:14px;color:#b5253a;text-transform:uppercase;letter-spacing:.06em}
+#advReveal .advrem{position:relative;z-index:2;font-size:76px;line-height:1.1;margin:6px 0;display:block;animation:advPop .7s cubic-bezier(.3,1.8,.5,1)}
+#advReveal h3{position:relative;z-index:2;margin:0 0 4px;font-size:24px;color:#2b1a24}
+#advReveal p{position:relative;z-index:2;margin:4px 0;font-weight:700;font-size:15px}
+#advReveal .advrwhere{background:#fff;border:2px dashed #e0a3b0;border-radius:14px;padding:8px 10px;margin:10px 0 12px}
+#advReveal .advacts{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#advReveal .advacts .big{font-size:16px;padding:10px 20px}
+@keyframes advPop{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+#advReveal .advflake{position:absolute;top:-16px;z-index:1;pointer-events:none;color:#9fd0ff;font-size:16px;animation:advFall 2.6s linear forwards}
+#advReveal .advspark{position:absolute;z-index:1;pointer-events:none;font-size:20px;animation:advTwinkle 1.2s ease-in-out infinite}
+@keyframes advFall{to{transform:translateY(420px) rotate(240deg);opacity:.2}}
+@keyframes advTwinkle{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1.2);opacity:1}}
+@media (max-height:480px) and (orientation:landscape){
+  #advModal .advbox{padding:8px 12px}
+  #advModal .advbox h2{font-size:20px}
+  #advModal .advsub{margin-bottom:6px;font-size:13px}
+  #advModal .advgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-bottom:6px}
+  #advModal .advdoor{aspect-ratio:auto;min-height:50px;border-width:2px;border-radius:10px}
+  #advModal .advi{font-size:18px}
+  #advModal .advnote{display:none}
+  #advReveal .advrem{font-size:46px;margin:0}
+  #advReveal .advrbox{padding:10px 14px}
+  #advReveal h3{font-size:19px}
+}
+@media (max-width:420px){
+  #advModal .advbox{padding:12px 10px 10px}
+  #advModal .advgrid{gap:6px}
+  #advModal .advn{font-size:13px}
+  #advModal .advi{font-size:20px}
+  #advModal .advdoor small{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  #advModal .advdoor.adv-ready,#hubAdventBtn .advbadge,#advReveal .advrem{animation:none}
+  #advReveal .advflake,#advReveal .advspark{display:none}
+}

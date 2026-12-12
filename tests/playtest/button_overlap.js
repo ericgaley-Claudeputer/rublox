@@ -94,7 +94,7 @@ const overlapFn = (screen) => {
   const inGame = /^(blaster-|dreamhouse-globe-shelf)/.test(screen);
   const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
   // GB-38: modal screens (the Closet) sit over a backdrop, so only the modal's own controls count.
-  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : null;
+  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : /^hub-advent-calendar/.test(screen) ? document.getElementById('advModal') : /^hub-advent-reveal/.test(screen) ? document.getElementById('advReveal') : null;
   const vis = [];
   for (const el of raw) {
     if (inModal && !inModal.contains(el)) continue;
@@ -179,6 +179,7 @@ function fail(msg, extra) {
       isMobile: !!sz.mobile && !sz.land,
       deviceScaleFactor: sz.mobile ? 2 : 1
     });
+    await ctx.addInitScript(() => { window.__adventDateOverride = '2026-12-11'; });   // Advent Calendar: always show the Dec 11 look (button + doors) no matter today's date
     const p = await ctx.newPage();
     const errs = [];
     L.watch(p, errs);
@@ -295,6 +296,20 @@ function fail(msg, extra) {
           dhGlobeShelf.open();
         });
         await p.waitForTimeout(500);
+      } },
+      { name: 'hub-advent-calendar', setup: async () => {   // Advent Calendar: the 25 doors (Dec 11: 11 ready, 14 locked)
+        await p.goto('about:blank');
+        await p.goto(L.hubUrl(url));
+        await p.waitForSelector('#grid .card, .hero, #welcome', { timeout: 20000 });
+        const nm = await p.$('#nameIn');
+        if (nm && await nm.isVisible()) { await p.fill('#nameIn', 'Tessa'); await p.click('#nameOk'); }
+        await p.waitForTimeout(500);
+        await p.evaluate(() => { advDebug.reset(); advDebug.refresh(); advDebug.openUI(); });
+        await p.waitForTimeout(500);
+      } },
+      { name: 'hub-advent-reveal', setup: async () => {   // Advent Calendar: the "you unlocked" popup
+        await p.evaluate(() => { advDebug.open(1); });
+        await p.waitForTimeout(700);
       } },
       { name: 'swirl-home', setup: async () => {
         const swirl = url.replace(/\/index\.html.*/, '/swirl-paint/');
