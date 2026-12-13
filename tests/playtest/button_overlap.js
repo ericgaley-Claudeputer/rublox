@@ -94,7 +94,7 @@ const overlapFn = (screen) => {
   const inGame = /^(blaster-|dreamhouse-globe-shelf)/.test(screen);
   const topPanelEl = inGame ? (() => { let best = null, bz = -1e9; document.querySelectorAll('#obby .opanel.show').forEach(el => { const z = parseInt(getComputedStyle(el).zIndex, 10) || 0; if (z >= bz){ bz = z; best = el; } }); return best; })() : null;
   // GB-38: modal screens (the Closet) sit over a backdrop, so only the modal's own controls count.
-  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : /^hub-advent-calendar/.test(screen) ? document.getElementById('advModal') : /^hub-advent-reveal/.test(screen) ? document.getElementById('advReveal') : null;
+  const inModal = /^hub-closet/.test(screen) ? document.getElementById('closetModal') : /^hub-advent-calendar/.test(screen) ? document.getElementById('advModal') : /^hub-advent-reveal/.test(screen) ? document.getElementById('advReveal') : /^adopt2-hud/.test(screen) ? document.querySelector('#ap2 .ap2ui') : /^adopt2-adopt/.test(screen) ? document.getElementById('ap2Adopt') : /^adopt2-dress/.test(screen) ? document.getElementById('ap2Dress') : /^adopt2-settings/.test(screen) ? document.getElementById('ap2Set') : null;
   const vis = [];
   for (const el of raw) {
     if (inModal && !inModal.contains(el)) continue;
@@ -179,7 +179,7 @@ function fail(msg, extra) {
       isMobile: !!sz.mobile && !sz.land,
       deviceScaleFactor: sz.mobile ? 2 : 1
     });
-    await ctx.addInitScript(() => { window.__adventDateOverride = '2026-12-11'; });   // Advent Calendar: always show the Dec 11 look (button + doors) no matter today's date
+    await ctx.addInitScript(() => { window.__adventDateOverride = '2026-12-11'; window.__ap2NoAuto = true; });   // Advent Calendar: always show the Dec 11 look (button + doors) no matter today's date
     const p = await ctx.newPage();
     const errs = [];
     L.watch(p, errs);
@@ -311,6 +311,15 @@ function fail(msg, extra) {
         await p.evaluate(() => { advDebug.open(1); });
         await p.waitForTimeout(700);
       } },
+      { name: 'adopt2-hud', setup: async () => {   // GB-39: Adopt a Pet 2 HUD (zones, pet card, actions) over its own 3D canvas
+        await p.evaluate(() => { try { advDebug.closeUI(); } catch (e){} document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+          localStorage.setItem('adoptAPet2V1', JSON.stringify({pets: [{k: 'fox', n: 'Nova', xp: 100}], active: 0, settings: {q: 'smooth', auto: false}, tut: 1})); Obby.play('adopt2'); AP2.zone('cottage', true); });
+        await p.waitForTimeout(1500);
+      } },
+      { name: 'adopt2-adopt', setup: async () => { await p.evaluate(() => AP2.adoptOpen()); await p.waitForTimeout(500); } },
+      { name: 'adopt2-dress', setup: async () => { await p.evaluate(() => { document.getElementById('ap2Adopt').classList.remove('show'); AP2.dress(); }); await p.waitForTimeout(500); } },
+      { name: 'adopt2-settings', setup: async () => { await p.evaluate(() => { document.getElementById('ap2Dress').classList.remove('show'); AP2.settings(); }); await p.waitForTimeout(500); } },
+      { name: 'adopt2-close', setup: async () => { await p.evaluate(() => AP2.close()); await p.waitForTimeout(300); } },
       { name: 'swirl-home', setup: async () => {
         const swirl = url.replace(/\/index\.html.*/, '/swirl-paint/');
         await p.goto(swirl);
