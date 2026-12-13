@@ -1,0 +1,71 @@
+/* ---- Adopt a Pet 2 (own renderer; nothing here touches the rest of Rublox) ---- */
+#ap2{position:fixed;inset:0;z-index:9000;display:none;background:#1d1f4f;font-family:inherit;color:#2b2440;user-select:none;-webkit-user-select:none}
+#ap2.show{display:block}
+html.ap2on body{overflow:hidden}
+#ap2Cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ap2 .ap2ui{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));pointer-events:none;box-sizing:border-box}
+#ap2 .ap2ui>*{pointer-events:auto}
+#ap2 .ap2gap{flex:1;pointer-events:none;min-height:0}
+#ap2 .ap2top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+#ap2 .ap2title{flex:1;min-width:0;color:#fff;font-weight:900;font-size:20px;text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ap2 .ap2title small{font-size:13px;opacity:.9;font-weight:800}
+#ap2 .ap2coins{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-weight:900;white-space:nowrap}
+#ap2 .ap2btn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#ap2 .ap2x{background:#ff5f7a;color:#fff;font-weight:900}
+#ap2 .ap2zones{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#ap2 .ap2zone{border:0;border-radius:14px;padding:7px 12px;font:inherit;font-weight:900;font-size:14px;background:rgba(255,255,255,.85);color:#2b2440;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#ap2 .ap2zone.on{background:#ffd23f;box-shadow:0 3px 0 #c99a00}
+#ap2 .ap2say{align-self:center;max-width:min(640px,94vw);background:rgba(255,255,255,.95);border-radius:16px;padding:8px 14px;font-weight:800;text-align:center;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#ap2 .ap2say.show{opacity:1;transform:none}
+#ap2 .ap2bot{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+#ap2 .ap2card{background:rgba(255,255,255,.93);border-radius:16px;padding:8px 12px;min-width:200px;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#ap2 .ap2pn{font-size:16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#ap2 .ap2tier{color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900}
+#ap2 .ap2st{font-size:12px;font-weight:800;opacity:.85;margin:2px 0}
+#ap2 .ap2xp{height:8px;border-radius:8px;background:#eadff5;overflow:hidden}
+#ap2 .ap2xp i{display:block;height:100%;background:linear-gradient(90deg,#ff8fd0,#ffd23f)}
+#ap2 .ap2needs{display:flex;gap:6px;margin-top:5px}
+#ap2 .ap2needs span{flex:1;display:flex;align-items:center;gap:2px;font-size:12px}
+#ap2 .ap2needs i{flex:1;height:6px;background:#eee;border-radius:6px;overflow:hidden;display:block}
+#ap2 .ap2needs b{display:block;height:100%;background:#7ee0a6}
+#ap2 .ap2acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:1;min-width:0}
+#ap2 .ap2big{border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:900;font-size:15px;background:#fff;color:#2b2440;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#ap2 .ap2big.green{background:#2ec27e;color:#fff;box-shadow:0 4px 0 #1f9460}
+#ap2 .ap2big.gray{background:#dfe3ec}
+#ap2 .ap2big:disabled{opacity:.5}
+#ap2 .ap2panel{position:absolute;inset:0;display:none;place-items:center;background:rgba(20,16,40,.35);padding:10px;box-sizing:border-box;z-index:2}
+#ap2 .ap2panel.show{display:grid}
+#ap2 .ap2box{background:#fffaf3;border-radius:22px;padding:14px 16px;width:min(640px,96vw);max-height:92vh;max-height:92dvh;overflow:auto;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
+#ap2 .ap2box h2{margin:0 0 6px;font-size:22px}
+#ap2 .ap2box h3{margin:8px 0 4px;font-size:15px}
+#ap2 .ap2row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#ap2 .ap2lead{margin:4px 0 8px;font-weight:700}
+#ap2 .ap2pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#ap2 .ap2pc{border:3px solid #f0e2ff;border-radius:16px;background:#fff;padding:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:#2b2440}
+#ap2 .ap2pc.on{border-color:#ffd23f}
+#ap2 .ap2pc.have{opacity:.6}
+#ap2 .ap2pe{font-size:36px;line-height:1}
+#ap2 .ap2pc small{font-size:12px;opacity:.85}
+#ap2 #ap2Name{font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid #d9c8f5;width:min(260px,80%);text-align:center}
+#ap2 .ap2chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+#ap2 .ap2chip{border:0;border-radius:999px;padding:6px 12px;background:#f0e2ff;font:inherit;font-weight:800;cursor:pointer}
+#ap2 .ap2msg{color:#d0345a;font-weight:800;min-height:1em;margin:4px 0}
+#ap2 .ap2accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#ap2 .ap2acc{border:3px solid #f0e2ff;border-radius:14px;background:#fff;padding:6px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#2b2440}
+#ap2 .ap2acc span{font-size:26px}
+#ap2 .ap2acc b{font-size:12px}
+#ap2 .ap2acc small{font-size:11px;opacity:.85}
+#ap2 .ap2acc.on{border-color:#2ec27e;background:#eafff3}
+#ap2 .ap2acc.lock{opacity:.7;background:#f6f3fa}
+#ap2 .ap2album{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:24px}
+#ap2 .ap2album span{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#eee}
+#ap2 .ap2album span.own{background:#ffe9a8}
+#ap2 .ap2meter{position:relative;height:28px;border-radius:14px;background:linear-gradient(90deg,#ffd0d8,#fff3c8,#d8ffe6);margin:10px 4px;overflow:hidden}
+#ap2 .ap2sweet{position:absolute;left:62%;width:20%;top:0;bottom:0;background:rgba(255,200,40,.75)}
+#ap2 #ap2Needle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#2b2440;border-radius:3px}
+#ap2 .ap2bubs{font-size:30px;min-height:40px}
+#ap2 .ap2game{background:transparent;place-items:end center}
+#ap2 .gpf{outline:4px solid #3a86ff!important;outline-offset:2px}
+@media (max-width:600px){#ap2 .ap2title small{display:none}#ap2 .ap2title{font-size:17px}#ap2 .ap2zone span{display:none}#ap2 .ap2zone{font-size:20px;padding:6px 14px}#ap2 .ap2card{max-width:none;flex:1 1 100%}#ap2 .ap2acts{justify-content:center}#ap2 .ap2big{font-size:14px;padding:9px 11px}}
+@media (max-height:500px){#ap2 .ap2zone span{display:none}#ap2 .ap2zone{font-size:18px;padding:5px 12px}#ap2 .ap2card{padding:5px 10px;min-width:180px}#ap2 .ap2needs{display:none}#ap2 .ap2big{padding:8px 11px;font-size:14px}#ap2 .ap2box{padding:10px 12px}#ap2 .ap2box h2{font-size:18px}#ap2 .ap2pe{font-size:26px}#ap2 .ap2btn{width:38px;height:38px;flex-basis:38px}}
+@media (prefers-reduced-motion:reduce){#ap2 .ap2say{transition:none}}
