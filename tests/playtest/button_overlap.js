@@ -465,6 +465,20 @@ function fail(msg, extra) {
         await p.evaluate(() => { PPApp.setZoom(1); PPApp.findAll(false); });
         await p.waitForTimeout(1800);
       } },
+      { name: 'sweater-studio', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/sweater-studio/'));
+        await p.waitForFunction(() => window.SSApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'sweater-studio-colors', setup: async () => {
+        await p.evaluate(() => { SSApp.setTab('color'); SSApp.save(); });
+        await p.waitForTimeout(200);
+      } },
+      { name: 'sweater-studio-closet', setup: async () => {
+        await p.evaluate(() => { SSApp.openCloset(); });
+        await p.waitForTimeout(200);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
