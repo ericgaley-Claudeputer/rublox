@@ -111,6 +111,7 @@
   .opt { min-width: 52px; min-height: 52px; font-size: 22px; padding: 4px 8px; }
   .opt.sel { outline: 4px solid #ffe066; outline-offset: -2px; }
   .opt .sw { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #0003; vertical-align: middle; }
+  body.modalOpen #panel { visibility: hidden; }
   #closetGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0; }
   .closetItem { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .closetItem .wear { padding: 2px; background: #eef4ff; }
@@ -424,6 +425,7 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     ['closetPop', 'helpPop'].forEach(id => document.getElementById(id).classList.remove('open'));
     if (m === 'closet') document.getElementById('closetPop').classList.add('open');
     if (m === 'help') document.getElementById('helpPop').classList.add('open');
+    document.body.classList.toggle('modalOpen', m !== 'make');
     navIndex = 0; focusNav(true);
   }
   function thumb(cv, d) {
