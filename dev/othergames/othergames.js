@@ -111,6 +111,13 @@
       emoji: '🧶',
       tag: 'Knit cozy holiday sweaters and hats for eight cute critter pals, then save your favorites in the closet!',
       href: 'sweater-studio/'
+    },
+    {
+      id: 'snowy-pairs',
+      name: 'Snowy Pairs',
+      emoji: '🃏',
+      tag: 'Flip the snowy cards and find the matching pairs of winter critter buddies. How few tries can you do it in?',
+      href: 'snowy-pairs/'
     }
   ];
   function otherGameHref(g){
@@ -817,6 +824,48 @@
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
     [[0.08, 0.6], [0.92, 0.62], [0.35, 0.12], [0.66, 0.1]].forEach(p => { const x = w * p[0], y = h * p[1]; for (let i = 0; i < 3; i++){ const a = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 6, y - Math.sin(a) * 6); ctx.lineTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6); ctx.stroke(); } });
   }
+  function drawPairsThumb(ctx, w, h){
+    w = w || 320; h = h || 200;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#1f3f7a'); bg.addColorStop(1, '#5f86cf');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 26; i++){ ctx.beginPath(); ctx.arc((i * 97) % w, (i * 53) % h, 1.5 + (i % 3), 0, 7); ctx.fill(); }
+    function card(cx, cy, cw, ch, rot, face){
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.roundRect(-cw / 2 + 3, -ch / 2 + 4, cw, ch, 10); ctx.fill();
+      if (!face){
+        ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 10); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-cw / 2 + 5, -ch / 2 + 5, cw - 10, ch - 10, 7); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++){ const a = i * Math.PI / 3, r = cw * 0.2; ctx.beginPath(); ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke(); }
+      } else {
+        ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 10); ctx.fill();
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.stroke();
+        const s = cw * 0.62;
+        if (face === 'penguin'){
+          ctx.fillStyle = '#3c4660'; ctx.beginPath(); ctx.ellipse(0, 2, s * 0.6, s * 0.64, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 8, s * 0.42, s * 0.44, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.moveTo(-5, 2); ctx.lineTo(5, 2); ctx.lineTo(0, 9); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#3a2d4a'; ctx.beginPath(); ctx.arc(-s * 0.18, -4, 2.6, 0, 7); ctx.arc(s * 0.18, -4, 2.6, 0, 7); ctx.fill();
+        } else {
+          ctx.fillStyle = face === 'bunny' ? '#ffd6e0' : '#ff8a3d';
+          if (face === 'bunny'){ ctx.beginPath(); ctx.ellipse(-s * 0.18, -s * 0.75, s * 0.11, s * 0.34, -0.15, 0, 7); ctx.ellipse(s * 0.18, -s * 0.75, s * 0.11, s * 0.34, 0.15, 0, 7); ctx.fill(); }
+          else { ctx.beginPath(); ctx.moveTo(-s * 0.5, -s * 0.35); ctx.lineTo(-s * 0.36, -s * 0.95); ctx.lineTo(-s * 0.1, -s * 0.5); ctx.moveTo(s * 0.5, -s * 0.35); ctx.lineTo(s * 0.36, -s * 0.95); ctx.lineTo(s * 0.1, -s * 0.5); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(0, 4, s * 0.6, s * 0.62, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#3a2d4a'; ctx.beginPath(); ctx.arc(-s * 0.2, 0, 2.8, 0, 7); ctx.arc(s * 0.2, 0, 2.8, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(255,111,181,.6)'; ctx.beginPath(); ctx.arc(-s * 0.34, 9, 3.5, 0, 7); ctx.arc(s * 0.34, 9, 3.5, 0, 7); ctx.fill();
+        }
+        ctx.fillStyle = '#e94b5b'; ctx.beginPath(); ctx.ellipse(0, s * 0.5, s * 0.5, s * 0.1, 0, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+    }
+    const cw = w * 0.2, ch = h * 0.62;
+    card(w * 0.17, h * 0.55, cw, ch, -0.14, null);
+    card(w * 0.39, h * 0.5, cw, ch, -0.05, 'penguin');
+    card(w * 0.61, h * 0.5, cw, ch, 0.05, 'penguin');
+    card(w * 0.83, h * 0.55, cw, ch, 0.14, 'bunny');
+  }
   function drawOtherGameThumb(g, ctx, w, h){
     if (g && g.id === 'bossa-beat-box') return drawBossaBeatThumb(ctx, w, h);
     if (g && g.id === 'sticker-studio') return drawStickerStudioThumb(ctx, w, h);
@@ -830,6 +879,7 @@
     if (g && g.id === 'dance-party') return drawDanceThumb(ctx, w, h);
     if (g && g.id === 'peekaboo-pals') return drawPeekabooThumb(ctx, w, h);
     if (g && g.id === 'sweater-studio') return drawSweaterThumb(ctx, w, h);
+    if (g && g.id === 'snowy-pairs') return drawPairsThumb(ctx, w, h);
     if (g && g.id === 'star-maker') return drawStarMakerThumb(ctx, w, h);
     if (g && g.id === 'slime-lab') return drawSlimeLabThumb(ctx, w, h);
     if (g && g.id === 'comic-maker') return drawComicMakerThumb(ctx, w, h);
@@ -1152,6 +1202,21 @@
     } catch (e){}
     return 0;
   }
+  function tessaPairsStars(store){
+    try {
+      let raw = tessaStorageGet(store, 'snowyPairsV1');
+      raw = tessaReadJson(raw);
+      if (!raw || raw.v !== 1 || !raw.best || typeof raw.best !== 'object') return 0;
+      let total = 0;
+      ['small', 'medium', 'big'].forEach(id => {
+        const b = raw.best[id];
+        const n = b && Number.isFinite(+b.stars) ? Math.max(0, Math.min(3, Math.round(+b.stars))) : 0;
+        total += n;
+      });
+      return total;
+    } catch (e){}
+    return 0;
+  }
   function tessaCountsFromStore(store){
     const counts = {
       coins: tessaCoinCount(store),
@@ -1176,6 +1241,7 @@
       danceStars: tessaDanceStars(store),
       peekStars: tessaPeekabooStars(store),
       sweaters: tessaSweaterCount(store),
+      pairsStars: tessaPairsStars(store),
       swirl: null
     };
     if (store && Number.isFinite(+store.swirlCount)) counts.swirl = +store.swirlCount;
@@ -1277,6 +1343,9 @@
     } else if (g && g.id === 'sweater-studio'){
       if (counts.sweaters > 0) bits.push('<span class="tcbadge">🧶 ' + counts.sweaters + ' sweater' + (counts.sweaters === 1 ? '' : 's') + '</span>');
       else bits.push('<span class="tcbadge tcbadge-empty">🧶 Knit one!</span>');
+    } else if (g && g.id === 'snowy-pairs'){
+      if (counts.pairsStars > 0) bits.push('<span class="tcbadge">⭐ ' + counts.pairsStars + ' pair star' + (counts.pairsStars === 1 ? '' : 's') + '</span>');
+      else bits.push('<span class="tcbadge tcbadge-empty">🃏 Find the pairs!</span>');
     }
     return bits.length ? '<div class="tcbadges">' + bits.join('') + '</div>' : '';
   }
@@ -1684,8 +1753,8 @@
   }
   if (typeof module === 'object' && module.exports){
     module.exports = {
-      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawCritterCourierThumb, drawMarbleRunThumb, drawDanceThumb, drawPeekabooThumb, drawSweaterThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
-      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaCritterCourierCount, tessaCritterCourierStars, tessaMarbleRunCount, tessaMarbleRunStars, tessaDanceStars, tessaPeekabooStars, tessaSweaterCount, tessaBadgeHtml, tessaCountsFromStore, tessaGreeting, tessaCreationTotal, tessaLeadText,
+      OTHER_GAMES, otherGameHref, drawSwirlPaintThumb, drawBossaBeatThumb, drawPixelArtThumb, drawStickerStudioThumb, drawComicMakerThumb, drawBobaBakeryThumb, drawSlimeLabThumb, drawFlowerShopThumb, drawStarMakerThumb, drawNailJewelryThumb, drawSnowGlobeThumb, drawCritterCourierThumb, drawMarbleRunThumb, drawDanceThumb, drawPeekabooThumb, drawSweaterThumb, drawPairsThumb, drawRubloxThumb, drawOtherGameThumb, buildOtherGames,
+      tessaCreations, tessaHomeShouldShow, tessaCoinCount, tessaPetCount, tessaBossaLoopCount, tessaPixelArtCount, tessaStickerSceneCount, tessaComicCount, tessaBobaOrderCount, tessaBobaStarCount, tessaSlimeCount, tessaSlimePotionCount, tessaFlowerBouquetCount, tessaFlowerStarCount, tessaStarCount, tessaNailLookCount, tessaSnowGlobeCount, tessaCritterCourierCount, tessaCritterCourierStars, tessaMarbleRunCount, tessaMarbleRunStars, tessaDanceStars, tessaPeekabooStars, tessaSweaterCount, tessaPairsStars, tessaBadgeHtml, tessaCountsFromStore, tessaGreeting, tessaCreationTotal, tessaLeadText,
       tessaCountSwirlDrawings, showTessaHome, enterRublox, tessaHomeIsOpen, syncTessaHomeFromLocation, buildTessaHome,
       TESSA_THEME_KEY, TESSA_THEMES, TESSA_ACCENTS, TESSA_PATTERNS, TESSA_THEME_DEFAULT,
       tessaThemeParse, tessaThemeHex, tessaThemeLoad, tessaThemeSave, tessaThemeApply, tessaThemeReset, tessaThemeIsOpen, tessaThemeOpen, tessaThemeClose, tessaThemeBuild

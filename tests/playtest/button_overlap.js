@@ -479,6 +479,20 @@ function fail(msg, extra) {
         await p.evaluate(() => { SSApp.openCloset(); });
         await p.waitForTimeout(200);
       } },
+      { name: 'snowy-pairs', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/snowy-pairs/'));
+        await p.waitForFunction(() => window.SPApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'snowy-pairs-play', setup: async () => {
+        await p.evaluate(() => { SPApp.start('big', 3); SPApp.flip(0); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'snowy-pairs-result', setup: async () => {
+        await p.evaluate(() => { SPApp.start('small', 3); const c = SPApp.cards(), by = {}; c.forEach((x, i) => { (by[x.face] = by[x.face] || []).push(i); }); Object.values(by).forEach(([a, b]) => { SPApp.flip(a); SPApp.flip(b); }); });
+        await p.waitForTimeout(1600);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);
