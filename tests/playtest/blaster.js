@@ -34,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   if (how === 'pad') await page.evaluate(() => __pad.connect());
   const st0 = await page.evaluate(() => blDebug.state());
   chk('opens on the map picker (choosing)', st0 && st0.phase === 'pick' && st0.choosing && await page.evaluate(() => document.querySelector('#blPick.show') !== null), st0);
-  chk('10 maps on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmap').length) === 10);
+  chk('13 maps on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmap').length) === 13);
   chk('5 modes on the picker', await page.evaluate(() => document.querySelectorAll('#blPick .blmd').length) === 5);
   await page.screenshot({path: `${SHOTS}/${how}-picker.png`});
 

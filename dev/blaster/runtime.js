@@ -331,7 +331,40 @@
       const cx = Math.max(-S, Math.min(S, x)), cz = Math.max(-S, Math.min(S, z));
       dot.position.set(cx, 4, cz); dot.lookAt(0, 4, 0); scene.add(dot); bl.mapMeshes.push(dot);
     }
+    (map.deco || []).forEach(d => blDeco(d));
     bl.builtMap = id;
+  }
+  /* GB-40: pretty, walk-through decorations for the new maps (no collision, cleared with the map). */
+  function blDeco(d){
+    const kind = d[0], x = d[1], z = d[2], g = new THREE.Group();
+    const mat = (c, e) => new THREE.MeshLambertMaterial(e ? {color: c, emissive: e} : {color: c});
+    const box = (w, h, dd, c, px, py, pz, e) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat(c, e)); m.position.set(px, py, pz); g.add(m); return m; };
+    const sph = (r, c, px, py, pz, e) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat(c, e)); m.position.set(px, py, pz); g.add(m); return m; };
+    if (kind === 'snowman'){   // sits on top of the snow wall at x,z
+      const top = colTop(x, z) || 0;
+      sph(.9, '#ffffff', 0, top + .8, 0); sph(.65, '#ffffff', 0, top + 2, 0); sph(.08, '#222222', -.22, top + 2.15, .6); sph(.08, '#222222', .22, top + 2.15, .6);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(.12, .6, 8), mat('#ff8c2b')); nose.rotation.x = Math.PI / 2; nose.position.set(0, top + 1.95, .85); g.add(nose);
+      box(1.1, .35, 1.1, '#d6404e', 0, top + 1.45, 0);
+    } else if (kind === 'lamp'){   // cozy glowing lamp post
+      box(.25, 4, .25, '#3b3550', 0, 2, 0); box(.9, .9, .9, d[3], 0, 4.3, 0, d[3]); box(1.1, .2, 1.1, '#3b3550', 0, 4.85, 0);
+    } else if (kind === 'gift'){   // little present beside the tree
+      const c = bl.map.cols[d[3] % bl.map.cols.length]; box(1.4, 1.2, 1.4, c, 0, .6, 0); box(1.5, .15, .3, '#ffe08a', 0, 1.22, 0); box(.3, .15, 1.5, '#ffe08a', 0, 1.22, 0);
+    } else if (kind === 'stars'){   // twinkle star on the tree top
+      const top = colTop(x, z) || 0;
+      const st = new THREE.Mesh(new THREE.OctahedronGeometry(.8), mat('#fff3a0', '#ffd23f')); st.position.set(0, top + .9, 0); g.add(st);
+      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2, r = i % 2 ? 1.6 : 2.3, y = top - (i % 2 ? 1.2 : 2.4); sph(.22, ['#ff5d73', '#ffe066', '#6ee7ff', '#b28dff'][i % 4], Math.cos(a) * r, y, Math.sin(a) * r, '#ffffff'); }
+    } else if (kind === 'ball'){   // bouncy toy ball
+      sph(1.1, bl.map.cols[d[3] % bl.map.cols.length], 0, 1.1, 0); sph(.5, '#ffffff', .55, 1.6, .55);
+    } else if (kind === 'rug'){   // flat round rug
+      const m = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28), mat(bl.map.cols[d[3] % bl.map.cols.length])); m.rotation.x = -Math.PI / 2; m.position.y = .03; g.add(m);
+      const m2 = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.5, 28), mat('#ffffff')); m2.rotation.x = -Math.PI / 2; m2.position.y = .04; g.add(m2);
+    } else if (kind === 'star'){   // big golden star above the temple
+      const top = colTop(x, z) || 0; const st = new THREE.Mesh(new THREE.OctahedronGeometry(1.3), mat('#ffe066', '#ffb703')); st.position.set(0, top + 2.2, 0); g.add(st); g.userData.spin = st;
+    } else if (kind === 'cloud'){   // fluffy cloud puffs by the walls
+      sph(1.8, '#ffffff', 0, 2.2, 0); sph(1.3, '#ffffff', 1.8, 1.7, .4); sph(1.2, '#ffffff', -1.7, 1.6, -.3);
+    }
+    g.position.set(x, 0, z); scene.add(g); bl.mapMeshes.push(g);
+    return g;
   }
   function buildBlaster(){
     bl = {
