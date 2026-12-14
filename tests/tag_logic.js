@@ -10,8 +10,8 @@ function chk(n, c, i){
   else { fail++; console.log('FAIL ' + n, i === undefined ? '' : JSON.stringify(i)); }
 }
 
-chk('BUILD is 2026.11.30-44 and matches version.json', src.includes("const BUILD = '2026.11.30-50'") && version.build === '2026.11.30-50', version);
-chk('BUILD is 2026.11.30-50 and matches version.json', src.includes("const BUILD = '2026.11.30-50'") && version.build === '2026.11.30-50', version);
+chk('BUILD is 2026.11.30-44 and matches version.json', src.includes("const BUILD = '2026.11.30-51'") && version.build === '2026.11.30-51', version);
+chk('BUILD is 2026.11.30-51 and matches version.json', src.includes("const BUILD = '2026.11.30-51'") && version.build === '2026.11.30-51', version);
 
 chk('the Block Tag arena floor is marked floor-only so the huge slab cannot shove you sideways',
   /fl\.floorOnly\s*=\s*true/.test(src) && /function buildTag\(/.test(src), 'missing floorOnly on tag floor');
