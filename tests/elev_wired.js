@@ -17,9 +17,9 @@ const BANNED = [
 ];
 
 describe('Wobblevator wiring', () => {
-  test('BUILD is 2026.11.30-51 and matches version.json', () => {
-    assert.ok(html.includes("const BUILD = '2026.11.30-51'"));
-    assert.equal(version.build, '2026.11.30-51');
+  test('BUILD is 2026.11.30-52 and matches version.json', () => {
+    assert.ok(html.includes("const BUILD = '2026.11.30-52'"));
+    assert.equal(version.build, '2026.11.30-52');
   });
 
   test('the mode is a playable menu game with an original name and save key', () => {
