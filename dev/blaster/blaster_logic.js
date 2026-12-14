@@ -54,7 +54,23 @@
     {id:'arcade', name:'Neon Arcade', emoji:'🕹️', blurb:'Glowing game cabinets, prize counters and a bumper-car pit.',
       sky:'#2a1b4f', fog:'#3b2a6b', floor:'#3d2e70', floor2:'#2f2360', wall:'#ff4fd8', cols:['#ff4fd8','#3df5ff','#fff04d','#7cff6b','#ff8a3d','#b18cff'], S:30,
       cover:[[-10,-16,2,6,3.6,0],[-6,-16,2,6,3.6,1],[6,16,2,6,3.6,2],[10,16,2,6,3.6,3],[-18,6,8,3,2.2,4],[18,-6,8,3,2.2,4],[0,0,10,1.4,1.4,5],[-22,-22,5,5,2.8,1],[22,22,5,5,2.8,0],[16,12,3,3,4,2],[-16,-12,3,3,4,3],[0,-24,6,2,2,5],[0,24,6,2,2,5]],
-      ramps:[], hill:[0,0]}
+      ramps:[], hill:[0,0]},
+    // GB-40: three new maps. Same 60 x 60 arena and the shared edge spawns; each has its own layout, cover and theme.
+    {id:'snowglow', name:'Snowglow Village', emoji:'🎄', blurb:'A cozy holiday village: gingerbread cottages, a twinkle tree, wrapped presents and snow walls.',
+      sky:'#1f2a5a', fog:'#3a4678', floor:'#eef5ff', floor2:'#dbe8fb', wall:'#b5484f', cols:['#b5764a','#2f8f4e','#d6404e','#3f7fd6','#f2c14e','#ffffff'], S:30,
+      cover:[[0,0,5,5,2.4,1],[0,0,3.4,3.4,4.2,1],[0,0,1.8,1.8,6,4],[-16,-14,7,5,3.6,0],[16,14,7,5,3.6,0],[-16,14,5,7,3.2,0],[16,-14,5,7,3.2,0],[-8,-6,2.4,2.4,1.8,2],[8,6,2.4,2.4,1.8,3],[8,-6,2.4,2.4,1.8,4],[-8,6,2.4,2.4,1.8,2],[-24,0,2,6,1.6,5],[24,0,2,6,1.6,5],[0,-24,6,2,1.6,5],[0,24,6,2,1.6,5],[-22,22,3,3,2.2,3],[22,-22,3,3,2.2,4]],
+      ramps:[], hill:[-12,0],
+      deco:[['snowman',-22,0,5],['snowman',22,0,5],['lamp',-11,11,'#ffe08a'],['lamp',11,-11,'#ffe08a'],['lamp',11,11,'#ffe08a'],['lamp',-11,-11,'#ffe08a'],['gift',-6,-5,2],['gift',6,5,3],['gift',7,-5,4],['stars',0,0,4]]},
+    {id:'toyland', name:'Toyland Bedroom', emoji:'🪀', blurb:'A giant kid\'s bedroom: a toy-block bed, a toy chest, book stacks and building-block towers.',
+      sky:'#ffd9ec', fog:'#ffe9f4', floor:'#d9a066', floor2:'#cf9458', wall:'#8fd3ff', cols:['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#b197fc','#ffa94d'], S:30,
+      cover:[[-6,20,18,8,2.2,3],[-13,20,5,7,1.2,5],[8,-18,8,6,3.2,0],[-20,-4,3,12,4.5,2],[20,4,3,12,4.5,1],[0,-2,6,4,2.6,4],[-10,6,3,3,3.4,0],[10,-4,3,3,3.4,3],[-18,-20,4,4,2,1],[18,20,4,4,2,2],[2,12,5,3,1.8,5],[-2,-12,5,3,1.8,2],[22,-20,3,3,3.8,4],[-22,12,3,3,3.8,0]],
+      ramps:[], hill:[12,12],
+      deco:[['ball',-4,-20,0],['ball',16,-8,2],['ball',-14,-12,3],['rug',2,-8,5],['rug',-8,-2,4]]},
+    {id:'starfloat', name:'Starfloat Isles', emoji:'🌟', blurb:'Floating sky islands above the sunset clouds, with a star temple you can climb and cloud puff hideouts.',
+      sky:'#ffb98a', fog:'#ffd2b0', floor:'#a7e08a', floor2:'#98d47c', wall:'#f7fbff', cols:['#f4f7ff','#ffffff','#ffd166','#b8c6ff','#e0c3fc','#cdeac0'], S:30,
+      cover:[[0,0,10,10,1.5,0],[0,0,6,6,3,3],[-14,-14,5,5,2.4,1],[14,14,5,5,2.4,1],[-14,14,6,2.4,2.2,5],[14,-14,6,2.4,2.2,5],[-22,0,2.4,7,3.4,4],[22,0,2.4,7,3.4,4],[0,-22,7,2.4,2,1],[0,22,7,2.4,2,1],[-7,-7,2.4,2.4,1.6,2],[7,7,2.4,2.4,1.6,2],[20,20,3,3,4,3],[-20,-20,3,3,4,3]],
+      ramps:[[0,5,3,'z',3,'#ffd166'],[0,-5,3,'-z',3,'#ffd166'],[5,0,3,'x',3,'#ffd166'],[-5,0,3,'-x',3,'#ffd166']], hill:[0,14],
+      deco:[['star',0,0,3],['cloud',-28.4,-13,1],['cloud',28.4,13,1],['cloud',13,-28.4,1],['cloud',-13,28.4,1],['cloud',-28.4,13,1],['cloud',28.4,-13,1]]}
   ];
   const BL_SPAWNS = [[-26,-26],[26,26],[-26,26],[26,-26],[0,-27],[0,27],[-27,0],[27,0]];
 

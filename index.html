@@ -16004,7 +16004,23 @@ function drawElevator(ctx){
     {id:'arcade', name:'Neon Arcade', emoji:'🕹️', blurb:'Glowing game cabinets, prize counters and a bumper-car pit.',
       sky:'#2a1b4f', fog:'#3b2a6b', floor:'#3d2e70', floor2:'#2f2360', wall:'#ff4fd8', cols:['#ff4fd8','#3df5ff','#fff04d','#7cff6b','#ff8a3d','#b18cff'], S:30,
       cover:[[-10,-16,2,6,3.6,0],[-6,-16,2,6,3.6,1],[6,16,2,6,3.6,2],[10,16,2,6,3.6,3],[-18,6,8,3,2.2,4],[18,-6,8,3,2.2,4],[0,0,10,1.4,1.4,5],[-22,-22,5,5,2.8,1],[22,22,5,5,2.8,0],[16,12,3,3,4,2],[-16,-12,3,3,4,3],[0,-24,6,2,2,5],[0,24,6,2,2,5]],
-      ramps:[], hill:[0,0]}
+      ramps:[], hill:[0,0]},
+    // GB-40: three new maps. Same 60 x 60 arena and the shared edge spawns; each has its own layout, cover and theme.
+    {id:'snowglow', name:'Snowglow Village', emoji:'🎄', blurb:'A cozy holiday village: gingerbread cottages, a twinkle tree, wrapped presents and snow walls.',
+      sky:'#1f2a5a', fog:'#3a4678', floor:'#eef5ff', floor2:'#dbe8fb', wall:'#b5484f', cols:['#b5764a','#2f8f4e','#d6404e','#3f7fd6','#f2c14e','#ffffff'], S:30,
+      cover:[[0,0,5,5,2.4,1],[0,0,3.4,3.4,4.2,1],[0,0,1.8,1.8,6,4],[-16,-14,7,5,3.6,0],[16,14,7,5,3.6,0],[-16,14,5,7,3.2,0],[16,-14,5,7,3.2,0],[-8,-6,2.4,2.4,1.8,2],[8,6,2.4,2.4,1.8,3],[8,-6,2.4,2.4,1.8,4],[-8,6,2.4,2.4,1.8,2],[-24,0,2,6,1.6,5],[24,0,2,6,1.6,5],[0,-24,6,2,1.6,5],[0,24,6,2,1.6,5],[-22,22,3,3,2.2,3],[22,-22,3,3,2.2,4]],
+      ramps:[], hill:[-12,0],
+      deco:[['snowman',-22,0,5],['snowman',22,0,5],['lamp',-11,11,'#ffe08a'],['lamp',11,-11,'#ffe08a'],['lamp',11,11,'#ffe08a'],['lamp',-11,-11,'#ffe08a'],['gift',-6,-5,2],['gift',6,5,3],['gift',7,-5,4],['stars',0,0,4]]},
+    {id:'toyland', name:'Toyland Bedroom', emoji:'🪀', blurb:'A giant kid\'s bedroom: a toy-block bed, a toy chest, book stacks and building-block towers.',
+      sky:'#ffd9ec', fog:'#ffe9f4', floor:'#d9a066', floor2:'#cf9458', wall:'#8fd3ff', cols:['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#b197fc','#ffa94d'], S:30,
+      cover:[[-6,20,18,8,2.2,3],[-13,20,5,7,1.2,5],[8,-18,8,6,3.2,0],[-20,-4,3,12,4.5,2],[20,4,3,12,4.5,1],[0,-2,6,4,2.6,4],[-10,6,3,3,3.4,0],[10,-4,3,3,3.4,3],[-18,-20,4,4,2,1],[18,20,4,4,2,2],[2,12,5,3,1.8,5],[-2,-12,5,3,1.8,2],[22,-20,3,3,3.8,4],[-22,12,3,3,3.8,0]],
+      ramps:[], hill:[12,12],
+      deco:[['ball',-4,-20,0],['ball',16,-8,2],['ball',-14,-12,3],['rug',2,-8,5],['rug',-8,-2,4]]},
+    {id:'starfloat', name:'Starfloat Isles', emoji:'🌟', blurb:'Floating sky islands above the sunset clouds, with a star temple you can climb and cloud puff hideouts.',
+      sky:'#ffb98a', fog:'#ffd2b0', floor:'#a7e08a', floor2:'#98d47c', wall:'#f7fbff', cols:['#f4f7ff','#ffffff','#ffd166','#b8c6ff','#e0c3fc','#cdeac0'], S:30,
+      cover:[[0,0,10,10,1.5,0],[0,0,6,6,3,3],[-14,-14,5,5,2.4,1],[14,14,5,5,2.4,1],[-14,14,6,2.4,2.2,5],[14,-14,6,2.4,2.2,5],[-22,0,2.4,7,3.4,4],[22,0,2.4,7,3.4,4],[0,-22,7,2.4,2,1],[0,22,7,2.4,2,1],[-7,-7,2.4,2.4,1.6,2],[7,7,2.4,2.4,1.6,2],[20,20,3,3,4,3],[-20,-20,3,3,4,3]],
+      ramps:[[0,5,3,'z',3,'#ffd166'],[0,-5,3,'-z',3,'#ffd166'],[5,0,3,'x',3,'#ffd166'],[-5,0,3,'-x',3,'#ffd166']], hill:[0,14],
+      deco:[['star',0,0,3],['cloud',-28.4,-13,1],['cloud',28.4,13,1],['cloud',13,-28.4,1],['cloud',-13,28.4,1],['cloud',-28.4,13,1],['cloud',28.4,-13,1]]}
   ];
   const BL_SPAWNS = [[-26,-26],[26,26],[-26,26],[26,-26],[0,-27],[0,27],[-27,0],[27,0]];
 
@@ -16887,7 +16903,7 @@ function drawBlaster(ctx){
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(160, 88); ctx.lineTo(160, 80); ctx.moveTo(160, 96); ctx.lineTo(160, 104); ctx.stroke();
 }
 const GAMES = [
-  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! 10 maps and 5 modes: Free-for-All, Team Battle, Gun Game, King of the Hill and Last One Standing. Poof silly bots (or real friends) with blocky guns, level up to unlock 10 guns, and collect gun skins, outfits and victory emotes. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},
+  {id:'blaster', name:'Blockshot Arena', emoji:'🎯', tag:'A blocky first-person arena shooter! 13 maps and 5 modes: Free-for-All, Team Battle, Gun Game, King of the Hill and Last One Standing. Poof silly bots (or real friends) with blocky guns, level up to unlock 10 guns, and collect gun skins, outfits and victory emotes. No blood, just poofs!', draw: drawBlaster, playable: true, isNew: true},
   {id:'treehouse', name:'Oakheart Treehouse', emoji:'🌳', tag:'Build a cozy original treehouse in a great oak: platforms, ladders, a slide, a zipline, rooms, and hang out with real friends.', draw: drawTreehouse, playable: true, isNew: true},
   {id:'school', name:'Afterbell School', emoji:'🏫', tag:'Locked in an original school after dark. Solve a locker code, a chalkboard riddle, and a hall pass, and slip past the Hush Warden. If it finds you, everyone is okay!', draw: drawSchool, playable: true, isNew: true},
   {id:'fieldtrip', name:'Pebblebrook Field Trip', emoji:'🚌', tag:'Afterbell School rides the bus to Pebblebrook Nature Nook. Hunt for five trail treasures with Ms. Bramble and guide Fern, then ride home.', draw: drawFieldTrip, playable: true, isNew: true},
@@ -66138,7 +66154,40 @@ function start(m = 'obby', d = null){
       const cx = Math.max(-S, Math.min(S, x)), cz = Math.max(-S, Math.min(S, z));
       dot.position.set(cx, 4, cz); dot.lookAt(0, 4, 0); scene.add(dot); bl.mapMeshes.push(dot);
     }
+    (map.deco || []).forEach(d => blDeco(d));
     bl.builtMap = id;
+  }
+  /* GB-40: pretty, walk-through decorations for the new maps (no collision, cleared with the map). */
+  function blDeco(d){
+    const kind = d[0], x = d[1], z = d[2], g = new THREE.Group();
+    const mat = (c, e) => new THREE.MeshLambertMaterial(e ? {color: c, emissive: e} : {color: c});
+    const box = (w, h, dd, c, px, py, pz, e) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat(c, e)); m.position.set(px, py, pz); g.add(m); return m; };
+    const sph = (r, c, px, py, pz, e) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat(c, e)); m.position.set(px, py, pz); g.add(m); return m; };
+    if (kind === 'snowman'){   // sits on top of the snow wall at x,z
+      const top = colTop(x, z) || 0;
+      sph(.9, '#ffffff', 0, top + .8, 0); sph(.65, '#ffffff', 0, top + 2, 0); sph(.08, '#222222', -.22, top + 2.15, .6); sph(.08, '#222222', .22, top + 2.15, .6);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(.12, .6, 8), mat('#ff8c2b')); nose.rotation.x = Math.PI / 2; nose.position.set(0, top + 1.95, .85); g.add(nose);
+      box(1.1, .35, 1.1, '#d6404e', 0, top + 1.45, 0);
+    } else if (kind === 'lamp'){   // cozy glowing lamp post
+      box(.25, 4, .25, '#3b3550', 0, 2, 0); box(.9, .9, .9, d[3], 0, 4.3, 0, d[3]); box(1.1, .2, 1.1, '#3b3550', 0, 4.85, 0);
+    } else if (kind === 'gift'){   // little present beside the tree
+      const c = bl.map.cols[d[3] % bl.map.cols.length]; box(1.4, 1.2, 1.4, c, 0, .6, 0); box(1.5, .15, .3, '#ffe08a', 0, 1.22, 0); box(.3, .15, 1.5, '#ffe08a', 0, 1.22, 0);
+    } else if (kind === 'stars'){   // twinkle star on the tree top
+      const top = colTop(x, z) || 0;
+      const st = new THREE.Mesh(new THREE.OctahedronGeometry(.8), mat('#fff3a0', '#ffd23f')); st.position.set(0, top + .9, 0); g.add(st);
+      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2, r = i % 2 ? 1.6 : 2.3, y = top - (i % 2 ? 1.2 : 2.4); sph(.22, ['#ff5d73', '#ffe066', '#6ee7ff', '#b28dff'][i % 4], Math.cos(a) * r, y, Math.sin(a) * r, '#ffffff'); }
+    } else if (kind === 'ball'){   // bouncy toy ball
+      sph(1.1, bl.map.cols[d[3] % bl.map.cols.length], 0, 1.1, 0); sph(.5, '#ffffff', .55, 1.6, .55);
+    } else if (kind === 'rug'){   // flat round rug
+      const m = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28), mat(bl.map.cols[d[3] % bl.map.cols.length])); m.rotation.x = -Math.PI / 2; m.position.y = .03; g.add(m);
+      const m2 = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.5, 28), mat('#ffffff')); m2.rotation.x = -Math.PI / 2; m2.position.y = .04; g.add(m2);
+    } else if (kind === 'star'){   // big golden star above the temple
+      const top = colTop(x, z) || 0; const st = new THREE.Mesh(new THREE.OctahedronGeometry(1.3), mat('#ffe066', '#ffb703')); st.position.set(0, top + 2.2, 0); g.add(st); g.userData.spin = st;
+    } else if (kind === 'cloud'){   // fluffy cloud puffs by the walls
+      sph(1.8, '#ffffff', 0, 2.2, 0); sph(1.3, '#ffffff', 1.8, 1.7, .4); sph(1.2, '#ffffff', -1.7, 1.6, -.3);
+    }
+    g.position.set(x, 0, z); scene.add(g); bl.mapMeshes.push(g);
+    return g;
   }
   function buildBlaster(){
     bl = {
