@@ -123,8 +123,18 @@
   .levelBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 150px; padding: 10px 14px; }
   .levelBtn small { font-size: 13px; opacity: .85; }
   .levelBtn .st { font-size: 18px; letter-spacing: 2px; }
-  #resultStars { font-size: 44px; letter-spacing: 6px; }
-  #resultText { font-size: 18px; font-weight: 800; }
+  .deckTitle { margin-top: 2px; }
+  .deckBtn { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 118px; padding: 6px 10px; }
+  .deckBtn small { font-size: 12px; opacity: .8; }
+  .deckBtn.active { background: #ffe066; box-shadow: 0 3px 0 #c9a300; }
+  .levelBtn.alt { background: #eef4ff; }
+  .levelBtn.alt small::after { content: ' · all buddies'; }
+  @media (max-width: 520px) { .deckBtn { min-width: 96px; padding: 5px 8px; } .levelBtn { min-width: 130px; } }
+  @media (max-height: 520px) {
+    #menuPop h2 { font-size: 18px; } #menuPop p { display: none; }
+    .deckBtn { min-width: 104px; padding: 3px 8px; } .deckBtn small { display: none; }
+    .levelBtn { min-width: 120px; padding: 3px 8px; }
+  }
   @media (max-height: 520px) { #foot { min-height: 34px; font-size: 14px; padding-top: 3px; padding-bottom: 3px; } #resultStars { font-size: 32px; } }
 </style>
 </head>
@@ -143,6 +153,9 @@
   <div class="modal open" id="menuPop"><div class="box">
     <h2>🃏 Snowy Pairs</h2>
     <p>Flip the cards and find the matching winter buddies!</p>
+    <h3 class="deckTitle">🎴 Pick a card pack</h3>
+    <div class="row" id="deckRow"></div>
+    <h3>🃏 Pick a board</h3>
     <div class="row" id="levelRow"></div>
   </div></div>
   <div class="modal" id="resultPop"><div class="box">
@@ -171,12 +184,30 @@ const SP_FACES = [
   { id: 'pip', name: 'Pip', kind: 'chick' }, { id: 'nib', name: 'Nib', kind: 'bunny' }, { id: 'coco', name: 'Coco', kind: 'kitty' },
   { id: 'bruno', name: 'Bruno', kind: 'bear' }, { id: 'mimi', name: 'Mimi', kind: 'mouse' }, { id: 'hop', name: 'Hop', kind: 'frog' },
   { id: 'waddles', name: 'Waddles', kind: 'penguin' }, { id: 'maple', name: 'Maple', kind: 'fox' }, { id: 'snowpal', name: 'Flurry', kind: 'snowpal' },
-  { id: 'cocoa', name: 'Cocoa Mug', kind: 'cocoa' }, { id: 'mitten', name: 'Mitts', kind: 'mitten' }, { id: 'gift', name: 'Present', kind: 'gift' }
+  { id: 'cocoa', name: 'Cocoa Mug', kind: 'cocoa' }, { id: 'mitten', name: 'Mitts', kind: 'mitten' }, { id: 'gift', name: 'Present', kind: 'gift' },
+  // New winter buddies (pairs2)
+  { id: 'willow', name: 'Willow', kind: 'owl' }, { id: 'dash', name: 'Dash', kind: 'deer' }, { id: 'prickle', name: 'Prickle', kind: 'hedgehog' },
+  { id: 'shelly', name: 'Shelly', kind: 'turtle' }, { id: 'biscuit', name: 'Biscuit', kind: 'puppy' }, { id: 'sunny', name: 'Sunny', kind: 'duckling' },
+  { id: 'beanie', name: 'Beanie', kind: 'beanie' }, { id: 'skates', name: 'Twirl', kind: 'skates' }
 ];
+// Card packs: which buddies can show up. 'mix' uses everyone.
+const SP_DECKS = [
+  { id: 'mix', name: 'All buddies', emoji: '🌈', faces: null },
+  { id: 'classic', name: 'Classic pals', emoji: '🧣', faces: ['pip', 'nib', 'coco', 'bruno', 'mimi', 'hop', 'waddles', 'maple', 'snowpal', 'cocoa', 'mitten', 'gift'] },
+  { id: 'new', name: 'New pals', emoji: '✨', faces: ['willow', 'dash', 'prickle', 'shelly', 'biscuit', 'sunny', 'beanie', 'skates'] },
+  { id: 'animals', name: 'Animal pals', emoji: '🐾', faces: ['pip', 'nib', 'coco', 'bruno', 'mimi', 'hop', 'waddles', 'maple', 'willow', 'dash', 'prickle', 'shelly', 'biscuit', 'sunny'] }
+];
+function spDeck(id) { return SP_DECKS.find(d => d.id === id) || SP_DECKS[0]; }
+function spDeckFaces(id) { const d = spDeck(id); return SP_FACES.filter(f => !d.faces || d.faces.indexOf(f.id) >= 0).map(f => f.id); }
+function spDeckFits(deckId, levelId) { return spDeckFaces(deckId).length >= spLevel(levelId).pairs; }
+// Which pack a board uses: the chosen one if it has enough buddies, otherwise All buddies.
+function spDeckFor(deckId, levelId) { return spDeckFits(deckId, levelId) ? spDeck(deckId).id : 'mix'; }
 const SP_LEVELS = [
   { id: 'small', name: 'Snuggly', emoji: '🧤', pairs: 6, cols: 4 },
   { id: 'medium', name: 'Cozy', emoji: '🧣', pairs: 8, cols: 4 },
-  { id: 'big', name: 'Snowy', emoji: '⛄', pairs: 12, cols: 6 }
+  { id: 'big', name: 'Snowy', emoji: '⛄', pairs: 12, cols: 6 },
+  { id: 'huge', name: 'Blizzard', emoji: '🌨️', pairs: 16, cols: 8 },
+  { id: 'mega', name: 'Avalanche', emoji: '🏔️', pairs: 20, cols: 8 }
 ];
 function spLevel(id) { return SP_LEVELS.find(l => l.id === id) || SP_LEVELS[0]; }
 function spRng(seed) {
@@ -184,11 +215,12 @@ function spRng(seed) {
   return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 function spShuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-function spNewGame(levelId, seed) {
+function spNewGame(levelId, seed, deckId) {
   const lv = spLevel(levelId), rnd = ppSafe(seed);
-  const faces = spShuffle(SP_FACES.map(f => f.id), rnd).slice(0, lv.pairs);
+  const deck = spDeckFor(deckId || 'mix', lv.id);
+  const faces = spShuffle(spDeckFaces(deck), rnd).slice(0, lv.pairs);
   const cards = spShuffle(faces.concat(faces), rnd).map(f => ({ face: f, up: false, matched: false }));
-  return { level: lv.id, seed: seed == null ? 1 : seed >>> 0, cards, first: -1, lock: false, moves: 0, matched: 0, pairs: lv.pairs, done: false };
+  return { level: lv.id, deck, seed: seed == null ? 1 : seed >>> 0, cards, first: -1, lock: false, moves: 0, matched: 0, pairs: lv.pairs, done: false };
 }
 function ppSafe(seed) { return spRng(seed == null ? 1 : seed); }
 function spFlip(game, i) {
@@ -220,7 +252,7 @@ function spStars(levelId, moves) {
   if (moves <= p * 2.5) return 2;
   return 1;
 }
-function spEmptyStore() { return { v: 1, best: {}, last: 'small', muted: false, plays: 0 }; }
+function spEmptyStore() { return { v: 1, best: {}, last: 'small', muted: false, plays: 0, deck: 'mix' }; }
 function spParseStore(raw) {
   let d = raw;
   if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch (e) { return spEmptyStore(); } }
@@ -236,6 +268,7 @@ function spParseStore(raw) {
   out.muted = !!d.muted;
   const pl = Math.round(Number(d.plays));
   out.plays = Number.isFinite(pl) ? Math.max(0, Math.min(999999, pl)) : 0;
+  if (SP_DECKS.some(k => k.id === d.deck)) out.deck = d.deck;   // optional key; old saves use All buddies
   return out;
 }
 // Keeps only the best (most stars, then fewest tries) per board.
@@ -288,7 +321,7 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
   }
   function startGame(id, seed) {
     levelId = spLevel(id).id; store.last = levelId; writeStore();
-    game = spNewGame(levelId, seed == null ? ((Math.random() * 1e9) | 0) : seed);
+    game = spNewGame(levelId, seed == null ? ((Math.random() * 1e9) | 0) : seed, store.deck);
     flips = game.cards.map(() => 0); parts = []; resolveAt = 0; resultAt = 0; cursor = 0;
     hud(); setMode('play');
   }
@@ -319,9 +352,25 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
   }
 
   function buildMenu() {
+    const deck = spDeck(store.deck).id;
+    const drow = document.getElementById('deckRow'); drow.innerHTML = '';
+    SP_DECKS.forEach(d => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.deck = d.id;
+      b.className = 'deckBtn' + (d.id === deck ? ' active' : ''); b.setAttribute('aria-pressed', d.id === deck ? 'true' : 'false');
+      b.innerHTML = '<span>' + d.emoji + ' ' + d.name + '</span><small>' + spDeckFaces(d.id).length + ' buddies</small>';
+      b.addEventListener('click', () => {
+        ensureAudio(); store.deck = d.id; writeStore();
+        const keep = [...drow.children].indexOf(b), nDeck = drow.children.length;
+        buildMenu();
+        navIndex = keep; focusNav(false);
+      });
+      drow.appendChild(b);
+    });
     const row = document.getElementById('levelRow'); row.innerHTML = '';
     SP_LEVELS.forEach(l => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.level = l.id; b.className = 'levelBtn';
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.level = l.id;
+      const fits = spDeckFits(deck, l.id);
+      b.className = 'levelBtn' + (fits ? '' : ' alt');
       const st = (store.best[l.id] || {}).stars || 0;
       b.innerHTML = '<span>' + l.emoji + ' ' + l.name + '</span><small>' + l.pairs + ' pairs</small><span class="st">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</span>';
       b.addEventListener('click', () => { ensureAudio(); startGame(l.id); });
@@ -347,15 +396,21 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
   function layout() {
     const lv = spLevel(game ? game.level : levelId), n = lv.pairs * 2;
     const cand = [];
-    for (let cols = 2; cols <= 8; cols++) { const rows = Math.ceil(n / cols); if (rows > 6) continue; cand.push(cols); }
+    // Big boards may use more rows/columns so cards stay big on tall phone screens.
+    const maxCols = n > 24 ? 10 : 8, maxRows = n > 24 ? 9 : 6;
+    for (let cols = 2; cols <= maxCols; cols++) { const rows = Math.ceil(n / cols); if (rows > maxRows) continue; cand.push(cols); }
     let best = null;
+    const pad = n > 24 ? 12 : 24, gap0 = n > 24 ? 6 : 10;
     cand.forEach(cols => {
-      const rows = Math.ceil(n / cols), gap = 10;
-      const cw = (W - 24 - gap * (cols - 1)) / cols, ch = (H - 24 - gap * (rows - 1)) / rows;
+      const rows = Math.ceil(n / cols), gap = gap0;
+      const cw = (W - pad - gap * (cols - 1)) / cols, ch = (H - pad - gap * (rows - 1)) / rows;
       const size = Math.min(cw, ch * 0.86, 170);
       if (!best || size > best.size) best = { cols, rows, size };
     });
-    const gap = Math.max(6, best.size * 0.09), cw = best.size, ch = best.size / 0.86;
+    const gap = Math.max(n > 24 ? 4 : 6, best.size * 0.09);
+    // the real gap can be bigger than the gap used while picking, so re-fit the cards to the space that's left
+    const fitW = (W - pad - gap * (best.cols - 1)) / best.cols, fitH = (H - pad - gap * (best.rows - 1)) / best.rows;
+    const size = Math.max(10, Math.min(best.size, fitW, fitH * 0.86)), cw = size, ch = size / 0.86;
     const gw = best.cols * cw + (best.cols - 1) * gap, gh = best.rows * ch + (best.rows - 1) * gap;
     const x0 = (W - gw) / 2, y0 = (H - gh) / 2;
     const cells = [];
@@ -371,7 +426,7 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
   function flake(c, x, y, r, col) { for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; line(c, x - Math.cos(a) * r, y - Math.sin(a) * r, x + Math.cos(a) * r, y + Math.sin(a) * r, col, Math.max(1.2, r * 0.25)); } }
   const PAL = {
     chick: { col: '#ffd93d', ear: 'tuft', beak: '#ff9f1c' }, bunny: { col: '#ffd6e0', ear: 'long' }, kitty: { col: '#ff9f68', ear: 'point', whisk: true },
-    bear: { col: '#b98558', ear: 'round', nose: '#4a3326' }, mouse: { col: '#cfc9de', ear: 'big', nose: '#ff8fab' }, frog: { col: '#6fcf6f', ear: 'eyes' },
+    bear: { col: '#b98558', ear: 'round', nose: '#4a3326' }, puppy: { col: '#e2b77e', ear: 'flop', nose: '#4a3326' }, mouse: { col: '#cfc9de', ear: 'big', nose: '#ff8fab' }, frog: { col: '#6fcf6f', ear: 'eyes' },
     penguin: { col: '#3c4660', face: '#fff', ear: 'none', beak: '#ff9f1c' }, fox: { col: '#ff8a3d', face: '#fff4e8', ear: 'point', nose: '#3a2d4a' }
   };
   // critter wearing a cozy scarf; centred at (x,y), unit s
@@ -383,6 +438,7 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
     if (K.ear === 'round') [-1, 1].forEach(sd => { ell(c, sd * s * 0.36, -s * 0.52, s * 0.16, s * 0.16, K.col); ell(c, sd * s * 0.36, -s * 0.52, s * 0.08, s * 0.08, '#e9c9a4'); });
     if (K.ear === 'big') [-1, 1].forEach(sd => { ell(c, sd * s * 0.42, -s * 0.46, s * 0.23, s * 0.23, K.col); ell(c, sd * s * 0.42, -s * 0.46, s * 0.13, s * 0.13, '#ffb3c6'); });
     if (K.ear === 'eyes') [-1, 1].forEach(sd => ell(c, sd * s * 0.24, -s * 0.55, s * 0.16, s * 0.16, K.col));
+    if (K.ear === 'flop') [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.5, -s * 0.28); c.rotate(sd * 0.25); ell(c, 0, s * 0.12, s * 0.15, s * 0.34, '#b07f4c'); c.restore(); });
     if (K.ear === 'tuft') [-0.1, 0.03, 0.15].forEach(o => line(c, o * s, -s * 0.62, o * s * 2.2, -s * 0.85, K.col, s * 0.07));
     ell(c, 0, s * 0.05, s * 0.62, s * 0.66, K.col);
     if (K.face) ell(c, 0, s * 0.14, s * 0.44, s * 0.46, K.face);
@@ -427,6 +483,82 @@ function spTotalStars(store) { const s = spParseStore(JSON.stringify(store || sp
       rr(c, -s * 0.56, -s * 0.36, s * 1.12, s * 0.22, s * 0.05); c.fillStyle = '#b388e8'; c.fill();
       c.fillStyle = '#ffe066'; c.fillRect(-s * 0.1, -s * 0.36, s * 0.2, s * 0.96);
       c.beginPath(); c.ellipse(-s * 0.2, -s * 0.48, s * 0.2, s * 0.11, -0.3, 0, 7); c.fill(); c.beginPath(); c.ellipse(s * 0.2, -s * 0.48, s * 0.2, s * 0.11, 0.3, 0, 7); c.fill();
+    } else if (kind === 'owl') {
+      // Willow the owl: big eyes, ear tufts, green scarf
+      [-1, 1].forEach(sd => { c.fillStyle = '#a77bd6'; c.beginPath(); c.moveTo(sd * s * 0.2, -s * 0.5); c.lineTo(sd * s * 0.5, -s * 0.42); c.lineTo(sd * s * 0.44, -s * 0.86); c.closePath(); c.fill(); });
+      ell(c, 0, s * 0.08, s * 0.6, s * 0.68, '#a77bd6');
+      ell(c, 0, s * 0.3, s * 0.38, s * 0.36, '#efe3fb');
+      [-1, 1].forEach(sd => { ell(c, sd * s * 0.23, -s * 0.12, s * 0.22, s * 0.22, '#fff'); ell(c, sd * s * 0.23, -s * 0.1, s * 0.1, s * 0.11, '#3a2d4a'); ell(c, sd * s * 0.23 - s * 0.03, -s * 0.14, s * 0.035, s * 0.035, '#fff'); });
+      c.fillStyle = '#ffb13d'; c.beginPath(); c.moveTo(-s * 0.08, s * 0.04); c.lineTo(s * 0.08, s * 0.04); c.lineTo(0, s * 0.2); c.closePath(); c.fill();
+      ell(c, 0, s * 0.66, s * 0.46, s * 0.1, '#4fae7a'); c.fillStyle = '#4fae7a'; c.fillRect(-s * 0.3, s * 0.66, s * 0.13, s * 0.24);
+    } else if (kind === 'deer') {
+      // Dash the fawn: tiny antlers, spots, mint earmuffs
+      [-1, 1].forEach(sd => { line(c, sd * s * 0.18, -s * 0.5, sd * s * 0.3, -s * 0.92, '#8a5a36', s * 0.06); line(c, sd * s * 0.25, -s * 0.72, sd * s * 0.44, -s * 0.8, '#8a5a36', s * 0.05); });
+      [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.38, -s * 0.3); c.rotate(sd * 0.6); ell(c, 0, 0, s * 0.22, s * 0.11, '#c98a55'); c.restore(); });
+      ell(c, 0, s * 0.05, s * 0.56, s * 0.62, '#d99a62');
+      ell(c, 0, s * 0.3, s * 0.3, s * 0.24, '#fff1df');
+      [[-0.3, -0.3], [0.3, -0.3], [-0.18, -0.42], [0.18, -0.42]].forEach(o => ell(c, o[0] * s, o[1] * s, s * 0.05, s * 0.04, '#fff1df'));
+      [-1, 1].forEach(sd => { ell(c, sd * s * 0.2, -s * 0.02, s * 0.065, s * 0.075, '#3a2d4a'); ell(c, sd * s * 0.2 - s * 0.02, -s * 0.04, s * 0.022, s * 0.022, '#fff'); });
+      ell(c, 0, s * 0.24, s * 0.08, s * 0.06, '#3a2d4a');
+      [-1, 1].forEach(sd => ell(c, sd * s * 0.56, -s * 0.02, s * 0.13, s * 0.15, '#7fd6c2'));
+      c.strokeStyle = '#7fd6c2'; c.lineWidth = s * 0.07; c.beginPath(); c.arc(0, -s * 0.05, s * 0.58, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+      ell(c, 0, s * 0.64, s * 0.42, s * 0.1, '#e94b5b');
+    } else if (kind === 'hedgehog') {
+      // Prickle the hedgehog: spiky back, little face, yellow beanie
+      c.fillStyle = '#7a5236'; c.beginPath();
+      for (let i = 0; i <= 14; i++) { const a = Math.PI + (i / 14) * Math.PI; const rr2 = i % 2 ? 0.78 : 0.6; const x = Math.cos(a) * s * rr2, y = s * 0.15 + Math.sin(a) * s * rr2; if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.lineTo(s * 0.6, s * 0.62); c.lineTo(-s * 0.6, s * 0.62); c.closePath(); c.fill();
+      ell(c, 0, s * 0.22, s * 0.56, s * 0.46, '#c99a6b');
+      ell(c, 0, s * 0.42, s * 0.2, s * 0.14, '#f1d2ad');
+      [-1, 1].forEach(sd => { ell(c, sd * s * 0.2, s * 0.14, s * 0.06, s * 0.07, '#3a2d4a'); ell(c, sd * s * 0.2 - s * 0.02, s * 0.12, s * 0.02, s * 0.02, '#fff'); });
+      ell(c, 0, s * 0.38, s * 0.07, s * 0.05, '#3a2d4a');
+      ell(c, 0, -s * 0.3, s * 0.44, s * 0.26, '#ffd23f'); c.fillStyle = '#ffd23f'; c.fillRect(-s * 0.46, -s * 0.32, s * 0.92, s * 0.14);
+      c.fillStyle = '#ff9f43'; c.fillRect(-s * 0.46, -s * 0.26, s * 0.92, s * 0.06);
+      ell(c, 0, -s * 0.58, s * 0.1, s * 0.1, '#fff');
+    } else if (kind === 'turtle') {
+      // Shelly the turtle: green shell, head peeking up, pink scarf, blue hat
+      ell(c, 0, s * 0.22, s * 0.66, s * 0.5, '#4f9d5a'); ell(c, 0, s * 0.22, s * 0.5, s * 0.36, '#7ccf7a');
+      [[-0.24, 0.18], [0, 0.1], [0.24, 0.18], [-0.12, 0.36], [0.12, 0.36]].forEach(o => ell(c, o[0] * s, o[1] * s, s * 0.09, s * 0.08, '#4f9d5a'));
+      [-1, 1].forEach(sd => ell(c, sd * s * 0.5, s * 0.62, s * 0.16, s * 0.1, '#9ad98f'));
+      ell(c, 0, -s * 0.36, s * 0.3, s * 0.28, '#9ad98f');
+      [-1, 1].forEach(sd => { ell(c, sd * s * 0.11, -s * 0.4, s * 0.055, s * 0.065, '#3a2d4a'); ell(c, sd * s * 0.11 - s * 0.018, -s * 0.42, s * 0.02, s * 0.02, '#fff'); });
+      c.strokeStyle = '#3a2d4a'; c.lineWidth = s * 0.03; c.beginPath(); c.arc(0, -s * 0.3, s * 0.08, 0.2, Math.PI - 0.2); c.stroke();
+      ell(c, 0, -s * 0.12, s * 0.34, s * 0.09, '#ff8fab');
+      ell(c, 0, -s * 0.62, s * 0.3, s * 0.14, '#5aa9e6'); ell(c, 0, -s * 0.78, s * 0.09, s * 0.09, '#fff');
+    } else if (kind === 'duckling') {
+      // Sunny the duckling: fluffy yellow, orange beak, blue bobble hat
+      ell(c, s * 0.42, s * 0.3, s * 0.2, s * 0.14, '#ffd93d');
+      ell(c, 0, s * 0.18, s * 0.56, s * 0.54, '#ffd93d');
+      ell(c, 0, -s * 0.22, s * 0.42, s * 0.38, '#ffe36b');
+      [-1, 1].forEach(sd => { ell(c, sd * s * 0.15, -s * 0.24, s * 0.055, s * 0.065, '#3a2d4a'); ell(c, sd * s * 0.15 - s * 0.018, -s * 0.26, s * 0.02, s * 0.02, '#fff'); });
+      c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(-s * 0.16, -s * 0.1); c.quadraticCurveTo(0, -s * 0.02, s * 0.16, -s * 0.1); c.quadraticCurveTo(0, s * 0.1, -s * 0.16, -s * 0.1); c.closePath(); c.fill();
+      ell(c, 0, -s * 0.5, s * 0.4, s * 0.2, '#5aa9e6'); c.fillStyle = '#5aa9e6'; c.fillRect(-s * 0.42, -s * 0.52, s * 0.84, s * 0.1);
+      ell(c, 0, -s * 0.74, s * 0.1, s * 0.1, '#fff');
+      ell(c, 0, s * 0.62, s * 0.44, s * 0.1, '#e94b5b');
+    } else if (kind === 'beanie') {
+      // Beanie: a striped winter hat with a pom-pom and a smiley face
+      c.fillStyle = '#ff7aa8'; c.beginPath(); c.moveTo(-s * 0.5, s * 0.4); c.quadraticCurveTo(-s * 0.52, -s * 0.5, 0, -s * 0.56); c.quadraticCurveTo(s * 0.52, -s * 0.5, s * 0.5, s * 0.4); c.closePath(); c.fill();
+      c.save(); c.beginPath(); c.moveTo(-s * 0.5, s * 0.4); c.quadraticCurveTo(-s * 0.52, -s * 0.5, 0, -s * 0.56); c.quadraticCurveTo(s * 0.52, -s * 0.5, s * 0.5, s * 0.4); c.closePath(); c.clip();
+      c.fillStyle = '#fff'; c.fillRect(-s * 0.6, -s * 0.22, s * 1.2, s * 0.1); c.fillStyle = '#ffd6e6'; c.fillRect(-s * 0.6, -s * 0.44, s * 1.2, s * 0.08); c.restore();
+      rr(c, -s * 0.56, s * 0.36, s * 1.12, s * 0.26, s * 0.08); c.fillStyle = '#ffd6e6'; c.fill();
+      ell(c, 0, -s * 0.66, s * 0.15, s * 0.15, '#fff');
+      [-1, 1].forEach(sd => ell(c, sd * s * 0.16, s * 0.02, s * 0.045, s * 0.055, '#3a2d4a'));
+      c.strokeStyle = '#3a2d4a'; c.lineWidth = s * 0.035; c.beginPath(); c.arc(0, s * 0.1, s * 0.1, 0.2, Math.PI - 0.2); c.stroke();
+    } else if (kind === 'skates') {
+      // Twirl: a pair of ice skates
+      [-1, 1].forEach((sd, i) => {
+        c.save(); c.translate(sd * s * 0.26, i ? s * 0.04 : -s * 0.02);
+        rr(c, -s * 0.16, -s * 0.6, s * 0.32, s * 0.72, s * 0.08); c.fillStyle = i ? '#8fd3ff' : '#ffffff'; c.fill();
+        c.strokeStyle = '#9fb6d6'; c.lineWidth = s * 0.025; c.stroke();
+        c.fillStyle = i ? '#8fd3ff' : '#ffffff'; c.beginPath(); c.moveTo(-s * 0.16, -s * 0.1); c.lineTo(s * 0.34, s * 0.02); c.quadraticCurveTo(s * 0.4, s * 0.26, s * 0.2, s * 0.28); c.lineTo(-s * 0.16, s * 0.28); c.closePath(); c.fill();
+        c.strokeStyle = '#9fb6d6'; c.stroke();
+        c.fillStyle = '#ff8fab'; c.fillRect(-s * 0.17, -s * 0.6, s * 0.34, s * 0.16);
+        [-0.36, -0.2].forEach(o => line(c, -s * 0.1, s * o, s * 0.12, s * (o + 0.08), '#ff8fab', s * 0.035));
+        line(c, -s * 0.22, s * 0.4, s * 0.36, s * 0.4, '#8a97ad', s * 0.045);
+        line(c, -s * 0.14, s * 0.28, -s * 0.14, s * 0.4, '#8a97ad', s * 0.035); line(c, s * 0.26, s * 0.28, s * 0.26, s * 0.4, '#8a97ad', s * 0.035);
+        c.restore();
+      });
+      flake(c, s * 0.0, -s * 0.8, s * 0.1, '#dff3ff');
     }
     c.restore();
   }
