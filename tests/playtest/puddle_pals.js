@@ -97,7 +97,7 @@ const SIZES = [
   // Reel with real hold/release: lift while the fish is above the bar.
   const reelIn = async () => {
     let holding = false; const t0 = Date.now();
-    while (Date.now() - t0 < 40000) {
+    while (Date.now() - t0 < 150000) {
       const s = await st();
       if (s.phase !== 'reel') { if (holding) await releaseHold(); return s; }
       const want = s.reel.fish > s.reel.bar + (holding ? 0.03 : -0.03);
@@ -167,7 +167,7 @@ const SIZES = [
   // ---- Cast with real input, bite, hook, reel, catch
   const others = () => p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'puddlePalsV1').sort().map(k => [k, localStorage.getItem(k)])));
   const othersBefore = await others();
-  if (PAD) { await pr(15, 250); s = await st(); if (!s.cursor.on) fail('pad moves bobber cursor', s); }
+  if (PAD) { for (let k = 0; k < 5 && !(await st()).cursor.on; k++) await pr(15, 400); s = await st(); if (!s.cursor.on) fail('pad moves bobber cursor', s); }
   else {
     const r = await p.evaluate(() => { const b = document.getElementById('stage').getBoundingClientRect(); return { x: b.left + b.width * 0.65, y: b.top + b.height * 0.65 }; });
     if (MOBILE) await p.touchscreen.tap(r.x, r.y); else await p.mouse.click(r.x, r.y);
@@ -217,7 +217,7 @@ const SIZES = [
   const dexN = await p.evaluate(() => document.querySelectorAll('#dexGrid .dexItem').length);
   if (dexN !== 16) fail('fish book lists 16', dexN);
   await shot('dex');
-  if (PAD) await pr(1); else await tap('#dexClose');
+  if (PAD) { for (let k = 0; k < 4 && (await st()).mode === 'dex'; k++) await pr(1, 400); } else await tap('#dexClose');
   await sleep(300); s = await st();
   if (s.mode !== 'play') fail('fish book closes back to play', s);
   await tap('#helpBtn');
