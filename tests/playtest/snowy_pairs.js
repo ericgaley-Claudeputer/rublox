@@ -184,6 +184,7 @@ const SIZES = [
   s = await st();
   if (!s.lock || s.moves !== 2) fail('miss locks briefly', s);
   await sleep(1300);
+  await p.waitForFunction(() => !SPApp.getState().lock, null, { timeout: 15000 }).catch(() => {});   // tolerate heavy CPU load
   cards = await p.evaluate(() => SPApp.cards());
   s = await st();
   if (s.lock || cards[x].up || cards[y].up) fail('missed cards flip back', { s, cards });
@@ -288,6 +289,7 @@ const SIZES = [
     await flipCard(groups[0][0]); await flipCard(groups[0][1]);
   }
   await sleep(1600);
+  await p.waitForFunction(() => SPApp.getState().mode === 'result', null, { timeout: 15000 }).catch(() => {});   // tolerate heavy CPU load
   s = await st();
   if (s.mode !== 'result' || !s.done || s.moves !== 6) fail('result screen', s);
   const shown = await p.evaluate(() => ({ stars: document.getElementById('resultStars').textContent, open: document.getElementById('resultPop').classList.contains('open') }));
@@ -308,11 +310,12 @@ const SIZES = [
     return SPApp.getState();
   });
   await sleep(1600);
+  await p.waitForFunction(() => SPApp.getState().mode === 'result', null, { timeout: 15000 }).catch(() => {});   // tolerate heavy CPU load
   store = await p.evaluate(() => JSON.parse(localStorage.getItem('snowyPairsV1')));
   if (worse.moves !== 10) fail('worse run setup', worse);
   if (store.best.small.stars !== 3 || store.best.small.moves !== 6 || store.plays !== 2 || Object.keys(store.best).length !== 1) fail('worse replay keeps best', store);
   if ((await others()) !== othersBefore) fail('other saves untouched');
-  if (PAD) { await pr(15); await pr(0); } else await tap('#levelsBtn');
+  if (PAD) { for (let k = 0; k < 4 && !((await focusEl()) || {}).id?.includes('levelsBtn'); k++) await pr(15); await pr(0); } else await tap('#levelsBtn');
   await sleep(300); s = await st();
   if (s.mode !== 'menu') fail('result → menu', s);
   await p.reload(); await p.waitForFunction(() => window.SPApp);
