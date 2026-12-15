@@ -493,6 +493,28 @@ function fail(msg, extra) {
         await p.evaluate(() => { SPApp.start('small', 3); const c = SPApp.cards(), by = {}; c.forEach((x, i) => { (by[x.face] = by[x.face] || []).push(i); }); Object.values(by).forEach(([a, b]) => { SPApp.flip(a); SPApp.flip(b); }); });
         await p.waitForTimeout(1600);
       } },
+      { name: 'puddle-pals', setup: async () => {
+        await p.goto(url.replace(/\/index\.html.*/, '/puddle-pals/'));
+        await p.waitForFunction(() => window.PUApp);
+        await p.evaluate(() => { const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'puddle-pals-play', setup: async () => {
+        await p.evaluate(() => { PUApp.start(); PUApp.cast(0.62, 0.62); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(900);
+      } },
+      { name: 'puddle-pals-reel', setup: async () => {
+        await p.evaluate(() => { PUApp.forceBite('bubble'); PUApp.hook(); const t = document.getElementById('toast'); if (t) t.style.display = 'none'; });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'puddle-pals-dex', setup: async () => {
+        await p.evaluate(() => { PUApp.openDex(); });
+        await p.waitForTimeout(300);
+      } },
+      { name: 'puddle-pals-help', setup: async () => {
+        await p.evaluate(() => { PUApp.closeModal(); PUApp.openHelp(); });
+        await p.waitForTimeout(300);
+      } },
       { name: 'snow-globe-maker', setup: async () => {
         const globe = url.replace(/\/index\.html.*/, '/snow-globe-maker/');
         await p.goto(globe);

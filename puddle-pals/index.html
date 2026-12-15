@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%232f7fb8%27/%3E%3Cellipse cx=%2745%27 cy=%2758%27 rx=%2726%27 ry=%2716%27 fill=%27%23ffb347%27/%3E%3Cpath d=%27M70 58 L86 46 L86 70 Z%27 fill=%27%23ffb347%27/%3E%3Ccircle cx=%2734%27 cy=%2754%27 r=%273%27 fill=%27%23333%27/%3E%3C/svg%3E">
+<title>Puddle Pals Fishing</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(170deg, #2b4c8c, #4f7fd1 55%, #f6b8d1);
+    color: #fff;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    height: 100vh; height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header, #bar {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; flex-shrink: 0;
+  }
+  header {
+    background: linear-gradient(90deg, #e94b5b, #ff8fab 50%, #4fae7a);
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+    position: relative; z-index: 20;
+  }
+  header h1 { margin: 0 6px 0 0; font-size: 20px; text-shadow: 2px 2px 0 #0003; white-space: nowrap; flex-shrink: 0; }
+  .hint { margin: 0; font-size: 12px; opacity: .95; white-space: nowrap; }
+  @media (max-width: 1500px) { .hint { display: none; } }
+  a.rubloxBack {
+    text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+    background: #fff; color: #333; font: inherit; font-size: 15px; font-weight: 800;
+    padding: 7px 12px; border-radius: 14px; box-shadow: 0 3px 0 #0003;
+    min-height: 44px; flex-shrink: 0;
+  }
+  button {
+    border: none; border-radius: 14px; padding: 7px 12px; font-size: 15px;
+    font-family: inherit; font-weight: 800; cursor: pointer; background: #fff; color: #3a2d4a;
+    box-shadow: 0 3px 0 #0003; min-height: 44px; min-width: 44px; flex-shrink: 0; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  button.active { background: #ffe066; }
+  button:disabled { opacity: .55; }
+  button.navfocus, a.rubloxBack.navfocus, button:focus-visible, a.rubloxBack:focus-visible {
+    outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #7a8cff;
+  }
+  #stageWrap { flex: 1; min-height: 0; min-width: 0; position: relative; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #3a2d4a; color: #fff;
+    padding: 8px 16px; border-radius: 18px; font-size: 16px; z-index: 30; display: none; max-width: 90%; text-align: center; pointer-events: none; }
+  #bar {
+    background: #13412fcc; padding: 8px 10px; justify-content: center;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  
+  .slot { width: 40px; height: 40px; border-radius: 12px; background: #ffffff33; border: 2px dashed #ffffff88; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .slot .em { filter: grayscale(1) brightness(.25); opacity: .55; }
+  .slot.got { background: #fff6b0; border: 2px solid #ffd23f; }
+  .slot.got .em { filter: none; opacity: 1; }
+  #countTxt { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .modal { display: none; position: absolute; inset: 0; background: #0d2b1faa; z-index: 40; align-items: center; justify-content: center;
+    padding: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; color: #3a2d4a; border-radius: 22px; padding: 14px 16px; max-width: min(640px, 100%);
+    width: 100%; max-height: 100%; overflow: auto; box-shadow: 0 8px 24px #0006; text-align: center; }
+  .modal h2 { margin: 0 0 6px; font-size: 24px; }
+  .modal h3 { margin: 8px 0 6px; font-size: 16px; }
+  .modal p { margin: 6px 0; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
+  .sceneBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 170px; padding: 8px 14px; }
+  .sceneBtn small { font-size: 13px; opacity: .85; }
+  .sceneBtn .st { font-size: 18px; letter-spacing: 2px; }
+  #resultStars { font-size: 44px; letter-spacing: 6px; }
+  #resultText { font-size: 18px; font-weight: 800; }
+  @media (max-width: 900px) { header h1 { display: none; } }
+  @media (max-width: 520px) { .lbl { display: none; } }
+  @media (max-width: 700px), (max-height: 700px) {
+    a.rubloxBack { padding: 6px 9px; font-size: 13px; }
+    .hint { display: none; }
+  }
+  @media (max-width: 420px) { .slot { width: 34px; height: 34px; font-size: 20px; } #tray { gap: 4px; } #bar { gap: 6px; padding-left: 6px; padding-right: 6px; } #countTxt { display: none; } }
+  @media (max-height: 520px) {
+    header, #bar { padding-top: 4px; padding-bottom: 4px; }
+    a.rubloxBack, button { min-height: 38px; padding: 4px 9px; font-size: 13px; }
+    .slot { width: 34px; height: 34px; font-size: 20px; }
+    .modal { padding: 6px; }
+    .modal .box { padding: 8px 12px; }
+    .modal h2 { font-size: 19px; margin-bottom: 2px; }
+    .modal h3 { margin: 4px 0 2px; font-size: 13px; }
+    .sceneBtn { min-width: 150px; padding: 4px 8px; }
+    .row { margin: 3px 0; }
+    #resultStars { font-size: 32px; }
+  }
+
+  #foot { flex-shrink: 0; background: #1e2f5ccc; padding: 6px 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .tabs, .opts { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding: 3px 2px; }
+  .tabs { justify-content: center; }
+  .tabBtn { min-width: 48px; }
+  .tabBtn.active { background: #ffe066; }
+  .opts { margin-top: 4px; }
+  .opts::after, .opts::before { content: ''; margin: auto; }
+  .opt { min-width: 52px; min-height: 52px; font-size: 22px; padding: 4px 8px; }
+  .opt.sel { outline: 4px solid #ffe066; outline-offset: -2px; }
+  .opt .sw { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #0003; vertical-align: middle; }
+  body.modalOpen #foot { visibility: hidden; }
+  #closetGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0; }
+  .closetItem { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .closetItem .wear { padding: 2px; background: #eef4ff; }
+  .closetItem canvas { width: 92px; height: 92px; display: block; border-radius: 10px; }
+  .closetItem .del { min-height: 36px; font-size: 13px; padding: 2px 8px; background: #ffe3e8; }
+  @media (max-height: 520px) { .opt { min-width: 44px; min-height: 44px; font-size: 18px; } .opt .sw { width: 24px; height: 24px; } #foot { padding-top: 3px; padding-bottom: 3px; } .tabs, .opts { padding: 2px; } }
+
+  #foot { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; font-weight: 800; font-size: 16px; background: #1e2f5ccc; padding: 6px 10px; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); padding-bottom: max(6px, env(safe-area-inset-bottom)); min-height: 44px; }
+  .levelBtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 150px; padding: 10px 14px; }
+  .levelBtn small { font-size: 13px; opacity: .85; }
+  .levelBtn .st { font-size: 18px; letter-spacing: 2px; }
+  #resultStars { font-size: 44px; letter-spacing: 6px; }
+  #resultText { font-size: 18px; font-weight: 800; }
+  @media (max-height: 520px) { #foot { min-height: 34px; font-size: 14px; padding-top: 3px; padding-bottom: 3px; } #resultStars { font-size: 32px; } }
+  #dexGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 8px 0; }
+  .dexItem { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #eef7ff; border-radius: 14px; padding: 6px 4px; }
+  .dexItem canvas { width: 84px; height: 62px; display: block; }
+  .dexItem.locked canvas { filter: grayscale(.3) opacity(.7); }
+  .dexItem b { font-size: 14px; }
+  .dexItem small { font-size: 11px; opacity: .8; }
+  .dexItem .rar { font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 10px; background: #dde7f5; text-transform: capitalize; }
+  .dexItem .rar.uncommon { background: #d6f5dc; }
+  .dexItem .rar.rare { background: #e6dcff; }
+  .dexItem .rar.special { background: #ffe9a8; }
+  .dexItem.locked .rar { visibility: hidden; }
+  @media (max-width: 420px) { #dexGrid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } .dexItem canvas { width: 72px; height: 53px; } }
+  @media (max-height: 520px) { #dexGrid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="rubloxBack" href="../" id="homeLink">🏠 Tessa's Home</a>
+  <h1>🎣 Puddle Pals Fishing</h1>
+  <button type="button" id="dexBtn" aria-label="Fish book">📖<span class="lbl"> Fish book</span></button>
+  <button type="button" id="placeBtn" aria-label="Change pond or fisher">🗺️<span class="lbl"> Places</span></button>
+  <button type="button" id="muteBtn" aria-label="Sounds on or off"><span id="muteIcon">🔊</span><span class="lbl"> Sounds</span></button>
+  <button type="button" id="helpBtn" aria-label="Help">❓<span class="lbl"> Help</span></button>
+  <p class="hint">A / Space cast &amp; reel · D-pad pick bobber spot · B back</p>
+</header>
+<div id="stageWrap">
+  <canvas id="stage"></canvas>
+  <div id="toast" role="status"></div>
+  <div class="modal open" id="menuPop"><div class="box">
+    <h2>🎣 Puddle Pals Fishing</h2>
+    <h3>Where shall we fish?</h3>
+    <div class="row" id="pondRow">
+      <button type="button" data-nav data-pond="sunny">☀️ Sunny Pond</button>
+      <button type="button" data-nav data-pond="frost">❄️ Frosty Pond</button>
+    </div>
+    <h3>Who is fishing?</h3>
+    <div class="row" id="palRow"></div>
+    <div class="row"><button type="button" data-nav id="goBtn" style="background:#5cc26b;color:#fff;font-size:19px;padding:8px 26px">🎣 Go fishing!</button></div>
+  </div></div>
+  <div class="modal" id="dexPop"><div class="box">
+    <h2>📖 Fish Book</h2>
+    <p id="dexSummary"></p>
+    <div id="dexGrid"></div>
+    <div class="row"><button type="button" data-nav id="dexClose">✅ Back to fishing</button></div>
+  </div></div>
+  <div class="modal" id="helpPop"><div class="box">
+    <h2>❓ How to fish</h2>
+    <p>1. Press 🎣 <b>Cast</b> (or tap the water) to toss your bobber.</p>
+    <p>2. Wait for a nibble… when the bobber dips and you see <b>!</b>, press <b>Reel!</b> quickly.</p>
+    <p>3. A fish is hooked! Keep it in the green zone: <b>hold</b> to lift your hook, let go to let it sink. Fill the catch meter to land it.</p>
+    <p>📱 Hold anywhere on the pond · 🖱️ Hold the mouse · ⌨️ Hold Space · 🎮 Hold A</p>
+    <p>Every fish you catch goes in your 📖 Fish book with a friendly greeting. Rare fish are shy, so be quick!</p>
+    <div class="row"><button type="button" data-nav id="helpClose">✅ Got it</button></div>
+  </div></div>
+</div>
+<div id="foot">
+  <button type="button" id="actionBtn">🎣 Cast</button>
+  <span class="stat" id="countTxt">🐟 0</span>
+  <span class="stat" id="dexTxt">📖 0/16</span>
+</div>
+<script>
+// ----- BEGIN PUDDLE -----
+// Puddle Pals Fishing: all fish, pals and sounds are original. Optional save key: puddlePalsV1.
+const PU_STORAGE_KEY = 'puddlePalsV1';
+const PU_PALS = [
+  { id: 'nib', name: 'Nib', kind: 'bunny', emoji: '🐰' }, { id: 'pip', name: 'Pip', kind: 'chick', emoji: '🐥' },
+  { id: 'coco', name: 'Coco', kind: 'kitty', emoji: '🐱' }, { id: 'bruno', name: 'Bruno', kind: 'bear', emoji: '🐻' }
+];
+const PU_PONDS = [{ id: 'sunny', name: 'Sunny Pond', emoji: '☀️' }, { id: 'frost', name: 'Frosty Pond', emoji: '❄️' }];
+// rarity: common / uncommon / rare / special. ponds: where it swims.
+const PU_FISH = [
+  { id: 'sunnyfin', name: 'Sunnyfin', emoji: '🐠', rarity: 'common', ponds: ['sunny'], color: '#ffb347', accent: '#ff7a3d', shape: 'round', greet: 'Hello, sunshine!' },
+  { id: 'bubble', name: 'Bubble Blue', emoji: '🐟', rarity: 'common', ponds: ['sunny', 'frost'], color: '#5aa9e6', accent: '#2f6fb5', shape: 'round', greet: 'Blub blub, hi!' },
+  { id: 'puddling', name: 'Puddling', emoji: '🐡', rarity: 'common', ponds: ['sunny', 'frost'], color: '#9fd3a0', accent: '#4f9a5a', shape: 'small', greet: 'Splash! Nice to meet you!' },
+  { id: 'rosy', name: 'Rosy Minnow', emoji: '🐟', rarity: 'common', ponds: ['sunny'], color: '#ff9fc4', accent: '#e05a92', shape: 'small', greet: 'You found me!' },
+  { id: 'stripe', name: 'Stripey Perch', emoji: '🐟', rarity: 'uncommon', ponds: ['sunny'], color: '#c9d36a', accent: '#6f7f2a', shape: 'round', stripes: true, greet: 'Stripey says hello!' },
+  { id: 'jelly', name: 'Jellybean Jelly', emoji: '🎐', rarity: 'uncommon', ponds: ['sunny', 'frost'], color: '#d9a6ff', accent: '#9a5fd0', shape: 'jelly', greet: 'Wobble wobble!' },
+  { id: 'koi', name: 'Peachy Koi', emoji: '🎏', rarity: 'uncommon', ponds: ['sunny'], color: '#fff1e0', accent: '#ff8a4a', shape: 'long', greet: 'A graceful hello!' },
+  { id: 'frostfin', name: 'Frostfin', emoji: '🐟', rarity: 'common', ponds: ['frost'], color: '#bfe9ff', accent: '#6fb7e6', shape: 'round', greet: 'Brrr, hi there!' },
+  { id: 'snowcap', name: 'Snowcap Smelt', emoji: '🐟', rarity: 'common', ponds: ['frost'], color: '#e8eef8', accent: '#9fb3d1', shape: 'long', greet: 'Snowy greetings!' },
+  { id: 'iceshard', name: 'Ice Shard Fish', emoji: '🧊', rarity: 'uncommon', ponds: ['frost'], color: '#a8e6f0', accent: '#4fb3c9', shape: 'shard', greet: 'Sparkle sparkle!' },
+  { id: 'moonkoi', name: 'Moon Koi', emoji: '🌙', rarity: 'rare', ponds: ['frost'], color: '#efe6ff', accent: '#8f7ad6', shape: 'long', greet: 'A moonlit hello!' },
+  { id: 'rainbow', name: 'Rainbow Guppy', emoji: '🌈', rarity: 'rare', ponds: ['sunny', 'frost'], color: '#ff8fab', accent: '#7ad0ff', shape: 'small', rainbow: true, greet: 'Rainbow wishes for you!' },
+  { id: 'starlight', name: 'Starlight Fish', emoji: '⭐', rarity: 'rare', ponds: ['sunny', 'frost'], color: '#ffe27a', accent: '#ffb703', shape: 'star', greet: 'You are a star fisher!' },
+  { id: 'golden', name: 'Golden Puddlefish', emoji: '👑', rarity: 'special', ponds: ['sunny', 'frost'], color: '#ffd23f', accent: '#e0a100', shape: 'round', crown: true, greet: 'The royal hello!' },
+  { id: 'mitten', name: 'Lost Mitten', emoji: '🧤', rarity: 'special', ponds: ['sunny', 'frost'], color: '#e0526a', accent: '#fff', shape: 'mitten', junk: true, greet: 'Someone lost a mitten!' },
+  { id: 'boot', name: 'Old Boot', emoji: '👢', rarity: 'special', ponds: ['sunny', 'frost'], color: '#8a5a33', accent: '#5e3b1e', shape: 'boot', junk: true, greet: 'An old boot. Silly!' }
+];
+const PU_WEIGHT = { common: 50, uncommon: 26, rare: 11, special: 6 };
+function puFish(id) { return PU_FISH.find(f => f.id === id) || PU_FISH[0]; }
+function puRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function puPondFish(pond) { return PU_FISH.filter(f => f.ponds.indexOf(pond) >= 0); }
+// Pick which fish bites. `pity` counts casts since the last rare/special fish; after 9 a rare one is guaranteed.
+function puPickFish(pond, rnd, pity) {
+  const pool = puPondFish(PU_PONDS.some(p => p.id === pond) ? pond : 'sunny');
+  let list = pool;
+  if (pity >= 9) { const rare = pool.filter(f => f.rarity === 'rare' || (f.rarity === 'special' && !f.junk)); if (rare.length) list = rare; }
+  const total = list.reduce((n, f) => n + PU_WEIGHT[f.rarity], 0);
+  let r = rnd() * total;
+  for (const f of list) { r -= PU_WEIGHT[f.rarity]; if (r <= 0) return f.id; }
+  return list[list.length - 1].id;
+}
+function puBiteDelay(rnd) { return 1.2 + rnd() * 2.8; }
+function puBiteWindow(fishId) { const r = puFish(fishId).rarity; return r === 'common' ? 1.5 : r === 'uncommon' ? 1.2 : 0.95; }
+// Reel minigame parameters by rarity: fish speed, how jumpy, bar height.
+function puReelParams(fishId) {
+  const f = puFish(fishId), r = f.rarity;
+  const base = { common: { speed: 0.5, jump: 0.22, bar: 0.36 }, uncommon: { speed: 0.62, jump: 0.32, bar: 0.33 }, rare: { speed: 0.74, jump: 0.42, bar: 0.30 }, special: { speed: 0.6, jump: 0.3, bar: 0.33 } }[r];
+  return { speed: base.speed, jump: base.jump, bar: base.bar, junk: !!f.junk };
+}
+function puNewReel(fishId, seed) {
+  const p = puReelParams(fishId);
+  return { fishId, p, fish: 0.5, fishV: 0, target: 0.5, bar: 0.2, prog: 0.3, t: 0, hold: false, rnd: puRng(seed == null ? 3 : seed), nextTurn: 0.4, done: false, won: false };
+}
+// One physics step. Positions are 0..1 along the track. Bar rises while held.
+function puStepReel(r, dt, hold) {
+  if (!r || r.done) return r;
+  dt = Math.max(0, Math.min(0.05, dt));
+  r.t += dt; r.hold = !!hold;
+  r.nextTurn -= dt;
+  if (r.nextTurn <= 0) { r.target = 0.08 + r.rnd() * 0.84; r.nextTurn = 0.35 + r.rnd() * (1.1 - r.p.jump * 0.8); if (r.rnd() < r.p.jump) r.fishV += (r.rnd() - 0.5) * 2.2 * r.p.jump; }
+  r.fishV += (r.target - r.fish) * 3.2 * dt * 4 * r.p.speed;
+  r.fishV *= Math.pow(0.25, dt);
+  r.fish += r.fishV * dt * 1.6;
+  if (r.fish < 0.03) { r.fish = 0.03; r.fishV = Math.abs(r.fishV) * 0.5; }
+  if (r.fish > 0.97) { r.fish = 0.97; r.fishV = -Math.abs(r.fishV) * 0.5; }
+  const half = r.p.bar / 2;
+  r.barV = (r.barV || 0) + (hold ? 3.2 : -3.0) * dt;
+  r.barV *= Math.pow(0.08, dt);
+  r.bar += r.barV * dt;
+  if (r.bar < half) { r.bar = half; r.barV = 0; }
+  if (r.bar > 1 - half) { r.bar = 1 - half; r.barV = 0; }
+  const inside = Math.abs(r.fish - r.bar) <= half;
+  r.prog += (inside ? 0.36 : -0.2) * dt;
+  if (r.prog >= 1) { r.prog = 1; r.done = true; r.won = true; }
+  if (r.prog <= 0) { r.prog = 0; r.done = true; r.won = false; }
+  return r;
+}
+function puEmptyStore() { return { v: 1, caught: {}, total: 0, pal: 'nib', pond: 'sunny', muted: false }; }
+function puParseStore(raw) {
+  let d = raw;
+  if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch (e) { return puEmptyStore(); } }
+  if (!d || typeof d !== 'object' || d.v !== 1) return puEmptyStore();
+  const out = puEmptyStore();
+  PU_FISH.forEach(f => { const n = d.caught && Math.round(Number(d.caught[f.id])); if (Number.isFinite(n) && n > 0) out.caught[f.id] = Math.min(9999, n); });
+  const t = Math.round(Number(d.total));
+  out.total = Number.isFinite(t) ? Math.max(0, Math.min(999999, t)) : 0;
+  if (PU_PALS.some(p => p.id === d.pal)) out.pal = d.pal;
+  if (PU_PONDS.some(p => p.id === d.pond)) out.pond = d.pond;
+  out.muted = !!d.muted;
+  return out;
+}
+// Records a catch. Book progress is the number of different fish (max 16), so repeats never add new entries.
+function puRecord(store, fishId) {
+  const s = puParseStore(JSON.stringify(store || puEmptyStore()));
+  const f = PU_FISH.find(x => x.id === fishId);
+  if (!f) return { store: s, isNew: false };
+  const isNew = !s.caught[f.id];
+  s.caught[f.id] = Math.min(9999, (s.caught[f.id] || 0) + 1);
+  s.total = Math.min(999999, s.total + 1);
+  return { store: s, isNew };
+}
+function puDexCount(store) { const s = puParseStore(JSON.stringify(store || puEmptyStore())); return PU_FISH.filter(f => s.caught[f.id] > 0).length; }
+// ----- END PUDDLE -----
+
+(function () {
+  const stage = document.getElementById('stage');
+  const sctx = stage.getContext('2d');
+  const wrap = document.getElementById('stageWrap');
+  const toastEl = document.getElementById('toast');
+  let store = puEmptyStore();
+  let mode = 'menu';        // menu | play | dex | help
+  let modalFrom = 'menu';
+  let phase = 'idle';       // idle | cast | wait | bite | reel | caught | escape
+  let pond = 'sunny', pal = 'nib';
+  let W = 800, H = 450, DPR = 1, t = 0, toastTimer = 0, navIndex = 0;
+  let rnd = puRng((Math.random() * 1e9) | 0), pity = 0, casts = 0;
+  let bob = { x: 0.6, y: 0.62, tx: 0.6, ty: 0.62, k: 1 }, waitT = 0, biteT = 0, biteFish = null, phaseT = 0;
+  let reel = null, hold = false, caughtFish = null, caughtNew = false, cursor = { x: 0.62, y: 0.6, on: false };
+  let ripples = [], splashes = [], fishSwim = [];
+  let ac = null, master = null, padPrev = new Array(17).fill(0), padDir = 0, padRepeat = 0, keyHold = false, ptrHold = false;
+
+  function readStore() { try { return puParseStore(localStorage.getItem(PU_STORAGE_KEY)); } catch (e) { return puEmptyStore(); } }
+  function writeStore() { try { localStorage.setItem(PU_STORAGE_KEY, JSON.stringify(store)); } catch (e) {} }
+  function toast(msg) { toastEl.textContent = msg; toastEl.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1900); }
+
+  function ensureAudio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = store.muted ? 0 : 0.5; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; }
+  function tone(at, midi, dur, type, peak, slide) { if (!ac) return; try { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12); if (slide) o.frequency.exponentialRampToValueAtTime(440 * Math.pow(2, (midi + slide - 69) / 12), at + dur); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.05); } catch (e) {} }
+  function sfxCast() { if (!ac) return; tone(ac.currentTime + 0.01, 70, 0.25, 'sine', 0.08, 12); }
+  function sfxPlop() { if (!ac) return; tone(ac.currentTime + 0.01, 60, 0.18, 'sine', 0.16, -14); }
+  function sfxBite() { if (!ac) return; const n = ac.currentTime + 0.01; tone(n, 88, 0.12, 'square', 0.06); tone(n + 0.12, 93, 0.16, 'square', 0.06); }
+  function sfxCatch(rare) { if (!ac) return; const n = ac.currentTime + 0.02; (rare ? [72, 76, 79, 84, 88] : [72, 76, 79, 84]).forEach((m, i) => tone(n + i * 0.1, m, 0.32, 'triangle', 0.14)); }
+  function sfxEscape() { if (!ac) return; const n = ac.currentTime + 0.01; tone(n, 67, 0.2, 'triangle', 0.1); tone(n + 0.18, 62, 0.3, 'triangle', 0.1); }
+  function applyMute() { if (master) master.gain.value = store.muted ? 0 : 0.5; document.getElementById('muteIcon').textContent = store.muted ? '🔇' : '🔊'; }
+
+  function setMode(m) {
+    mode = m;
+    ['menuPop', 'dexPop', 'helpPop'].forEach(id => document.getElementById(id).classList.remove('open'));
+    const map = { menu: 'menuPop', dex: 'dexPop', help: 'helpPop' };
+    if (map[m]) document.getElementById(map[m]).classList.add('open');
+    document.body.classList.toggle('modalOpen', !!map[m]);
+    navIndex = 0; focusNav(true);
+  }
+  function hud() {
+    document.getElementById('countTxt').textContent = '🐟 ' + store.total;
+    document.getElementById('dexTxt').textContent = '📖 ' + puDexCount(store) + '/' + PU_FISH.length;
+    const b = document.getElementById('actionBtn');
+    b.textContent = phase === 'bite' ? '❗ Reel!' : phase === 'reel' ? '🎣 Hold to lift' : (phase === 'idle' || phase === 'caught' || phase === 'escape') ? '🎣 Cast' : '… waiting';
+    b.classList.toggle('active', phase === 'bite');
+  }
+  function startPlay() { pond = store.pond; pal = store.pal; phase = 'idle'; reel = null; hold = false; setMode('play'); hud(); toast('Press 🎣 Cast to start!'); }
+  function toMenu() { phase = 'idle'; reel = null; hold = false; buildMenu(); setMode('menu'); }
+
+  function cast(tx, ty) {
+    if (mode !== 'play') return false;
+    if (!(phase === 'idle' || phase === 'caught' || phase === 'escape')) return false;
+    ensureAudio();
+    if (tx != null) { bob.tx = Math.max(0.3, Math.min(0.92, tx)); bob.ty = Math.max(0.5, Math.min(0.86, ty)); }
+    else if (cursor.on) { bob.tx = cursor.x; bob.ty = cursor.y; }
+    else { bob.tx = 0.45 + rnd() * 0.42; bob.ty = 0.55 + rnd() * 0.28; }
+    bob.x = 0.2; bob.y = 0.55; bob.k = 0;
+    phase = 'cast'; phaseT = 0; casts++;
+    sfxCast(); hud();
+    return true;
+  }
+  function land() {
+    phase = 'wait'; waitT = puBiteDelay(rnd); sfxPlop();
+    ripples.push({ x: bob.tx, y: bob.ty, r: 4, life: 1 });
+    hud();
+  }
+  function hook() {
+    if (phase !== 'bite') return false;
+    reel = puNewReel(biteFish, (rnd() * 1e9) | 0);
+    phase = 'reel'; hold = false; hud();
+    return true;
+  }
+  function finishReel() {
+    const f = puFish(reel.fishId);
+    if (reel.won) {
+      const rec = puRecord(store, f.id); caughtNew = rec.isNew; store = rec.store; writeStore();
+      caughtFish = f.id; phase = 'caught'; phaseT = 0;
+      if (f.rarity === 'rare' || (f.rarity === 'special' && !f.junk)) pity = 0;
+      sfxCatch(f.rarity !== 'common');
+      for (let i = 0; i < 24; i++) splashes.push({ x: W * 0.5 + (Math.random() - 0.5) * 120, y: H * 0.45, vx: (Math.random() - 0.5) * 200, vy: -80 - Math.random() * 160, life: 1.2, c: ['#ffe066', '#ff9fd0', '#9fe0ff', '#fff'][i % 4] });
+    } else { phase = 'escape'; phaseT = 0; sfxEscape(); toast('It wriggled away! Try again 🎣'); }
+    reel = null; hold = false; hud();
+  }
+  function action() {
+    ensureAudio();
+    if (mode !== 'play') return;
+    if (phase === 'idle' || phase === 'caught' || phase === 'escape') cast();
+    else if (phase === 'bite') hook();
+  }
+  function setHold(v) { hold = !!v; }
+
+  // ---------- update ----------
+  function update(dt) {
+    t += dt; phaseT += dt;
+    if (mode !== 'play') { hold = false; }
+    if (phase === 'cast') { bob.k = Math.min(1, bob.k + dt / 0.55); bob.x = 0.2 + (bob.tx - 0.2) * bob.k; bob.y = 0.55 + (bob.ty - 0.55) * bob.k - Math.sin(bob.k * Math.PI) * 0.25; if (bob.k >= 1) land(); }
+    else if (phase === 'wait') { waitT -= dt; if (Math.random() < dt * 0.8) ripples.push({ x: bob.tx + (Math.random() - 0.5) * 0.05, y: bob.ty + (Math.random() - 0.5) * 0.03, r: 3, life: 0.8 }); if (waitT <= 0) { biteFish = puPickFish(pond, rnd, pity); pity++; phase = 'bite'; biteT = puBiteWindow(biteFish); sfxBite(); hud(); } }
+    else if (phase === 'bite') { biteT -= dt; if (biteT <= 0) { phase = 'escape'; phaseT = 0; sfxEscape(); toast('Too slow! The fish nibbled and swam away.'); hud(); } }
+    else if (phase === 'reel' && reel) { puStepReel(reel, dt, hold || keyHold || ptrHold || padHold); if (reel.done) finishReel(); }
+    ripples = ripples.filter(r => (r.life -= dt * 1.2) > 0); ripples.forEach(r => { r.r += dt * 26; });
+    splashes = splashes.filter(p => (p.life -= dt) > 0); splashes.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; });
+  }
+
+  // ---------- menu / dex / nav ----------
+  function buildMenu() {
+    document.querySelectorAll('#pondRow [data-pond]').forEach(b => b.classList.toggle('active', b.dataset.pond === store.pond));
+    const row = document.getElementById('palRow'); row.innerHTML = '';
+    PU_PALS.forEach(p => {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-nav', ''); b.dataset.pal = p.id; b.className = 'palBtn' + (store.pal === p.id ? ' active' : '');
+      b.innerHTML = '<span class="em">' + p.emoji + '</span><span>' + p.name + '</span>';
+      b.addEventListener('click', () => { store.pal = p.id; writeStore(); buildMenu(); });
+      row.appendChild(b);
+    });
+    focusNav(true);
+  }
+  function buildDex() {
+    const grid = document.getElementById('dexGrid'); grid.innerHTML = '';
+    const n = puDexCount(store);
+    document.getElementById('dexSummary').textContent = n + ' of ' + PU_FISH.length + ' found · ' + store.total + ' caught in total';
+    PU_FISH.forEach(f => {
+      const got = store.caught[f.id] > 0;
+      const d = document.createElement('div'); d.className = 'dexItem' + (got ? '' : ' locked');
+      const cv = document.createElement('canvas'); cv.width = 168; cv.height = 124;
+      const c = cv.getContext('2d'); c.scale(2, 2); drawFish(c, f, 42, 31, 24, 0, false);
+      d.appendChild(cv);
+      const b = document.createElement('b'); b.textContent = got ? f.name : '???'; d.appendChild(b);
+      const s = document.createElement('small'); s.textContent = got ? ('Caught ' + store.caught[f.id] + '×') : (f.ponds.length > 1 ? 'Both ponds' : f.ponds[0] === 'sunny' ? 'Sunny Pond' : 'Frosty Pond'); d.appendChild(s);
+      const r = document.createElement('span'); r.className = 'rar ' + f.rarity; r.textContent = f.rarity; d.appendChild(r);
+      grid.appendChild(d);
+    });
+  }
+  function navButtons() { const p = document.querySelector('.modal.open'); if (!p) return []; return [...p.querySelectorAll('[data-nav]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2; }); }
+  function focusNav(quiet) {
+    const b = navButtons(); document.querySelectorAll('.navfocus').forEach(x => x.classList.remove('navfocus'));
+    if (!b.length) return; if (navIndex >= b.length) navIndex = b.length - 1;
+    b[navIndex].classList.add('navfocus');
+    if (!quiet) { try { b[navIndex].focus(); } catch (e) {} }
+    try { b[navIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+  }
+  function moveNav(d) { const b = navButtons(); if (!b.length) return; navIndex = (navIndex + d + b.length) % b.length; focusNav(false); }
+  function activateNav() { const b = navButtons()[navIndex]; if (b) b.click(); }
+  function goBack() { if (mode === 'menu') location.href = '../'; else if (mode === 'play') toMenu(); else closeModal(); }
+  function openDex() { modalFrom = mode; buildDex(); setMode('dex'); }
+  function openHelp() { modalFrom = mode; setMode('help'); }
+  function closeModal() { if (modalFrom === 'play') setMode('play'); else { buildMenu(); setMode('menu'); } }
+
+  // ---------- art ----------
+  function ell(c, x, y, rx, ry, col, rot) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, 7); c.fill(); }
+  function line(c, x1, y1, x2, y2, col, w) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+  function star(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+  // fish facing left? facing right by default. s = body half-length
+  function drawFish(c, f, x, y, s, time, faceLeft) {
+    c.save(); c.translate(x, y); if (faceLeft) c.scale(-1, 1);
+    const wig = Math.sin(time * 6) * 0.25;
+    if (f.shape === 'mitten') {
+      c.fillStyle = f.color; c.beginPath(); c.moveTo(-s * 0.5, s * 0.8); c.lineTo(-s * 0.5, -s * 0.3); c.quadraticCurveTo(-s * 0.45, -s * 0.95, s * 0.1, -s * 0.9); c.quadraticCurveTo(s * 0.6, -s * 0.85, s * 0.55, -s * 0.1); c.lineTo(s * 0.55, s * 0.8); c.closePath(); c.fill();
+      c.beginPath(); c.ellipse(-s * 0.62, s * 0.05, s * 0.22, s * 0.36, 0.4, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(-s * 0.55, s * 0.5, s * 1.15, s * 0.3); c.restore(); return;
+    }
+    if (f.shape === 'boot') {
+      c.fillStyle = f.color; c.beginPath(); c.moveTo(-s * 0.45, -s * 0.9); c.lineTo(s * 0.2, -s * 0.9); c.lineTo(s * 0.2, s * 0.3); c.quadraticCurveTo(s * 0.9, s * 0.3, s * 0.85, s * 0.7); c.lineTo(-s * 0.45, s * 0.7); c.closePath(); c.fill();
+      c.fillStyle = f.accent; c.fillRect(-s * 0.5, s * 0.62, s * 1.4, s * 0.16); c.fillStyle = '#c9a26b'; c.fillRect(-s * 0.45, -s * 0.9, s * 0.65, s * 0.16); c.restore(); return;
+    }
+    if (f.shape === 'jelly') {
+      c.fillStyle = f.color; c.beginPath(); c.arc(0, 0, s * 0.7, Math.PI, 0); c.quadraticCurveTo(s * 0.5, s * 0.2, 0, s * 0.18); c.quadraticCurveTo(-s * 0.5, s * 0.2, -s * 0.7, 0); c.fill();
+      c.strokeStyle = f.accent; c.lineWidth = s * 0.09; c.lineCap = 'round';
+      [-0.4, -0.13, 0.13, 0.4].forEach((o, i) => { c.beginPath(); c.moveTo(o * s, s * 0.15); c.quadraticCurveTo(o * s + Math.sin(time * 4 + i) * s * 0.15, s * 0.55, o * s, s * 0.9); c.stroke(); });
+      ell(c, -s * 0.22, -s * 0.2, s * 0.07, s * 0.09, '#3a2d4a'); ell(c, s * 0.22, -s * 0.2, s * 0.07, s * 0.09, '#3a2d4a');
+      c.strokeStyle = '#3a2d4a'; c.lineWidth = s * 0.05; c.beginPath(); c.arc(0, -s * 0.08, s * 0.12, 0.2, Math.PI - 0.2); c.stroke();
+      c.restore(); return;
+    }
+    const long = f.shape === 'long', small = f.shape === 'small';
+    const bw = s * (long ? 1.05 : small ? 0.75 : 0.9), bh = s * (long ? 0.36 : small ? 0.42 : 0.55);
+    // tail
+    c.fillStyle = f.accent; c.save(); c.translate(-bw * 0.9, 0); c.rotate(wig); c.beginPath(); c.moveTo(0, 0); c.lineTo(-s * 0.55, -s * 0.45); c.lineTo(-s * 0.4, 0); c.lineTo(-s * 0.55, s * 0.45); c.closePath(); c.fill(); c.restore();
+    if (f.shape === 'star') { star(c, -bw * 0.95, 0, s * 0.42, '#fff3b0'); }
+    // body
+    if (f.rainbow) { const g = c.createLinearGradient(-bw, 0, bw, 0); ['#ff8fab', '#ffd166', '#8ce99a', '#74c0fc', '#b197fc'].forEach((col, i) => g.addColorStop(i / 4, col)); c.fillStyle = g; }
+    else c.fillStyle = f.color;
+    c.beginPath(); c.ellipse(0, 0, bw, bh, 0, 0, 7); c.fill();
+    if (f.shape === 'shard') { c.fillStyle = 'rgba(255,255,255,.55)'; [[-0.3, -0.2], [0.1, 0.15], [0.35, -0.25]].forEach(p => { c.beginPath(); c.moveTo(p[0] * s, p[1] * s - s * 0.18); c.lineTo(p[0] * s + s * 0.14, p[1] * s + s * 0.12); c.lineTo(p[0] * s - s * 0.14, p[1] * s + s * 0.12); c.closePath(); c.fill(); }); }
+    // top fin
+    c.fillStyle = f.accent; c.beginPath(); c.moveTo(-bw * 0.3, -bh * 0.85); c.quadraticCurveTo(0, -bh * 1.7, bw * 0.35, -bh * 0.85); c.closePath(); c.fill();
+    if (f.stripes) { c.save(); c.beginPath(); c.ellipse(0, 0, bw, bh, 0, 0, 7); c.clip(); c.fillStyle = f.accent; [-0.35, 0, 0.3].forEach(o => c.fillRect(o * bw - bw * 0.07, -bh, bw * 0.14, bh * 2)); c.restore(); }
+    if (f.id === 'koi' || f.id === 'moonkoi') { ell(c, -bw * 0.2, -bh * 0.2, bw * 0.22, bh * 0.4, f.accent); ell(c, bw * 0.3, bh * 0.25, bw * 0.16, bh * 0.3, f.accent); }
+    // side fin
+    ell(c, -bw * 0.05, bh * 0.35, bw * 0.22, bh * 0.22, f.accent, 0.5);
+    // eye + smile
+    ell(c, bw * 0.55, -bh * 0.2, s * 0.13, s * 0.14, '#fff'); ell(c, bw * 0.58, -bh * 0.2, s * 0.07, s * 0.08, '#2b2440');
+    c.strokeStyle = '#2b2440'; c.lineWidth = s * 0.05; c.lineCap = 'round'; c.beginPath(); c.arc(bw * 0.62, bh * 0.2, s * 0.12, 0.2, Math.PI - 0.4); c.stroke();
+    ell(c, bw * 0.42, bh * 0.18, s * 0.09, s * 0.05, 'rgba(255,111,181,.5)');
+    if (f.crown) { c.fillStyle = '#ffb703'; c.beginPath(); c.moveTo(bw * 0.1, -bh * 0.9); c.lineTo(bw * 0.15, -bh * 1.6); c.lineTo(bw * 0.35, -bh * 1.2); c.lineTo(bw * 0.55, -bh * 1.65); c.lineTo(bw * 0.6, -bh * 0.85); c.closePath(); c.fill(); }
+    c.restore();
+  }
+  const PAL = {
+    bunny: { col: '#ffd6e0', ear: 'long' }, chick: { col: '#ffd93d', ear: 'tuft', beak: '#ff9f1c' }, kitty: { col: '#ff9f68', ear: 'point' }, bear: { col: '#b98558', ear: 'round' }
+  };
+  // fisher sits at (x, y) = bottom centre, s = size
+  function drawPal(c, kind, x, y, s, time, pulling) {
+    const K = PAL[kind] || PAL.bunny, dark = '#3a2d4a';
+    c.save(); c.translate(x, y);
+    if (K.ear === 'long') [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.2, -s * 1.35); c.rotate(sd * 0.15); ell(c, 0, -s * 0.3, s * 0.12, s * 0.36, K.col); ell(c, 0, -s * 0.3, s * 0.06, s * 0.25, '#ff9fb8'); c.restore(); });
+    if (K.ear === 'point') [-1, 1].forEach(sd => { c.fillStyle = K.col; c.beginPath(); c.moveTo(sd * s * 0.12, -s * 1.45); c.lineTo(sd * s * 0.46, -s * 1.3); c.lineTo(sd * s * 0.36, -s * 1.85); c.closePath(); c.fill(); });
+    if (K.ear === 'round') [-1, 1].forEach(sd => { ell(c, sd * s * 0.36, -s * 1.5, s * 0.16, s * 0.16, K.col); });
+    if (K.ear === 'tuft') [-0.1, 0.03, 0.15].forEach(o => line(c, o * s, -s * 1.55, o * s * 2.2, -s * 1.8, K.col, s * 0.07));
+    // body
+    ell(c, 0, -s * 0.42, s * 0.5, s * 0.46, pond === 'frost' ? '#e0526a' : '#5aa9e6');
+    ell(c, 0, -s * 1.12, s * 0.46, s * 0.44, K.col);
+    // winter hat / sun hat
+    if (pond === 'frost') { c.fillStyle = '#3f9e6a'; c.beginPath(); c.ellipse(0, -s * 1.32, s * 0.44, s * 0.34, 0, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.fillRect(-s * 0.46, -s * 1.38, s * 0.92, s * 0.12); ell(c, 0, -s * 1.68, s * 0.1, s * 0.1, '#fff'); }
+    else { ell(c, 0, -s * 1.42, s * 0.66, s * 0.1, '#f2c230'); c.fillStyle = '#f2c230'; c.beginPath(); c.ellipse(0, -s * 1.42, s * 0.36, s * 0.26, 0, Math.PI, 0); c.fill(); }
+    const blink = Math.sin(time * 0.8) > 0.985;
+    [-1, 1].forEach(sd => { if (blink) line(c, sd * s * 0.17 - s * 0.05, -s * 1.12, sd * s * 0.17 + s * 0.05, -s * 1.12, dark, s * 0.03); else { ell(c, sd * s * 0.17, -s * 1.12, s * 0.055, s * 0.065, dark); ell(c, sd * s * 0.15, -s * 1.14, s * 0.02, s * 0.02, '#fff'); } });
+    ell(c, -s * 0.3, -s * 1.0, s * 0.07, s * 0.045, 'rgba(255,111,181,.55)'); ell(c, s * 0.3, -s * 1.0, s * 0.07, s * 0.045, 'rgba(255,111,181,.55)');
+    if (K.beak) { c.fillStyle = K.beak; c.beginPath(); c.moveTo(-s * 0.07, -s * 1.02); c.lineTo(s * 0.07, -s * 1.02); c.lineTo(0, -s * 0.92); c.closePath(); c.fill(); }
+    else { c.strokeStyle = dark; c.lineWidth = s * 0.035; c.beginPath(); c.arc(0, -s * 0.98, s * 0.08, 0.15, Math.PI - 0.15); c.stroke(); }
+    // arms holding rod
+    const lift = pulling ? -0.35 : 0;
+    ell(c, s * 0.36, -s * 0.5, s * 0.13, s * 0.2, K.col, 0.6 + lift);
+    c.restore();
+  }
+  function drawScene(c) {
+    const frost = pond === 'frost';
+    // sky
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.45);
+    if (frost) { sky.addColorStop(0, '#8fb4e8'); sky.addColorStop(1, '#e6f0ff'); } else { sky.addColorStop(0, '#7cc8f5'); sky.addColorStop(1, '#dff4ff'); }
+    c.fillStyle = sky; c.fillRect(0, 0, W, H * 0.46);
+    if (frost) { ell(c, W * 0.82, H * 0.13, 26, 26, '#fffbe6'); }
+    else { ell(c, W * 0.84, H * 0.13, 28, 28, '#ffe27a'); }
+    [[0.2, 0.12, 1], [0.5, 0.2, 0.8]].forEach(cl => { const x = cl[0] * W + Math.sin(t * 0.1 + cl[0] * 9) * 14; [[0, 0, 26], [26, -8, 30], [54, 0, 24]].forEach(b => ell(c, x + b[0] * cl[2], cl[1] * H + b[1], b[2] * cl[2], b[2] * 0.7 * cl[2], 'rgba(255,255,255,.9)')); });
+    if (frost) for (let i = 0; i < 40; i++) { const x = ((i * 89) % 100) / 100 * W + Math.sin(t * 0.7 + i) * 8, y = ((i * 47 + t * 28) % (H * 0.5 + 20)) - 10; ell(c, x, y, 2 + i % 3, 2 + i % 3, 'rgba(255,255,255,.9)'); }
+    // far shore
+    ell(c, W * 0.5, H * 0.46, W * 0.8, H * 0.1, frost ? '#dfeaf7' : '#8fd36a');
+    for (let i = 0; i < 7; i++) { const x = W * (0.05 + i * 0.15), y = H * 0.42; if (frost) { c.fillStyle = '#2f6b4a'; c.beginPath(); c.moveTo(x, y - 50); c.lineTo(x + 22, y); c.lineTo(x - 22, y); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y - 50); c.lineTo(x + 9, y - 32); c.lineTo(x - 9, y - 32); c.closePath(); c.fill(); } else { c.fillStyle = '#6b4a2b'; c.fillRect(x - 4, y - 26, 8, 28); ell(c, x, y - 38, 24, 22, '#4caf50'); } }
+    // water
+    const water = c.createLinearGradient(0, H * 0.45, 0, H);
+    if (frost) { water.addColorStop(0, '#b9e3f7'); water.addColorStop(0.5, '#7fc3ea'); water.addColorStop(1, '#5aa6dc'); }
+    else { water.addColorStop(0, '#5fc3e8'); water.addColorStop(1, '#2f86c9'); }
+    c.fillStyle = water; c.fillRect(0, H * 0.45, W, H * 0.55);
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { const y = H * (0.52 + i * 0.05), x = ((i * 131 + t * 14) % (W + 80)) - 40; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y - 4, x + 36, y); c.stroke(); }
+    // ice patches on frosty pond
+    if (frost) { [[0.36, 0.55, 60], [0.9, 0.62, 48], [0.62, 0.9, 70]].forEach(p => { c.fillStyle = 'rgba(240,250,255,.75)'; c.beginPath(); c.ellipse(p[0] * W, p[1] * H, p[2], p[2] * 0.32, 0.1, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.stroke(); }); }
+    // fish shadows swimming
+    fishSwim.forEach(f => { f.x += f.v * 0.0006; if (f.x > 1.1) f.x = -0.1; if (f.x < -0.1) f.x = 1.1; c.globalAlpha = frost ? 0.16 : 0.2; ell(c, f.x * W, f.y * H + Math.sin(t + f.x * 9) * 3, 22, 7, '#0b2d4d'); c.globalAlpha = 1; });
+    // lily pads on sunny
+    if (!frost) [[0.78, 0.8], [0.88, 0.72], [0.4, 0.88]].forEach(p => { c.fillStyle = '#3fae4a'; c.beginPath(); c.ellipse(p[0] * W, p[1] * H, 26, 11, 0, 0.35, Math.PI * 2 - 0.1); c.fill(); ell(c, p[0] * W + 6, p[1] * H - 4, 5, 4, '#ff9fc4'); });
+    // dock
+    c.fillStyle = '#b07a45'; c.beginPath(); c.moveTo(0, H * 0.62); c.lineTo(W * 0.3, H * 0.62); c.lineTo(W * 0.33, H * 0.8); c.lineTo(0, H * 0.84); c.closePath(); c.fill();
+    c.strokeStyle = '#8a5a2e'; c.lineWidth = 2; for (let i = 1; i < 6; i++) { const x = W * 0.05 * i; c.beginPath(); c.moveTo(x, H * 0.62); c.lineTo(x * 1.08, H * 0.83); c.stroke(); }
+    if (frost) { c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.moveTo(0, H * 0.62); c.lineTo(W * 0.3, H * 0.62); c.lineTo(W * 0.3, H * 0.65); c.lineTo(0, H * 0.65); c.closePath(); c.fill(); }
+    // near bank
+    c.fillStyle = frost ? '#e9f2fb' : '#7cc45a'; c.beginPath(); c.moveTo(0, H * 0.86); c.quadraticCurveTo(W * 0.2, H * 0.8, W * 0.38, H * 0.9); c.lineTo(W * 0.38, H); c.lineTo(0, H); c.closePath(); c.fill();
+  }
+  function draw(dt) {
+    const c = sctx; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawScene(c);
+    const px = W * 0.17, py = H * 0.66, ps = Math.min(H * 0.2, W * 0.16, 110);
+    const pulling = phase === 'reel' || phase === 'bite';
+    drawPal(c, (PU_PALS.find(p => p.id === pal) || PU_PALS[0]).kind, px, py, ps, t, pulling);
+    // rod
+    const tipX = px + ps * 1.25, tipY = py - ps * (pulling ? 2.25 : 1.9);
+    line(c, px + ps * 0.42, py - ps * 0.5, tipX, tipY, '#8a5a2e', 5);
+    const bx = bob.tx * W, by = bob.ty * H;
+    if (phase !== 'idle' && phase !== 'caught' && phase !== 'escape') {
+      const fx = (phase === 'cast') ? bob.x * W : bx, fy = (phase === 'cast') ? bob.y * H : by;
+      const dip = phase === 'bite' ? 10 + Math.sin(t * 30) * 4 : Math.sin(t * 2.2) * 2.5;
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(tipX, tipY); c.quadraticCurveTo((tipX + fx) / 2, Math.max(tipY, fy) + (phase === 'reel' ? 6 : 40), fx, fy + dip - 10); c.stroke();
+      if (phase !== 'cast') {
+        ripples.forEach(r => { c.globalAlpha = Math.max(0, r.life) * 0.8; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.ellipse(r.x * W, r.y * H, r.r, r.r * 0.38, 0, 0, 7); c.stroke(); c.globalAlpha = 1; });
+        // bobber
+        ell(c, fx, fy + dip, 10, 10, '#fff'); c.save(); c.beginPath(); c.rect(fx - 11, fy + dip - 11, 22, 11); c.clip(); ell(c, fx, fy + dip, 10, 10, '#e63946'); c.restore();
+        line(c, fx, fy + dip - 10, fx, fy + dip - 17, '#e63946', 2.5);
+        if (phase === 'bite') {
+          c.fillStyle = '#ffe066'; c.strokeStyle = '#3a2d4a'; c.lineWidth = 4; c.font = 'bold ' + Math.round(Math.min(46, H * 0.11)) + 'px "Comic Sans MS", system-ui, sans-serif'; c.textAlign = 'center';
+          const yy = fy + dip - 28 - Math.abs(Math.sin(t * 8)) * 8; c.strokeText('!', fx, yy); c.fillText('!', fx, yy);
+          c.font = 'bold 20px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(20,40,80,.8)'; c.lineWidth = 5; c.strokeText('Reel now!', fx, fy + 40); c.fillText('Reel now!', fx, fy + 40);
+        } else if (phase === 'wait') { c.fillStyle = 'rgba(255,255,255,.9)'; c.font = 'bold 15px "Comic Sans MS", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('waiting for a nibble…', fx, fy + 34); }
+      } else { ell(c, fx, fy, 9, 9, '#e63946'); }
+    } else {
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(tipX, tipY); c.lineTo(tipX + 4, tipY + 40); c.stroke();
+      ell(c, tipX + 4, tipY + 48, 8, 8, '#e63946');
+    }
+    // cursor for pad/keyboard
+    if (cursor.on && mode === 'play' && (phase === 'idle' || phase === 'caught' || phase === 'escape')) {
+      c.strokeStyle = '#ffe066'; c.lineWidth = 4; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(cursor.x * W, cursor.y * H, 26, 12, 0, 0, 7); c.stroke(); c.setLineDash([]);
+    }
+    // bucket with fish count
+    const kx = W * 0.07, ky = H * 0.86;
+    c.fillStyle = '#9fb3c1'; c.beginPath(); c.moveTo(kx - 22, ky - 20); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 17, ky + 16); c.lineTo(kx - 17, ky + 16); c.closePath(); c.fill();
+    c.fillStyle = '#5aa9e6'; c.beginPath(); c.ellipse(kx, ky - 20, 22, 6, 0, 0, 7); c.fill();
+    // reel minigame panel
+    if (phase === 'reel' && reel) {
+      const pw = Math.min(120, W * 0.2), ph = Math.min(H * 0.66, 380), x0 = W - pw - Math.max(14, W * 0.03), y0 = (H - ph) / 2;
+      c.fillStyle = 'rgba(15,35,70,.55)'; c.beginPath(); c.roundRect(x0 - 34, y0 - 12, pw + 48, ph + 24, 18); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.roundRect(x0, y0, pw * 0.62, ph, 12); c.fill();
+      const half = reel.p.bar / 2, top = y0 + (1 - (reel.bar + half)) * ph, bh = reel.p.bar * ph;
+      c.fillStyle = 'rgba(110,230,140,.85)'; c.beginPath(); c.roundRect(x0 + 2, top, pw * 0.62 - 4, bh, 10); c.fill();
+      const fy = y0 + (1 - reel.fish) * ph;
+      drawFish(c, puFish(reel.fishId), x0 + pw * 0.31, fy, Math.min(24, pw * 0.26), t, false);
+      // progress
+      const mx = x0 + pw * 0.72, mw = pw * 0.2;
+      c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.roundRect(mx, y0, mw, ph, 8); c.fill();
+      c.fillStyle = reel.prog > 0.5 ? '#ffd23f' : '#ff9f68'; const pTop = y0 + (1 - reel.prog) * ph; c.beginPath(); c.roundRect(mx, pTop, mw, y0 + ph - pTop, 8); c.fill();
+      c.fillStyle = '#fff'; c.font = 'bold 14px "Comic Sans MS", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('catch', mx + mw / 2, y0 - 0 + 0);
+    }
+    // caught card
+    if (phase === 'caught' && caughtFish) {
+      const f = puFish(caughtFish), cw = Math.min(W * 0.8, 380), ch = Math.min(H * 0.62, 230), x0 = (W - cw) / 2 - (phase === 'reel' ? 0 : 0), y0 = (H - ch) / 2;
+      c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.roundRect(x0, y0, cw, ch, 22); c.fill();
+      c.strokeStyle = f.rarity === 'rare' || f.rarity === 'special' ? '#ffd23f' : '#9fd3ff'; c.lineWidth = 5; c.stroke();
+      const pop = Math.min(1, phaseT / 0.35), s = Math.min(cw * 0.2, 60) * (0.6 + 0.4 * pop);
+      drawFish(c, f, W / 2, y0 + ch * 0.38 + Math.sin(t * 3) * 4, s, t, false);
+      c.textAlign = 'center'; c.fillStyle = '#3a2d4a'; c.font = 'bold ' + Math.round(Math.min(26, cw * 0.075)) + 'px "Comic Sans MS", system-ui, sans-serif';
+      c.fillText((f.junk ? 'You fished up: ' : 'You caught ') + f.name + '!', W / 2, y0 + ch * 0.68);
+      c.font = 'bold ' + Math.round(Math.min(17, cw * 0.05)) + 'px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#5a4a6a';
+      c.fillText('"' + f.greet + '"' + (caughtNew ? '  📖 New in your Fish book!' : ''), W / 2, y0 + ch * 0.8);
+      c.font = 'bold 14px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#8a7a9a'; c.fillText(f.rarity + ' · tap Cast to fish again', W / 2, y0 + ch * 0.92);
+    }
+    splashes.forEach(p => { c.globalAlpha = Math.min(1, p.life); star(c, p.x, p.y, 6, p.c); c.globalAlpha = 1; });
+  }
+  function fit() {
+    const r = wrap.getBoundingClientRect(); DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(200, Math.floor(r.width)); H = Math.max(120, Math.floor(r.height));
+    stage.width = Math.floor(W * DPR); stage.height = Math.floor(H * DPR);
+  }
+
+  // ---------- input ----------
+  let padHold = false;
+  stage.addEventListener('pointerdown', ev => {
+    if (mode !== 'play') return;
+    ev.preventDefault(); ensureAudio();
+    const r = stage.getBoundingClientRect(), sx = (ev.clientX - r.left) / W, sy = (ev.clientY - r.top) / H;
+    cursor.on = false;
+    if (phase === 'reel') { ptrHold = true; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} }
+    else if (phase === 'bite') hook();
+    else if (phase === 'idle' || phase === 'caught' || phase === 'escape') { if (sy > 0.46) cast(sx, sy); else cast(); }
+  });
+  const ptrUp = () => { ptrHold = false; };
+  stage.addEventListener('pointerup', ptrUp); stage.addEventListener('pointercancel', ptrUp); stage.addEventListener('pointerleave', ptrUp);
+  const actionBtn = document.getElementById('actionBtn');
+  actionBtn.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); ensureAudio();
+    if (mode !== 'play') return;
+    if (phase === 'reel') { ptrHold = true; try { actionBtn.setPointerCapture(ev.pointerId); } catch (e) {} }
+    else action();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => actionBtn.addEventListener(n, ptrUp));
+  window.addEventListener('keydown', ev => {
+    if (mode === 'play') {
+      if (ev.key === ' ' || ev.key === 'Enter') {
+        if (ev.target && /^(BUTTON|A)$/.test(ev.target.tagName) && ev.target !== actionBtn) return;
+        ev.preventDefault(); if (ev.repeat) return;
+        if (phase === 'reel') keyHold = true; else action();
+        return;
+      }
+      const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+      if (m) { ev.preventDefault(); cursor.on = true; cursor.x = Math.max(0.3, Math.min(0.92, cursor.x + m[0] * 0.06)); cursor.y = Math.max(0.5, Math.min(0.86, cursor.y + m[1] * 0.05)); }
+      else if (ev.key === 'Escape') toMenu();
+      return;
+    }
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); moveNav(1); }
+    else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); moveNav(-1); }
+    else if ((ev.key === 'Enter' || ev.key === ' ') && !(ev.target && /^(BUTTON|A)$/.test(ev.target.tagName))) { ev.preventDefault(); activateNav(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); goBack(); }
+  });
+  window.addEventListener('keyup', ev => { if (ev.key === ' ' || ev.key === 'Enter') keyHold = false; });
+  function readPad(now) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : []; const gp = pads && pads[0]; if (!gp) { padHold = false; return; }
+    const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => pressed(i) && !padPrev[i];
+    let dx = 0, dy = 0;
+    if (pressed(15) || gp.axes[0] > 0.55) dx = 1; else if (pressed(14) || gp.axes[0] < -0.55) dx = -1;
+    if (pressed(13) || gp.axes[1] > 0.55) dy = 1; else if (pressed(12) || gp.axes[1] < -0.55) dy = -1;
+    const dir = dx ? 'x' + dx : dy ? 'y' + dy : '';
+    if (dir) {
+      const fire = () => { if (mode === 'play') { cursor.on = true; cursor.x = Math.max(0.3, Math.min(0.92, cursor.x + dx * 0.06)); cursor.y = Math.max(0.5, Math.min(0.86, cursor.y + dy * 0.05)); } else moveNav(dx || dy); };
+      if (padDir !== dir) { fire(); padRepeat = now + 350; } else if (now >= padRepeat) { fire(); padRepeat = now + 120; }
+    }
+    padDir = dir;
+    if (mode === 'play') {
+      padHold = pressed(0) && phase === 'reel';
+      if (edge(0) && phase !== 'reel') action();
+      if (edge(3)) openDex();
+      if (edge(2)) toMenu();
+      if (edge(1)) toMenu();
+    } else { padHold = false; if (edge(0)) activateNav(); if (edge(1)) goBack(); }
+    for (let i = 0; i < 17; i++) padPrev[i] = pressed(i) ? 1 : 0;
+  }
+  document.querySelectorAll('#pondRow [data-pond]').forEach(b => b.addEventListener('click', () => { store.pond = b.dataset.pond; pond = store.pond; writeStore(); buildMenu(); }));
+  document.getElementById('goBtn').addEventListener('click', () => { ensureAudio(); startPlay(); });
+  document.getElementById('dexBtn').addEventListener('click', openDex);
+  document.getElementById('dexClose').addEventListener('click', closeModal);
+  document.getElementById('placeBtn').addEventListener('click', toMenu);
+  document.getElementById('helpBtn').addEventListener('click', openHelp);
+  document.getElementById('helpClose').addEventListener('click', closeModal);
+  document.getElementById('muteBtn').addEventListener('click', ev => { ev.currentTarget.blur(); store.muted = !store.muted; writeStore(); ensureAudio(); applyMute(); });
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    readPad(now);
+    update(dt);
+    try { draw(dt); } catch (e) { if (!loop.w) { loop.w = 1; console.error(e); } }
+    requestAnimationFrame(loop);
+  }
+  for (let i = 0; i < 5; i++) fishSwim.push({ x: Math.random(), y: 0.55 + Math.random() * 0.35, v: (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random()) });
+  store = readStore(); pond = store.pond; pal = store.pal;
+  applyMute(); buildMenu(); hud(); setMode('menu'); fit();
+  requestAnimationFrame(loop);
+  window.PUApp = {
+    getState() { return { mode, phase, pond, pal, biteFish, reel: reel ? { fish: reel.fish, bar: reel.bar, prog: reel.prog, done: reel.done, won: reel.won, fishId: reel.fishId } : null, caught: caughtFish, caughtNew, total: store.total, dex: puDexCount(store), hold, pity, cursor: Object.assign({}, cursor) }; },
+    getStore() { return JSON.parse(JSON.stringify(store)); },
+    start() { startPlay(); },
+    cast(x, y) { return cast(x, y); },
+    hook, action,
+    setHold(v) { keyHold = !!v; },
+    forceBite(id) { if (phase === 'wait' || phase === 'cast') { biteFish = id; phase = 'bite'; biteT = puBiteWindow(id); hud(); } },
+    skipWait() { if (phase === 'wait') waitT = 0; },
+    setBiteFish(id) { biteFish = id; },
+    stepReel(dt, holdIt) { if (reel) { puStepReel(reel, dt, holdIt); } },
+    menu: toMenu, openDex, openHelp, closeModal
+  };
+})();
+</script>
+</body>
+</html>
