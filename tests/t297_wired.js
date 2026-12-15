@@ -8,9 +8,9 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 
 describe('t297 emotes and new modes wiring', () => {
-  test('BUILD is 2026.11.30-55 and matches version.json', () => {
-    assert.ok(html.includes("const BUILD = '2026.11.30-55'"));
-    assert.equal(version.build, '2026.11.30-55');
+  test('BUILD is 2026.11.30-57 and matches version.json', () => {
+    assert.ok(html.includes("const BUILD = '2026.11.30-57'"));
+    assert.equal(version.build, '2026.11.30-57');
   });
 
   test('free emotes work anywhere and the wheel uses View, not A/X/LB/RB', () => {
