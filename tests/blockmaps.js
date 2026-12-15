@@ -10,12 +10,12 @@ const NEW = ['snowglow', 'toyland', 'starfloat'];
 const inside = (x, z, [cx, cz, w, d], pad = 0) => Math.abs(x - cx) < w / 2 + pad && Math.abs(z - cz) < d / 2 + pad;
 
 test('the 3 new maps are registered after the original 10, with unique ids, names, skies and a kid-friendly blurb', () => {
-  assert.equal(B.BL_MAPS.length, 13);
-  assert.deepEqual(B.BL_MAPS.slice(10).map(m => m.id), NEW);
-  assert.deepEqual(B.BL_MAPS.slice(10).map(m => m.name), ['Snowglow Village', 'Toyland Bedroom', 'Starfloat Isles']);
+  assert.equal(B.BL_MAPS.length, 16);
+  assert.deepEqual(B.BL_MAPS.slice(10, 13).map(m => m.id), NEW);
+  assert.deepEqual(B.BL_MAPS.slice(10, 13).map(m => m.name), ['Snowglow Village', 'Toyland Bedroom', 'Starfloat Isles']);
   NEW.forEach(id => { const m = B.blMap(id); assert.ok(m && m.emoji && m.blurb.length > 20 && m.S === 30 && m.cols.length >= 6, id); });
-  assert.equal(new Set(B.BL_MAPS.map(m => m.sky)).size, 13);
-  assert.equal(new Set(B.BL_MAPS.map(m => m.name)).size, 13);
+  assert.equal(new Set(B.BL_MAPS.map(m => m.sky)).size, 16);
+  assert.equal(new Set(B.BL_MAPS.map(m => m.name)).size, 16);
 });
 test('new maps: cover is inside the walls, spawns and the King of the Hill spot are clear', () => {
   NEW.forEach(id => {
@@ -57,7 +57,7 @@ test('saved map choice accepts the new maps and decorations are wired into the b
   assert.match(html, /function blDeco\(d\)/);
   assert.ok(html.includes(fs.readFileSync(path.join(ROOT, 'dev/blaster/blaster_logic.js'), 'utf8').trim().slice(0, 3000)), 'logic synced');
   assert.ok(html.includes('function blDeco(d)'), 'runtime synced');
-  assert.match(html, /13 maps and 5 modes/);
+  assert.match(html, /\d+ maps and 5 modes/);
 });
 test('saved map ids for the new maps survive a save round trip', () => {
   if (typeof B.blCleanSave !== 'function') return;

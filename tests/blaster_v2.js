@@ -12,7 +12,7 @@ const hud = fs.readFileSync(path.join(ROOT, 'dev/blaster/hud.html'), 'utf8');
 const css = fs.readFileSync(path.join(ROOT, 'dev/blaster/hud.css'), 'utf8');
 
 test('4 new original maps (10 total, 13 with the GB-40 maps), each with a hill that is not buried in a tall block', () => {
-  assert.strictEqual(B.BL_MAPS.length, 13);
+  assert.strictEqual(B.BL_MAPS.length, 16);
   for (const id of ['pizza', 'dino', 'castle', 'arcade']) assert.ok(B.blMap(id), id);
   const ids = new Set();
   for (const m of B.BL_MAPS){
