@@ -502,9 +502,9 @@ function notInWall(z, zFace, thick, r){
   return z <= lo + EPS || z >= hi - EPS;
 }
 
-test('BUILD is 2026.11.30-58 and matches version.json', () => {
-  assert.ok(html.includes("const BUILD = '2026.11.30-58'"));
-  assert.strictEqual(version.build, '2026.11.30-58');
+test('BUILD is 2026.11.30-59 and matches version.json', () => {
+  assert.ok(html.includes("const BUILD = '2026.11.30-59'"));
+  assert.strictEqual(version.build, '2026.11.30-59');
 });
 
 test('index.html wires DH clip into step() and exposes a #dhdebug collider path', () => {
