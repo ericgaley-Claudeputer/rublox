@@ -28,7 +28,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const toPicker = async () => { const s0 = await S(); if (s0.phase === 'play'){ await page.evaluate(() => blDebug.endNow()); await wait(1000); } await unlockOk(); await wait(200); if (!(await S()).choosing){ await tap('#blEndMaps'); await wait(300); } };
   const NEW = {snowglow: 'Snowglow Village', toyland: 'Toyland Bedroom', starfloat: 'Starfloat Isles'};
   const names = await page.evaluate(() => [...document.querySelectorAll('#blPick .blmap')].map(b => [b.dataset.map, b.querySelector('b').textContent]));
-  chk('picker lists all 13 maps, including the 3 new ones with names', names.length === 13 && Object.entries(NEW).every(([id, n]) => names.some(x => x[0] === id && x[1] === n)), names);
+  chk('picker lists all 16 maps, including the 3 new ones with names', names.length === 16 && Object.entries(NEW).every(([id, n]) => names.some(x => x[0] === id && x[1] === n)), names);
   await page.evaluate(() => { const b = document.querySelector('#blPick .blmap[data-map="starfloat"]'); if (b) b.scrollIntoView({block: 'center'}); }); await wait(200);
   await page.screenshot({path: path.join(SHOTS, how + '-picker.png')});
   const modes = ['ffa', 'team', 'gungame', 'koth', 'lms'];

@@ -14,7 +14,7 @@ function loadPU() {
   const a = page.indexOf('// ----- BEGIN PUDDLE -----');
   const b = page.indexOf('// ----- END PUDDLE -----');
   assert.ok(a >= 0 && b > a, 'PUDDLE helpers are marked for tests');
-  const keys = ['PU_STORAGE_KEY', 'PU_PALS', 'PU_PONDS', 'PU_FISH', 'PU_WEIGHT', 'puFish', 'puRng', 'puPondFish', 'puPickFish', 'puBiteDelay', 'puBiteWindow', 'puReelParams', 'puNewReel', 'puStepReel', 'puEmptyStore', 'puParseStore', 'puRecord', 'puDexCount'];
+  const keys = ['PU_STORAGE_KEY', 'PU_PALS', 'PU_PONDS', 'PU_FISH', 'PU_WEIGHT', 'puFish', 'puRng', 'puPondFish', 'puPickFish', 'puBiteDelay', 'puBiteWindow', 'puReelParams', 'puNewReel', 'puStepReel', 'puEmptyStore', 'puParseStore', 'puRecord', 'puDexCount', 'puFitText'];
   const ctx = { Math, Array, JSON, Number, Object, String };
   vm.runInNewContext(page.slice(a, b) + '\n' + keys.map(k => 'this.' + k + '=' + k + ';').join(''), ctx);
   return ctx;
@@ -140,4 +140,19 @@ test("Puddle Pals is on Tessa's Creations with a Fish Book badge", () => {
   OG.drawPuddleThumb(ctx, 320, 200);
   OG.drawOtherGameThumb({ id: 'puddle-pals' }, ctx, 320, 200);
   assert.ok(calls.length >= 2);
+});
+
+test('caught card text fits narrow phones and the Fish Book opens scrolled to the top', () => {
+  const P = loadPU();
+  assert.equal(typeof P.puFitText, 'function');
+  const mk = () => { const calls = []; return { calls, font: '', measureText(t) { calls.push(this.font); return { width: t.length * parseInt(this.font.match(/(\d+)px/)[1], 10) * 0.55 }; } }; };
+  let c = mk();
+  assert.equal(P.puFitText(c, 'short', 400, 17, 11), 17);
+  c = mk();
+  const sz = P.puFitText(c, '"Rainbow wishes for you!"   📖 New in your Fish book!', 200, 17, 11);
+  assert.ok(sz < 17 && sz >= 11);
+  c = mk();
+  assert.equal(P.puFitText(c, 'x'.repeat(500), 50, 17, 11), 11, 'never shrinks below the minimum');
+  assert.match(page, /Narrow card: greeting and "new" badge on two lines/);
+  assert.match(page, /const bx = document\.querySelector\('#dexPop \.box'\); if \(bx\) bx\.scrollTop = 0;/);
 });

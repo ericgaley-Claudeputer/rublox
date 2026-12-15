@@ -121,10 +121,29 @@ const SIZES = [
   if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
   await sleep(300);
   const info = await p.evaluate(() => ({ title: document.title, fav: !!document.querySelector('link[rel=icon]'), back: document.querySelector('a.rubloxBack').getAttribute('href'), tabs: document.querySelectorAll('#tabs .tabBtn').length, opts: document.querySelectorAll('#opts .opt').length }));
-  if (info.title !== 'Cozy Sweater Studio' || !info.fav || info.back !== '../' || info.tabs !== 5 || info.opts !== 8) fail('page basics', info);
+  if (info.title !== 'Cozy Sweater Studio' || !info.fav || info.back !== '../' || info.tabs !== 5 || info.opts !== 12) fail('page basics', info);
   let s = await st();
   if (s.mode !== 'make' || s.tab !== 'pal') fail('starts making', s);
   const othersBefore = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'cozySweaterV1').sort().map(k => [k, localStorage.getItem(k)])));
+  const counts = await p.evaluate(() => ['color', 'pattern', 'hat'].map(t => { SSApp.setTab(t); return document.querySelectorAll('#opts .opt').length; }));
+  if (counts.join() !== '12,12,10') fail('new yarn, patterns and hats listed', counts);
+  await p.evaluate(() => SSApp.setTab('pal'));
+  // old save (original pals only) still loads
+  await p.evaluate(() => localStorage.setItem('cozySweaterV1', JSON.stringify({ v: 1, saved: [{ pal: 'fox', color: 'pine', accent: 'snow', pattern: 'trees', hat: 'festive' }], current: { pal: 'penguin', color: 'berry', accent: 'honey', pattern: 'hearts', hat: 'bow' } })));
+  await p.reload(); await p.waitForFunction(() => window.SSApp);
+  if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
+  { const o = await p.evaluate(() => SSApp.getStore()); if (o.saved.length !== 1 || o.saved[0].pal !== 'fox' || o.current.pal !== 'penguin' || o.current.hat !== 'bow') fail('old cozySweaterV1 save loads', o); }
+  await p.evaluate(() => localStorage.removeItem('cozySweaterV1'));
+  await p.reload(); await p.waitForFunction(() => window.SSApp);
+  if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
+  await sleep(300);
+  // pick each new pal, pattern and hat
+  for (const [tb, id] of [['pal', 'owl'], ['pal', 'hedgehog'], ['pal', 'seal'], ['pal', 'lamb'], ['pattern', 'zigzag'], ['pattern', 'diamonds'], ['pattern', 'moons'], ['pattern', 'flowers'], ['pattern', 'checks'], ['hat', 'nightcap'], ['hat', 'flowercrown'], ['hat', 'tophat'], ['color', 'mint'], ['accent', 'lavender']]) {
+    await tap('#tabs [data-tab="' + tb + '"]');
+    const o = p.locator('#opts [data-opt="' + id + '"]'); await o.scrollIntoViewIfNeeded(); await tap('#opts [data-opt="' + id + '"]');
+    s = await st(); if (s.design[tb] !== id) fail('pick new ' + tb + ' ' + id, s);
+  }
+  await p.evaluate(() => SSApp.setTab('pal'));
 
   // ---- Change things with the input under test
   if (PAD) {
