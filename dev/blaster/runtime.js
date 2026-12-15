@@ -362,6 +362,28 @@
       const top = colTop(x, z) || 0; const st = new THREE.Mesh(new THREE.OctahedronGeometry(1.3), mat('#ffe066', '#ffb703')); st.position.set(0, top + 2.2, 0); g.add(st); g.userData.spin = st;
     } else if (kind === 'cloud'){   // fluffy cloud puffs by the walls
       sph(1.8, '#ffffff', 0, 2.2, 0); sph(1.3, '#ffffff', 1.8, 1.7, .4); sph(1.2, '#ffffff', -1.7, 1.6, -.3);
+    } else if (kind === 'pearl'){   // big shiny pearl on the giant clam
+      const top = colTop(x, z) || 0; sph(1.1, '#fff8fb', 0, top + .9, 0, '#d8c8ff'); sph(.3, '#ffffff', .4, top + 1.4, .5);
+    } else if (kind === 'seaweed'){   // swaying-looking seaweed stalks
+      for (let i = 0; i < 3; i++){ const h = 2.4 + i * .7; const m = box(.35, h, .35, i % 2 ? '#2fa36b' : '#3fbf7a', (i - 1) * .8, h / 2, (i % 2) * .5); m.rotation.z = (i - 1) * .12; }
+    } else if (kind === 'bubcol'){   // a column of rising bubbles by the walls
+      for (let i = 0; i < 5; i++) sph(.25 + (i % 3) * .12, '#dff6ff', Math.sin(i * 1.7) * .6, 1 + i * 1.1, Math.cos(i * 1.3) * .5, '#bfe9ff');
+    } else if (kind === 'starfish'){
+      const m = sph(.7, '#ff9f43', 0, .12, 0); m.scale.set(1, .18, 1);
+    } else if (kind === 'cactus'){   // friendly cactus with little arms
+      box(.9, 3.2, .9, '#3f9b4f', 0, 1.6, 0); box(.5, 1.3, .5, '#3f9b4f', .8, 2, 0); box(.7, .5, .5, '#3f9b4f', .55, 1.5, 0); box(.5, 1, .5, '#3f9b4f', -.8, 1.8, 0); box(.7, .5, .5, '#3f9b4f', -.55, 1.4, 0); sph(.18, '#ff7fb0', 0, 3.3, 0);
+    } else if (kind === 'sun'){   // golden sun stone on the pyramid top
+      const top = colTop(x, z) || 0; const st = new THREE.Mesh(new THREE.OctahedronGeometry(1), mat('#ffe066', '#ffb703')); st.position.set(0, top + 1.4, 0); g.add(st);
+    } else if (kind === 'pot'){   // clay pot
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(.55, .75, 1.3, 10), mat('#c4703f')); m.position.y = .65; g.add(m);
+    } else if (kind === 'shroom'){   // giant glowing mushroom cap on top of its stalk block
+      const top = colTop(x, z) || 0, c = bl.map.cols[d[3] % bl.map.cols.length];
+      const cap = sph(2.6, c, 0, top + .2, 0, c); cap.scale.set(1, .55, 1);
+      for (let i = 0; i < 5; i++){ const an = i * 1.3; sph(.35, '#fff8e8', Math.cos(an) * (1 + i % 2), top + .95, Math.sin(an) * (1 + i % 2)); }
+    } else if (kind === 'firefly'){   // twinkly firefly lights
+      for (let i = 0; i < 4; i++) sph(.14, '#fff3a0', Math.sin(i * 2.1) * 1.2, 1.6 + (i % 3) * .7, Math.cos(i * 1.9) * 1.2, '#ffe066');
+    } else if (kind === 'moon'){   // big friendly moon on the back wall
+      const m = sph(3.2, '#fff6c8', 0, 5.2, 0, '#fff0a0'); g.add(m);
     }
     g.position.set(x, 0, z); scene.add(g); bl.mapMeshes.push(g);
     return g;
