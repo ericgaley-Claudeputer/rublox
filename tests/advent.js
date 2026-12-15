@@ -204,7 +204,7 @@ test('closet shows an Advent gift only after it is opened; the Closet save is th
   assert.ok(rt.includes('closetSave(cs)'));
 });
 
-test('build stamp is 2026.11.30-54 and matches version.json', () => {
-  assert.ok(html.includes("const BUILD = '2026.11.30-54'"));
-  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).build, '2026.11.30-54');
+test('build stamp is 2026.11.30-55 and matches version.json', () => {
+  assert.ok(html.includes("const BUILD = '2026.11.30-55'"));
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).build, '2026.11.30-55');
 });
