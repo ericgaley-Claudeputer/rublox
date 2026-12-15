@@ -119,6 +119,8 @@ const SIZES = [
     }
     await sleep(120);
   };
+  const focusEl = () => p.evaluate(() => { const e = document.querySelector('.modal.open .navfocus'); return e ? { deck: e.dataset.deck, level: e.dataset.level, id: e.id } : null; });
+  const padTo = async pred => { for (let k = 0; k < 16; k++) { if (pred(await focusEl())) return; await pr(15); } fail("pad could not reach target menu button", [await focusEl(), await p.evaluate(() => ({ mode: SPApp.getState().mode, open: [...document.querySelectorAll(".modal.open")].map(m => m.id), nf: [...document.querySelectorAll(".navfocus")].map(e => e.outerHTML.slice(0, 120)), nav: [...document.querySelectorAll(".modal.open [data-nav]")].length }))]); };
   const pairOf = async () => {
     const cards = await p.evaluate(() => SPApp.cards());
     const byFace = {};
@@ -150,12 +152,12 @@ const SIZES = [
   await p.waitForFunction(() => window.SPApp);
   if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
   await sleep(300);
-  const info = await p.evaluate(() => ({ title: document.title, fav: !!document.querySelector('link[rel=icon]'), back: document.querySelector('a.rubloxBack').getAttribute('href'), levels: document.querySelectorAll('#levelRow .levelBtn').length }));
-  if (info.title !== 'Snowy Pairs' || !info.fav || info.back !== '../' || info.levels !== 3) fail('page basics', info);
+  const info = await p.evaluate(() => ({ title: document.title, fav: !!document.querySelector('link[rel=icon]'), back: document.querySelector('a.rubloxBack').getAttribute('href'), levels: document.querySelectorAll('#levelRow .levelBtn').length, decks: document.querySelectorAll('#deckRow .deckBtn').length }));
+  if (info.title !== 'Snowy Pairs' || !info.fav || info.back !== '../' || info.levels !== 5 || info.decks !== 4) fail('page basics', info);
   let s = await st();
   if (s.mode !== 'menu') fail('starts at menu', s);
   await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-menu.png') });
-  if (PAD) { await pr(15); await pr(0); } else await tap('#levelRow [data-level="medium"]');
+  if (PAD) { await padTo(e => e && e.level === 'medium'); await pr(0); } else await tap('#levelRow [data-level="medium"]');
   await sleep(400);
   s = await st();
   if (s.mode !== 'play' || s.level !== 'medium' || s.pairs !== 8) fail('board starts', s);
@@ -193,6 +195,16 @@ const SIZES = [
     for (const sz of SIZES) {
       await p.setViewportSize({ width: sz.w, height: sz.h });
       await sleep(250);
+      // under heavy CPU load the canvas resize can lag; wait until the board is laid out inside the stage
+      for (let k = 0; k < 20; k++) {
+        const settled = await p.evaluate(() => {
+          if (SPApp.getState().mode !== 'play') return true;
+          const st = document.getElementById('stage').getBoundingClientRect();
+          return SPApp.layoutInfo().cells.every(c => c.x >= -1 && c.y >= -1 && c.x + c.w <= st.width + 1 && c.y + c.h <= st.height + 1);
+        });
+        if (settled) break;
+        await sleep(250);
+      }
       if (setup) await setup();
       await sleep(150);
       const hits = await p.evaluate(overlapFn);
@@ -216,6 +228,49 @@ const SIZES = [
   await overlapAt('play-big');
   await p.evaluate(() => SPApp.start('small', 8));
   await overlapAt('play-small');
+  for (const id of ['huge', 'mega']) {
+    await p.evaluate(id => SPApp.start(id, 8), id);
+    await overlapAt('play-' + id);
+    for (const sz of [{ w: 360, h: 640 }, { w: 390, h: 844 }]) {
+      await p.setViewportSize({ width: sz.w, height: sz.h }); await sleep(300);
+      await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-' + id + '-' + sz.w + 'x' + sz.h + '.png') });
+    }
+  }
+  // card packs: pick New pals from the menu (tap/click or controller), saved as optional key, used by the next board
+  await p.evaluate(() => SPApp.menu());
+  await sleep(200);
+  if (PAD) { await padTo(e => e && e.deck === 'new'); await pr(0); } else await tap('#deckRow [data-deck="new"]');
+  await sleep(300);
+  let dk = await p.evaluate(() => ({ deck: SPApp.getStore().deck, active: (document.querySelector('#deckRow .deckBtn.active') || {}).dataset?.deck, saved: JSON.parse(localStorage.getItem('snowyPairsV1') || '{}').deck, alts: document.querySelectorAll('#levelRow .levelBtn.alt').length, mode: SPApp.getState().mode }));
+  if (dk.deck !== 'new' || dk.active !== 'new' || dk.saved !== 'new' || dk.alts !== 3 || dk.mode !== 'menu') fail('deck pick', dk);
+  await overlapAt('menu-new-pals');
+  await p.setViewportSize(MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+  await sleep(300);
+  await p.evaluate(() => SPApp.menu());
+  await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-menu-new-pals.png') });
+  if (PAD) { await padTo(e => e && e.level === 'medium'); await pr(0); } else await tap('#levelRow [data-level="medium"]');
+  await sleep(400);
+  let fc = await p.evaluate(() => SPApp.cards().map(c => c.face));
+  if (fc.length !== 16 || !fc.every(f => ['willow', 'dash', 'prickle', 'shelly', 'biscuit', 'sunny', 'beanie', 'skates'].includes(f))) fail('new pals deck used', fc);
+  // from play, go to menu first for the next pick
+  await p.evaluate(() => SPApp.menu()); await sleep(200);
+  if (PAD) { await padTo(e => e && e.level === 'mega'); await pr(0); } else await tap('#levelRow [data-level="mega"]');
+  await sleep(400);
+  s = await st();
+  fc = await p.evaluate(() => SPApp.cards().map(c => c.face));
+  if (s.level !== 'mega' || s.pairs !== 20 || new Set(fc).size !== 20) fail('mega board falls back to all buddies', { s, fc });
+  await p.screenshot({ timeout: 90000, animations: 'disabled', path: path.join(OUT, tag + '-mega-fallback.png') });
+  await p.evaluate(() => { SPApp.menu(); });
+  await sleep(200);
+  await p.evaluate(() => localStorage.setItem('snowyPairsV1', JSON.stringify({ v: 1, best: { small: { stars: 3, moves: 6 } } })));
+  await p.reload(); await p.waitForFunction(() => window.SPApp);
+  if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
+  dk = await p.evaluate(() => SPApp.getStore().deck);
+  if (dk !== 'mix') fail('old save without deck loads as All buddies', dk);
+  await p.evaluate(() => localStorage.removeItem('snowyPairsV1'));
+  await p.reload(); await p.waitForFunction(() => window.SPApp);
+  if (PAD) await p.evaluate(() => window.__pad && window.__pad.connect());
+  await p.evaluate(() => SPApp.start('small', 8)); await sleep(200);
   await p.evaluate(() => SPApp.openHelp());
   await overlapAt('help');
   await p.evaluate(() => SPApp.closeHelp());
