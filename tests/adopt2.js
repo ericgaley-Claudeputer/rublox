@@ -8,10 +8,10 @@ const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const T0 = new Date(2026, 11, 13, 10, 0, 0).getTime();
 
-test('roster: 16 original pets across Cozy / Sparkly / Dreamy, unique ids and names', () => {
-  assert.equal(R.PETS.length, 16);
-  assert.equal(new Set(R.PETS.map(p => p.id)).size, 16);
-  assert.equal(new Set(R.PETS.map(p => p.name)).size, 16);
+test('roster: 22 original pets across Cozy / Sparkly / Dreamy, unique ids and names', () => {
+  assert.equal(R.PETS.length, 22);
+  assert.equal(new Set(R.PETS.map(p => p.id)).size, 22);
+  assert.equal(new Set(R.PETS.map(p => p.name)).size, 22);
   [0, 1, 2].forEach(t => assert.ok(R.PETS.filter(p => p.t === t).length >= 4, 'tier ' + t));
   ['Starlight Fox', 'Cloud Bunny', 'Honey Bear', 'Bubble Otter', 'Peach Axolotl', 'Velvet Kitten', 'Clover Corgi', 'Dewdrop Dragon'].forEach(n => assert.ok(R.PETS.some(p => p.name === n), n));
   assert.deepEqual(R.TIERS.map(t => t.name), ['Cozy', 'Sparkly', 'Dreamy']);
@@ -127,4 +127,44 @@ test('wired into Rublox: own renderer, game card, controller, no global lighting
   assert.match(rt, /setCoins\(Math\.min\(999999/);
   assert.match(html, /ap2: '#ap2X', ap2Adopt: '#ap2AdoptX'/);
   assert.match(html, /window\.ap2Pad\(s\)\) return;/);
+});
+
+// winter pals + looks update
+const NEW_PETS = ['penguin', 'sealpup', 'hedgehog', 'redpanda', 'snowowl', 'frostdeer'];
+const NEW_ACCS = ['beanie', 'earmuffs', 'santa', 'icescarf', 'mittens', 'carrotnose', 'iceshades', 'snowcape'];
+test('new winter pets: 6 added across Cozy / Sparkly / Dreamy, and new outfits cover every slot', () => {
+  NEW_PETS.forEach(id => assert.ok(R.PET[id], id));
+  assert.deepEqual(NEW_PETS.map(id => R.PET[id].t).sort(), [0, 0, 1, 1, 2, 2]);
+  NEW_PETS.forEach(id => { const p = R.PET[id]; assert.ok(['quad', 'bunny', 'bird', 'swim', 'shell'].includes(p.b), id); assert.equal(p.c.length, 3); });
+  assert.equal(NEW_ACCS.length, 8);
+  NEW_ACCS.forEach(id => assert.ok(R.ACC[id], id));
+  R.SLOTS.forEach(sl => assert.ok(NEW_ACCS.some(id => R.ACC[id].slot === sl), sl));
+  assert.equal(R.MAX_PETS, 22);
+  assert.equal(R.COIN_DAY_CAP, 60); assert.equal(R.COIN_LIFE_CAP, 900);
+  const rt = fs.readFileSync(path.join(ROOT, 'dev/adopt2/runtime.js'), 'utf8');
+  NEW_PETS.forEach(id => assert.ok(rt.includes("K.id === '" + id + "'"), 'mesh for ' + id));
+  NEW_ACCS.forEach(id => assert.ok(rt.includes("'" + id + "'"), 'mesh for ' + id));
+});
+test('new pets can be adopted, grow through all stages, and survive save/load', () => {
+  NEW_PETS.forEach(id => {
+    const s = R.fresh(T0); const a = R.adopt(s, id, '', T0); assert.ok(a.ok, id);
+    let t = T0; for (let day = 0; day < 6; day++) for (let round = 0; round < 12; round++){ t += R.DECAY_MS * 40; ['feed', 'brush', 'bath', 'cuddle'].forEach(x => R.care(s, 0, x, null, t)); }
+    assert.equal(R.stageOf(s.pets[0].xp), 3, id);
+    const back = R.clean(JSON.parse(JSON.stringify(s)), t); assert.equal(back.pets.length, 1); assert.equal(back.pets[0].k, id);
+  });
+});
+test('new outfits unlock by stage / pet count / boutique and equip into their slot; old saves stay intact', () => {
+  const s = R.fresh(T0); R.adopt(s, 'penguin', '', T0);
+  assert.equal(R.equip(s, 0, 'beanie').why, 'locked');
+  s.pets[0].xp = 30; assert.ok(R.unlockCheck(s).includes('beanie'));
+  assert.ok(R.equip(s, 0, 'beanie').on); assert.equal(s.pets[0].acc.head, 'beanie');
+  ['hedgehog', 'sealpup'].forEach(k => R.adopt(s, k, '', T0)); assert.ok(s.unlocked.includes('earmuffs'));
+  const b = R.buy(s, 'santa', 50); assert.ok(b.ok); assert.equal(b.coins, 5);
+  assert.ok(R.equip(s, 0, 'santa').on); assert.equal(s.pets[0].acc.head, 'santa');
+  assert.ok(R.equip(s, 0, 'snowcape').why === 'locked');
+  const back = R.clean(JSON.parse(JSON.stringify(s)), T0); assert.equal(back.pets[0].acc.head, 'santa'); assert.ok(back.unlocked.includes('santa'));
+  // a save from before this update (old pets + old outfits) loads unchanged
+  const old = R.clean({v: 1, pets: [{k: 'fox', n: 'Nova', xp: 100, acc: {head: 'bow', neck: 'scarf'}}, {k: 'corgi', n: 'Pip', xp: 5}], active: 1, unlocked: ['bow', 'daisy', 'heart', 'specs', 'scarf'], seen: {fox: 1, corgi: 1}, roll: {day: '2026-12-13', n: 0, k: ['bear', 'otter', 'dragon']}}, T0);
+  assert.equal(old.pets.length, 2); assert.equal(old.active, 1); assert.deepEqual(old.pets[0].acc, {head: 'bow', neck: 'scarf'});
+  assert.deepEqual(old.roll.k, ['bear', 'otter', 'dragon']); assert.ok(!old.unlocked.includes('beanie'));
 });

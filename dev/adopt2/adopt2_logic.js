@@ -27,7 +27,14 @@
     {id: 'fox',     name: 'Starlight Fox',   t: 2, b: 'quad', ear: 'pointy', tail: 'bushy',  c: ['#3b4b9e', '#e8eeff', '#ffe27a'], p: 'spin', emoji: '🦊', likes: 'stargazing', fx: 'stars'},
     {id: 'dragon',  name: 'Dewdrop Dragon',  t: 2, b: 'quad', ear: 'horns',  tail: 'long',   c: ['#5fd3c4', '#e4fff9', '#7fb8ff'], p: 'float', emoji: '🐉', likes: 'rain songs', fx: 'wings'},
     {id: 'wingpony',name: 'Aurora Wingpony', t: 2, b: 'quad', ear: 'pointy', tail: 'bushy',  c: ['#fdf6ff', '#ffd6f2', '#8fe8ff'], p: 'float', emoji: '🦄', likes: 'rainbows', fx: 'wings'},
-    {id: 'narwhal', name: 'Nebula Narwhal',  t: 2, b: 'swim', ear: 'horn',   tail: 'fin',    c: ['#7a6cff', '#dcd6ff', '#ffb8f0'], p: 'float', emoji: '🐋', likes: 'moonbeams', fx: 'stars'}];
+    {id: 'narwhal', name: 'Nebula Narwhal',  t: 2, b: 'swim', ear: 'horn',   tail: 'fin',    c: ['#7a6cff', '#dcd6ff', '#ffb8f0'], p: 'float', emoji: '🐋', likes: 'moonbeams', fx: 'stars'},
+    // winter pals (new, optional in saves)
+    {id: 'penguin', name: 'Cocoa Penguin',   t: 0, b: 'bird', ear: 'none',   tail: 'stub',   c: ['#34405e', '#fffaf2', '#ffb03a'], p: 'wiggle', emoji: '🐧', likes: 'hot cocoa'},
+    {id: 'sealpup', name: 'Snowdrop Seal Pup',t: 0,b: 'swim', ear: 'none',   tail: 'fin',    c: ['#eef3f8', '#ffffff', '#9fb6cc'], p: 'sway', emoji: '🦭', likes: 'snow slides'},
+    {id: 'hedgehog',name: 'Holly Hedgehog',  t: 1, b: 'bunny',ear: 'round',  tail: 'stub',   c: ['#c89a6b', '#f6e3c8', '#7a5236'], p: 'wiggle', emoji: '🦔', likes: 'holly berries'},
+    {id: 'redpanda',name: 'Cinnamon Red Panda',t: 1,b: 'quad',ear: 'pointy', tail: 'bushy',  c: ['#d8703a', '#fff3e2', '#5a3326'], p: 'stretch', emoji: '🦝', likes: 'tree naps'},
+    {id: 'snowowl', name: 'Snowbell Owl',    t: 2, b: 'bird', ear: 'tuft',   tail: 'stub',   c: ['#f7f9ff', '#ffffff', '#3b3a4a'], p: 'tilt', emoji: '🦉', likes: 'snowy nights', fx: 'snow'},
+    {id: 'frostdeer',name: 'Frostberry Deer',t: 2, b: 'quad', ear: 'pointy', tail: 'stub',   c: ['#cfe6ff', '#ffffff', '#8fd0ff'], p: 'float', emoji: '🦌', likes: 'frost flowers', fx: 'frost'}];
   const PET = {}; PETS.forEach(p => { PET[p.id] = p; });
   const STAGES = [
     {id: 'baby', name: 'Baby', emoji: '🍼', xp: 0, scale: .62, coins: 0},
@@ -66,7 +73,16 @@
     {id: 'pearls',   name: 'Pearl Necklace',  slot: 'neck', emoji: '🦪', u: {price: 50}},
     {id: 'butterfly',name: 'Butterfly Wings', slot: 'back', emoji: '🦋', u: {price: 80}},
     {id: 'tiara',    name: 'Star Tiara',      slot: 'head', emoji: '👑', u: {price: 120}},
-    {id: 'pawtag',   name: 'Classic Paw Tag', slot: 'neck', emoji: '🐾', u: 'legacy'}];
+    {id: 'pawtag',   name: 'Classic Paw Tag', slot: 'neck', emoji: '🐾', u: 'legacy'},
+    // winter looks (new, optional in saves)
+    {id: 'beanie',   name: 'Pom-Pom Beanie',  slot: 'head', emoji: '🧶', u: {stage: 1}},
+    {id: 'earmuffs', name: 'Fluffy Earmuffs', slot: 'head', emoji: '🎧', u: {pets: 3}},
+    {id: 'santa',    name: 'Santa Hat',       slot: 'head', emoji: '🎅', u: {price: 45}},
+    {id: 'icescarf', name: 'Snowflake Scarf', slot: 'neck', emoji: '❄️', u: {stage: 2}},
+    {id: 'mittens',  name: 'Mitten Necklace', slot: 'neck', emoji: '🧤', u: {price: 35}},
+    {id: 'carrotnose',name: 'Carrot Nose',    slot: 'face', emoji: '🥕', u: {pets: 6}},
+    {id: 'iceshades',name: 'Icicle Shades',   slot: 'face', emoji: '🧊', u: {price: 60}},
+    {id: 'snowcape', name: 'Snowdrift Cape',    slot: 'back', emoji: '🧥', u: {stage: 3}}];
   const ACC = {}; ACCS.forEach(a => { ACC[a.id] = a; });
   const MOODS = [
     {id: 'golden', name: 'Golden Hour', emoji: '🌅'},

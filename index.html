@@ -26179,7 +26179,14 @@ if (typeof document !== 'undefined'){
     {id: 'fox',     name: 'Starlight Fox',   t: 2, b: 'quad', ear: 'pointy', tail: 'bushy',  c: ['#3b4b9e', '#e8eeff', '#ffe27a'], p: 'spin', emoji: '🦊', likes: 'stargazing', fx: 'stars'},
     {id: 'dragon',  name: 'Dewdrop Dragon',  t: 2, b: 'quad', ear: 'horns',  tail: 'long',   c: ['#5fd3c4', '#e4fff9', '#7fb8ff'], p: 'float', emoji: '🐉', likes: 'rain songs', fx: 'wings'},
     {id: 'wingpony',name: 'Aurora Wingpony', t: 2, b: 'quad', ear: 'pointy', tail: 'bushy',  c: ['#fdf6ff', '#ffd6f2', '#8fe8ff'], p: 'float', emoji: '🦄', likes: 'rainbows', fx: 'wings'},
-    {id: 'narwhal', name: 'Nebula Narwhal',  t: 2, b: 'swim', ear: 'horn',   tail: 'fin',    c: ['#7a6cff', '#dcd6ff', '#ffb8f0'], p: 'float', emoji: '🐋', likes: 'moonbeams', fx: 'stars'}];
+    {id: 'narwhal', name: 'Nebula Narwhal',  t: 2, b: 'swim', ear: 'horn',   tail: 'fin',    c: ['#7a6cff', '#dcd6ff', '#ffb8f0'], p: 'float', emoji: '🐋', likes: 'moonbeams', fx: 'stars'},
+    // winter pals (new, optional in saves)
+    {id: 'penguin', name: 'Cocoa Penguin',   t: 0, b: 'bird', ear: 'none',   tail: 'stub',   c: ['#34405e', '#fffaf2', '#ffb03a'], p: 'wiggle', emoji: '🐧', likes: 'hot cocoa'},
+    {id: 'sealpup', name: 'Snowdrop Seal Pup',t: 0,b: 'swim', ear: 'none',   tail: 'fin',    c: ['#eef3f8', '#ffffff', '#9fb6cc'], p: 'sway', emoji: '🦭', likes: 'snow slides'},
+    {id: 'hedgehog',name: 'Holly Hedgehog',  t: 1, b: 'bunny',ear: 'round',  tail: 'stub',   c: ['#c89a6b', '#f6e3c8', '#7a5236'], p: 'wiggle', emoji: '🦔', likes: 'holly berries'},
+    {id: 'redpanda',name: 'Cinnamon Red Panda',t: 1,b: 'quad',ear: 'pointy', tail: 'bushy',  c: ['#d8703a', '#fff3e2', '#5a3326'], p: 'stretch', emoji: '🦝', likes: 'tree naps'},
+    {id: 'snowowl', name: 'Snowbell Owl',    t: 2, b: 'bird', ear: 'tuft',   tail: 'stub',   c: ['#f7f9ff', '#ffffff', '#3b3a4a'], p: 'tilt', emoji: '🦉', likes: 'snowy nights', fx: 'snow'},
+    {id: 'frostdeer',name: 'Frostberry Deer',t: 2, b: 'quad', ear: 'pointy', tail: 'stub',   c: ['#cfe6ff', '#ffffff', '#8fd0ff'], p: 'float', emoji: '🦌', likes: 'frost flowers', fx: 'frost'}];
   const PET = {}; PETS.forEach(p => { PET[p.id] = p; });
   const STAGES = [
     {id: 'baby', name: 'Baby', emoji: '🍼', xp: 0, scale: .62, coins: 0},
@@ -26218,7 +26225,16 @@ if (typeof document !== 'undefined'){
     {id: 'pearls',   name: 'Pearl Necklace',  slot: 'neck', emoji: '🦪', u: {price: 50}},
     {id: 'butterfly',name: 'Butterfly Wings', slot: 'back', emoji: '🦋', u: {price: 80}},
     {id: 'tiara',    name: 'Star Tiara',      slot: 'head', emoji: '👑', u: {price: 120}},
-    {id: 'pawtag',   name: 'Classic Paw Tag', slot: 'neck', emoji: '🐾', u: 'legacy'}];
+    {id: 'pawtag',   name: 'Classic Paw Tag', slot: 'neck', emoji: '🐾', u: 'legacy'},
+    // winter looks (new, optional in saves)
+    {id: 'beanie',   name: 'Pom-Pom Beanie',  slot: 'head', emoji: '🧶', u: {stage: 1}},
+    {id: 'earmuffs', name: 'Fluffy Earmuffs', slot: 'head', emoji: '🎧', u: {pets: 3}},
+    {id: 'santa',    name: 'Santa Hat',       slot: 'head', emoji: '🎅', u: {price: 45}},
+    {id: 'icescarf', name: 'Snowflake Scarf', slot: 'neck', emoji: '❄️', u: {stage: 2}},
+    {id: 'mittens',  name: 'Mitten Necklace', slot: 'neck', emoji: '🧤', u: {price: 35}},
+    {id: 'carrotnose',name: 'Carrot Nose',    slot: 'face', emoji: '🥕', u: {pets: 6}},
+    {id: 'iceshades',name: 'Icicle Shades',   slot: 'face', emoji: '🧊', u: {price: 60}},
+    {id: 'snowcape', name: 'Snowdrift Cape',    slot: 'back', emoji: '🧥', u: {stage: 3}}];
   const ACC = {}; ACCS.forEach(a => { ACC[a.id] = a; });
   const MOODS = [
     {id: 'golden', name: 'Golden Hour', emoji: '🌅'},
@@ -26758,6 +26774,43 @@ function ap2PetMesh(kind, acc){
   if (K.fx === 'cloud'){ const cm = new S.MeshStandardMaterial({color: '#ffffff', roughness: 1, emissive: '#cfe6ff', emissiveIntensity: .25}); [[-.3, .1, .1], [.3, .1, 0], [0, .05, -.35], [-.15, .02, .3], [.2, .02, .3]].forEach(p => ap2Mesh(new S.SphereGeometry(.17, 12, 10), cm, p[0], p[1], p[2], body)); }
   if (K.fx === 'spots') [[.12, .66, -.1], [-.14, .68, .05], [.05, .7, .12], [-.06, .67, -.2]].forEach(p => ap2Mesh(new S.SphereGeometry(.045, 8, 6), belly, p[0], p[1], p[2], body, true));
   if (K.fx === 'stars'){ const sm = new S.MeshStandardMaterial({color: '#fff6c8', emissive: '#ffe27a', emissiveIntensity: 2.2}); [[.15, .72, -.1], [-.14, .7, .08], [0, .8, -.25], [.08, .62, .2]].forEach(p => ap2Mesh(new S.OctahedronGeometry(.045), sm, p[0], p[1], p[2], body, true)); parts.glow = true; }
+  // winter pals: extra rounded bits that make each new friend its own
+  const dark = ap2Mat({color: '#2a2430', roughness: .25, clearcoat: 1});
+  if (K.id === 'penguin'){   // white face mask + flippers held close
+    ap2Mesh(new S.SphereGeometry(headR * .8, 18, 14), belly, 0, -headR * .18, headR * .36, head, true).scale.set(1, .95, .8);
+    [-1, 1].forEach(sd => ap2Mesh(new S.SphereGeometry(headR * .13, 12, 8), belly, sd * headR * .08, -headR * .05, headR * 1.0, head, true));
+    ap2Mesh(new S.ConeGeometry(headR * .2, headR * .42, 8), acc2, 0, -headR * .12, headR * 1.12, head).rotation.x = Math.PI / 2;
+    parts.wings.forEach(w => { w.scale.set(.45, .95, 1.2); w.rotation.x = .25; }); }
+  if (K.id === 'sealpup'){   // big dark eyes-side whiskers, a spotty back
+    [-1, 1].forEach(sd => { for (let k = -1; k <= 1; k++){ const w = ap2Mesh(new S.CylinderGeometry(headR * .022, headR * .022, headR * .8, 4), new S.MeshStandardMaterial({color: '#ffffff', roughness: .5}), sd * headR * .62, -headR * .28 + k * headR * .06, headR * .78, head, true); w.rotation.z = Math.PI / 2 + sd * k * .18; } });
+    [[-.14, .6, -.2], [.12, .62, -.3], [-.05, .64, -.42], [.16, .56, -.05]].forEach(p => ap2Mesh(new S.SphereGeometry(.05, 8, 6), ap2Mat({color: c[2], roughness: .7}), p[0], p[1], p[2], body, true).scale.set(1, .3, 1.3));
+    parts.tail.children.forEach(f => { f.scale.x = .5; }); }
+  if (K.id === 'hedgehog'){  // prickly back of little cones, pointy snout
+    const sp = ap2Mat({color: '#6b4530', roughness: .6, sheen: .4, sheenColor: new S.Color('#c9a27a')});
+    const tip = ap2Mat({color: '#f1dcc0', roughness: .6});
+    for (let i = 0; i < 26; i++){ const a = i * 2.399, rr = .12 + (i % 5) * .05; const x = Math.cos(a) * rr, z = Math.sin(a) * rr * 1.1 - .12; const yy = .38 + Math.sqrt(Math.max(0, .36 * .36 - rr * rr)) * .95 - .02;
+      const q = ap2Mesh(new S.ConeGeometry(.05, .3, 6), sp, x, yy + .06, z, body); q.rotation.set(-z * 1.6, 0, x * 1.6);
+      const tp = ap2Mesh(new S.ConeGeometry(.022, .09, 6), tip, 0, .17, 0, q, true); }
+    const sn = ap2Mesh(new S.SphereGeometry(headR * .3, 12, 10), belly, 0, -headR * .28, headR * .92, head); sn.scale.set(.8, .7, 1.1);
+    ap2Mesh(new S.SphereGeometry(headR * .12, 10, 8), dark, 0, -headR * .26, headR * 1.22, head, true); }
+  if (K.id === 'redpanda'){  // white cheeks and brows, striped bushy tail, white ear insides
+    [-1, 1].forEach(sd => { ap2Mesh(new S.SphereGeometry(headR * .3, 12, 10), belly, sd * headR * .55, -headR * .28, headR * .72, head, true).scale.set(1, .9, .5);
+      ap2Mesh(new S.SphereGeometry(headR * .12, 10, 8), belly, sd * headR * .38, headR * .42, headR * .84, head, true).scale.set(1.2, .7, .4);
+      const ie = ap2Mesh(new S.ConeGeometry(headR * .18, headR * .45, 10), belly, sd * headR * .55, headR * .86, headR * .08, head, true); ie.rotation.z = -sd * .35; });
+    parts.tail.children.forEach((t, k) => { if (k === 0) t.material = fur; });
+    for (let k = 0; k < 3; k++){ const ring = ap2Mesh(new S.TorusGeometry(.15 - k * .015, .045, 8, 18), ap2Mat({color: c[2], roughness: .75, sheen: .6, sheenColor: new S.Color('#d8b090')}), 0, .12 + (k - 1) * .0, -.12 - k * .14, parts.tail); ring.rotation.x = 0; ring.scale.set(.85, .85, 1); }
+    parts.ears.forEach(e => { e.scale.set(1.15, 1.1, 1); }); }
+  if (K.id === 'snowowl'){   // heart-shaped face disc, feather speckles, folded wings
+    const disc = ap2Mat({color: '#ffffff', roughness: .9, sheen: .6, sheenColor: new S.Color('#dfe9ff')});
+    [-1, 1].forEach(sd => ap2Mesh(new S.SphereGeometry(headR * .42, 14, 10), disc, sd * headR * .36, headR * .08, headR * .72, head, true).scale.set(1, 1.25, .35));
+    const speck = ap2Mat({color: '#9aa6c4', roughness: .8}); [[-.12, .62, -.2], [.1, .66, -.26], [0, .5, -.34], [.18, .5, -.1], [-.2, .48, -.05]].forEach(p => ap2Mesh(new S.SphereGeometry(.035, 8, 6), speck, p[0], p[1], p[2], body, true).scale.set(1, .5, 1.4));
+    parts.wings.forEach(w => w.scale.set(.4, 1, 1.2)); }
+  if (K.id === 'frostdeer'){ // icy antlers, white spots, frosty glow
+    const ice = ap2Mat({color: c[2], roughness: .08, transmission: .6, thickness: .2, ior: 1.31, clearcoat: 1, transparent: true, opacity: .9});
+    [-1, 1].forEach(sd => { const an = new S.Group(); an.position.set(sd * headR * .38, headR * .85, -headR * .1); head.add(an);
+      const beam = ap2Mesh(new S.CylinderGeometry(headR * .05, headR * .07, headR * .9, 8), ice, 0, headR * .4, 0, an); beam.rotation.z = -sd * .35;
+      [[.25, .5, .35], [.5, .2, -.2], [.75, .6, .1]].forEach(q => { const t = ap2Mesh(new S.ConeGeometry(headR * .045, headR * .38, 7), ice, sd * headR * q[0], headR * (q[1] + .25), headR * q[2] * .3, an); t.rotation.z = -sd * 1.1; }); });
+    [[.12, .66, -.1], [-.14, .68, .05], [.05, .7, .12], [-.06, .67, -.2], [.1, .6, .25]].forEach(p => ap2Mesh(new S.SphereGeometry(.04, 8, 6), belly, p[0], p[1], p[2], body, true)); parts.glow = true; }
   // anchors for accessories
   parts.anchor = {head: new S.Object3D(), neck: new S.Object3D(), face: new S.Object3D(), back: new S.Object3D()};
   parts.anchor.head.position.set(0, headR * .9, -headR * .05); parts.anchor.face.position.set(0, headR * .12, headR * .9); head.add(parts.anchor.head, parts.anchor.face);
@@ -26793,6 +26846,22 @@ function ap2AccMesh(id, r){
     const wm = ap2Mat(id === 'fairy' ? {color: '#dff6ff', roughness: .1, transparent: true, opacity: .55, iridescence: 1, iridescenceIOR: 1.8, side: S.DoubleSide} : {color: '#ff9f43', roughness: .4, transparent: true, opacity: .9, sheen: 1, sheenColor: new S.Color('#ffe27a'), side: S.DoubleSide});
     [-1, 1].forEach(sd => { const w = new S.Group(); w.position.x = sd * .05; g.add(w); const a = ap2Mesh(new S.SphereGeometry(.28, 14, 8), wm, sd * .25, .12, 0, w, true); a.scale.set(1, 1.3, .08); a.rotation.z = -sd * .5; const b = ap2Mesh(new S.SphereGeometry(.18, 12, 8), wm, sd * .2, -.12, 0, w, true); b.scale.set(1, 1.2, .08); g.userData.wings = (g.userData.wings || []).concat([w]); });
     g.rotation.x = -.25; }
+  else if (id === 'beanie'){ const knit = silk('#e8546b'); const cap = ap2Mesh(new S.SphereGeometry(r * .62, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), knit, 0, r * .02, 0, g); ap2Mesh(new S.TorusGeometry(r * .6, r * .09, 8, 28), silk('#ffd1dc'), 0, r * .03, 0, g).rotation.x = Math.PI / 2; ap2Mesh(new S.SphereGeometry(r * .2, 12, 10), silk('#fffaf4'), 0, r * .68, 0, g); }
+  else if (id === 'earmuffs'){ const band = ap2Mesh(new S.TorusGeometry(r * .92, r * .06, 8, 30, Math.PI), silk('#6fc7ff'), 0, -r * .05, 0, g); [-1, 1].forEach(sd => { const m = ap2Mesh(new S.SphereGeometry(r * .3, 16, 12), silk('#fff4fb'), sd * r * .92, -r * .05, 0, g); m.scale.set(.6, 1, 1); ap2Mesh(new S.SphereGeometry(r * .18, 12, 10), silk('#ff9fd0'), sd * r * 1.0, -r * .05, 0, g).scale.x = .5; }); }
+  else if (id === 'santa'){ const red = silk('#e23b4b'); const cone = ap2Mesh(new S.ConeGeometry(r * .5, r * .95, 20), red, r * .12, r * .42, -r * .1, g); cone.rotation.z = -.35; cone.rotation.x = -.2; ap2Mesh(new S.TorusGeometry(r * .5, r * .1, 8, 28), silk('#fffaf4'), 0, r * .02, 0, g).rotation.x = Math.PI / 2; ap2Mesh(new S.SphereGeometry(r * .16, 12, 10), silk('#fffaf4'), r * .42, r * .78, -r * .2, g); g.position.x = -r * .1; }
+  else if (id === 'icescarf' || id === 'mittens'){
+    const col = id === 'icescarf' ? '#8fd8ff' : '#b79cff';
+    const t = ap2Mesh(new S.TorusGeometry(r * .62, id === 'icescarf' ? r * .13 : r * .06, 10, 30), id === 'icescarf' ? silk(col) : ap2Mat({color: col, roughness: .3, clearcoat: 1}), 0, 0, 0, g); t.rotation.x = Math.PI / 2;
+    if (id === 'icescarf'){ const tail = ap2Mesh(new S.BoxGeometry(r * .24, r * .55, r * .08), silk('#e6f7ff'), r * .22, -r * .32, r * .55, g); tail.rotation.z = .25; const fl = ap2Mesh(new S.OctahedronGeometry(r * .09), new S.MeshStandardMaterial({color: '#ffffff', emissive: '#bfe9ff', emissiveIntensity: .8, roughness: .2}), r * .22, -r * .05, r * .7, g, true); }
+    else { const mit = silk('#ff5f8f'); g.position.z += r * 1.0; g.position.y -= r * .15; const m = ap2Mesh(new S.SphereGeometry(r * .17, 12, 10), mit, 0, -r * .2, r * .66, g); m.scale.set(.85, 1.15, .55); const th = ap2Mesh(new S.SphereGeometry(r * .06, 8, 6), mit, r * .12, -r * .14, r * .64, g); th.scale.z = .6; ap2Mesh(new S.CylinderGeometry(r * .12, r * .12, r * .06, 10), silk('#fffaf4'), 0, -r * .04, r * .64, g).scale.z = .6; } }
+  else if (id === 'carrotnose'){ const car = ap2Mesh(new S.ConeGeometry(r * .13, r * .75, 12), ap2Mat({color: '#ff8a2a', roughness: .5, clearcoat: .4}), 0, -r * .2, r * .45, g); car.rotation.x = Math.PI / 2; }
+  else if (id === 'iceshades'){ g.position.z += r * .35; const frame = ap2Mat({color: '#bfe9ff', roughness: .05, transmission: .7, thickness: .1, ior: 1.31, transparent: true, opacity: .9, clearcoat: 1});
+    const lens = ap2Mat({color: '#3f8cf5', roughness: .05, metalness: .2, clearcoat: 1, emissive: '#2a6fe0', emissiveIntensity: .45});
+    [-1, 1].forEach(sd => { const l = ap2Mesh(new S.CircleGeometry(r * .25, 6), lens, sd * r * .38, 0, 0, g, true); ap2Mesh(new S.TorusGeometry(r * .25, r * .05, 6, 6), ap2Mat({color: '#e8f8ff', roughness: .1, clearcoat: 1, emissive: '#bfe9ff', emissiveIntensity: .4}), sd * r * .38, 0, .002, g, true); });
+    ap2Mesh(new S.BoxGeometry(r * .3, r * .04, r * .04), frame, 0, r * .04, 0, g, true); }
+  else if (id === 'snowcape'){ const cape = ap2Mesh(new S.SphereGeometry(.42, 18, 12, 0, Math.PI * 2, Math.PI * .35, Math.PI * .45), silk('#d8ecff'), 0, .05, -.08, g); cape.scale.set(1, 1.1, 1.05); cape.rotation.x = .35;
+    const trim = ap2Mesh(new S.TorusGeometry(.36, .06, 8, 28, Math.PI * 1.2), silk('#ffffff'), 0, -.18, -.1, g); trim.rotation.x = Math.PI / 2 + .35; trim.rotation.z = -Math.PI * .1;
+    ap2Mesh(new S.SphereGeometry(.07, 10, 8), ap2Mat({color: '#ffd86b', roughness: .25, metalness: .8}), 0, .1, .36, g); [-1, 1].forEach(sd => ap2Mesh(new S.SphereGeometry(.1, 10, 8), silk('#ffffff'), sd * .3, .08, .12, g).scale.set(1, .7, 1)); }
   return g;
 }
 function ap2Dress(petG, acc){
