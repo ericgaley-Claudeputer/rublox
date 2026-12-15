@@ -162,19 +162,25 @@ const SS_MAX = 12;
 const SS_PALS = [
   { id: 'chick', name: 'Pip', emoji: '🐥' }, { id: 'bunny', name: 'Nib', emoji: '🐰' }, { id: 'kitty', name: 'Coco', emoji: '🐱' },
   { id: 'bear', name: 'Bruno', emoji: '🐻' }, { id: 'mouse', name: 'Mimi', emoji: '🐭' }, { id: 'frog', name: 'Hop', emoji: '🐸' },
-  { id: 'penguin', name: 'Waddles', emoji: '🐧' }, { id: 'fox', name: 'Maple', emoji: '🦊' }
+  { id: 'penguin', name: 'Waddles', emoji: '🐧' }, { id: 'fox', name: 'Maple', emoji: '🦊' },
+  // Sweater Studio 2: new pals
+  { id: 'owl', name: 'Olive', emoji: '🦉' }, { id: 'hedgehog', name: 'Bramble', emoji: '🦔' },
+  { id: 'seal', name: 'Pearl', emoji: '🦭' }, { id: 'lamb', name: 'Clover', emoji: '🐑' }
 ];
 const SS_COLORS = [
   { id: 'berry', hex: '#e94b5b' }, { id: 'pine', hex: '#3f9e6a' }, { id: 'sky', hex: '#5aa9e6' }, { id: 'plum', hex: '#9b6bd6' },
-  { id: 'peach', hex: '#ffb38a' }, { id: 'bubblegum', hex: '#ff8fc7' }, { id: 'snow', hex: '#f7f7fb' }, { id: 'honey', hex: '#f2c230' }
+  { id: 'peach', hex: '#ffb38a' }, { id: 'bubblegum', hex: '#ff8fc7' }, { id: 'snow', hex: '#f7f7fb' }, { id: 'honey', hex: '#f2c230' },
+  { id: 'mint', hex: '#8fe3c4' }, { id: 'coral', hex: '#ff7f6e' }, { id: 'midnight', hex: '#34406b' }, { id: 'lavender', hex: '#cbb6f2' }
 ];
 const SS_PATTERNS = [
   { id: 'plain', emoji: '⬜' }, { id: 'stripes', emoji: '〰️' }, { id: 'snowflakes', emoji: '❄️' }, { id: 'hearts', emoji: '💗' },
-  { id: 'trees', emoji: '🎄' }, { id: 'stars', emoji: '⭐' }, { id: 'dots', emoji: '🔵' }
+  { id: 'trees', emoji: '🎄' }, { id: 'stars', emoji: '⭐' }, { id: 'dots', emoji: '🔵' },
+  { id: 'zigzag', emoji: '⚡' }, { id: 'diamonds', emoji: '🔷' }, { id: 'moons', emoji: '🌙' }, { id: 'flowers', emoji: '🌸' }, { id: 'checks', emoji: '🏁' }
 ];
 const SS_HATS = [
   { id: 'none', emoji: '🚫' }, { id: 'beanie', emoji: '🧶' }, { id: 'festive', emoji: '🎅' }, { id: 'earmuffs', emoji: '🎧' },
-  { id: 'antlers', emoji: '🦌' }, { id: 'scarf', emoji: '🧣' }, { id: 'bow', emoji: '🎀' }
+  { id: 'antlers', emoji: '🦌' }, { id: 'scarf', emoji: '🧣' }, { id: 'bow', emoji: '🎀' },
+  { id: 'nightcap', emoji: '🌙' }, { id: 'flowercrown', emoji: '🌼' }, { id: 'tophat', emoji: '🎩' }
 ];
 const SS_TABS = [
   { id: 'pal', label: 'Pal', emoji: '🐾', list: SS_PALS }, { id: 'color', label: 'Yarn', emoji: '🎨', list: SS_COLORS },
@@ -274,7 +280,9 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
   const PAL = {
     chick: { col: '#ffd93d', ear: 'tuft', beak: '#ff9f1c' }, bunny: { col: '#ffd6e0', ear: 'long' }, kitty: { col: '#ff9f68', ear: 'point', whisk: true },
     bear: { col: '#b98558', ear: 'round', nose: '#4a3326' }, mouse: { col: '#cfc9de', ear: 'big', nose: '#ff8fab' }, frog: { col: '#6fcf6f', ear: 'eyes' },
-    penguin: { col: '#3c4660', face: '#fff', ear: 'none', beak: '#ff9f1c' }, fox: { col: '#ff8a3d', face: '#fff4e8', ear: 'point', nose: '#3a2d4a' }
+    penguin: { col: '#3c4660', face: '#fff', ear: 'none', beak: '#ff9f1c' }, fox: { col: '#ff8a3d', face: '#fff4e8', ear: 'point', nose: '#3a2d4a' },
+    owl: { col: '#b58a63', face: '#f6e3c5', ear: 'tuft', beak: '#f2a93b', bigeyes: true }, hedgehog: { col: '#7a5236', face: '#f1d3ad', ear: 'round', nose: '#3a2d4a' },
+    seal: { col: '#d9dfe8', ear: 'none', nose: '#4a4a5a', whisk: true }, lamb: { col: '#f4efe6', face: '#6b5a52', ear: 'flop', nose: '#4a3a36' }
   };
   function star(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
   function heart(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, y + r * 0.8); c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.15, x, y - r * 0.4); c.bezierCurveTo(x + r * 0.7, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.8); c.fill(); }
@@ -290,20 +298,23 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     const hy = -s * 1.3, hr = s * 0.46;    // head
     // feet
     ell(c, -s * 0.2, -s * 0.03, s * 0.16, s * 0.08, K.beak || '#8a6a5a'); ell(c, s * 0.2, -s * 0.03, s * 0.16, s * 0.08, K.beak || '#8a6a5a');
-    // arms (sleeves)
     const wave = Math.sin(time * 3) * 0.25;
-    [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.44, -s * 0.72); c.rotate(sd * (0.5 + (sd > 0 ? wave : 0))); ell(c, 0, s * 0.2, s * 0.13, s * 0.26, sw); ell(c, 0, s * 0.44, s * 0.12, s * 0.06, ac2); ell(c, 0, s * 0.5, s * 0.09, s * 0.07, K.col); c.restore(); });
     // body = sweater
     c.save(); c.beginPath(); c.ellipse(0, -s * 0.48, s * 0.48, s * 0.5, 0, 0, 7); c.clip();
     c.fillStyle = sw; c.fillRect(-s, -s * 1.1, s * 2, s * 1.2);
     const P = d.pattern;
     if (P === 'stripes') { c.fillStyle = ac2; for (let k = 0; k < 4; k++) c.fillRect(-s, -s * 0.85 + k * s * 0.2, s * 2, s * 0.08); }
+    if (P === 'checks') { c.fillStyle = ac2; c.globalAlpha = 0.85; for (let k = -6; k <= 6; k++) { c.fillRect(k * s * 0.17 - s * 0.02, -s * 1.1, s * 0.04, s * 1.2); } for (let k = 0; k < 7; k++) c.fillRect(-s, -s * 1.02 + k * s * 0.17 - s * 0.02, s * 2, s * 0.04); c.globalAlpha = 1; }
+    if (P === 'zigzag') { c.strokeStyle = ac2; c.lineWidth = s * 0.045; c.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const zy = -s * 0.76 + k * s * 0.25; c.beginPath(); for (let q = -6; q <= 6; q++) { const zx = q * s * 0.1, zz = zy + ((q + 6) % 2 ? s * 0.07 : -s * 0.07); if (q === -6) c.moveTo(zx, zz); else c.lineTo(zx, zz); } c.stroke(); } }
     for (let r = 0; r < 3; r++) for (let q = -2; q <= 2; q++) {
       const px = q * s * 0.2 + (r % 2) * s * 0.1, py = -s * 0.78 + r * s * 0.24;
       if (P === 'snowflakes') flake(c, px, py, s * 0.06, ac2);
       if (P === 'hearts') heart(c, px, py, s * 0.06, ac2);
       if (P === 'stars') star(c, px, py, s * 0.07, ac2);
       if (P === 'dots') ell(c, px, py, s * 0.04, s * 0.04, ac2);
+      if (P === 'moons') { c.fillStyle = ac2; c.beginPath(); c.arc(px, py, s * 0.065, Math.PI * 0.35, Math.PI * 1.65); c.arc(px + s * 0.035, py - s * 0.005, s * 0.055, Math.PI * 1.6, Math.PI * 0.4, true); c.closePath(); c.fill(); }
+      if (P === 'diamonds') { c.fillStyle = ac2; c.beginPath(); c.moveTo(px, py - s * 0.08); c.lineTo(px + s * 0.055, py); c.lineTo(px, py + s * 0.08); c.lineTo(px - s * 0.055, py); c.closePath(); c.fill(); }
+      if (P === 'flowers') { for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; ell(c, px + Math.cos(a) * s * 0.04, py + Math.sin(a) * s * 0.04, s * 0.03, s * 0.03, ac2); } ell(c, px, py, s * 0.02, s * 0.02, sw === '#f2c230' ? '#fff' : '#f2c230'); }
       if (P === 'trees' && (q + r) % 2 === 0) { c.fillStyle = ac2; c.beginPath(); c.moveTo(px, py - s * 0.09); c.lineTo(px + s * 0.07, py + s * 0.06); c.lineTo(px - s * 0.07, py + s * 0.06); c.closePath(); c.fill(); }
     }
     // knit texture + hem
@@ -312,21 +323,36 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     c.fillStyle = ac2; c.fillRect(-s, -s * 0.12, s * 2, s * 0.14);
     c.restore();
     ell(c, 0, -s * 0.94, s * 0.26, s * 0.07, ac2);   // collar
+    // arms (sleeves): drawn in front of the body so the whole sleeve shows, and a bit bigger
+    [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.42, -s * 0.76); c.rotate(sd * (0.42 + (sd > 0 ? wave : 0)));
+      c.fillStyle = sw; c.strokeStyle = 'rgba(0,0,0,.14)'; c.lineWidth = Math.max(1, s * 0.015);
+      c.beginPath(); c.ellipse(0, s * 0.22, s * 0.16, s * 0.3, 0, 0, 7); c.fill(); c.stroke();
+      c.save(); c.beginPath(); c.ellipse(0, s * 0.22, s * 0.16, s * 0.3, 0, 0, 7); c.clip(); c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1.5;
+      for (let q = -2; q <= 2; q++) { c.beginPath(); c.moveTo(q * s * 0.07, -s * 0.2); c.lineTo(q * s * 0.07, s * 0.6); c.stroke(); } c.restore();
+      ell(c, 0, s * 0.46, s * 0.155, s * 0.07, ac2); ell(c, 0, s * 0.54, s * 0.1, s * 0.075, K.face && d.pal === 'lamb' ? '#6b5a52' : K.col); c.restore(); });
     // ears behind head
     if (K.ear === 'long') [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.2, hy - hr * 0.7); c.rotate(sd * 0.15); ell(c, 0, -s * 0.32, s * 0.12, s * 0.36, K.col); ell(c, 0, -s * 0.32, s * 0.06, s * 0.25, '#ff9fb8'); c.restore(); });
     if (K.ear === 'point') [-1, 1].forEach(sd => { c.fillStyle = K.col; c.beginPath(); c.moveTo(sd * s * 0.12, hy - hr * 0.8); c.lineTo(sd * s * 0.44, hy - hr * 0.5); c.lineTo(sd * s * 0.36, hy - hr * 1.45); c.closePath(); c.fill(); });
     if (K.ear === 'round') [-1, 1].forEach(sd => { ell(c, sd * s * 0.33, hy - hr * 0.8, s * 0.15, s * 0.15, K.col); ell(c, sd * s * 0.33, hy - hr * 0.8, s * 0.08, s * 0.08, '#e9c9a4'); });
     if (K.ear === 'big') [-1, 1].forEach(sd => { ell(c, sd * s * 0.38, hy - hr * 0.7, s * 0.22, s * 0.22, K.col); ell(c, sd * s * 0.38, hy - hr * 0.7, s * 0.13, s * 0.13, '#ffb3c6'); });
     if (K.ear === 'eyes') [-1, 1].forEach(sd => ell(c, sd * s * 0.22, hy - hr * 0.8, s * 0.15, s * 0.15, K.col));
+    if (K.ear === 'flop') [-1, 1].forEach(sd => { c.save(); c.translate(sd * s * 0.42, hy - hr * 0.1); c.rotate(sd * 0.5); ell(c, 0, 0, s * 0.2, s * 0.09, '#6b5a52'); c.restore(); });
+    if (d.pal === 'hedgehog') { c.fillStyle = '#5e3d26'; c.beginPath(); for (let i = 0; i <= 14; i++) { const a = Math.PI + i * Math.PI / 14, rr = i % 2 ? hr * 1.0 : hr * 1.28; const px = Math.cos(a) * rr * 1.05, py = hy + Math.sin(a) * rr; if (i === 0) c.moveTo(px, py); else c.lineTo(px, py); } c.closePath(); c.fill();
+      [-0.3, 0, 0.3].forEach(o => [-1.1, -0.75].forEach(v => line(c, o * hr, hy + v * hr * 0.8, o * hr * 1.1, hy + v * hr * 1.05, '#8a6244', s * 0.02))); }
+    if (d.pal === 'lamb') { for (let i = 0; i < 7; i++) { const a = Math.PI * (1.05 + i * 0.15); ell(c, Math.cos(a) * hr * 0.95, hy - hr * 0.25 + Math.sin(a) * hr * 0.85, s * 0.13, s * 0.12, '#fbf8f2'); } }
     if (K.ear === 'tuft') [-0.1, 0.03, 0.15].forEach(o => line(c, o * s, hy - hr * 0.95, o * s * 2.2, hy - hr * 1.35, K.col, s * 0.07));
     ell(c, 0, hy, hr, hr * 0.95, K.col);
-    if (K.face) ell(c, 0, hy + hr * 0.15, hr * 0.72, hr * 0.68, K.face);
+    if (K.face && d.pal !== 'lamb') ell(c, 0, hy + hr * 0.15, hr * 0.72, hr * 0.68, K.face);
+    if (d.pal === 'hedgehog') { c.fillStyle = K.face; c.beginPath(); c.moveTo(-hr * 0.75, hy - hr * 0.1); c.quadraticCurveTo(0, hy + hr * 1.25, hr * 0.75, hy - hr * 0.1); c.quadraticCurveTo(0, hy - hr * 0.45, -hr * 0.75, hy - hr * 0.1); c.fill(); }
+    if (d.pal === 'owl') [-1, 1].forEach(sd => ell(c, sd * s * 0.17, hy - hr * 0.05, s * 0.13, s * 0.13, '#fff6e0'));
+    if (d.pal === 'seal') ell(c, 0, hy + hr * 0.32, hr * 0.5, hr * 0.36, '#f3f6fa');
     // face
     const ey = K.ear === 'eyes' ? hy - hr * 0.8 : hy - hr * 0.05, ex = K.ear === 'eyes' ? s * 0.22 : s * 0.17;
     const blink = Math.sin(time * 0.8) > 0.985;
     [-1, 1].forEach(sd => {
       if (K.ear === 'eyes') ell(c, sd * ex, ey, s * 0.09, s * 0.09, '#fff');
       if (blink) line(c, sd * ex - s * 0.05, ey, sd * ex + s * 0.05, ey, dark, s * 0.03);
+      else if (false) { ell(c, sd * ex, ey, s * 0.055, s * 0.065, '#fff'); ell(c, sd * ex, ey, s * 0.03, s * 0.04, dark); }
       else { ell(c, sd * ex, ey, s * 0.055, s * 0.065, dark); ell(c, sd * ex - s * 0.02, ey - s * 0.02, s * 0.02, s * 0.02, '#fff'); }
     });
     ell(c, -s * 0.28, hy + hr * 0.3, s * 0.07, s * 0.045, 'rgba(255,111,181,.55)'); ell(c, s * 0.28, hy + hr * 0.3, s * 0.07, s * 0.045, 'rgba(255,111,181,.55)');
@@ -341,6 +367,10 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     if (H2 === 'earmuffs') { c.strokeStyle = ac2; c.lineWidth = s * 0.06; c.beginPath(); c.arc(0, hy, hr * 1.02, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); ell(c, -hr * 0.98, hy + hr * 0.05, s * 0.14, s * 0.16, sw); ell(c, hr * 0.98, hy + hr * 0.05, s * 0.14, s * 0.16, sw); }
     if (H2 === 'antlers') [-1, 1].forEach(sd => { line(c, sd * hr * 0.45, hy - hr * 0.8, sd * hr * 0.75, hy - hr * 1.6, '#a0703f', s * 0.06); line(c, sd * hr * 0.62, hy - hr * 1.25, sd * hr * 1.0, hy - hr * 1.35, '#a0703f', s * 0.05); line(c, sd * hr * 0.7, hy - hr * 1.5, sd * hr * 0.45, hy - hr * 1.8, '#a0703f', s * 0.05); });
     if (H2 === 'scarf') { ell(c, 0, -s * 0.94, s * 0.36, s * 0.1, ac2); c.fillStyle = ac2; c.fillRect(s * 0.1, -s * 0.94, s * 0.13, s * 0.42); c.fillStyle = sw; c.fillRect(s * 0.1, -s * 0.62, s * 0.13, s * 0.05); }
+    if (H2 === 'nightcap') { c.fillStyle = ac2; c.beginPath(); c.moveTo(-hr * 0.9, hy - hr * 0.4); c.quadraticCurveTo(-hr * 0.3, hy - hr * 2.0, hr * 0.7, hy - hr * 1.35); c.quadraticCurveTo(hr * 1.3, hy - hr * 0.9, hr * 1.05, hy - hr * 0.35); c.quadraticCurveTo(hr * 0.4, hy - hr * 1.0, hr * 0.85, hy - hr * 0.4); c.closePath(); c.fill(); c.fillStyle = sw; c.fillRect(-hr * 0.98, hy - hr * 0.58, hr * 1.9, hr * 0.24); ell(c, hr * 1.12, hy - hr * 0.3, s * 0.1, s * 0.1, sw); }
+    if (H2 === 'flowercrown') { c.strokeStyle = '#4fae7a'; c.lineWidth = s * 0.04; c.beginPath(); c.ellipse(0, hy - hr * 0.55, hr * 0.9, hr * 0.35, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+      [[-0.75, -0.75, '#ff8fc7'], [-0.38, -0.98, '#ffe066'], [0, -1.05, '#fff'], [0.38, -0.98, '#ff8fc7'], [0.75, -0.75, '#ffe066']].forEach(o => { for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; ell(c, o[0] * hr + Math.cos(a) * s * 0.05, hy + o[1] * hr + Math.sin(a) * s * 0.05, s * 0.04, s * 0.04, o[2]); } ell(c, o[0] * hr, hy + o[1] * hr, s * 0.025, s * 0.025, '#ff9f1c'); }); }
+    if (H2 === 'tophat') { c.fillStyle = '#2f2a3d'; c.fillRect(-hr * 1.05, hy - hr * 0.62, hr * 2.1, hr * 0.16); c.fillRect(-hr * 0.7, hy - hr * 1.75, hr * 1.4, hr * 1.15); c.fillStyle = ac2; c.fillRect(-hr * 0.7, hy - hr * 0.9, hr * 1.4, hr * 0.28); }
     if (H2 === 'bow') { c.fillStyle = ac2; c.beginPath(); c.moveTo(hr * 0.3, hy - hr * 0.85); c.lineTo(hr * 0.0, hy - hr * 1.15); c.lineTo(hr * 0.0, hy - hr * 0.6); c.closePath(); c.fill(); c.beginPath(); c.moveTo(hr * 0.3, hy - hr * 0.85); c.lineTo(hr * 0.65, hy - hr * 1.15); c.lineTo(hr * 0.65, hy - hr * 0.6); c.closePath(); c.fill(); ell(c, hr * 0.32, hy - hr * 0.86, s * 0.05, s * 0.05, sw); }
     c.restore();
   }
@@ -355,6 +385,40 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     c.strokeStyle = '#2f5d3a'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, h * 0.04); for (let x = 0; x <= w; x += 40) c.quadraticCurveTo(x + 20, h * 0.1, x + 40, h * 0.04); c.stroke();
     const cols = ['#ff5d73', '#ffe066', '#6fe3a0', '#7ac7ff', '#ff9ff3'];
     for (let x = 20, i = 0; x < w; x += 40, i++) { const on = Math.sin(time * 3 + i) > -0.3; ell(c, x, h * 0.075, 6, 8, on ? cols[i % 5] : '#555'); if (on) ell(c, x, h * 0.075, 12, 12, cols[i % 5] + '44'); }
+    // tall stages: cozy wall decorations fill the empty wall beside and under the window
+    if (h > w * 1.15) {
+      const L = palLayout();
+      const wx0 = w * 0.08, ww0 = Math.min(w * 0.3, h * 0.45), wh0 = ww0 * 0.8;
+      const winRight = wx0 + ww0 + 8, winBot = h * 0.08 + wh0 + 8;
+      const earTop = L.y - L.s * 2.75;   // top of the tallest ears/hats
+      // right wall: framed heart picture + a shelf with yarn balls
+      const rx0 = winRight + 14, rx1 = w - 12, rw = rx1 - rx0;
+      if (rw > 70) {
+        const fw = Math.min(rw * 0.42, h * 0.11), fx = rx0 + rw * 0.27, fy = h * 0.1 + fw * 0.6;
+        line(c, fx, h * 0.1, fx, fy - fw / 2 - 4, '#ffe9c7', 2);
+        c.fillStyle = '#ffe9c7'; c.fillRect(fx - fw / 2 - 5, fy - fw / 2 - 5, fw + 10, fw + 10); c.fillStyle = '#fff6ea'; c.fillRect(fx - fw / 2, fy - fw / 2, fw, fw);
+        heart(c, fx, fy, fw * 0.28, '#e94b5b');
+        // little star picture
+        const gx = rx0 + rw * 0.76, gw = fw * 0.72, gy = fy + fw * 0.15;
+        line(c, gx, h * 0.1, gx, gy - gw / 2 - 4, '#ffe9c7', 2);
+        c.fillStyle = '#ffe9c7'; c.fillRect(gx - gw / 2 - 4, gy - gw / 2 - 4, gw + 8, gw + 8); c.fillStyle = '#2b4c8c'; c.fillRect(gx - gw / 2, gy - gw / 2, gw, gw);
+        star(c, gx, gy, gw * 0.34, '#ffe066');
+        const sy = Math.max(fy + fw / 2 + 5, gy + gw / 2 + 4) + h * 0.07;
+        if (sy < earTop - 10) {
+          c.fillStyle = '#a0703f'; c.fillRect(rx0, sy, rw, Math.max(6, h * 0.012));
+          const cols2 = ['#e94b5b', '#8fe3c4', '#cbb6f2'], n = rw > 170 ? 3 : 2;
+          for (let i = 0; i < n; i++) { const bx = rx0 + rw * (i + 0.5) / n, r = Math.min(rw / (n * 2.6), h * 0.035); ell(c, bx, sy - r, r, r, cols2[i]); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.beginPath(); c.arc(bx, sy - r, r * 0.6, 0.4, 2.6); c.stroke(); }
+        }
+      }
+      // bunting under the window when there is room above the pal
+      const top = winBot + h * 0.04, bot = earTop - h * 0.02;
+      if (bot - top > h * 0.06) {
+        const u = Math.min(w * 0.16, (bot - top) * 0.6), by = top;
+        c.strokeStyle = '#ffffffaa'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, by); c.quadraticCurveTo(w / 2, by + u * 0.6, w, by); c.stroke();
+        const pc = ['#e94b5b', '#ffe066', '#4fae7a', '#ff8fc7', '#7ac7ff', '#f2c230'];
+        for (let i = 0; i < 7; i++) { const fx = w * (i + 0.5) / 7, fy = by + Math.sin(Math.PI * (i + 0.5) / 7) * u * 0.3; c.fillStyle = pc[i % 6]; c.beginPath(); c.moveTo(fx - u * 0.24, fy); c.lineTo(fx + u * 0.24, fy); c.lineTo(fx, fy + u * 0.55); c.closePath(); c.fill(); }
+      }
+    }
     // floor + rug
     c.fillStyle = '#c98b5b'; c.fillRect(0, h * 0.8, w, h * 0.2);
     ell(c, w / 2, h * 0.9, Math.min(w * 0.38, 300), h * 0.07, '#e94b5b'); ell(c, w / 2, h * 0.9, Math.min(w * 0.3, 240), h * 0.045, '#ffd6e0');
@@ -365,7 +429,8 @@ function ssCount(store) { return ssParseStore(JSON.stringify(store || ssEmptySto
     star(c, tx, ty - ts * 1.32, ts * 0.12, '#ffe066');
     [[-0.2, 0.45, '#ff5d73'], [0.15, 0.6, '#7ac7ff'], [-0.05, 0.85, '#ffe066'], [0.25, 0.3, '#ff9ff3']].forEach(o => ell(c, tx + o[0] * ts, ty - o[1] * ts, ts * 0.05, ts * 0.05, o[2]));
   }
-  function palLayout() { const s = Math.min(H * 0.33, W * 0.36); return { x: W / 2, y: H * 0.9, s }; }
+  // Tall (portrait) stages: let the pal grow with the height too, so it fills the room instead of leaving empty wall.
+  function palLayout() { const tall = H > W * 1.15; const s = tall ? Math.min(H * 0.3, W * 0.47) : Math.min(H * 0.33, W * 0.36); return { x: W / 2, y: H * 0.9, s }; }
   function draw(dt) {
     t += dt;
     const c = sctx; c.setTransform(DPR, 0, 0, DPR, 0, 0);

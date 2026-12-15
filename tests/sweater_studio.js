@@ -48,7 +48,7 @@ test('Cozy Sweater Studio is self-contained and wired for touch, mouse, keyboard
 
 test('every option has art: pals, patterns and hats are all drawn', () => {
   const S = loadSS();
-  assert.equal(S.SS_PALS.length, 8);
+  assert.equal(S.SS_PALS.length, 12);
   assert.equal(S.SS_TABS.length, 5);
   S.SS_PALS.forEach(p => assert.match(page, new RegExp('\\b' + p.id + ': \\{ col:'), p.id));
   S.SS_PATTERNS.filter(p => p.id !== 'plain').forEach(p => assert.ok(page.includes("P === '" + p.id + "'"), p.id));
@@ -63,7 +63,7 @@ test('designs are sanitized, stepping wraps, and surprises are valid and seeded'
   let d = S.ssNewDesign();
   for (let i = 0; i < S.SS_PALS.length; i++) d = S.ssStep(d, 'pal', 1);
   assert.equal(d.pal, 'bunny', 'stepping all the way round returns to the start');
-  assert.equal(S.ssStep({ pal: 'chick' }, 'pal', -1).pal, 'fox', 'left from the first wraps to the last');
+  assert.equal(S.ssStep({ pal: 'chick' }, 'pal', -1).pal, 'lamb', 'left from the first wraps to the last');
   assert.equal(S.ssStep(S.ssNewDesign(), 'nope', 1).pal, 'kitty', 'unknown tab falls back to pals');
   assert.deepEqual(J(S.ssRandom(42)), J(S.ssRandom(42)));
   for (let seed = 1; seed < 200; seed++) {
@@ -114,4 +114,22 @@ test("Cozy Sweater Studio is on Tessa's Creations with a sweater badge", () => {
   OG.drawSweaterThumb(ctx, 320, 200);
   OG.drawOtherGameThumb({ id: 'sweater-studio' }, ctx, 320, 200);
   assert.ok(calls.length >= 2);
+});
+
+test('Sweater Studio 2 adds pals, patterns, yarn and hats, and old cozySweaterV1 saves still load unchanged', () => {
+  const S = loadSS();
+  ['owl', 'hedgehog', 'seal', 'lamb'].forEach(id => assert.ok(S.SS_PALS.some(p => p.id === id), id));
+  ['zigzag', 'diamonds', 'moons', 'flowers', 'checks'].forEach(id => assert.ok(S.SS_PATTERNS.some(p => p.id === id), id));
+  ['mint', 'coral', 'midnight', 'lavender'].forEach(id => assert.ok(S.SS_COLORS.some(p => p.id === id), id));
+  ['nightcap', 'flowercrown', 'tophat'].forEach(id => assert.ok(S.SS_HATS.some(p => p.id === id), id));
+  // the original eight pals, eight colors, seven patterns and seven hats keep their ids and order
+  assert.deepEqual(J(S.SS_PALS.slice(0, 8).map(p => p.id)), ['chick', 'bunny', 'kitty', 'bear', 'mouse', 'frog', 'penguin', 'fox']);
+  assert.deepEqual(J(S.SS_COLORS.slice(0, 8).map(p => p.id)), ['berry', 'pine', 'sky', 'plum', 'peach', 'bubblegum', 'snow', 'honey']);
+  assert.equal(S.SS_PATTERNS.length, 12); assert.equal(S.SS_HATS.length, 10); assert.equal(S.SS_COLORS.length, 12);
+  const old = { v: 1, saved: [{ pal: 'fox', color: 'pine', accent: 'snow', pattern: 'trees', hat: 'festive' }, { pal: 'penguin', color: 'berry', accent: 'honey', pattern: 'hearts', hat: 'bow' }], current: { pal: 'frog', color: 'sky', accent: 'snow', pattern: 'dots', hat: 'scarf' }, muted: true };
+  const st = S.ssParseStore(JSON.stringify(old));
+  assert.deepEqual(J(st.saved), old.saved); assert.deepEqual(J(st.current), old.current); assert.equal(st.muted, true);
+  const neu = { pal: 'lamb', color: 'midnight', accent: 'lavender', pattern: 'moons', hat: 'nightcap' };
+  assert.deepEqual(J(S.ssClean(neu)), neu);
+  const r = S.ssSave(st, neu); assert.equal(r.result, 'saved'); assert.equal(r.store.saved.length, 3);
 });
