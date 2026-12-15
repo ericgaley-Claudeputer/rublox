@@ -109,7 +109,7 @@
       id: 'sweater-studio',
       name: 'Cozy Sweater Studio',
       emoji: '🧶',
-      tag: 'Knit cozy holiday sweaters and hats for eight cute critter pals, then save your favorites in the closet!',
+      tag: 'Knit cozy holiday sweaters and hats for twelve cute critter pals, then save your favorites in the closet!',
       href: 'sweater-studio/'
     },
     {
