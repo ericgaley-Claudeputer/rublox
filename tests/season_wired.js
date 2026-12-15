@@ -8,9 +8,9 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 
 describe('season and leaderboard wiring', () => {
-  test('BUILD is 2026.11.30-53 and matches version.json', () => {
-    assert.ok(html.includes("const BUILD = '2026.11.30-53'"));
-    assert.equal(version.build, '2026.11.30-53');
+  test('BUILD is 2026.11.30-54 and matches version.json', () => {
+    assert.ok(html.includes("const BUILD = '2026.11.30-54'"));
+    assert.equal(version.build, '2026.11.30-54');
   });
 
   test('Snow Festival is date-driven, hash-forceable, and previewable in Settings', () => {
