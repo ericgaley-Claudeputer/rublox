@@ -215,6 +215,13 @@ const PU_FISH = [
   { id: 'boot', name: 'Old Boot', emoji: '👢', rarity: 'special', ponds: ['sunny', 'frost'], color: '#8a5a33', accent: '#5e3b1e', shape: 'boot', junk: true, greet: 'An old boot. Silly!' }
 ];
 const PU_WEIGHT = { common: 50, uncommon: 26, rare: 11, special: 6 };
+// Sets a bold font, shrinking from `size` down to `min` until text fits maxW. Returns the size used.
+function puFitText(c, text, maxW, size, min) {
+  let sz = size;
+  c.font = 'bold ' + sz + 'px "Comic Sans MS", system-ui, sans-serif';
+  while (sz > min && c.measureText(text).width > maxW) { sz -= 1; c.font = 'bold ' + sz + 'px "Comic Sans MS", system-ui, sans-serif'; }
+  return sz;
+}
 function puFish(id) { return PU_FISH.find(f => f.id === id) || PU_FISH[0]; }
 function puRng(seed) {
   let a = (seed >>> 0) || 1;
@@ -435,7 +442,7 @@ function puDexCount(store) { const s = puParseStore(JSON.stringify(store || puEm
   function moveNav(d) { const b = navButtons(); if (!b.length) return; navIndex = (navIndex + d + b.length) % b.length; focusNav(false); }
   function activateNav() { const b = navButtons()[navIndex]; if (b) b.click(); }
   function goBack() { if (mode === 'menu') location.href = '../'; else if (mode === 'play') toMenu(); else closeModal(); }
-  function openDex() { modalFrom = mode; buildDex(); setMode('dex'); }
+  function openDex() { modalFrom = mode; buildDex(); setMode('dex'); const bx = document.querySelector('#dexPop .box'); if (bx) bx.scrollTop = 0; }
   function openHelp() { modalFrom = mode; setMode('help'); }
   function closeModal() { if (modalFrom === 'play') setMode('play'); else { buildMenu(); setMode('menu'); } }
 
@@ -607,10 +614,24 @@ function puDexCount(store) { const s = puParseStore(JSON.stringify(store || puEm
       const pop = Math.min(1, phaseT / 0.35), s = Math.min(cw * 0.2, 60) * (0.6 + 0.4 * pop);
       drawFish(c, f, W / 2, y0 + ch * 0.38 + Math.sin(t * 3) * 4, s, t, false);
       c.textAlign = 'center'; c.fillStyle = '#3a2d4a'; c.font = 'bold ' + Math.round(Math.min(26, cw * 0.075)) + 'px "Comic Sans MS", system-ui, sans-serif';
+      const maxW = cw - 28;
+      puFitText(c, (f.junk ? 'You fished up: ' : 'You caught ') + f.name + '!', maxW, Math.round(Math.min(26, cw * 0.075)), 15);
       c.fillText((f.junk ? 'You fished up: ' : 'You caught ') + f.name + '!', W / 2, y0 + ch * 0.68);
-      c.font = 'bold ' + Math.round(Math.min(17, cw * 0.05)) + 'px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#5a4a6a';
-      c.fillText('"' + f.greet + '"' + (caughtNew ? '  📖 New in your Fish book!' : ''), W / 2, y0 + ch * 0.8);
-      c.font = 'bold 14px "Comic Sans MS", system-ui, sans-serif'; c.fillStyle = '#8a7a9a'; c.fillText(f.rarity + ' · tap Cast to fish again', W / 2, y0 + ch * 0.92);
+      c.fillStyle = '#5a4a6a';
+      const greet = '\u201C' + f.greet + '\u201D', badge = caughtNew ? '📖 New in your Fish book!' : '';
+      const gSize = Math.round(Math.min(17, cw * 0.05));
+      c.font = 'bold ' + gSize + 'px "Comic Sans MS", system-ui, sans-serif';
+      if (!badge || c.measureText(greet + '   ' + badge).width <= maxW) {
+        puFitText(c, greet + (badge ? '   ' + badge : ''), maxW, gSize, 11);
+        c.fillText(greet + (badge ? '   ' + badge : ''), W / 2, y0 + ch * 0.8);
+      } else {
+        // Narrow card: greeting and "new" badge on two lines.
+        const lh = Math.round(gSize * 1.15);
+        puFitText(c, greet, maxW, gSize, 11); c.fillText(greet, W / 2, y0 + ch * 0.8 - lh * 0.5);
+        puFitText(c, badge, maxW, gSize, 11); c.fillText(badge, W / 2, y0 + ch * 0.8 + lh * 0.55);
+      }
+      c.fillStyle = '#8a7a9a'; puFitText(c, f.rarity + ' · tap Cast to fish again', maxW, 14, 10);
+      c.fillText(f.rarity + ' · tap Cast to fish again', W / 2, y0 + ch * 0.92);
     }
     splashes.forEach(p => { c.globalAlpha = Math.min(1, p.life); star(c, p.x, p.y, 6, p.c); c.globalAlpha = 1; });
   }

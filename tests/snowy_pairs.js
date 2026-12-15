@@ -14,7 +14,7 @@ function loadSP() {
   const a = page.indexOf('// ----- BEGIN SNOWY_PAIRS -----');
   const b = page.indexOf('// ----- END SNOWY_PAIRS -----');
   assert.ok(a >= 0 && b > a, 'SNOWY_PAIRS helpers are marked for tests');
-  const keys = ['SP_STORAGE_KEY', 'SP_FACES', 'SP_LEVELS', 'spLevel', 'spNewGame', 'spFlip', 'spResolve', 'spStars', 'spEmptyStore', 'spParseStore', 'spRecord', 'spTotalStars'];
+  const keys = ['SP_STORAGE_KEY', 'SP_FACES', 'SP_LEVELS', 'SP_DECKS', 'spDeckFaces', 'spDeckFits', 'spDeckFor', 'spLevel', 'spNewGame', 'spFlip', 'spResolve', 'spStars', 'spEmptyStore', 'spParseStore', 'spRecord', 'spTotalStars'];
   const ctx = { Math, Array, JSON, Number, Object, String };
   vm.runInNewContext(page.slice(a, b) + '\n' + keys.map(k => 'this.' + k + '=' + k + ';').join(''), ctx);
   return ctx;
@@ -41,13 +41,15 @@ test('Snowy Pairs is self-contained and wired for touch, mouse, keyboard, and Xb
   assert.match(page, /window\.SPApp/);
   assert.doesNotMatch(page, /src="[^"]+\.(png|jpg|js|css|mp3)"/);
   assert.doesNotMatch(page, /setCoins/, 'gives no coins');
-  ['Pip', 'Nib', 'Coco', 'Bruno', 'Mimi', 'Hop', 'Waddles', 'Maple', 'Flurry', 'Cocoa Mug', 'Mitts', 'Present'].forEach(w => assert.ok(page.includes(w), w));
+  ['Pip', 'Nib', 'Coco', 'Bruno', 'Mimi', 'Hop', 'Waddles', 'Maple', 'Flurry', 'Cocoa Mug', 'Mitts', 'Present', 'Willow', 'Dash', 'Prickle', 'Shelly', 'Biscuit', 'Sunny', 'Beanie', 'Twirl'].forEach(w => assert.ok(page.includes(w), w));
 });
 
 test('boards deal exactly two of each face, are seeded, and every face has art', () => {
   const S = loadSP();
-  assert.equal(S.SP_FACES.length, 12);
-  assert.deepEqual([...S.SP_LEVELS.map(l => l.pairs)], [6, 8, 12]);
+  assert.equal(S.SP_FACES.length, 20);
+  assert.equal(new Set(S.SP_FACES.map(f => f.id)).size, 20);
+  assert.equal(new Set(S.SP_FACES.map(f => f.name)).size, 20);
+  assert.deepEqual([...S.SP_LEVELS.map(l => l.pairs)], [6, 8, 12, 16, 20]);
   S.SP_FACES.forEach(f => assert.ok(page.includes("kind: '" + f.kind + "'") && (page.includes(f.kind + ': {') || page.includes("'" + f.kind + "'")), f.kind));
   for (const lv of S.SP_LEVELS) for (let seed = 1; seed <= 20; seed++) {
     const g = S.spNewGame(lv.id, seed);
@@ -113,7 +115,7 @@ test('snowyPairsV1 is optional; only the best per board is kept (no farming)', (
   for (let i = 0; i < 25; i++) r = S.spRecord(r.store, 'medium', 8);
   assert.equal(S.spTotalStars(r.store), 3, 'replaying one board never adds stars');
   const all = S.spEmptyStore(); S.SP_LEVELS.forEach(l => { all.best[l.id] = { stars: 3, moves: 1 }; });
-  assert.equal(S.spTotalStars(all), 9);
+  assert.equal(S.spTotalStars(all), 15);
 });
 
 test("Snowy Pairs is on Tessa's Creations with a star badge", () => {
@@ -137,4 +139,30 @@ test("Snowy Pairs is on Tessa's Creations with a star badge", () => {
   OG.drawPairsThumb(ctx, 320, 200);
   OG.drawOtherGameThumb({ id: 'snowy-pairs' }, ctx, 320, 200);
   assert.ok(calls.length >= 2);
+});
+
+test('card packs: deck picker uses only its buddies, falls back to all when a board needs more, and deck is an optional save key', () => {
+  const S = loadSP();
+  assert.deepEqual([...S.SP_DECKS.map(d => d.id)], ['mix', 'classic', 'new', 'animals']);
+  assert.deepEqual([...S.SP_DECKS.map(d => S.spDeckFaces(d.id).length)], [20, 12, 8, 14]);
+  const ids = d => new Set(S.spDeckFaces(d));
+  for (const d of S.SP_DECKS) for (const lv of S.SP_LEVELS) for (let seed = 1; seed <= 8; seed++) {
+    const g = S.spNewGame(lv.id, seed, d.id);
+    assert.equal(g.cards.length, lv.pairs * 2);
+    groups(g).forEach(ix => assert.equal(ix.length, 2));
+    const fits = S.spDeckFaces(d.id).length >= lv.pairs;
+    assert.equal(g.deck, fits ? d.id : 'mix');
+    if (fits) g.cards.forEach(c => assert.ok(ids(d.id).has(c.face), d.id + ' ' + c.face));
+  }
+  // new pals only ever appear from the All buddies / New pals / Animal pals packs as designed
+  const np = S.spNewGame('medium', 2, 'new');
+  np.cards.forEach(c => assert.ok(ids('new').has(c.face)));
+  assert.equal(S.spNewGame('big', 2).deck, 'mix');
+  assert.deepEqual(J(S.spNewGame('big', 7)), J(S.spNewGame('big', 7, 'mix')), 'default deal unchanged for All buddies');
+  assert.equal(S.spParseStore({ v: 1 }).deck, 'mix', 'old saves default to All buddies');
+  assert.equal(S.spParseStore({ v: 1, deck: 'new' }).deck, 'new');
+  assert.equal(S.spParseStore({ v: 1, deck: 'zzz' }).deck, 'mix');
+  const r = S.spRecord({ v: 1, deck: 'animals', best: { small: { stars: 2, moves: 9 } } }, 'huge', 16);
+  assert.equal(r.store.deck, 'animals', 'recording keeps the chosen pack');
+  assert.equal(r.store.best.small.stars, 2); assert.equal(r.store.best.huge.stars, 3);
 });
