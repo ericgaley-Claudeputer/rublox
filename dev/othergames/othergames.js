@@ -1254,7 +1254,7 @@
       raw = tessaReadJson(raw);
       if (!raw || raw.v !== 1 || !raw.best || typeof raw.best !== 'object') return 0;
       let total = 0;
-      ['small', 'medium', 'big'].forEach(id => {
+      ['small', 'medium', 'big', 'huge', 'mega'].forEach(id => {
         const b = raw.best[id];
         const n = b && Number.isFinite(+b.stars) ? Math.max(0, Math.min(3, Math.round(+b.stars))) : 0;
         total += n;
